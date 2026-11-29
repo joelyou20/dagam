@@ -13,6 +13,8 @@ var hint: Label
 var tooltip: PanelContainer
 var tooltip_text: Label
 var selected_key := ""
+var hovered_key := ""
+var outside_time := 0.0
 var columns := 12
 var pending := false
 
@@ -184,7 +186,11 @@ func refresh() -> void:
 		slot.entry = model.entry(index)
 		slot.chosen.connect(select)
 		slot.hovered.connect(_hover)
-		slot.mouse_exited.connect(func(): tooltip.hide())
+		slot.mouse_exited.connect(
+			func():
+				hovered_key = ""
+				tooltip.hide()
+		)
 		slot.moved.connect(_drop_stack)
 		grid.add_child(slot)
 
@@ -284,6 +290,7 @@ func activate_selected() -> void:
 			hint.text = "This item cannot be used right now."
 
 func _hover(index: int) -> void:
+	hovered_key = model.order[index]
 	var entry: Dictionary = model.entry(index)
 
 	if entry.is_empty():
@@ -311,3 +318,43 @@ func _outside_input(event: InputEvent) -> void:
 	):
 		hide_ui()
 		get_viewport().set_input_as_handled()
+
+func hotbar_key() -> String:
+	var data = get_viewport().gui_get_drag_data()
+
+	if HotbarUI.accepts(data):
+		return data.key
+
+	return hovered_key if not hovered_key.is_empty() else selected_key
+
+func _process(delta: float) -> void:
+	if not visible or not get_viewport().gui_is_dragging():
+		outside_time = 0.0
+
+		return
+
+	var data = get_viewport().gui_get_drag_data()
+
+	if not HotbarUI.accepts(data):
+		outside_time = 0.0
+
+		return
+
+	var mouse := get_viewport().get_mouse_position()
+
+	if (
+		grid.get_global_rect().has_point(mouse)
+		or HotbarUI.panel.get_global_rect().grow(12).has_point(mouse)
+	):
+		outside_time = 0.0
+
+		return
+
+	outside_time += delta
+
+	if outside_time >= 1.0:
+		var key: String = data.key
+
+		get_viewport().gui_cancel_drag()
+		HotbarUI.start_placement(key)
+		outside_time = 0.0

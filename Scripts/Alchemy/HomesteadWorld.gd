@@ -45,7 +45,7 @@ func refresh() -> void:
 		box(
 			plots,
 			point,
-			Vector3(0.6, 0.025, 0.6),
+			Vector3(WorldGrid.CELL_SIZE * 0.9, 0.025, WorldGrid.CELL_SIZE * 0.9),
 			Color("503a29") if not data.is_empty() else Color("567644")
 		)
 		var plot := STATION.new()
@@ -116,7 +116,7 @@ func update_gate() -> void:
 	var player = PlayerManager.get_player_node()
 	var inside: bool = (
 		is_instance_valid(player)
-		and player.global_position.z < -1.1
+		and player.global_position.z < -1.25
 		and player.global_position.x > -5.5
 		and player.global_position.x < -2.8
 	)
@@ -129,21 +129,21 @@ func update_gate() -> void:
 func build_puzzle() -> void:
 	station("plate", FARM.PLATE, "Inspect the pressure plate")
 	box(self, FARM.PLATE, Vector3(0.55, 0.035, 0.55), Color("b1a671"))
-	wall(Vector3(-5.5, 0.38, -2.5), Vector3(0.12, 0.75, 2.8))
-	wall(Vector3(-2.8, 0.38, -2.5), Vector3(0.12, 0.75, 2.8))
-	wall(Vector3(-4.15, 0.38, -3.9), Vector3(2.8, 0.75, 0.12))
-	wall(Vector3(-5.05, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	wall(Vector3(-3.25, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	gate = wall(Vector3(-4.15, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	station("chest", Vector3(-4.15, 0.02, -3.0), "Open the gardener's chest")
-	box(self, Vector3(-4.15, 0.16, -3.0), Vector3(0.4, 0.3, 0.3), Color("8c6940"))
+	wall(Vector3(-5.25, 0.25, -2.5), Vector3(0.5, 0.5, 3.0))
+	wall(Vector3(-2.75, 0.25, -2.5), Vector3(0.5, 0.5, 3.0))
+	wall(Vector3(-4.25, 0.25, -3.75), Vector3(3.0, 0.5, 0.5))
+	wall(Vector3(-5.0, 0.25, -1.25), Vector3(1.0, 0.5, 0.5))
+	wall(Vector3(-3.25, 0.25, -1.25), Vector3(1.5, 0.5, 0.5))
+	gate = wall(Vector3(-4.25, 0.25, -1.25), Vector3(0.5, 0.5, 0.5))
+	station("chest", Vector3(-4.25, 0.02, -3.25), "Open the gardener's chest")
+	box(self, Vector3(-4.25, 0.16, -3.25), Vector3(0.4, 0.3, 0.3), Color("8c6940"))
 
 func station(kind: String, point: Vector3, caption: String) -> void:
 	var node := STATION.new()
 
 	node.kind = kind
 	node.caption = caption
-	node.position = point
+	node.position = WorldGrid.snap(point)
 	add_child(node)
 
 func wall(point: Vector3, size: Vector3) -> Node3D:

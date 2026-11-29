@@ -42,6 +42,7 @@ HexManager="*res://Scripts/Managers/HexManager.gd"
 ShopManager="*res://Scripts/Managers/ShopManager.gd"
 AlchemyManager="*res://Scripts/Managers/AlchemyManager.gd"
 FarmUI="*res://Scripts/Alchemy/FarmUI.gd"
+HotbarUI="*res://Scripts/Inventory/HotbarUI.gd"
 
 [display]
 

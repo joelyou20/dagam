@@ -2,8 +2,15 @@
 
 from pathlib import Path
 import math
+import re
 
 ROOT = Path(__file__).resolve().parents[2]
+CELL_SIZE = float(
+    re.search(
+        r"const CELL_SIZE := ([0-9.]+)",
+        (ROOT / "Scripts/World/WorldGrid.gd").read_text(),
+    )[1]
+)
 
 
 def build():
@@ -197,7 +204,11 @@ def build():
     ]:
         box(name, position, size, "rock", True)
 
-    node("PlayerSpawn", "Marker3D", properties="position = Vector3(0, 0.15, 3.1)")
+    node(
+        "PlayerSpawn",
+        "Marker3D",
+        properties=f"position = Vector3({CELL_SIZE*0.5}, 0.15, {CELL_SIZE*6.5})",
+    )
     environment = resource(
         "Environment",
         "background_mode = 1\nbackground_color = Color(0.51, 0.65, 0.69, 1)\nambient_light_source = 3\nambient_light_color = Color(0.86, 0.91, 1, 1)\nambient_light_energy = 0.45\ntonemap_mode = 0",
@@ -221,8 +232,14 @@ def build():
         '[ext_resource type="PackedScene" path="res://Scenes/Enemies/Rival.tscn" id="3_rival"]',
         '[ext_resource type="PackedScene" path="res://Scenes/Characters/CaptainRowan.tscn" id="4_soldier"]',
         '[ext_resource type="PackedScene" path="res://Scenes/Characters/Liora.tscn" id="5_dancer"]',
+        '[ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="6_alchemy"]',
+        '[ext_resource type="Script" path="res://Scripts/Alchemy/HomesteadWorld.gd" id="7_farm"]',
+        '[ext_resource type="Script" path="res://Scripts/World/GridWorld.gd" id="8_grid"]',
         "",
     ]
+    node("Collectibles", "Node3D", properties='script = ExtResource("6_alchemy")')
+    node("Homestead", "Node3D", properties='script = ExtResource("7_farm")')
+    node("GridWorld", "Node3D", properties='script = ExtResource("8_grid")')
     text = (
         "\n".join(header)
         + "\n".join(resources)

@@ -94,7 +94,7 @@ func check_identity_and_puzzle() -> void:
 
 	player.global_position = Vector3(-4.15, 0.15, 0)
 	await frames()
-	var point := Vector3(-4.15, 0.04, -0.6)
+	var point := AlchemyManager.Homestead.PLATE
 	var before := AlchemyManager.quantity(stone_card)
 
 	FarmUI.placement.begin(stone_id)
@@ -176,7 +176,7 @@ func check_request() -> void:
 		(
 			AlchemyManager
 			. materialize(
-				crop.id, Vector3(-1, 0.02, 2.2), SceneManager.current_scene.scene_file_path
+				crop.id, Vector3(-0.75, 0.02, 2.25), SceneManager.current_scene.scene_file_path
 			)
 			. ok
 		),
@@ -195,7 +195,7 @@ func check_request() -> void:
 		not (
 			AlchemyManager
 			. materialize(
-				crop.id, Vector3(-1, 0.02, 2.2), SceneManager.current_scene.scene_file_path
+				crop.id, Vector3(-0.75, 0.02, 2.25), SceneManager.current_scene.scene_file_path
 			)
 			. ok
 		),

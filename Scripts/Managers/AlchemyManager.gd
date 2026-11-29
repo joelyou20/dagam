@@ -247,49 +247,13 @@ func materialize(id: String, point: Vector3, scene: String) -> Dictionary:
 	return transact(func(): return ledger.materialize(id, point, scene, self))
 
 func valid_placement(id: String, point: Vector3, scene: String) -> bool:
-	var player = PlayerManager.get_player_node()
-
 	if not ledger.objects.has(id) or not ledger.objects[id].state in ["card", "bag"]:
 		return false
 
-	if scene != "res://Scenes/Environments/MeadowTest.tscn" or not is_instance_valid(player):
+	if scene != "res://Scenes/Environments/MeadowTest.tscn":
 		return false
 
-	if not point.is_finite() or absf(point.x) > 5.5 or absf(point.z) > 4.5:
-		return false
-
-	if player.global_position.distance_to(point) > 2.5 or not _placement_ground(point, player):
-		return false
-
-	return not ledger.objects.values().any(
-		func(object):
-			return (
-				object.state == "physical"
-				and object.position.size() == 3
-				and (
-					Vector3(object.position[0], object.position[1], object.position[2]).distance_to(
-						point
-					)
-					< 0.23
-				)
-			)
-	)
-
-func _placement_ground(point: Vector3, player: CharacterBody3D) -> bool:
-	if (
-		Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length()
-		< 0.25
-	):
-		return false
-
-	var ray := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * 0.15, point - Vector3.UP * 0.15, 1
-	)
-
-	ray.exclude = [player.get_rid()]
-	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
-
-	return not hit.is_empty() and hit.normal.y > 0.8
+	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].form), id)
 
 func take_physical(id: String, form: String) -> Dictionary:
 	return transact(func(): return ledger.take(id, form, self))

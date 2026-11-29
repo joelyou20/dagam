@@ -12,6 +12,8 @@ GDSCRIPT = [
     "Scripts/Hex",
     "Scripts/Alchemy",
     "Scripts/Inventory",
+    "Scripts/World",
+    "Tests/World",
     "Tests/Inventory",
     "Tests/Alchemy",
     "Scripts/Managers/AlchemyManager.gd",

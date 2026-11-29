@@ -37,6 +37,8 @@ func refresh() -> void:
 
 		var object: Dictionary = AlchemyManager.ledger.objects[id]
 
+		_align(object)
+
 		if (
 			not AlchemyManager.consumed.has(id)
 			and object.state == "physical"
@@ -51,7 +53,15 @@ func refresh() -> void:
 			and not object.get("farm_obstacle", false)
 			and object.scene == get_parent().scene_file_path
 		):
+			_align(object)
 			spawn(object)
+
+func _align(object: Dictionary) -> void:
+	var position := WorldGrid.snap(
+		WorldGrid.position_of(object.position), WorldGrid.footprint(object.form)
+	)
+
+	object.position = [position.x, position.y, position.z]
 
 func spawn(object: Dictionary) -> void:
 	var item := ITEM.new()

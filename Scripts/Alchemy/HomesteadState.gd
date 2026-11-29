@@ -1,12 +1,12 @@
 extends RefCounted
 ## Farm progress and consumable rewards are part of the same Alchemy transaction.
 const PLOTS := [
-	Vector3(-2.0, 0.02, 2.3),
-	Vector3(-2.7, 0.02, 2.3),
-	Vector3(-2.0, 0.02, 3.0),
-	Vector3(-2.7, 0.02, 3.0)
+	Vector3(-2.25, 0.02, 2.25),
+	Vector3(-2.75, 0.02, 2.25),
+	Vector3(-2.25, 0.02, 2.75),
+	Vector3(-2.75, 0.02, 2.75)
 ]
-const PLATE := Vector3(-4.15, 0.02, -0.6)
+const PLATE := Vector3(-4.25, 0.02, -0.75)
 const RENEWABLE := ["rock", "wildflower", "lily", "river-fish", "sturgeon", "squirrel"]
 var state: Dictionary = fresh()
 

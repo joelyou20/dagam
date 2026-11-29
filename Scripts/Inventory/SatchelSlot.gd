@@ -42,7 +42,7 @@ func _ready() -> void:
 		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(picture)
 
-	if entry.quantity > 1:
+	if entry.quantity != 1:
 		var count := Label.new()
 
 		count.text = str(entry.quantity)
