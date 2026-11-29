@@ -12,4 +12,5 @@ enum Tab {
 	HEX,
 	ADVENTURE,
 	JOURNAL,
+	COLLECTION,
 }

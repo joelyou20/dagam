@@ -1,3 +1,5 @@
+> Current prototype: explore the meadow and collect physical objects into cards. The Collection menu tracks discoveries and hidden results by form. The earlier battle catalog is archived with its saves and source assets preserved. See [Alchemy prototype](docs/alchemy.md).
+
 # dagam
 ## Hex
 

@@ -2,6 +2,7 @@ extends Node
 var checks := 0
 
 func _ready():
+	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
 func check(ok: bool, message: String) -> bool:

@@ -3,6 +3,7 @@ var world: Node
 var checks := 0
 
 func _ready():
+	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("_run")
 
 func check(value: bool, message: String) -> bool:

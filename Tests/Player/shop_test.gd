@@ -4,6 +4,7 @@ var world: Node
 var ui: UIBase
 
 func _ready() -> void:
+	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
 func check(value: bool, message: String) -> bool:

@@ -15,6 +15,9 @@ func _ready():
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body: Node):
+	if not AlchemyManager.legacy_catalog_enabled:
+		return
+
 	if not active or HexManager.is_encounter() or not BattleManager.can_start_battle():
 		return
 

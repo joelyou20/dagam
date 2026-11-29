@@ -4,6 +4,7 @@ var cards: Array
 var world: Node
 
 func _ready() -> void:
+	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
 func check(value: bool, message: String) -> bool:

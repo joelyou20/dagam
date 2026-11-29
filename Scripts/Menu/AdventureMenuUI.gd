@@ -84,6 +84,29 @@ func _open(tab: MenuTabs.Tab) -> void:
 	MenuManager.menu_ui.open_root(tab)
 
 func _adventure() -> void:
+	if not AlchemyManager.legacy_catalog_enabled:
+		_heading(PlayerManager.player.name + " · Collector")
+		_heading("Discover the meadow")
+		_text("Face a rock, flower, tree or other item and press E to turn it into a card.")
+		_text(
+			(
+				"%d / %d cards discovered · %d forms collected"
+				% [
+					AlchemyManager.collection.size(),
+					AlchemyManager.cards.size(),
+					AlchemyManager.discoveries.size()
+				]
+			)
+		)
+		var actions := HBoxContainer.new()
+
+		content.add_child(actions)
+		_button(actions, "Collection", func(): _open(MenuTabs.Tab.COLLECTION))
+		_button(actions, "Quest journal", func(): _open(MenuTabs.Tab.JOURNAL))
+		_button(actions, "Inventory", func(): _open(MenuTabs.Tab.INVENTORY))
+
+		return
+
 	HexManager.initialize()
 	var player = PlayerManager.player
 

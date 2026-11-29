@@ -28,7 +28,11 @@ func show_ui() -> void:
 		previous_scale = get_window().content_scale_mode
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 
-	feedback.text = "All stock is free during testing."
+	feedback.text = (
+		"All stock is free during testing."
+		if AlchemyManager.legacy_catalog_enabled
+		else "Explore the meadow and turn things into cards with E."
+	)
 	_refresh()
 	super.show_ui()
 
@@ -256,6 +260,17 @@ func _refresh() -> void:
 	_clear(grid)
 	preview.hide()
 	_resize()
+
+	if not AlchemyManager.legacy_catalog_enabled:
+		tabs.hide()
+		filters.hide()
+		summary.text = "New stock coming soon"
+		page_label.text = ""
+		previous_button.disabled = true
+		next_button.disabled = true
+
+		return
+
 	var total := 0
 
 	for count in ShopManager.collection.values():

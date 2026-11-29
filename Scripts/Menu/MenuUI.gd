@@ -4,6 +4,7 @@ extends UIBase
 const TAB_TO_KEY := {
 	MenuTabs.Tab.ADVENTURE: "Adventure",
 	MenuTabs.Tab.HEX: "Hex",
+	MenuTabs.Tab.COLLECTION: "Collection",
 	MenuTabs.Tab.INVENTORY: "Inventory",
 	MenuTabs.Tab.JOURNAL: "Journal",
 	MenuTabs.Tab.OPTIONS: "Options",
@@ -21,15 +22,22 @@ var _menu_stack: Array[String] = []
 @onready var content_uis := {
 	"Adventure": $VBoxContainer/UIContainer/AdventureMenuUI,
 	"Hex": $VBoxContainer/UIContainer/HexDeckBuilderUI,
+	"Collection": $VBoxContainer/UIContainer/CollectionUI,
 	"Inventory": $VBoxContainer/UIContainer/InventoryMenuUI,
 	"Journal": $VBoxContainer/UIContainer/JournalMenuUI,
 	"Options": $VBoxContainer/UIContainer/OptionsMenuUI,
 }
 
 func _ready():
+	var legacy := AlchemyManager.legacy_catalog_enabled
+
+	content_uis.erase("Collection" if legacy else "Hex")
+	$VBoxContainer/MenuTopNav/HBoxContainer/HexButton.visible = legacy
+	$VBoxContainer/MenuTopNav/HBoxContainer/CollectionButton.visible = not legacy
+
 	for entry in [
 		["Adventure", MenuTabs.Tab.ADVENTURE],
-		["Hex", MenuTabs.Tab.HEX],
+		["Hex", MenuTabs.Tab.HEX] if legacy else ["Collection", MenuTabs.Tab.COLLECTION],
 		["Inventory", MenuTabs.Tab.INVENTORY],
 		["Journal", MenuTabs.Tab.JOURNAL],
 		["Options", MenuTabs.Tab.OPTIONS]
@@ -82,6 +90,9 @@ func close_menu(tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 	var current_key: String = _menu_stack.back()
 	var target_key: String = TAB_TO_KEY.get(tab, current_key)
 
+	if target_key == "Hex" and not AlchemyManager.legacy_catalog_enabled:
+		target_key = "Collection"
+
 	if current_key == target_key:
 		_pop_current_and_show_previous()
 	else:
@@ -97,6 +108,9 @@ func close_menu(tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 
 func _show_tab(tab: MenuTabs.Tab, push: bool):
 	var key: String = TAB_TO_KEY.get(tab, "")
+
+	if key == "Hex" and not AlchemyManager.legacy_catalog_enabled:
+		key = "Collection"
 
 	if key == "" or not content_uis.has(key):
 		return

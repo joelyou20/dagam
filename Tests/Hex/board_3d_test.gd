@@ -21,6 +21,7 @@ func frames():
 	await process_frame
 
 func run():
+	root.get_node("AlchemyManager").legacy_catalog_enabled = true
 	game = load("res://Scenes/Hex/HexBattle.tscn").instantiate()
 	root.add_child(game)
 	await frames()
