@@ -10,6 +10,9 @@ from gd_spacing import format_readable
 ROOT = Path(__file__).resolve().parents[1]
 GDSCRIPT = [
     "Scripts/Hex",
+    "Scripts/Alchemy",
+    "Tests/Alchemy",
+    "Scripts/Managers/AlchemyManager.gd",
     "Scripts/Shop",
     "Scripts/Quests/QuestData.gd",
     "Scripts/Quests/QuestObjective.gd",

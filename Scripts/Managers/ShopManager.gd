@@ -53,7 +53,10 @@ func card_data(id: String) -> Dictionary:
 
 	return card
 
-func valid_print(id: String) -> bool:
+func valid_print(id: String, include_archived := false) -> bool:
+	if not include_archived and not AlchemyManager.legacy_catalog_enabled:
+		return false
+
 	return (
 		definitions.has(base_id(id))
 		and not definitions[base_id(id)].get("generated_only", false)
@@ -90,6 +93,9 @@ func buy_single(id: String) -> Dictionary:
 	return _purchase([id])
 
 func buy_booster(set_id: String) -> Dictionary:
+	if not AlchemyManager.legacy_catalog_enabled:
+		return _error("These sets are no longer available.")
+
 	if not SETS.has(set_id):
 		return _error("This set is unavailable.")
 
@@ -176,7 +182,7 @@ func load_shop(data: Dictionary, persist := true) -> bool:
 
 		if (
 			not id is String
-			or not valid_print(id)
+			or not valid_print(id, true)
 			or not (count is int or count is float)
 			or int(count) <= 0
 			or float(count) != float(int(count))

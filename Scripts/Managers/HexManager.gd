@@ -8,11 +8,16 @@ const DECK_SAVE := "user://dagam-hex-decks-v1.json"
 var battle_ui: HexBattleUI
 var session: RefCounted = Session.new()
 var initialized: bool = false
+var archived_match: Dictionary = {}
+var archived_decks: Dictionary = {}
 var decks: Array = []
 var active_deck: Array = []
 var active_deck_name := "Starter deck"
 
 func initialize() -> bool:
+	if not AlchemyManager.legacy_catalog_enabled:
+		return false
+
 	if initialized:
 		return true
 
@@ -112,12 +117,20 @@ func save_match() -> bool:
 	return initialized and not session.state.is_empty() and session.save_match()
 
 func save_hex() -> Dictionary:
+	if not AlchemyManager.legacy_catalog_enabled:
+		return archived_match.duplicate(true)
+
 	if not initialized or session.state.is_empty():
 		return {}
 
 	return session.request({"op": "save"})
 
 func load_hex(data: Dictionary) -> bool:
+	if not AlchemyManager.legacy_catalog_enabled:
+		archived_match = data.duplicate(true)
+
+		return true
+
 	if data.is_empty():
 		if is_encounter():
 			restore_practice()
@@ -259,6 +272,9 @@ func delete_deck(id: String) -> bool:
 	return true
 
 func save_decks() -> Dictionary:
+	if not AlchemyManager.legacy_catalog_enabled:
+		return archived_decks.duplicate(true)
+
 	if not initialize():
 		return {}
 
@@ -270,6 +286,14 @@ func save_decks() -> Dictionary:
 	}
 
 func load_decks(data: Dictionary) -> bool:
+	if not AlchemyManager.legacy_catalog_enabled:
+		archived_decks = data.duplicate(true)
+
+		return true
+
+	return _load_legacy_decks(data)
+
+func _load_legacy_decks(data: Dictionary) -> bool:
 	if data.is_empty():
 		return true
 

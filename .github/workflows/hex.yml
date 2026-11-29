@@ -1,9 +1,9 @@
 name: Hex project integration
 on:
   push:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/Alchemy/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
   pull_request:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/Alchemy/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -82,6 +82,11 @@ jobs:
             Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script "res://Tests/Hex/$test.gd" 2>&1 | tee "/tmp/$test.log"
             if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' "/tmp/$test.log"; then exit 1; fi
           done
+      - name: Alchemy forms, weighted conversion and collection persistence
+        run: |
+          set -o pipefail
+          Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/Collection.tscn 2>&1 | tee /tmp/alchemy.log
+          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/alchemy.log; then exit 1; fi
       - name: Existing world, menu and shared-save integration
         run: |
           set -o pipefail

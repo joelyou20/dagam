@@ -3,6 +3,7 @@ extends Node
 func save_game_to_file(path: String = "user://savegame.dat"):
 	var player_node = PlayerManager.get_player_node()
 	var data := {
+		"alchemy": AlchemyManager.save_collection(),
 		"hex": HexManager.save_hex(),
 		"shop": ShopManager.save_shop(),
 		"hex_decks": HexManager.save_decks(),
@@ -59,6 +60,8 @@ func load_game_from_file(path: String = "user://savegame.dat"):
 			player_node.global_transform.origin = player_position  # Use .global_position for 2D
 
 		SceneManager.fade_layer.fade_in()
+
+	AlchemyManager.load_collection(data.get("alchemy", {}))
 
 	# Load systems
 

@@ -12,7 +12,7 @@ from card_opacity import opaque_interior
 from frame_composer import artwork_mask
 
 
-def build(manifest, partial=False, only=None):
+def build(manifest, partial=False, only=None, regular_only=False):
     batch = manifest.parent
     cards = json.loads(manifest.read_text(encoding="utf-8"))["cards"]
     frames = {}
@@ -28,13 +28,19 @@ def build(manifest, partial=False, only=None):
     output = batch / "prints"
     output.mkdir(exist_ok=True)
     selected = set(only or [])
+    if regular_only and not selected:
+        selected = {card["id"] for card in cards}
     unknown = selected - {c["id"] for c in cards}
     if unknown:
         raise ValueError("Unknown card IDs: " + ", ".join(sorted(unknown)))
 
     report = batch / "render-report.json"
     records = json.loads(report.read_text()) if selected and report.exists() else []
-    records = [r for r in records if r["card"] not in selected]
+    records = [
+        r
+        for r in records
+        if r["card"] not in selected or (regular_only and r["variant"] == "full-art")
+    ]
     hashes = set()
 
     for card in cards:
@@ -51,10 +57,10 @@ def build(manifest, partial=False, only=None):
         hashes.add(digest)
         art = Image.open(source).convert("RGB")
 
-        for suffix, render in [
-            ("", lambda: renderer.regular(card, art, frames)),
-            ("-FA", lambda: renderer.full(card, art, full_frame)),
-        ]:
+        variants = [("", lambda: renderer.regular(card, art, frames))]
+        if not regular_only:
+            variants.append(("-FA", lambda: renderer.full(card, art, full_frame)))
+        for suffix, render in variants:
             image, info = render()
             image = opaque_interior(image)
             assert image.size == (1024, 1536), image.size
@@ -95,7 +101,7 @@ def build(manifest, partial=False, only=None):
             sheet.save(batch / ("contact-" + label + ".jpg"), quality=92)
 
     print(
-        f"Rebuilt {len(hashes) * 2} prints from {len(hashes)} illustrations; "
+        f"Rebuilt {len(hashes) * (1 if regular_only else 2)} prints from {len(hashes)} illustrations; "
         f"report contains {len(records)} prints."
     )
 
@@ -104,6 +110,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--partial", action="store_true")
+    parser.add_argument("--regular-only", action="store_true")
     parser.add_argument("--only", nargs="+", help="Rebuild only these card IDs")
     args = parser.parse_args()
-    build(args.manifest, args.partial, args.only)
+    build(args.manifest, args.partial, args.only, args.regular_only)

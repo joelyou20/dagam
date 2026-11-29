@@ -45,6 +45,7 @@ func finish(winner: int):
 	await frames()
 
 func _ready():
+	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
 func run():
