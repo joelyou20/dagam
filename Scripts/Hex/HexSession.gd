@@ -6,7 +6,11 @@ var state: Dictionary = {}
 var catalog: Dictionary = {}
 var last_error := ""
 
-func initialize() -> bool:
+var alchemy_mode := false
+
+func initialize(alchemy := false) -> bool:
+	alchemy_mode = alchemy
+
 	if not ClassDB.class_exists("HexRuntime"):
 		last_error = "Build native/hex_runtime first; see Hex/README.md."
 
@@ -21,6 +25,23 @@ func initialize() -> bool:
 		last_error = result
 
 		return false
+
+	if alchemy_mode:
+		runtime.evaluate(
+			FileAccess.get_file_as_string("res://Resources/Hex/Engine/alchemy-training.js")
+		)
+		var cards: Array = (
+			JSON
+			. parse_string(FileAccess.get_file_as_string("res://Resources/Alchemy/catalog.json"))
+			. cards
+		)
+
+		result = runtime.evaluate("HexAlchemy.install(" + JSON.stringify(cards) + ")")
+
+		if result != "alchemy-ready":
+			last_error = result
+
+			return false
 
 	catalog = request({"op": "catalog"})
 
@@ -47,6 +68,9 @@ func request(command: Dictionary) -> Dictionary:
 	return result
 
 func save_match() -> bool:
+	if alchemy_mode:
+		return true
+
 	var saved = request({"op": "save"})
 
 	if not saved.has("game"):
@@ -70,6 +94,9 @@ func save_match() -> bool:
 	return dir.rename("dagam-hex-match-v1.json.tmp", "dagam-hex-match-v1.json") == OK
 
 func load_match() -> bool:
+	if alchemy_mode:
+		return false
+
 	if not FileAccess.file_exists(SAVE):
 		return false
 

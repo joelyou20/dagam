@@ -15,6 +15,7 @@ GDSCRIPT = [
     "Scripts/Managers/AlchemyManager.gd",
     "Scripts/Shop",
     "Scripts/Quests/QuestData.gd",
+    "Scripts/Quests/FarmDeliveryObjective.gd",
     "Scripts/Quests/QuestObjective.gd",
     "Scripts/Flags/FlagData.gd",
     "tools/terrain/build_terrain_tiles.gd",

@@ -148,6 +148,7 @@ func _end_hex_encounter() -> void:
 		return
 
 	_finishing_hex = true
+	var was_training: bool = HexManager.training_mode
 	var data := current_battle_data
 
 	data.outcome = (
@@ -166,6 +167,10 @@ func _end_hex_encounter() -> void:
 	_restore_hex_player()
 	last_battle_time = Time.get_ticks_msec() / 1000.0
 	battle_ended.emit()
+
+	if was_training:
+		HexManager.training.finish(data.outcome)
+
 	data.free()
 	_finishing_hex = false
 
@@ -215,3 +220,25 @@ func resume_hex_encounter() -> void:
 
 	EnemyManager.bind_encounter(metadata.get("enemy_id", ""), current_battle_data)
 	HexManager.open_battle.call_deferred()
+
+func start_training_encounter() -> void:
+	current_battle_data = BattleData.new()
+	current_battle_data.xp_reward = 0
+	current_battle_data.flee_chance = 1.0
+	hex_encounter_active = true
+	_freeze_hex_player()
+
+func abort_training() -> void:
+	if not HexManager.training_mode:
+		return
+
+	HexManager.close_battle(true)
+	_restore_hex_player()
+	hex_encounter_active = false
+
+	if current_battle_data != null:
+		current_battle_data.free()
+		current_battle_data = null
+
+	HexManager.training_mode = false
+	HexManager.session.state = {}

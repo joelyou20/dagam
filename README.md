@@ -1,4 +1,4 @@
-> Current prototype: explore the meadow and collect physical objects into cards. The Collection menu tracks discoveries and hidden results by form. The earlier battle catalog is archived with its saves and source assets preserved. See [Alchemy prototype](docs/alchemy.md).
+> Current prototype: collect objects into cards, materialize them again, grow carrots, fulfill a town request, solve a rock-and-gate puzzle, and practice against the rival with a focused Foundations roster. Earlier card sets and saves remain archived. See [Alchemy farm prototype](docs/alchemy.md).
 
 # dagam
 ## Hex

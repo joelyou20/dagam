@@ -8,6 +8,8 @@ const DECK_SAVE := "user://dagam-hex-decks-v1.json"
 var battle_ui: HexBattleUI
 var session: RefCounted = Session.new()
 var initialized: bool = false
+var training_mode := false
+var training = preload("res://Scripts/Hex/TrainingTable.gd").new(self)
 var archived_match: Dictionary = {}
 var archived_decks: Dictionary = {}
 var decks: Array = []
@@ -15,16 +17,19 @@ var active_deck: Array = []
 var active_deck_name := "Starter deck"
 
 func initialize() -> bool:
-	if not AlchemyManager.legacy_catalog_enabled:
+	if not AlchemyManager.legacy_catalog_enabled and not training_mode:
 		return false
 
 	if initialized:
 		return true
 
-	initialized = session.initialize()
+	initialized = session.initialize(training_mode)
 
 	if initialized:
-		_load_decks()
+		if training_mode:
+			active_deck = session.catalog.starter.duplicate()
+		else:
+			_load_decks()
 
 	if not initialized:
 		match_error.emit(session.last_error)
@@ -80,6 +85,11 @@ func start_encounter(metadata: Dictionary, seed: int = 0) -> bool:
 	return true
 
 func restore_practice() -> void:
+	if training_mode:
+		session.state = {}
+
+		return
+
 	var saved: Dictionary = session.request({"op": "save"})
 	var practice = saved.get("game", {}).get("context", {}).get("practice_game")
 	var restored: Dictionary = {}
