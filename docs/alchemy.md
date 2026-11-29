@@ -36,3 +36,5 @@ Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/Collect
 ```
 
 `Assets/Sprites/Alchemy/forms.png` is a transparent four-by-four atlas. Each form stores its zero-based cell; AtlasTexture slices it without editing the generated sprites. The original grid order is Rock, Wildflowers, Lily, Birch, Oak, Wheat, Carrot, Soil, River Fish, Sturgeon, Squirrel, Mattock, Trowel, Key, empty, empty. Cell sizes are derived from the atlas dimensions.
+
+Standalone `SceneTree` battle UI tests enable archive mode inside their deferred `run`/`_run` entry point, after autoloads exist. Scene-based legacy tests enable it in `_ready`. The Alchemy test keeps the production default disabled. CI bounds UI subprocesses to 90 seconds; the full rules/coverage simulation has a 600-second budget.

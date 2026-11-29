@@ -79,7 +79,9 @@ jobs:
         run: |
           set -o pipefail
           for test in runtime_smoke card_updates_test interaction_test archetype_test planes_test exposure_test exposure_ui_test plane_ui_test native_match rules_test ui_smoke ui_match board_3d_test picker_ui_test targeting_ui_test status_test; do
-            Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script "res://Tests/Hex/$test.gd" 2>&1 | tee "/tmp/$test.log"
+            test_timeout=90s
+            if [ "$test" = rules_test ]; then test_timeout=600s; fi
+            timeout "$test_timeout" Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script "res://Tests/Hex/$test.gd" 2>&1 | tee "/tmp/$test.log"
             if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' "/tmp/$test.log"; then exit 1; fi
           done
       - name: Alchemy forms, weighted conversion and collection persistence
@@ -161,6 +163,7 @@ jobs:
             /home/runner/.local/share/godot/app_userdata/DaGam/hex-integrated-screen.png
             /home/runner/.local/share/godot/app_userdata/DaGam/hex-hover-screen.png
             /tmp/*_smoke.log
+            /tmp/*_test.log
             /home/runner/.local/share/godot/app_userdata/DaGam/exposure-warning.png
             /home/runner/.local/share/godot/app_userdata/DaGam/plane-battle-screen.png
             /home/runner/.local/share/godot/app_userdata/DaGam/native-test-results.json
