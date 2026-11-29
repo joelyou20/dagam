@@ -201,6 +201,8 @@ func transform_card() -> void:
 	tween.tween_property(visual, "position:y", visual.position.y + 0.25, 0.3)
 	tween.tween_property(visual, "scale", Vector3.ONE * 0.1, 0.3)
 	tween.tween_property(visual, "modulate:a", 0.0, 0.3)
-	await tween.finished
+	tween.finished.connect(_finish_transform)
+
+func _finish_transform() -> void:
 	queue_free()
 	AlchemyManager.state_restored.emit()

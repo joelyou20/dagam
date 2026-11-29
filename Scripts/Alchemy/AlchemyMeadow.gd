@@ -11,6 +11,7 @@ func _ready() -> void:
 			child.queue_free()
 
 	AlchemyManager.state_restored.connect(refresh)
+	InventoryManager.changed.connect(refresh)
 	refresh()
 
 func refresh() -> void:
@@ -89,6 +90,7 @@ func _blocked_natural(object: Dictionary) -> bool:
 			other.id != object.id
 			and other.state == "physical"
 			and other.get("placed", false)
+			and other.scene == get_parent().scene_file_path
 			and other.position.size() == 3
 			and WorldGrid.overlap(
 				point, size, WorldGrid.position_of(other.position), WorldGrid.footprint(other.form)
