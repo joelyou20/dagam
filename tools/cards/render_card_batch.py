@@ -60,22 +60,23 @@ def build(manifest, partial=False, only=None):
             assert image.size == (1024, 1536), image.size
             path = output / (card["id"] + suffix + ".png")
             image.save(path, optimize=True)
-            records.append({
-                "card": card["id"],
-                "variant": "full-art" if suffix else "regular",
-                "source_sha256": digest,
-                "output_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-                "file": str(path.relative_to(batch)),
-                "layout": info,
-            })
+            records.append(
+                {
+                    "card": card["id"],
+                    "variant": "full-art" if suffix else "regular",
+                    "source_sha256": digest,
+                    "output_sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "file": str(path.relative_to(batch)),
+                    "layout": info,
+                }
+            )
 
     records.sort(key=lambda record: (record["card"], record["variant"]))
     report.write_text(json.dumps(records, indent=2) + "\n")
 
     for suffix, label in [("", "regular"), ("-FA", "full-art")]:
         available = [
-            c for c in cards
-            if (output / (c["id"] + suffix + ".png")).exists()
+            c for c in cards if (output / (c["id"] + suffix + ".png")).exists()
         ]
         sheet = Image.new("RGB", (1200, ((len(available) + 5) // 6) * 334), "#171d23")
         draw = ImageDraw.Draw(sheet)
