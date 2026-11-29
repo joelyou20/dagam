@@ -12,11 +12,11 @@ func _ready() -> void:
 
 	plots = Node3D.new()
 	add_child(plots)
-	station("sleep", Vector3(0.9, 0.02, 4.0), "Rest until tomorrow")
-	box(self, Vector3(0.9, 0.12, 4.0), Vector3(0.5, 0.2, 0.75), Color("725039"))
-	box(self, Vector3(0.9, 0.25, 4.05), Vector3(0.46, 0.08, 0.5), Color("5f889e"))
-	box(self, Vector3(0.9, 0.26, 3.77), Vector3(0.4, 0.08, 0.18), Color("e9dfc1"))
-	station("rival", Vector3(1.25, 0.64, -2.5), "Talk to your rival")
+	station("sleep", FARM.BED, "Rest until tomorrow")
+	box(self, Vector3(0.75, 0.12, 4.0), Vector3(0.5, 0.2, 1.0), Color("725039"))
+	box(self, Vector3(0.75, 0.25, 4.0), Vector3(0.46, 0.08, 0.5), Color("5f889e"))
+	box(self, Vector3(0.75, 0.26, 3.75), Vector3(0.4, 0.08, 0.18), Color("e9dfc1"))
+	station("rival", Vector3(1.25, 0.54, -2.25), "Talk to your rival")
 	build_puzzle()
 	var layer := CanvasLayer.new()
 
@@ -89,6 +89,9 @@ func ensure_obstacle() -> void:
 	var object: Dictionary = manager.ledger.objects[id]
 
 	if object.state == "physical":
+		var position := WorldGrid.snap(WorldGrid.position_of(object.position))
+
+		object.position = [position.x, position.y, position.z]
 		var item := ITEM.new()
 
 		item.form_id = "rock"
@@ -143,7 +146,12 @@ func station(kind: String, point: Vector3, caption: String) -> void:
 
 	node.kind = kind
 	node.caption = caption
-	node.position = WorldGrid.snap(point)
+
+	if kind in ["sleep", "chest"]:
+		node.add_to_group("grid_obstacle")
+		node.set_meta("footprint", Vector2i(1, 2) if kind == "sleep" else Vector2i.ONE)
+
+	node.position = WorldGrid.snap(point, node.get_meta("footprint", Vector2i.ONE))
 	add_child(node)
 
 func wall(point: Vector3, size: Vector3) -> Node3D:

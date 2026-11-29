@@ -6,11 +6,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/Characters/CaptainRowan.tscn" id="4_soldier"]
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Liora.tscn" id="5_dancer"]
 [ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="6_alchemy"]
-
 [ext_resource type="Script" path="res://Scripts/Alchemy/HomesteadWorld.gd" id="7_farm"]
-
 [ext_resource type="Script" path="res://Scripts/World/GridWorld.gd" id="8_grid"]
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.43529411764705883, 0.3333333333333333, 0.25098039215686274, 1)
 roughness = 1.0
@@ -48,70 +45,70 @@ albedo_color = Color(0.7019607843137254, 0.7137254901960784, 0.6274509803921569,
 roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_10"]
-size = Vector3(12, 0.4, 10)
+size = Vector3(12, 0.5, 10)
 material = SubResource("StandardMaterial3D_1")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_11"]
-size = Vector3(12, 0.4, 10)
+size = Vector3(12, 0.5, 10)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_12"]
 size = Vector2(12, 10)
 
 [sub_resource type="BoxMesh" id="BoxMesh_13"]
-size = Vector3(5, 0.6, 3)
+size = Vector3(5, 0.5, 3)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_14"]
-size = Vector3(5, 0.6, 3)
+size = Vector3(5, 0.5, 3)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_15"]
 size = Vector2(5, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_16"]
-size = Vector3(1.6, 0.2, 1.8973665961010275)
+size = Vector3(1.5, 0.2, 2.0615528128088303)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_17"]
-size = Vector3(1.6, 0.2, 1.8973665961010275)
+size = Vector3(1.5, 0.2, 2.0615528128088303)
 
 [sub_resource type="BoxMesh" id="BoxMesh_18"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxMesh" id="BoxMesh_19"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_3")
 
 [sub_resource type="BoxMesh" id="BoxMesh_20"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxMesh" id="BoxMesh_21"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_3")
 
 [sub_resource type="BoxMesh" id="BoxMesh_22"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxMesh" id="BoxMesh_23"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_3")
 
 [sub_resource type="BoxMesh" id="BoxMesh_24"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxMesh" id="BoxMesh_25"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_3")
 
 [sub_resource type="BoxMesh" id="BoxMesh_26"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_4")
 
 [sub_resource type="BoxMesh" id="BoxMesh_27"]
-size = Vector3(1.56, 0.012, 0.15)
+size = Vector3(1.46, 0.012, 0.15)
 material = SubResource("StandardMaterial3D_3")
 
 [sub_resource type="BoxMesh" id="BoxMesh_28"]
@@ -702,17 +699,10 @@ ambient_light_color = Color(0.86, 0.91, 1, 1)
 ambient_light_energy = 0.45
 tonemap_mode = 0
 
-[sub_resource type="StandardMaterial3D" id="AlchemyWaterMat"]
-albedo_color = Color(0.12, 0.48, 0.58, 1)
-roughness = 0.22
-[sub_resource type="PlaneMesh" id="AlchemyWaterPlane"]
-material = SubResource("AlchemyWaterMat")
-size = Vector2(2.3, 1.55)
-
 [node name="MeadowTest" type="Node3D"]
 
 [node name="Island" type="MeshInstance3D" parent="."]
-position = Vector3(0, -0.2, 0)
+position = Vector3(0, -0.25, 0)
 mesh = SubResource("BoxMesh_10")
 
 [node name="Body" type="StaticBody3D" parent="Island"]
@@ -727,7 +717,7 @@ mesh = SubResource("PlaneMesh_12")
 material_override = ExtResource("1_ground")
 
 [node name="RaisedClearing" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.3, -2.5)
+position = Vector3(0, 0.25, -2.5)
 mesh = SubResource("BoxMesh_13")
 
 [node name="Body" type="StaticBody3D" parent="RaisedClearing"]
@@ -737,14 +727,14 @@ mesh = SubResource("BoxMesh_13")
 shape = SubResource("BoxShape3D_14")
 
 [node name="RaisedMeadow" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.605, -2.5)
+position = Vector3(0, 0.505, -2.5)
 mesh = SubResource("PlaneMesh_15")
 material_override = ExtResource("1_ground")
 
 [node name="Ramp" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.2051316701949486, -0.1316227766016838)
+position = Vector3(0, 0.15298574998546682, -0.024253562503633298)
 mesh = SubResource("BoxMesh_16")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="Body" type="StaticBody3D" parent="Ramp"]
 
@@ -753,54 +743,54 @@ rotation = Vector3(0.3217505543966422, 0, 0)
 shape = SubResource("BoxShape3D_17")
 
 [node name="RampPlank0" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.03599999999999999, 0.7100000000000001)
+position = Vector3(0, 0.030999999999999993, 0.9)
 mesh = SubResource("BoxMesh_18")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank1" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.09600000000000002, 0.53)
+position = Vector3(0, 0.08100000000000002, 0.7)
 mesh = SubResource("BoxMesh_19")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank2" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.156, 0.35000000000000003)
+position = Vector3(0, 0.131, 0.5)
 mesh = SubResource("BoxMesh_20")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank3" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.216, 0.17000000000000004)
+position = Vector3(0, 0.181, 0.30000000000000004)
 mesh = SubResource("BoxMesh_21")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank4" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.27599999999999997, -0.009999999999999898)
+position = Vector3(0, 0.231, 0.09999999999999998)
 mesh = SubResource("BoxMesh_22")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank5" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.336, -0.18999999999999995)
+position = Vector3(0, 0.281, -0.10000000000000009)
 mesh = SubResource("BoxMesh_23")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank6" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.3960000000000001, -0.3700000000000001)
+position = Vector3(0, 0.331, -0.30000000000000004)
 mesh = SubResource("BoxMesh_24")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank7" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.456, -0.55)
+position = Vector3(0, 0.381, -0.5)
 mesh = SubResource("BoxMesh_25")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank8" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.516, -0.73)
+position = Vector3(0, 0.431, -0.7)
 mesh = SubResource("BoxMesh_26")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="RampPlank9" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.5760000000000001, -0.9100000000000001)
+position = Vector3(0, 0.481, -0.8999999999999999)
 mesh = SubResource("BoxMesh_27")
-rotation = Vector3(0.3217505543966422, 0, 0)
+rotation = Vector3(0.24497866312686414, 0, 0)
 
 [node name="Tree0" type="Node3D" parent="."]
 position = Vector3(-5, 0, -4)
@@ -1204,46 +1194,46 @@ mesh = SubResource("BoxMesh_111")
 shape = SubResource("BoxShape3D_112")
 
 [node name="Rival" parent="." instance=ExtResource("3_rival")]
-position = Vector3(1.25, 0.74, -2.5)
+position = Vector3(1.25, 0.64, -2.25)
 
 [node name="ClearingStone0" type="MeshInstance3D" parent="."]
-position = Vector3(1.9, 0.62, -2.5)
+position = Vector3(1.9, 0.52, -2.25)
 mesh = SubResource("SphereMesh_113")
 
 [node name="ClearingStone1" type="MeshInstance3D" parent="."]
-position = Vector3(1.7758610463437159, 0.62, -2.1179395860098924)
+position = Vector3(1.7758610463437159, 0.52, -1.8679395860098924)
 mesh = SubResource("SphereMesh_114")
 
 [node name="ClearingStone2" type="MeshInstance3D" parent="."]
-position = Vector3(1.450861046343716, 0.62, -1.8818132644081502)
+position = Vector3(1.450861046343716, 0.52, -1.6318132644081502)
 mesh = SubResource("SphereMesh_115")
 
 [node name="ClearingStone3" type="MeshInstance3D" parent="."]
-position = Vector3(1.0491389536562843, 0.62, -1.8818132644081502)
+position = Vector3(1.0491389536562843, 0.52, -1.6318132644081502)
 mesh = SubResource("SphereMesh_116")
 
 [node name="ClearingStone4" type="MeshInstance3D" parent="."]
-position = Vector3(0.7241389536562842, 0.62, -2.1179395860098924)
+position = Vector3(0.7241389536562842, 0.52, -1.8679395860098924)
 mesh = SubResource("SphereMesh_117")
 
 [node name="ClearingStone5" type="MeshInstance3D" parent="."]
-position = Vector3(0.6, 0.62, -2.5)
+position = Vector3(0.6, 0.52, -2.25)
 mesh = SubResource("SphereMesh_118")
 
 [node name="ClearingStone6" type="MeshInstance3D" parent="."]
-position = Vector3(0.7241389536562841, 0.62, -2.8820604139901076)
+position = Vector3(0.7241389536562841, 0.52, -2.6320604139901076)
 mesh = SubResource("SphereMesh_119")
 
 [node name="ClearingStone7" type="MeshInstance3D" parent="."]
-position = Vector3(1.049138953656284, 0.62, -3.11818673559185)
+position = Vector3(1.049138953656284, 0.52, -2.86818673559185)
 mesh = SubResource("SphereMesh_120")
 
 [node name="ClearingStone8" type="MeshInstance3D" parent="."]
-position = Vector3(1.4508610463437157, 0.62, -3.11818673559185)
+position = Vector3(1.4508610463437157, 0.52, -2.86818673559185)
 mesh = SubResource("SphereMesh_121")
 
 [node name="ClearingStone9" type="MeshInstance3D" parent="."]
-position = Vector3(1.7758610463437159, 0.62, -2.8820604139901076)
+position = Vector3(1.7758610463437159, 0.52, -2.6320604139901076)
 mesh = SubResource("SphereMesh_122")
 
 [node name="BannerPole" type="MeshInstance3D" parent="."]
@@ -1295,7 +1285,7 @@ mesh = SubResource("BoxMesh_131")
 shape = SubResource("BoxShape3D_132")
 
 [node name="PlayerSpawn" type="Marker3D" parent="."]
-position = Vector3(0, 0.15, 3.1)
+position = Vector3(0.25, 0.15, 3.25)
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_133")
@@ -1308,10 +1298,6 @@ shadow_enabled = true
 
 [node name="Collectibles" type="Node3D" parent="."]
 script = ExtResource("6_alchemy")
-
-[node name="AlchemyPond" type="MeshInstance3D" parent="."]
-position = Vector3(3.45, 0.012, 3.45)
-mesh = SubResource("AlchemyWaterPlane")
 
 [node name="Homestead" type="Node3D" parent="."]
 script = ExtResource("7_farm")

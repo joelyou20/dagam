@@ -11,6 +11,12 @@ func _ready() -> void:
 
 	material.set_shader_parameter("cell_size", WorldGrid.CELL_SIZE)
 
+	for path in ["Island/Body", "RaisedClearing/Body", "Ramp/Body"]:
+		var body := get_parent().get_node_or_null(path)
+
+		if body != null:
+			body.add_to_group("grid_floor")
+
 	for node in get_parent().get_children():
 		if (
 			node is Node3D
@@ -24,6 +30,12 @@ func _ready() -> void:
 			)
 			node.add_to_group("grid_obstacle")
 			node.set_meta("footprint", Vector2i(3, 2) if node.name == "Market" else Vector2i.ONE)
+
+	var shopkeeper := get_parent().get_node_or_null("Market/Shopkeeper")
+
+	if shopkeeper is Node3D:
+		shopkeeper.global_position = WorldGrid.snap(shopkeeper.global_position)
+		shopkeeper.add_to_group("grid_obstacle")
 
 	drops = Node3D.new()
 	add_child(drops)

@@ -101,7 +101,7 @@ func check_ramp(player) -> bool:
 	print("Ramp ascent position: ", player.global_position)
 
 	if not check(
-		player.global_position.z < -1.3 and player.global_position.y > 0.65,
+		player.global_position.z < -1.3 and player.global_position.y > WorldGrid.CELL_SIZE + 0.05,
 		"Player must ascend the ramp onto the raised clearing"
 	):
 		return false

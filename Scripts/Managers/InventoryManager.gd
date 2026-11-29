@@ -35,6 +35,7 @@ func add_item_array(items: Array[ItemResource]) -> void:
 	for item in items:
 		_inventory.add_item(item)
 
+	_persist_inventory()
 	changed.emit()
 
 func remove_item(item: ItemResource, amount: int = -1) -> bool:

@@ -87,28 +87,28 @@ def build():
             f"position = Vector3{position}\nmesh = {mesh}",
         )
 
-    box("Island", (0, -0.2, 0), (12, 0.4, 10), "earth", True)
+    box("Island", (0, -CELL_SIZE / 2, 0), (12, CELL_SIZE, 10), "earth", True)
     plane("Meadow", (0, 0.004, 0), (12, 10))
-    box("RaisedClearing", (0, 0.3, -2.5), (5, 0.6, 3), "rock", True)
-    plane("RaisedMeadow", (0, 0.605, -2.5), (5, 3))
+    box("RaisedClearing", (0, CELL_SIZE / 2, -2.5), (5, CELL_SIZE, 3), "rock", True)
+    plane("RaisedMeadow", (0, CELL_SIZE + 0.005, -2.5), (5, 3))
 
     # The ramp surface joins ground and plateau continuously; its underside is embedded.
-    angle = math.atan2(0.6, 1.8)
+    angle = math.atan2(CELL_SIZE, CELL_SIZE * 4)
     box(
         "Ramp",
-        (0, 0.3 - 0.1 * math.cos(angle), -0.1 - 0.1 * math.sin(angle)),
-        (1.6, 0.2, math.hypot(1.8, 0.6)),
+        (0, CELL_SIZE / 2 - 0.1 * math.cos(angle), -0.1 * math.sin(angle)),
+        (CELL_SIZE * 3, 0.2, math.hypot(CELL_SIZE * 4, CELL_SIZE)),
         "lightwood",
         True,
         rotation=(angle, 0, 0),
     )
     for index in range(10):
-        z = 0.8 - (index + 0.5) * 1.8 / 10
-        y = (0.8 - z) / 3 + 0.006
+        z = 1.0 - (index + 0.5) * 2.0 / 10
+        y = (1.0 - z) * CELL_SIZE / 2.0 + 0.006
         box(
             f"RampPlank{index}",
             (0, y, z),
-            (1.56, 0.012, 0.15),
+            (CELL_SIZE * 3 - 0.04, 0.012, 0.15),
             "wood" if index % 2 else "lightwood",
             rotation=(angle, 0, 0),
         )
@@ -182,13 +182,17 @@ def build():
         sphere(f"Center{index}", (x, 0.112, z), 0.018, "cream", "LioraFlowers")
     box("SupplyCrate", (-4.1, 0.13, 1.2), (0.33, 0.26, 0.33), "lightwood", True)
     nodes.append(
-        '[node name="Rival" parent="." instance=ExtResource("3_rival")]\nposition = Vector3(1.25, 0.74, -2.5)\n'
+        '[node name="Rival" parent="." instance=ExtResource("3_rival")]\nposition = Vector3(1.25, 0.64, -2.25)\n'
     )
     for index in range(10):
         theta = index * math.tau / 10
         sphere(
             f"ClearingStone{index}",
-            (1.25 + math.cos(theta) * 0.65, 0.62, -2.5 + math.sin(theta) * 0.65),
+            (
+                1.25 + math.cos(theta) * 0.65,
+                CELL_SIZE + 0.02,
+                -2.25 + math.sin(theta) * 0.65,
+            ),
             0.045,
             "stone",
         )

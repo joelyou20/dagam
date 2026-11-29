@@ -6,6 +6,7 @@ const PLOTS := [
 	Vector3(-2.25, 0.02, 2.75),
 	Vector3(-2.75, 0.02, 2.75)
 ]
+const BED := Vector3(0.75, 0.02, 4.0)
 const PLATE := Vector3(-4.25, 0.02, -0.75)
 const RENEWABLE := ["rock", "wildflower", "lily", "river-fish", "sturgeon", "squirrel"]
 var state: Dictionary = fresh()

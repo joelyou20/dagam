@@ -37,6 +37,9 @@ func refresh() -> void:
 
 		var object: Dictionary = AlchemyManager.ledger.objects[id]
 
+		if object.state == "physical" and not object.get("placed", false):
+			object.position = entry.position
+
 		_align(object)
 
 		if (
@@ -61,6 +64,10 @@ func _align(object: Dictionary) -> void:
 		WorldGrid.position_of(object.position), WorldGrid.footprint(object.form)
 	)
 
+	position.y = (
+		snappedf(position.y - WorldGrid.SURFACE_OFFSET, WorldGrid.CELL_SIZE)
+		+ WorldGrid.SURFACE_OFFSET
+	)
 	object.position = [position.x, position.y, position.z]
 
 func spawn(object: Dictionary) -> void:

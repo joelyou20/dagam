@@ -171,6 +171,9 @@ func select(index: int) -> void:
 	if UIManager.has_open_ui() and not FarmUI.placement.visible:
 		return
 
+	if FarmUI.placement.visible:
+		FarmUI.placement.hide_ui()
+
 	var entry := resolve(InventoryManager.hotbar[index])
 
 	if entry.get("quantity", 0) > 0 and entry.get("kind") in ["form", "seed"]:

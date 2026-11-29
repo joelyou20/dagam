@@ -82,6 +82,7 @@ static func supported(point: Vector3, player: CharacterBody3D) -> bool:
 
 	return (
 		not hit.is_empty()
+		and hit.collider.is_in_group("grid_floor")
 		and hit.normal.y > 0.995
 		and absf(point.y - hit.position.y - SURFACE_OFFSET) < 0.035
 	)

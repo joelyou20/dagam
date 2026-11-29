@@ -74,7 +74,7 @@ func _build() -> void:
 
 	divider.modulate = Color("ae8959")
 	layout.add_child(divider)
-	hint = _label("Drag to rearrange · I / Esc to close", 12)
+	hint = _label("Hover + 1–0 to pin · Drag outside to place · I / Esc to close", 12)
 	hint.modulate = Color(1, 1, 1, 0.75)
 	hint.clip_text = true
 	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -251,7 +251,7 @@ func _update_hint() -> void:
 	var entry: Dictionary = model.entries.get(selected_key, {})
 	var name := "%s ×%d · " % [entry.name, entry.quantity] if not entry.is_empty() else ""
 
-	hint.text = name + "Drag to rearrange · I / Esc to close"
+	hint.text = name + "Hover + 1–0 to pin · Drag outside to place · I / Esc to close"
 	action.tooltip_text = (action.text + " " + entry.name) if not entry.is_empty() else ""
 
 func _drop_stack(source: int, destination: int, key: String) -> void:
@@ -340,10 +340,18 @@ func _process(delta: float) -> void:
 
 		return
 
-	var mouse := get_viewport().get_mouse_position()
+	_update_drag_handoff(delta, get_viewport().get_mouse_position())
+
+func _update_drag_handoff(delta: float, mouse: Vector2) -> void:
+	var data = get_viewport().gui_get_drag_data()
+
+	if not visible or not HotbarUI.accepts(data):
+		outside_time = 0.0
+
+		return
 
 	if (
-		grid.get_global_rect().has_point(mouse)
+		grid.get_global_rect().intersection(scroll.get_global_rect()).has_point(mouse)
 		or HotbarUI.panel.get_global_rect().grow(12).has_point(mouse)
 	):
 		outside_time = 0.0
