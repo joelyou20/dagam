@@ -1037,7 +1037,7 @@
     "card": "FD-058",
     "variant": "regular",
     "source_sha256": "9d17748f967fb24b06643a3f93e451848d7cba6b9867ab5f88888af796aec25b",
-    "output_sha256": "290385e678c072948c20c6934af02a89e13611ab50ca19328db5bc0cac835b1e",
+    "output_sha256": "2940178c2c9e3a5df3f4bcb2c93b5b8df1b51b41d3ec7353814edfc8899e2601",
     "file": "prints/FD-058.png",
     "layout": {
       "font_size": 35,
@@ -1050,7 +1050,7 @@
       "crop": {
         "position": [
           0.5,
-          0.06
+          0.38
         ]
       }
     }

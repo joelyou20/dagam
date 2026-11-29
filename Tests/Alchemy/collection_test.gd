@@ -68,6 +68,19 @@ func run() -> void:
 	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
 	check(total() == 1 and AlchemyManager.discoveries.has("rock"), "Discover form once")
 	var saved := AlchemyManager.save_collection()
+	var crossover := {
+		"version": 1,
+		"collection": {"FD-050": 1, "FD-033": 1},
+		"consumed": {"unit/oak": "oak", "unit/squirrel": "squirrel"},
+		"discoveries": {"oak": ["FD-033"], "squirrel": ["FD-050"]}
+	}
+
+	check(AlchemyManager.load_collection(crossover, false), "Valid crossover snapshot")
+	var oak_entries := AlchemyManager.form_entries("oak")
+	var oak_card = oak_entries.filter(func(entry): return entry.id == "FD-050")[0]
+
+	check(oak_card.known, "Known crossover card is recognized in other matching forms")
+	check(AlchemyManager.load_collection(saved, false), "Restore original discovery snapshot")
 
 	check(not AlchemyManager.load_collection({"version": 1}), "Reject malformed saves")
 	var invalid := saved.duplicate(true)
@@ -105,6 +118,8 @@ func check_ui() -> void:
 	check(not AlchemyManager.transform("unit/modal", "rock").ok, "Modal UI blocks collection")
 	menu.open_root(MenuTabs.Tab.HEX)
 	check(ui.visible and not HexManager.initialized, "Old Hex hotkey leads to Collection")
+	MenuManager.set_menu(true, MenuTabs.Tab.HEX)
+	check(not ui.visible, "Pressing the same old hotkey must also close Collection")
 	MenuManager.hide_menu(true)
 	check(not InteractionHandler.is_blocked(), "Collection releases world input")
 

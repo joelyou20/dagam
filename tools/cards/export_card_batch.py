@@ -10,11 +10,13 @@ from PIL import Image
 from card_opacity import opaque_interior
 
 
-def export(manifest):
+def export(manifest, only=None):
     root = Path(__file__).resolve().parents[2]
     output = root / "Assets/Hex/cards"
     output.mkdir(parents=True, exist_ok=True)
     cards = json.loads(manifest.read_text())["cards"]
+    if only:
+        cards = [card for card in cards if card["id"] in only]
     ids = [card["id"] + suffix for card in cards for suffix in ["", "-FA"]]
 
     def write(card_id):
@@ -32,4 +34,6 @@ def export(manifest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
-    export(parser.parse_args().manifest)
+    parser.add_argument("--only", nargs="+")
+    args = parser.parse_args()
+    export(args.manifest, args.only)

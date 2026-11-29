@@ -53,3 +53,7 @@ func reveal(card: Dictionary, form: Dictionary) -> void:
 	animation.tween_property(content, "modulate:a", 1.0, 0.2)
 	animation.tween_interval(3.0)
 	animation.tween_property(content, "modulate:a", 0.0, 0.5)
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(content):
+		content.visible = not UIManager.has_open_ui()

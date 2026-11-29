@@ -6,6 +6,7 @@ extends Interactable
 
 var converting := false
 var visual: Sprite3D
+var display_height := 0.0
 
 func _ready() -> void:
 	if AlchemyManager.consumed.has(instance_id):
@@ -31,8 +32,25 @@ func _ready() -> void:
 	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.pixel_size = float(form.height) / visual.texture.get_height()
-	visual.position.y = float(form.height) * 0.5
+	var used := visual.texture.get_image().get_used_rect()
+
+	display_height = used.size.y * visual.pixel_size
+
+	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
 	add_child(visual)
+
+	if "Tree" in form.types or "Rock" in form.types:
+		var body := StaticBody3D.new()
+		var collision := CollisionShape3D.new()
+		var trunk := CapsuleShape3D.new()
+
+		trunk.radius = 0.10
+		trunk.height = 0.30
+		collision.shape = trunk
+		collision.position.y = 0.15
+		body.add_child(collision)
+		add_child(body)
+
 	interaction_priority = 3
 	super._ready()
 
@@ -40,20 +58,18 @@ func is_interactable() -> bool:
 	return super.is_interactable() and not converting
 
 func _calculate_height() -> float:
-	return float(AlchemyManager.forms[form_id].height)
+	return display_height
 
 func show_action_bubble() -> void:
-	super.show_action_bubble()
-
 	if not has_node("Prompt"):
 		var prompt := Label3D.new()
 
 		prompt.name = "Prompt"
 		prompt.text = "E · Collect " + AlchemyManager.forms[form_id].name
-		prompt.font_size = 32
-		prompt.pixel_size = 0.0025
+		prompt.font_size = 24
+		prompt.pixel_size = 0.001
 		prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		prompt.position.y = _calculate_height() + 0.16
+		prompt.position.y = _calculate_height() + 0.06
 		add_child(prompt)
 
 	$Prompt.show()

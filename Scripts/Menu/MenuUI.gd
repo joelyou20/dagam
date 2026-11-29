@@ -90,6 +90,9 @@ func close_menu(tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 	var current_key: String = _menu_stack.back()
 	var target_key: String = TAB_TO_KEY.get(tab, current_key)
 
+	if target_key == "Hex" and not AlchemyManager.legacy_catalog_enabled:
+		target_key = "Collection"
+
 	if current_key == target_key:
 		_pop_current_and_show_previous()
 	else:
