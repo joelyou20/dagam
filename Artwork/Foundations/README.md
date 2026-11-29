@@ -11,3 +11,7 @@ Rebuild card frames and full-art variants with:
 The renderer prints the card category and rules without terrain types or casting costs. Original art and frame templates remain unchanged. Card textures load directly; no resource overlays are composited.
 
 See `docs/hex-planes.md` for current rules and save migration. `render-report.json` records per-print hashes and original-art hashes.
+
+## New Alchemy-themed card artwork
+
+See [Alchemy/README.md](Alchemy/README.md) for the 33 additional art-only designs, source illustrations, regular/full-art PNG prints, and regeneration instructions. Physical forms are kept out of the printed card faces.

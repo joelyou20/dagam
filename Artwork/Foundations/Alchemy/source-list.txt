@@ -1,0 +1,33 @@
+- Encase in Stone - Spell (Common) - (Form: Rock): Stun target creature for two turns. They take half damage during that period.
+- Living Boulder - Creature (Common) - (Attack: 0 - HP: 8 - Type: Elemental) - (Form: Rock): N/A
+- Dazzling Geode - Artifact (Uncommon) -(Form: Rock): At the beginning of each of your turns, place a "Grade" stack on this card. During your pre-combat or post-combat phase you may sacrifice this card to draw X cards where X is the number of Grade stacks accumulated.
+- Fragrant Lullaby - Spell (Common) - (Form: Flower): Target creature gains Sleep 3
+- Vial of Lily Nectar - Artifact (Common) - (Form: Lily): Whenever you draw a Plant creature card, select an active Plant creature, that creature gains +1 Attack until the end of the turn.
+- Attendent of the Vernal Fae - Creature (Uncommon) - (Attack: 3 - HP: 3 - Type: Fairy, Plant) - (Form: Flower): Gain +1 Attack and +1 HP whenever another friendly plant creature is played.
+- Voracious Sapling - Creature (Common) - (Attack: 2 - HP: 2 - Type: Plant) - (Form: Tree)
+- Rootweaver - Creature (Uncommon) - (Attack: 1 - HP: 3 - Type: Plant, Mage) - (Form: Tree): Creatures cannot be moved. Battlefield cards cannot be played.
+- Proliferation of Oak - Spell (Rare) - (Form: Oak Tree): Summon a Voracious Sapling on all empty slots on your side of the battlemap. They gain Sprint and Doomed.
+- Bountiful Harvest - Spell (Common) - (Form: Crop): Heal target creature 2 HP
+- Carrot on a Stick - Equipment (Uncommon) - (Form: Carrot): Force enemy creatures to attack this creature each combat phase, if they are able.
+- Carrot Thief - Creature (Uncommon) - (Attack: 2 - HP: 1 - Type: Squirrel, Thief) - (Form: Carrot): When creature deals combat damage to a creature with equipment, remove that equipment and place it on one of your creatures
+- Fertile Farmland - Battefield (Common) - (Form: Soil, Mattock): Draw 2 cards on your draw step.
+- Unearth - Spell (Common) - (Form: Soil): Return one card from your discard pile to your hand. 
+- Dirty Your Hands - Spell (Uncommon) - (Form: Soil): Sacrifice one creature then draw 3 cards.
+- Sodden Behemoth - Creature (Legendary) - (Attack: 8 - HP: 8 - Type: Elemental): When creature comes into play, sacrifice 2 creatures, if you cannot, sacrifice this creature instead.
+- Steadfast Atlantean - Creature (Common) - (Attack: 1 - HP: 4 - Type: Atlantean) - (Form: Fish): Ward 1, Shield 1
+- Council of the Tides - Creature (Uncommon) - (Attack: 4 - HP: 3 - Type: Atlantean) - (Form: Fish): On your turn, you may discard a card and grant target creature +3 Attack.
+- Atlantis, the Cerulean City - Battlefield (Rare) - (Form: Fish): Creatures that do not attack during their combat phase are stunned for one turn
+- Seriph, Warrior of Atlantis - Creature (Epic) - (Attack: 5 - HP: 4 - Type: Atlantean) - (Form: Sturgeon): Stalwart 2, other Atlanteans gain Stalwart 1
+- Tox, Scampering Guide - Creature (Common) - (Attack: 2 - HP: 3 - Type: Beast, Squirrel) - (Form: Squirrel): When played, look at the top card of your deck, you may choose to place it on the bottom of your deck or leave it on top
+- Nibbling Stripetail - Creature (Common) - (Attack: 2 - HP: 2 - Type: Beast, Squirrel) - (Form: Squirrel): At each of your Draw Phases place a "Supply" stack on this card, when this card is destroyed, heal target creature for X HP where X is equal to the number of "Supply" stacks accumulated.
+- Preserve for Winter - Spell (Common) - (Form: Squirrel): Target creature gains Shield 2
+- Oak Ancient's Inhabitants - Creature (Rare) - (Attack: 3 - HP: 3 - Type: Plant, Squirrel) - (Form: Oak, Squirrel): When this creature is sent to the discard pile, summon a Nibbling Stripetail on an empty spot, if available.
+- Tox's Hoard - Artifact (Uncommon) - (Form: Squirrel): If an active friendly Squirrel creature is destroyed, you may sacrifice this card to put that creature into your hand instead of the discard pile.
+- Till the Earth - Spell (Common) - (Form: Mattock): Change one tile to "Tilled Earth". (Tilled Earth grants the creature on the slot +1 HP when entering the slot)
+- Gardening Tools - Equipment (Common) - (Form: Mattock): When the equipped creature deals combat damage to a creature you may look at the top card of your deck and choose to place it on the bottom of your deck or leave it on top
+- Disgruntled Farmhand - Creature (Common) - (Attack: 3 - HP: 2 - Type: Wiskin) - (Form: Mattock): When this creature deals combat damage, gain -1 Attack to the creature damaged.
+- Rusty Mattock - Equipment (Common) - (Form: Mattock): Equipped creature gains +2 Attack and -2 HP
+- Erilid, Goddess of the Harvest - Creature (Legendary) - (Attack: 5 - HP: 4 - Type: Celestial) - (Form: Tool): When played, draw 1 card. Whenever a battlefield card is played, all friendly creatures gain +2 Attack until end of turn.
+- Skeleton Key - Artifact (Common) - (Form: Key): When this card is played, draw 2 cards. This card can be played from the discard pile. When this card enters the discard pile from the battlemap, remove it instead.
+- Lockpicker Adept - Creature (Uncommon) - (Attack: 1 - HP: 1 - Type: Thief) - (Form: Key): When played, steal 1 card at random from the enemy player's hand.
+- Vault of Baeld - Battlefield (Rare) - (Form: Key): One additional artifact card can be actively played, when this battlefield is removed from played, both players sacrifice one artifact
