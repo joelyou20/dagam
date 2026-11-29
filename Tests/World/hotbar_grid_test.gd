@@ -319,6 +319,12 @@ func check_grid_movement() -> void:
 
 	player.global_position = Vector3(0.25, 0.15, 3.25)
 	await get_tree().create_timer(0.25).timeout
+	HotbarUI.select(0)
+	check(FarmUI.placement.visible, "Hold a placement item while walking")
+	check(
+		InteractionHandler.is_blocked() and not InteractionHandler.is_movement_blocked(),
+		"Placement protects interactions without freezing movement"
+	)
 	Input.action_press("ui_right")
 	await get_tree().create_timer(0.16).timeout
 	Input.action_release("ui_right")
@@ -328,6 +334,8 @@ func check_grid_movement() -> void:
 		is_zero_approx(player.velocity.x) and is_zero_approx(player.velocity.z),
 		"Releasing movement finishes the step and stops"
 	)
+	check(FarmUI.placement.visible, "Moving between cells preserves the held preview")
+	FarmUI.placement.hide_ui()
 	var obstacle := free_cell()
 	var start := obstacle + Vector3(WorldGrid.CELL_SIZE, 0, 0)
 

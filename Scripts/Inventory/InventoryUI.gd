@@ -146,6 +146,9 @@ func _build_tooltip() -> void:
 	tooltip.hide()
 
 func show_ui() -> void:
+	if FarmUI.placement.visible:
+		FarmUI.placement.hide_ui()
+
 	selected_key = ""
 	refresh()
 	super.show_ui()

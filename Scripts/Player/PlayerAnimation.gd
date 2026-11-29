@@ -10,7 +10,7 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 	var velocity = displacement / maxf(delta, 0.0001)
 
 	velocity.y = 0
-	var moving = velocity.length() > minimum_motion and not InteractionHandler.is_blocked()
+	var moving = velocity.length() > minimum_motion and not InteractionHandler.is_movement_blocked()
 
 	if moving:
 		var camera = get_viewport().get_camera_3d()

@@ -13,6 +13,7 @@ GDSCRIPT = [
     "Scripts/Alchemy",
     "Scripts/Inventory",
     "Scripts/World",
+    "Scripts/Utils/InteractionHandler.gd",
     "Tests/World",
     "Tests/Inventory",
     "Tests/Alchemy",

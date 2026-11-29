@@ -10,7 +10,7 @@ var _last_position := Vector3.ZERO
 @onready var player = get_parent()
 
 func move(delta):
-	if interaction_handler.is_blocked():
+	if InteractionHandler.is_movement_blocked(interaction_handler):
 		input_direction = Vector2.ZERO
 
 		return
