@@ -126,6 +126,8 @@ func _show_tab(tab: MenuTabs.Tab, push: bool):
 
 		_menu_stack.append(key)
 
+	_compact_shell(key == "Inventory")
+
 	# Finally, show the requested UI
 
 	content_uis[key].show_ui()
@@ -149,6 +151,7 @@ func _pop_current_and_show_previous():
 		var prev: String = _menu_stack.back()
 
 		if content_uis.has(prev) and content_uis[prev]:
+			_compact_shell(prev == "Inventory")
 			content_uis[prev].show_ui()
 	else:
 		# Nothing left on stack
@@ -184,3 +187,11 @@ func on_cancel() -> bool:
 	hide_ui()
 
 	return true
+
+func _compact_shell(compact: bool) -> void:
+	$VBoxContainer/MenuTopNav.visible = not compact
+
+	if compact:
+		$VBoxContainer/UIContainer.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	else:
+		$VBoxContainer/UIContainer.remove_theme_stylebox_override("panel")

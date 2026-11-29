@@ -1,27 +1,44 @@
 extends Node
 
+signal changed
+const LAYOUT_SAVE := "user://dagam-inventory-layout-v1.json"
+var grid_order: Array[String] = []
 var _inventory: Inventory = null
 
 func _ready():
 	_inventory = Inventory.new()
-	_inventory.initialize(PlayerManager.player.inventory_slots)
+	_inventory.initialize(maxi(36, PlayerManager.player.inventory_slots))
+
+	if FileAccess.file_exists(LAYOUT_SAVE):
+		var saved = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_SAVE))
+
+		if saved is Array and saved.all(func(key): return key is String):
+			grid_order.assign(saved)
 
 
 # --- Item Management ---
 
-func add_item(item: ItemResource, amount: int = 1):
-	_inventory.add_item(item, amount)
-	print("Item added to inventory: " + item.name)
+func add_item(item: ItemResource, amount: int = 1) -> bool:
+	var added := _inventory.add_item(item, amount)
 
+	if added:
+		changed.emit()
 
-# --- Item Management ---
+	return added
 
-func add_item_array(items: Array[ItemResource]):
+func add_item_array(items: Array[ItemResource]) -> void:
 	for item in items:
 		_inventory.add_item(item)
 
-func remove_item(item: ItemResource, amount: int = -1):
-	_inventory.remove_item(item, amount)
+	changed.emit()
+
+func remove_item(item: ItemResource, amount: int = -1) -> bool:
+	var removed := _inventory.remove_item(item, amount)
+
+	if removed:
+		changed.emit()
+
+	return removed
 
 func has_item(item: ItemResource) -> bool:
 	return _inventory.has_item(item)
@@ -73,27 +90,85 @@ func get_inventory() -> Inventory:
 # --- Saving / Loading ---
 
 func save_inventory() -> Dictionary:
-	var result := {}
-	var index := 0
+	var saved := {}
 
-	for slot in _inventory.slots:
+	for index in range(_inventory.slots.size()):
+		var slot: InventorySlotData = _inventory.slots[index]
+
 		if not slot.is_empty():
-			result[str(index)] = {"item_path": slot.item.resource_path, "quantity": slot.quantity}
-			index += 1
+			saved[str(index)] = {"item_path": slot.item.resource_path, "quantity": slot.quantity}
 
-	return result
+	return {"version": 2, "slots": saved, "grid_order": grid_order.duplicate()}
 
-func load_inventory(data: Dictionary):
-	_inventory = Inventory.new()
-	_inventory.initialize(PlayerManager.player.inventory_slots)
+func load_inventory(data: Dictionary) -> void:
+	var restored := Inventory.new()
 
-	for key in data.keys():
-		var slot_data = data[key]
-		var item_path = slot_data.get("item_path", "")
-		var quantity = slot_data.get("quantity", 0)
+	restored.initialize(maxi(36, PlayerManager.player.inventory_slots))
+	var source: Dictionary = data.get("slots", {}) if data.get("version") == 2 else data
 
-		if item_path != "" and quantity > 0:
-			var item_resource = load(item_path)
+	for key in source:
+		var entry: Dictionary = source[key]
+		var path: String = entry.get("item_path", "")
+		var quantity: int = entry.get("quantity", 0)
 
-			if item_resource:
-				_inventory.add_item(item_resource, quantity)
+		if path.is_empty() or quantity <= 0 or not ResourceLoader.exists(path):
+			continue
+
+		var item = load(path)
+
+		if not item is ItemResource:
+			continue
+
+		var index := int(key)
+
+		if index < 0 or index > 4096:
+			continue
+
+		while restored.slots.size() <= index:
+			restored.slots.append(InventorySlotData.new())
+
+		var limit := Inventory.stack_limit(item)
+
+		restored.slots[index].item = item
+		restored.slots[index].quantity = mini(limit, quantity)
+
+		if quantity > limit:
+			restored.add_item(item, quantity - limit)
+
+	_inventory = restored
+	grid_order.clear()
+	var order = data.get("grid_order", [])
+
+	if order is Array and order.all(func(key): return key is String):
+		grid_order.assign(order)
+
+	changed.emit()
+
+func arrange_grid(order: Array[String]) -> bool:
+	var file := FileAccess.open(LAYOUT_SAVE + ".tmp", FileAccess.WRITE)
+
+	if file == null:
+		return false
+
+	file.store_string(JSON.stringify(order))
+	file.flush()
+	var error := file.get_error()
+
+	file.close()
+
+	if (
+		error != OK
+		or (
+			DirAccess.rename_absolute(
+				ProjectSettings.globalize_path(LAYOUT_SAVE + ".tmp"),
+				ProjectSettings.globalize_path(LAYOUT_SAVE)
+			)
+			!= OK
+		)
+	):
+		return false
+
+	grid_order.assign(order)
+	changed.emit()
+
+	return true

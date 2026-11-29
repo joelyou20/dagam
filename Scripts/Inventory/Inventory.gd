@@ -1,71 +1,86 @@
-# Inventory.gd
-extends Resource
 class_name Inventory
-
+extends Resource
 @export var slots: Array[InventorySlotData] = []
 
-func initialize(slot_count: int):
+func initialize(slot_count: int) -> void:
 	slots.clear()
-	for i in slot_count:
-		var slot := InventorySlotData.new()
-		slots.append(slot)
 
-func add_item(new_item: ItemResource, amount: int = 1) -> bool:
-	var first_empty_slot : InventorySlotData = null
+	for index in range(slot_count):
+		slots.append(InventorySlotData.new())
+
+func add_item(item: ItemResource, amount: int = 1) -> bool:
+	if item == null or amount <= 0:
+		return false
+
+	var limit := stack_limit(item)
 
 	for slot in slots:
-		if slot.can_stack(new_item):
-			var space = new_item.max_stack - slot.quantity
-			var to_add = min(space, amount)
-			slot.quantity += to_add
-			amount -= to_add
-			if amount <= 0:
+		if slot.item == item and slot.quantity < limit:
+			var added := mini(limit - slot.quantity, amount)
+
+			slot.quantity += added
+			amount -= added
+
+			if amount == 0:
 				return true
 
-		elif slot.is_empty() and first_empty_slot == null:
-			first_empty_slot = slot
+	while amount > 0:
+		var empty := slots.find_custom(func(slot): return slot.is_empty())
 
-	if amount > 0 and first_empty_slot != null:
-		first_empty_slot.item = new_item
-		first_empty_slot.quantity = amount
-		return true
+		if empty < 0:
+			empty = slots.size()
 
-	return false
+			for index in range(12):
+				slots.append(InventorySlotData.new())
 
-func remove_item(target_item: ItemResource, amount: int = -1) -> bool:
-	for slot in slots:
-		if slot.item == target_item:
-			if amount == -1:
-				slot.quantity = 0
-				slot.item = null
-				return true
-			if slot.quantity >= amount:
-				slot.quantity -= amount
-				if slot.quantity == 0:
-					slot.item = null
-				return true
-			else:
-				# Not enough in this stack, skip or handle partial removal
-				amount -= slot.quantity
-				slot.item = null
-				slot.quantity = 0
-				# Continue checking next stacks
+		var slot: InventorySlotData = slots[empty]
 
-	# If we reached here, not enough of the item was removed
-	return amount <= 0
+		slot.item = item
+		slot.quantity = mini(limit, amount)
+		amount -= slot.quantity
+
+	return true
+
+func remove_item(item: ItemResource, amount: int = -1) -> bool:
+	var matching := slots.filter(func(slot): return slot.item == item and not slot.is_empty())
+	var total := 0
+
+	for slot in matching:
+		total += slot.quantity
+
+	if item == null or amount == 0 or amount < -1 or total == 0 or amount > total:
+		return false
+
+	var remaining := total if amount == -1 else amount
+
+	for slot in matching:
+		var removed := mini(slot.quantity, remaining)
+
+		slot.quantity -= removed
+		remaining -= removed
+
+		if slot.quantity == 0:
+			slot.item = null
+
+		if remaining == 0:
+			break
+
+	return true
+
+static func stack_limit(item: ItemResource) -> int:
+	if item is EquipmentResource:
+		return 1
+
+	if item is ConsumableResource:
+		return maxi(1, item.max_stack) if item.stackable else 1
+
+	return 999
 
 func get_items() -> Array[InventorySlotData]:
-	if not slots:
-		push_error("Inventory slots is null")
-		return []
-	
-	var items: Array[InventorySlotData] = []
-	for slot in slots:
-		if not slot.is_empty():
-			items.append(slot)
-	
-	return items
-	
-func has_item(item: ItemResource):
-	var items = get_items()
-	return items.any(func(s: InventorySlotData): return s.item.id == item.id)
+	return slots.filter(func(slot): return not slot.is_empty())
+
+func has_item(item: ItemResource) -> bool:
+	return (
+		item != null
+		and slots.any(func(slot): return not slot.is_empty() and slot.item.id == item.id)
+	)

@@ -43,7 +43,6 @@ visible = false
 offset = Vector2(0, 50)
 [node name="InventoryMenuUI" parent="VBoxContainer/UIContainer" instance=ExtResource("4")]
 visible = false
-offset = Vector2(0, 50)
 [node name="JournalMenuUI" parent="VBoxContainer/UIContainer" instance=ExtResource("5")]
 visible = false
 offset = Vector2(0, 50)

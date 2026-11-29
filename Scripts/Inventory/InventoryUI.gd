@@ -1,52 +1,324 @@
-extends UIBase
 class_name InventoryMenuUI
+extends UIBase
+const Model = preload("res://Scripts/Inventory/SatchelModel.gd")
+const Cell = preload("res://Scripts/Inventory/SatchelSlot.gd")
+var model = Model.new()
+var root: Control
+var panel: PanelContainer
+var grid: GridContainer
+var scroll: ScrollContainer
+var title: Label
+var selection: Label
+var description: Label
+var action: Button
+var hint: Label
+var tooltip: PanelContainer
+var tooltip_text: Label
+var selected_key := ""
+var columns := 12
+var pending := false
 
-@onready var slot_container := $Panel/GridContainer
-@onready var slot_scene := preload("res://Scenes/UI/InventorySlot.tscn")
+func _ready() -> void:
+	super._ready()
+	_build()
+	InventoryManager.changed.connect(_queue_refresh)
+	AlchemyManager.changed.connect(_queue_refresh)
+	get_viewport().size_changed.connect(_resize)
 
-@onready var item_description_ui = $ItemDescriptionUI as ItemDescriptionUI
+func _build() -> void:
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	var shade := ColorRect.new()
 
-func update_slots():
-	for child in slot_container.get_children():
-		child.queue_free()
-		
-	var inventory = InventoryManager.get_inventory()
-	
-	if not inventory:
-		push_error("Inventory is not set.")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.color = Color(0.03, 0.04, 0.03, 0.22)
+	shade.gui_input.connect(_outside_input)
+	root.add_child(shade)
+	panel = PanelContainer.new()
+	panel.name = "InventoryGrid"
+	panel.add_theme_stylebox_override("panel", _paper())
+	root.add_child(panel)
+	var layout := VBoxContainer.new()
+
+	layout.add_theme_constant_override("separation", 12)
+	panel.add_child(layout)
+	var header := HBoxContainer.new()
+
+	layout.add_child(header)
+	title = _label("Inventory", 21)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var tidy := _button("Organize", organize)
+
+	tidy.tooltip_text = "Arrange items by name"
+	header.add_child(tidy)
+	var close := _button("×", func(): hide_ui())
+
+	close.tooltip_text = "Close · I / Esc"
+	close.custom_minimum_size.x = 34
+	header.add_child(close)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	layout.add_child(scroll)
+	grid = GridContainer.new()
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
+	scroll.add_child(grid)
+	var divider := HSeparator.new()
+
+	divider.modulate = Color("ae8959")
+	layout.add_child(divider)
+	var footer := HBoxContainer.new()
+
+	footer.add_theme_constant_override("separation", 16)
+	layout.add_child(footer)
+	var details := VBoxContainer.new()
+
+	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	footer.add_child(details)
+	selection = _label("Your bag", 17)
+	details.add_child(selection)
+	description = _label("Select an item to see its details.", 14)
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.max_lines_visible = 2
+	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	description.custom_minimum_size = Vector2(0, 40)
+	details.add_child(description)
+	action = _button("Use", activate_selected)
+	action.custom_minimum_size.x = 88
+	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	footer.add_child(action)
+	hint = _label("Drag to rearrange · I / Esc to close", 12)
+	hint.modulate = Color(1, 1, 1, 0.75)
+	layout.add_child(hint)
+	_build_tooltip()
+
+func _paper() -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+
+	box.bg_color = Color("f3dfb4")
+	box.border_color = Color("84603e")
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(9)
+	box.set_content_margin_all(18)
+	box.shadow_color = Color(0.05, 0.03, 0.02, 0.4)
+	box.shadow_size = 12
+	box.shadow_offset = Vector2(0, 5)
+
+	return box
+
+func _label(text: String, font_size: int) -> Label:
+	var label := Label.new()
+
+	label.text = text
+	label.add_theme_color_override("font_color", Color("4a3526"))
+	label.add_theme_font_size_override("font_size", font_size)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	return label
+
+func _button(text: String, callback: Callable) -> Button:
+	var button := Button.new()
+
+	button.text = text
+	button.custom_minimum_size.y = 32
+	button.add_theme_color_override("font_color", Color("523824"))
+	button.add_theme_color_override("font_hover_color", Color("382413"))
+	button.add_theme_color_override("font_pressed_color", Color("382413"))
+
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+
+		box.bg_color = Color("e6c58c") if state == "normal" else Color("f9e7b8")
+		box.border_color = Color("a87d47")
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(4)
+		box.content_margin_left = 12
+		box.content_margin_right = 12
+		button.add_theme_stylebox_override(state, box)
+
+	button.pressed.connect(callback)
+
+	return button
+
+func _build_tooltip() -> void:
+	tooltip = PanelContainer.new()
+	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tooltip.z_index = 20
+	var paper := _paper()
+
+	paper.set_content_margin_all(10)
+	paper.set_border_width_all(1)
+	tooltip.add_theme_stylebox_override("panel", paper)
+	root.add_child(tooltip)
+	tooltip_text = _label("", 14)
+	tooltip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tooltip_text.custom_minimum_size.x = 230
+	tooltip.add_child(tooltip_text)
+	tooltip.hide()
+
+func show_ui() -> void:
+	selected_key = ""
+	refresh()
+	super.show_ui()
+
+	if grid.get_child_count() > 0:
+		grid.get_child(0).grab_focus()
+
+func hide_ui() -> void:
+	if is_instance_valid(tooltip):
+		tooltip.hide()
+
+	super.hide_ui()
+
+func _queue_refresh() -> void:
+	if visible and not pending:
+		pending = true
+		refresh.call_deferred()
+
+func refresh() -> void:
+	pending = false
+
+	if not is_instance_valid(grid):
 		return
-		
-	for slot_data in inventory.slots:
-		if slot_data.item != null:
-			var slot_ui = slot_scene.instantiate()
-			connect_slot_signals(slot_ui)
-			slot_container.add_child(slot_ui)
-			
-			slot_ui.call_deferred("set_item", slot_data.item, slot_data.quantity)
 
-func connect_slot_signals(slot: InventorySlot):
-	slot.connect("slot_clicked", Callable(self, "_on_slot_clicked"))
-	slot.mouse_entered.connect(func(): _on_item_hover(slot))
-	slot.mouse_exited.connect(func(): _on_unhover(slot))
+	model.refresh()
 
-func _on_item_hover(slot: InventorySlot):
-	# Add black border on hover
-	if slot.has_node("HoverBorder"):
-		slot.get_node("HoverBorder").visible = true
-		
-	var item = slot.get_item()
-	
-	item_description_ui.call_deferred("show")
-	item_description_ui.call_deferred("set_item", item)
-	
-func _on_unhover(slot: InventorySlot):
-	# Add black border on hover
-	if slot.has_node("HoverBorder"):
-		slot.get_node("HoverBorder").visible = false
-		
-	item_description_ui.call_deferred("hide")
-	
-func _on_slot_clicked(slot: InventorySlot):
-	var slot_item = slot.get_item()
-	InventoryManager.use_item(slot_item)
-	update_slots()
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+
+	for index in range(model.order.size()):
+		var slot := Cell.new()
+
+		slot.index = index
+		slot.bag_id = get_instance_id()
+		slot.entry = model.entry(index)
+		slot.chosen.connect(select)
+		slot.hovered.connect(_hover)
+		slot.mouse_exited.connect(func(): tooltip.hide())
+		slot.moved.connect(move)
+		grid.add_child(slot)
+
+	_resize()
+	_update_selection()
+
+func _resize() -> void:
+	if not is_instance_valid(panel):
+		return
+
+	var screen := get_viewport().get_visible_rect().size
+
+	columns = 12 if screen.x >= 800 else 8 if screen.x >= 560 else 6
+	grid.columns = columns
+	var cell := clampf((screen.x - 70 - (columns - 1) * 5) / columns, 38, 54)
+
+	for index in range(grid.get_child_count()):
+		var slot: Button = grid.get_child(index)
+
+		slot.custom_minimum_size = Vector2(cell, cell)
+		var left := index - 1 if index % columns != 0 else index
+		var right := index + 1 if index % columns != columns - 1 else index
+
+		slot.focus_neighbor_left = slot.get_path_to(grid.get_child(left))
+		slot.focus_neighbor_right = slot.get_path_to(
+			grid.get_child(mini(right, grid.get_child_count() - 1))
+		)
+		slot.focus_neighbor_top = slot.get_path_to(grid.get_child(maxi(0, index - columns)))
+		slot.focus_neighbor_bottom = slot.get_path_to(
+			grid.get_child(mini(grid.get_child_count() - 1, index + columns))
+		)
+
+	scroll.custom_minimum_size = Vector2(
+		columns * cell + (columns - 1) * 5 + 12, minf(3 * cell + 10, screen.y - 230)
+	)
+	panel.size = Vector2.ZERO
+	panel.reset_size()
+	panel.position = (screen - panel.size) * 0.5
+
+func select(index: int) -> void:
+	selected_key = model.order[index]
+	_update_selection()
+
+func _update_selection() -> void:
+	var entry: Dictionary = model.entries.get(selected_key, {})
+
+	for slot in grid.get_children():
+		slot.set_pressed_no_signal(
+			not selected_key.is_empty() and slot.entry.get("key") == selected_key
+		)
+
+	title.text = "Inventory"
+	selection.text = "%s ×%d" % [entry.name, entry.quantity] if not entry.is_empty() else "Your bag"
+	description.text = (
+		entry.description if not entry.is_empty() else "Select an item to see its details."
+	)
+	action.visible = entry.get("kind") == "form" or (entry.get("item") is ConsumableResource)
+	action.text = "Place" if entry.get("kind") == "form" else "Use"
+	type_label()
+
+func type_label() -> void:
+	if not hint.text.begins_with("Could not"):
+		hint.text = "Drag to rearrange · %d stacks · I / Esc to close" % model.entries.size()
+
+func move(source: int, destination: int) -> void:
+	if model.move(source, destination):
+		refresh()
+	else:
+		hint.text = "Could not save that arrangement. Your items were kept."
+
+func organize() -> void:
+	if model.organize():
+		refresh()
+	else:
+		hint.text = "Could not save that arrangement. Your items were kept."
+
+func activate_selected() -> void:
+	var entry: Dictionary = model.entries.get(selected_key, {})
+
+	if entry.get("kind") == "form":
+		var objects: Array = entry.objects.filter(
+			func(id): return AlchemyManager.ledger.objects.get(id, {}).get("state") == "bag"
+		)
+
+		if not objects.is_empty():
+			MenuManager.hide_menu(true)
+			FarmUI.placement.begin(objects[0])
+	elif entry.get("item") is ConsumableResource:
+		var used := InventoryManager.use_item(entry.item)
+
+		refresh()
+
+		if not used:
+			hint.text = "This item cannot be used right now."
+
+func _hover(index: int) -> void:
+	var entry: Dictionary = model.entry(index)
+
+	if entry.is_empty():
+		tooltip.hide()
+
+		return
+
+	tooltip_text.text = "%s ×%d\n%s" % [entry.name, entry.quantity, entry.description]
+	tooltip.reset_size()
+	var slot: Control = grid.get_child(index)
+	var screen := get_viewport().get_visible_rect().size
+
+	tooltip.position = Vector2(
+		clampf(slot.global_position.x, 10, screen.x - tooltip.size.x - 10),
+		clampf(slot.global_position.y - tooltip.size.y - 8, 10, screen.y - tooltip.size.y - 10)
+	)
+	tooltip.show()
+
+func _outside_input(event: InputEvent) -> void:
+	if (
+		visible
+		and event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+	):
+		hide_ui()
+		get_viewport().set_input_as_handled()
