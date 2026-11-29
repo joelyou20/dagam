@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GDSCRIPT = [
     "Scripts/Hex",
     "Scripts/Alchemy",
+    "Scripts/Inventory",
+    "Tests/Inventory",
     "Tests/Alchemy",
     "Scripts/Managers/AlchemyManager.gd",
     "Scripts/Shop",

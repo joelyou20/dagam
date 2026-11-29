@@ -1,6 +1,6 @@
 extends UIBase
 ## Exploration pages read existing game state; only explicit buttons mutate it.
-@export_enum("Adventure", "Journal", "Inventory") var page_kind := "Adventure"
+@export_enum("Adventure", "Journal") var page_kind := "Adventure"
 
 var content: VBoxContainer
 var feedback: Label
@@ -48,8 +48,6 @@ func refresh() -> void:
 			_adventure()
 		"Journal":
 			_journal()
-		"Inventory":
-			_inventory()
 
 func _heading(text: String, font_size := 21) -> Label:
 	var label = Label.new()
@@ -196,56 +194,3 @@ func _journal() -> void:
 
 	if CompanionManager.members.is_empty():
 		_text("No companions recruited yet.")
-
-func _inventory() -> void:
-	if not AlchemyManager.legacy_catalog_enabled:
-		_heading("Farm satchel · %d carrot seeds" % AlchemyManager.homestead.state.seeds)
-
-		for object in AlchemyManager.ledger.bag():
-			_button(
-				content,
-				"Place " + AlchemyManager.forms[object.form].name,
-				func(): FarmUI.placement.begin(object.id)
-			)
-
-	var items = InventoryManager.get_items()
-
-	_text("%d occupied slots  ·  Supplies, quest items and keepsakes" % items.size())
-
-	if items.is_empty():
-		_text("Your bag is empty. Items found on your journey will appear here.")
-
-	for slot in items:
-		var row = HBoxContainer.new()
-
-		row.add_theme_constant_override("separation", 16)
-		content.add_child(row)
-		var icon = TextureRect.new()
-
-		icon.texture = slot.item.icon
-		icon.custom_minimum_size = Vector2(48, 48)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(icon)
-		var label = Label.new()
-
-		label.text = "%s × %d\n%s" % [slot.item.name, slot.quantity, slot.item.description]
-		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-
-		if slot.item is ConsumableResource:
-			_button(row, "Use", func(): _use_item(slot.item))
-		elif slot.item is EquipmentResource:
-			var keepsake = Label.new()
-
-			keepsake.text = "Keepsake"
-			row.add_child(keepsake)
-
-	feedback = _text("")
-
-func _use_item(item: ItemResource) -> void:
-	var used = InventoryManager.use_item(item)
-
-	refresh()
-	feedback.text = "Used " + item.name + "." if used else "That item has no effect right now."
