@@ -170,6 +170,13 @@ func load_inventory(data: Dictionary) -> void:
 
 	world_items = data.get("world_items", {}).duplicate(true)
 
+	for record in world_items.values():
+		var point := WorldGrid.position_of(record.position)
+
+		record.position = [point.x, point.y, point.z]
+
+	_persist_inventory()
+
 	changed.emit()
 
 func arrange_grid(order: Array[String]) -> bool:

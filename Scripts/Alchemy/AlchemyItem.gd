@@ -34,6 +34,10 @@ func _ready() -> void:
 	visual.pixel_size = float(form.height) / visual.texture.get_height()
 	var used := visual.texture.get_image().get_used_rect()
 
+	visual.pixel_size = minf(
+		visual.pixel_size,
+		WorldGrid.footprint(form_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+	)
 	display_height = used.size.y * visual.pixel_size
 
 	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
@@ -42,12 +46,16 @@ func _ready() -> void:
 	if "Tree" in form.types or "Rock" in form.types:
 		var body := StaticBody3D.new()
 		var collision := CollisionShape3D.new()
-		var trunk := CapsuleShape3D.new()
+		var trunk := BoxShape3D.new()
+		var footprint := WorldGrid.footprint(form_id)
 
-		trunk.radius = 0.10
-		trunk.height = 0.30
+		trunk.size = Vector3(
+			footprint.x * WorldGrid.CELL_SIZE * 0.8,
+			WorldGrid.CELL_SIZE * 0.7,
+			footprint.y * WorldGrid.CELL_SIZE * 0.8
+		)
 		collision.shape = trunk
-		collision.position.y = 0.15
+		collision.position.y = WorldGrid.CELL_SIZE * 0.35
 		body.add_child(collision)
 		add_child(body)
 

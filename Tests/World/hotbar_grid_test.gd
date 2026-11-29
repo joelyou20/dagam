@@ -139,6 +139,19 @@ func check_drag_handoff() -> void:
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2, "Handoff does not place or spend the item"
 	)
+	FarmUI.placement.set_process(false)
+	FarmUI.placement.point = free_cell()
+	FarmUI.placement.wait_release = true
+	var click := InputEventMouseButton.new()
+
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	FarmUI.placement._unhandled_input(click)
+	check(
+		AlchemyManager.ledger.bag("carrot").size() == 2,
+		"Held drag release cannot accidentally place an item"
+	)
+	FarmUI.placement.set_process(true)
 	FarmUI.placement.on_cancel()
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2,
@@ -148,19 +161,23 @@ func check_drag_handoff() -> void:
 func free_cell() -> Vector3:
 	var player = PlayerManager.get_player_node()
 
+	var offsets: Array[Vector2i] = []
+
 	for x in range(-3, 4):
 		for z in range(-3, 4):
-			var point := WorldGrid.snap(
-				(
-					player.global_position
-					+ Vector3(x * WorldGrid.CELL_SIZE, 0, z * WorldGrid.CELL_SIZE)
-				)
-			)
+			offsets.append(Vector2i(x, z))
 
-			point.y = 0.02
+	offsets.sort_custom(func(a, b): return a.length_squared() < b.length_squared())
 
-			if WorldGrid.can_place(point):
-				return point
+	for offset in offsets:
+		var point := WorldGrid.snap(
+			player.global_position + Vector3(offset.x, 0, offset.y) * WorldGrid.CELL_SIZE
+		)
+
+		point.y = 0.02
+
+		if WorldGrid.can_place(point):
+			return point
 
 	return Vector3(INF, INF, INF)
 
@@ -198,6 +215,17 @@ func check_grid_placement() -> void:
 		"Server rejects free placement between cells"
 	)
 	HotbarUI.start_placement("form/carrot")
+
+	if DisplayServer.get_name() != "headless":
+		var mouse := InputEventMouseMotion.new()
+
+		mouse.position = get_viewport().get_camera_3d().unproject_position(point)
+		Input.parse_input_event(mouse)
+		Input.warp_mouse(mouse.position)
+		await get_tree().create_timer(0.1).timeout
+		await frames()
+		await capture("grid-placement-preview")
+
 	FarmUI.placement.set_process(false)
 	FarmUI.placement.point = point
 	check(FarmUI.placement.confirm(), "Grid placement commits a physical item")
@@ -223,6 +251,9 @@ func check_seeds_and_resources() -> void:
 		FarmUI.placement.visible and FarmUI.placement.mode == "seed",
 		"Selecting a seed hotbar slot opens grid planting"
 	)
+	HotbarUI.select(9)
+	check(not FarmUI.placement.visible, "Changing hotbar selection cancels the previous preview")
+	HotbarUI.select(0)
 	FarmUI.placement.set_process(false)
 	FarmUI.placement.point = AlchemyManager.Homestead.PLOTS[1]
 	check(FarmUI.placement.confirm(), "Seed placement plants the selected prepared cell")
@@ -266,6 +297,7 @@ func check_seeds_and_resources() -> void:
 	)
 
 func check_save() -> void:
+	check(InventoryManager.drop_item(potion, free_cell()), "Place a resource before saving")
 	var saved := InventoryManager.save_inventory()
 
 	InventoryManager.load_inventory({})
@@ -277,6 +309,10 @@ func check_save() -> void:
 	await frames()
 	check(InventoryManager.save_inventory() == saved, "Shared saves restore hotbar bindings")
 	check(AlchemyManager.homestead.state.plots[1].has("planted"), "Grid crops survive shared saves")
+	check(InventoryManager.world_items.size() == 1, "Placed resources survive shared saves")
+	var id: String = InventoryManager.world_items.keys()[0]
+
+	check(InventoryManager.pick_up(id), "A loaded world resource returns to inventory exactly once")
 
 func check_grid_movement() -> void:
 	var player = PlayerManager.get_player_node()
@@ -291,6 +327,32 @@ func check_grid_movement() -> void:
 	check(
 		is_zero_approx(player.velocity.x) and is_zero_approx(player.velocity.z),
 		"Releasing movement finishes the step and stops"
+	)
+	var obstacle := free_cell()
+	var start := obstacle + Vector3(WorldGrid.CELL_SIZE, 0, 0)
+
+	check(not WorldGrid.occupied(start, Vector2i.ONE), "The blocked-step approach cell is clear")
+	player.global_position = start + Vector3.UP * 0.13
+	await get_tree().create_timer(0.25).timeout
+	AlchemyManager.take_physical("grid/movement-rock", "rock")
+	check(
+		(
+			AlchemyManager
+			. materialize(
+				"grid/movement-rock", obstacle, SceneManager.current_scene.scene_file_path
+			)
+			. ok
+		),
+		"Put a solid object in the next cell"
+	)
+	await frames()
+	Input.action_press("ui_left")
+	await get_tree().create_timer(0.2).timeout
+	Input.action_release("ui_left")
+	await get_tree().create_timer(0.15).timeout
+	check(
+		is_equal_approx(player.global_position.x, start.x),
+		"A blocked step stays at its original cell center"
 	)
 
 func capture(name: String) -> void:

@@ -78,7 +78,7 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 
 	if (
 		_cell_target == null
-		or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 2
+		or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 0.1
 	):
 		_cell_target = WorldGrid.snap(player.global_position)
 

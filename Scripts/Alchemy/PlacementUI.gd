@@ -3,6 +3,7 @@ var object_id := ""
 var mode := "form"
 var item: ItemResource
 var size := Vector2i.ONE
+var ghost_offset := 0.0
 var ghost: Sprite3D
 var marker: MeshInstance3D
 var lattice: MeshInstance3D
@@ -68,6 +69,21 @@ func _start(texture: Texture2D, height: float) -> void:
 	ghost.texture = texture
 	ghost.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	ghost.pixel_size = height / maxi(1, texture.get_height()) if texture else 0.01
+
+	if texture:
+		var used := texture.get_image().get_used_rect()
+
+		ghost.pixel_size = minf(
+			ghost.pixel_size, size.x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+		)
+
+	ghost_offset = 0.0
+
+	if texture:
+		var used := texture.get_image().get_used_rect()
+
+		ghost_offset = (used.end.y - texture.get_height() * 0.5) * ghost.pixel_size
+
 	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().root.add_child(ghost)
@@ -137,19 +153,8 @@ func _process(_delta: float) -> void:
 	if not hit.is_empty():
 		point = WorldGrid.snap(hit.position + Vector3.UP * WorldGrid.SURFACE_OFFSET, size)
 		valid = _valid_point()
-		var used := ghost.texture.get_image().get_used_rect() if ghost.texture else Rect2i()
+		ghost.global_position = point + Vector3.UP * ghost_offset
 
-		ghost.global_position = (
-			point
-			+ Vector3(
-				0,
-				(
-					(used.end.y - (ghost.texture.get_height() * 0.5 if ghost.texture else 0))
-					* ghost.pixel_size
-				),
-				0
-			)
-		)
 		marker.global_position = point
 		lattice.global_position = WorldGrid.snap(point) + Vector3.UP * 0.002
 
