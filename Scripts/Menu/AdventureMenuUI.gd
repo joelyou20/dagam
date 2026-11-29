@@ -92,7 +92,7 @@ func _adventure() -> void:
 			(
 				"%d / %d cards discovered · %d forms collected"
 				% [
-					AlchemyManager.collection.size(),
+					AlchemyManager.cards.keys().filter(AlchemyManager.card_known).size(),
 					AlchemyManager.cards.size(),
 					AlchemyManager.discoveries.size()
 				]

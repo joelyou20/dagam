@@ -34,6 +34,7 @@ func run() -> void:
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout
+	await capture("farm-start")
 	check(AlchemyManager.homestead.state.day == 1, "Start on day one")
 	check(not AlchemyManager.farm_action("prepare", 0).ok, "A rock blocks preparation")
 	var captured := AlchemyManager.transform(stone_id, "rock")
@@ -72,6 +73,9 @@ func run() -> void:
 	)
 	check(AlchemyManager.farm_action("sleep").ok, "Rest a second night")
 	check(AlchemyManager.homestead.ready(0), "Crop matures after two nights")
+	PlayerManager.get_player_node().global_position = Vector3(-2.1, 0.15, 3.65)
+	await frames()
+	await capture("farm-grown")
 	await check_request()
 	await check_saved_world(natural)
 	await check_duel()
@@ -146,6 +150,9 @@ func check_identity_and_puzzle() -> void:
 	check(not home.gate.visible, "Completed chamber stays safely open")
 
 func check_request() -> void:
+	FarmUI.open("request")
+	await capture("farm-request")
+	FarmUI.hide_ui()
 	check(AlchemyManager.farm_action("accept").ok, "Accept Mara's request")
 	check(
 		QuestManager.is_quest_active(QuestData.QuestName.FARM_CARROTS),
@@ -156,7 +163,11 @@ func check_request() -> void:
 	check(not AlchemyManager.farm_action("deliver").ok, "Cards cannot satisfy the delivery")
 	check(AlchemyManager.farm_action("harvest", 1).ok, "Keep the second carrot physically")
 	check(AlchemyManager.farm_action("harvest", 2).ok, "Keep the third carrot physically")
-	var crop: Dictionary = AlchemyManager.ledger.objects.values().filter(func(object): return object.id.begins_with("crop/") and object.state == "card")[0]
+	var objects: Array = AlchemyManager.ledger.objects.values()
+	var crops := objects.filter(
+		func(object): return object.id.begins_with("crop/") and object.state == "card"
+	)
+	var crop: Dictionary = crops[0]
 	var player = PlayerManager.get_player_node()
 
 	player.global_position = Vector3(-0.4, 0.15, 2.4)
@@ -215,6 +226,14 @@ func check_saved_world(natural: Dictionary) -> void:
 		"JSON number conversion cannot duplicate resources"
 	)
 	var before := AlchemyManager.save_collection()
+	var invalid := decoded.duplicate(true)
+
+	invalid.homestead.plots[0] = {"planted": "bad"}
+	check(not AlchemyManager.load_collection(invalid, false), "Malformed crop data is rejected")
+	invalid = decoded.duplicate(true)
+	invalid.objects[stone_id].position = ["bad", 0, 0]
+	check(not AlchemyManager.load_collection(invalid, false), "Malformed positions are rejected")
+	check(AlchemyManager.save_collection() == before, "Invalid loads leave the farm unchanged")
 
 	AlchemyManager.save_path = "user://missing-folder/farm.json"
 	check(not AlchemyManager.farm_action("sleep").ok, "A failed save cannot advance the day")
@@ -242,6 +261,7 @@ func check_duel() -> void:
 		"Battle uses the existing encounter UI"
 	)
 	check(InteractionHandler.is_blocked(), "Duel suspends world interaction")
+	await capture("farm-practice")
 	var seeds: int = AlchemyManager.homestead.state.seeds
 
 	HexManager.session.runtime.evaluate(
@@ -275,3 +295,11 @@ func check_duel() -> void:
 		AlchemyManager.homestead.state.seeds == seeds + 2,
 		"Repeated wins cannot farm the first-win reward"
 	)
+
+func capture(name: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+
+	await get_tree().create_timer(1.1).timeout
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://" + name + ".png")

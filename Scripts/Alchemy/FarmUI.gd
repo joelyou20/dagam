@@ -54,7 +54,11 @@ func refresh(message := "") -> void:
 			button("Sleep · Day %d → %d" % [farm.day, farm.day + 1], func(): act("sleep", true))
 		"request":
 			text(
-				"Mara · The town kitchen\nI promised everyone carrot soup. Three real carrots would save my evening. Please don't hand me cards—I can't put those in the pot!"
+				(
+					"Mara · The town kitchen\nI promised everyone carrot soup. "
+					+ "Three real carrots would save my evening. "
+					+ "Please don't hand me cards—I can't put those in the pot!"
+				)
 			)
 
 			if farm.request_done:
@@ -75,7 +79,10 @@ func refresh(message := "") -> void:
 			button("Turn it into a card", capture_carrot)
 		"plate":
 			text(
-				"The gardener's gate\nThe plate sinks under your boots, but the gate closes when you step away. A rock would hold it down."
+				(
+					"The gardener's gate\nThe gate closes when you step away. "
+					+ "Materialize a rock onto the plate to hold it open."
+				)
 			)
 			rock_options()
 		"chest":
@@ -83,7 +90,10 @@ func refresh(message := "") -> void:
 			button("Open the chest", func(): act("puzzle"))
 		"rival":
 			text(
-				"Your rival\nLet's see what your collecting has taught you. I'll lend the cards you're missing for a practice duel. Your own cards stay yours."
+				(
+					"Your rival\nLet's see what your collecting has taught you. "
+					+ "I'll lend the cards you're missing for a practice duel. Your own cards stay yours."
+				)
 			)
 			button("Practice with my collection and loaned cards", begin_duel)
 

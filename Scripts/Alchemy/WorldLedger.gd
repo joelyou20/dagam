@@ -114,6 +114,12 @@ func restore(data: Dictionary, manager: Node) -> void:
 		)
 
 		matching.sort()
+		var recorded := matching.filter(
+			func(form): return card_id in manager.discoveries.get(form, [])
+		)
+
+		if not recorded.is_empty():
+			matching = recorded
 
 		for index in range(manager.quantity(card_id)):
 			var id := "inherited/%s/%d" % [card_id, index]
@@ -170,7 +176,13 @@ func _valid_object(id: Variant, object: Variant, manager: Node) -> bool:
 	if card != "" and not manager.eligible_cards(object.form).any(func(c): return c.id == card):
 		return false
 
-	return (object.state != "card" or card != "") and object.position.size() in [0, 3]
+	return (
+		(object.state != "card" or card != "")
+		and object.position.size() in [0, 3]
+		and object.position.all(
+			func(value): return (value is int or value is float) and is_finite(float(value))
+		)
+	)
 
 func failure(message: String) -> Dictionary:
 	return {"ok": false, "message": message}

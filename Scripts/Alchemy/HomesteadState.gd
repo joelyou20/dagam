@@ -131,21 +131,50 @@ func valid(data: Variant) -> bool:
 	for key in ["day", "serial", "seeds"]:
 		var number = data.get(key)
 
-		if not (number is int or number is float) or number < 0 or int(number) != number:
-			return false
-
-	for plot in data.plots:
 		if (
-			not plot is Dictionary
-			or (plot.has("planted") and (not plot.planted is float and not plot.planted is int))
+			not (number is int or number is float)
+			or not is_finite(float(number))
+			or number < 0
+			or int(number) != number
 		):
 			return false
+
+	if not data.plots.all(func(plot): return _valid_plot(plot, int(data.day), int(data.serial))):
+		return false
 
 	for key in ["request_accepted", "request_done", "puzzle_done", "rival_won"]:
 		if not data.get(key) is bool:
 			return false
 
 	return data.day >= 1
+
+func _valid_plot(plot: Variant, day: int, serial: int) -> bool:
+	if not plot is Dictionary:
+		return false
+
+	if plot.is_empty():
+		return true
+
+	if plot.get("prepared") != true:
+		return false
+
+	if not plot.has("planted"):
+		return not plot.has("crop")
+
+	var planted = plot.planted
+	var crop = plot.get("crop")
+
+	return (
+		(planted is int or planted is float)
+		and is_finite(float(planted))
+		and planted >= 1
+		and planted <= day
+		and planted == int(planted)
+		and crop is String
+		and crop.begins_with("crop/carrot/")
+		and crop.trim_prefix("crop/carrot/").is_valid_int()
+		and int(crop.trim_prefix("crop/carrot/")) <= serial
+	)
 
 func _plot_index(index: int) -> bool:
 	return index >= 0 and index < PLOTS.size()
