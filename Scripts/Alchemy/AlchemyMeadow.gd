@@ -23,13 +23,41 @@ func refresh() -> void:
 	)
 
 	for entry in data:
-		if AlchemyManager.consumed.has(entry.id):
-			continue
+		var id: String = AlchemyManager.homestead.natural_id(entry)
 
-		var item := ITEM.new()
+		if not AlchemyManager.ledger.objects.has(id):
+			AlchemyManager.ledger.objects[id] = {
+				"id": id,
+				"form": entry.form,
+				"state": "physical",
+				"card": "",
+				"position": entry.position,
+				"scene": get_parent().scene_file_path
+			}
 
-		item.name = entry.id.replace("/", "_")
-		item.form_id = entry.form
-		item.instance_id = entry.id
-		item.position = Vector3(entry.position[0], entry.position[1], entry.position[2])
-		add_child(item)
+		var object: Dictionary = AlchemyManager.ledger.objects[id]
+
+		if (
+			not AlchemyManager.consumed.has(id)
+			and object.state == "physical"
+			and not object.get("placed", false)
+		):
+			spawn(object)
+
+	for object in AlchemyManager.ledger.objects.values():
+		if (
+			object.state == "physical"
+			and object.get("placed", false)
+			and not object.get("farm_obstacle", false)
+			and object.scene == get_parent().scene_file_path
+		):
+			spawn(object)
+
+func spawn(object: Dictionary) -> void:
+	var item := ITEM.new()
+
+	item.name = object.id.replace("/", "_")
+	item.form_id = object.form
+	item.instance_id = object.id
+	item.position = Vector3(object.position[0], object.position[1], object.position[2])
+	add_child(item)

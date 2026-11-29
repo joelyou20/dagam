@@ -29,6 +29,9 @@ func save_game_to_file(path: String = "user://savegame.dat"):
 	file.close()
 
 func load_game_from_file(path: String = "user://savegame.dat"):
+	BattleManager.abort_training()
+	FarmUI.hide_ui()
+	FarmUI.placement.hide_ui()
 	ShopManager.close_shop()
 	HexManager.close_battle(true)
 	MenuManager.hide_menu(true)
@@ -68,6 +71,7 @@ func load_game_from_file(path: String = "user://savegame.dat"):
 	DialogManager.load_dialogs(data.get("dialogs", {}))
 	FlagManager.load_flags(data.get("flags", {}))
 	QuestManager.load_quests(data.get("quests", {}))
+	AlchemyManager.reconcile_farm_quest()
 	PlayerManager.load_player(data.get("player", {}))
 	InventoryManager.load_inventory(data.get("inventory", {}))
 

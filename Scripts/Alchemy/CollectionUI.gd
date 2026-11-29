@@ -157,6 +157,7 @@ func _add_entry(entry: Dictionary) -> void:
 		)
 		face.mouse_entered.connect(func(): _show_preview(entry.id))
 		face.mouse_exited.connect(func(): preview.hide())
+		materialize_option(column, entry.id)
 	else:
 		var mystery := ColorRect.new()
 
@@ -178,3 +179,21 @@ func _add_entry(entry: Dictionary) -> void:
 func _show_preview(id: String) -> void:
 	preview.texture = CARD.art(id)
 	preview.show()
+
+func materialize_option(column: VBoxContainer, id: String) -> void:
+	var objects := AlchemyManager.owned_instances(id)
+
+	if objects.is_empty():
+		return
+
+	var options := OptionButton.new()
+
+	for object in objects:
+		options.add_item(AlchemyManager.forms[object.form].name)
+
+	column.add_child(options)
+	var button := Button.new()
+
+	button.text = "Materialize"
+	button.pressed.connect(func(): FarmUI.placement.begin(objects[options.selected].id))
+	column.add_child(button)

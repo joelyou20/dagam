@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Liora.tscn" id="5_dancer"]
 [ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="6_alchemy"]
 
+[ext_resource type="Script" path="res://Scripts/Alchemy/HomesteadWorld.gd" id="7_farm"]
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.43529411764705883, 0.3333333333333333, 0.25098039215686274, 1)
 roughness = 1.0
@@ -1308,3 +1310,6 @@ script = ExtResource("6_alchemy")
 [node name="AlchemyPond" type="MeshInstance3D" parent="."]
 position = Vector3(3.45, 0.012, 3.45)
 mesh = SubResource("AlchemyWaterPlane")
+
+[node name="Homestead" type="Node3D" parent="."]
+script = ExtResource("7_farm")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+[ext_resource type="Script" path="res://Scripts/Quests/FarmDeliveryObjective.gd" id="objective"]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="base"]
+[sub_resource type="Resource" id="Delivery"]
+script = ExtResource("objective")
+id = "three_physical_carrots"
+description = "Bring three physical carrots to Mara at the market. Reward: three carrot seeds."
+[resource]
+script = ExtResource("quest")
+id = "FARM_CARROTS"
+title = "Carrots for the Kitchen"
+description = "Mara needs real carrots for the town's soup. Clear a plot, plant seeds, rest two nights and keep your harvest in physical form."
+objectives = Array[ExtResource("base")]([SubResource("Delivery")])

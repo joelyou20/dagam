@@ -198,6 +198,16 @@ func _journal() -> void:
 		_text("No companions recruited yet.")
 
 func _inventory() -> void:
+	if not AlchemyManager.legacy_catalog_enabled:
+		_heading("Farm satchel · %d carrot seeds" % AlchemyManager.homestead.state.seeds)
+
+		for object in AlchemyManager.ledger.bag():
+			_button(
+				content,
+				"Place " + AlchemyManager.forms[object.form].name,
+				func(): FarmUI.placement.begin(object.id)
+			)
+
 	var items = InventoryManager.get_items()
 
 	_text("%d occupied slots  ·  Supplies, quest items and keepsakes" % items.size())

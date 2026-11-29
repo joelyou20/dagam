@@ -41,6 +41,7 @@ UnitManager="*res://Scripts/Compatibility/UnitManager.gd"
 HexManager="*res://Scripts/Managers/HexManager.gd"
 ShopManager="*res://Scripts/Managers/ShopManager.gd"
 AlchemyManager="*res://Scripts/Managers/AlchemyManager.gd"
+FarmUI="*res://Scripts/Alchemy/FarmUI.gd"
 
 [display]
 

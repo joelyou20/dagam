@@ -81,6 +81,11 @@ func hide_action_bubble() -> void:
 		$Prompt.hide()
 
 func _on_interact() -> void:
+	if form_id == "carrot" and not AlchemyManager.legacy_catalog_enabled:
+		FarmUI.open("carrot", 0, instance_id)
+
+		return
+
 	if not is_interactable():
 		return
 

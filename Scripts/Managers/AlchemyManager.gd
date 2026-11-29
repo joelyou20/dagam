@@ -7,6 +7,11 @@ signal transformed(card: Dictionary, form: Dictionary)
 const DATA := "res://Resources/Alchemy/catalog.json"
 const WEIGHTS := {"Common": 100, "Uncommon": 45, "Rare": 18, "Epic": 7, "Legendary": 2}
 
+const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
+const Homestead = preload("res://Scripts/Alchemy/HomesteadState.gd")
+var ledger = Ledger.new()
+var homestead = Homestead.new()
+
 var legacy_catalog_enabled := false
 var save_path := "user://dagam-alchemy-v1.json"
 var cards: Dictionary = {}
@@ -70,37 +75,18 @@ func transform(instance_id: String, form_id: String) -> Dictionary:
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var card := roll_card(form_id)
+	var result := transact(func(): return ledger.capture(instance_id, form_id, self), false)
 
-	if card.is_empty():
-		return {"ok": false, "message": "This item cannot be collected yet."}
+	if result.ok:
+		transformed.emit(result.card, forms[form_id])
 
-	var previous := save_collection()
-
-	collection[card.id] = quantity(card.id) + 1
-	consumed[instance_id] = form_id
-
-	if not discoveries.has(form_id):
-		discoveries[form_id] = []
-
-	if not card.id in discoveries[form_id]:
-		discoveries[form_id].append(card.id)
-
-	if not _persist():
-		load_collection(previous, false)
-
-		return {"ok": false, "message": "Could not save. Your item has been kept."}
-
-	changed.emit()
-	transformed.emit(card, forms[form_id])
-
-	return {"ok": true, "card": card}
+	return result
 
 func quantity(card_id: String) -> int:
 	return int(collection.get(card_id, 0))
 
 func card_known(card_id: String) -> bool:
-	return quantity(card_id) > 0
+	return quantity(card_id) > 0 or discoveries.values().any(func(ids): return card_id in ids)
 
 func form_entries(form_id: String) -> Array:
 	# Global knowledge reveals a crossover card in every discovered matching form.
@@ -113,7 +99,9 @@ func save_collection() -> Dictionary:
 		"version": 1,
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
-		"discoveries": discoveries.duplicate(true)
+		"discoveries": discoveries.duplicate(true),
+		"objects": ledger.objects.duplicate(true),
+		"homestead": homestead.state.duplicate(true)
 	}
 
 func load_collection(data: Dictionary, persist := true) -> bool:
@@ -128,11 +116,18 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	collection = data.collection.duplicate(true)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
+	ledger.restore(data, self)
+	homestead.state = data.get("homestead", Homestead.fresh()).duplicate(true)
+
+	for key in ["day", "serial", "seeds"]:
+		homestead.state[key] = int(homestead.state[key])
 
 	if persist and not _persist():
 		collection = previous.collection
 		consumed = previous.consumed
 		discoveries = previous.discoveries
+		ledger.restore(previous, self)
+		homestead.state = previous.homestead
 
 		return false
 
@@ -177,6 +172,7 @@ func sprite(form_id: String) -> AtlasTexture:
 
 func _create_toast() -> void:
 	add_child(load("res://Scripts/Alchemy/AlchemyToast.gd").new())
+	reconcile_farm_quest()
 
 func _valid_data(data: Dictionary) -> bool:
 	if data.get("version") != 1:
@@ -199,7 +195,11 @@ func _valid_data(data: Dictionary) -> bool:
 		if not id is String or id.is_empty() or not forms.has(data.consumed[id]):
 			return false
 
-	return _valid_discoveries(data)
+	return (
+		_valid_discoveries(data)
+		and ledger.valid(data, self)
+		and homestead.valid(data.get("homestead", Homestead.fresh()))
+	)
 
 func _valid_discoveries(data: Dictionary) -> bool:
 	for form_id in data.discoveries:
@@ -209,7 +209,133 @@ func _valid_discoveries(data: Dictionary) -> bool:
 		var eligible := eligible_cards(form_id).map(func(card): return card.id)
 
 		for id in data.discoveries[form_id]:
-			if not id in eligible or not data.collection.has(id):
+			if not id in eligible:
 				return false
 
 	return true
+
+func transact(action: Callable, refresh_world := true) -> Dictionary:
+	if HexManager.is_battle_open():
+		return {"ok": false, "message": "Finish your battle first."}
+
+	var previous := save_collection()
+	var result: Dictionary = action.call()
+
+	if not result.ok or not _persist():
+		load_collection(previous, false)
+
+		return (
+			result
+			if not result.ok
+			else {"ok": false, "message": "Could not save. Your items were kept."}
+		)
+
+	changed.emit()
+
+	if refresh_world:
+		state_restored.emit()
+
+	return result
+
+func owned_instances(id: String) -> Array:
+	return ledger.owned(id)
+
+func materialize(id: String, point: Vector3, scene: String) -> Dictionary:
+	if not valid_placement(id, point, scene):
+		return {"ok": false, "message": "Choose clear nearby ground in the meadow."}
+
+	return transact(func(): return ledger.materialize(id, point, scene, self))
+
+func valid_placement(id: String, point: Vector3, scene: String) -> bool:
+	var player = PlayerManager.get_player_node()
+
+	if not ledger.objects.has(id) or not ledger.objects[id].state in ["card", "bag"]:
+		return false
+
+	if scene != "res://Scenes/Environments/MeadowTest.tscn" or not is_instance_valid(player):
+		return false
+
+	if not point.is_finite() or absf(point.x) > 5.5 or absf(point.z) > 4.5:
+		return false
+
+	if player.global_position.distance_to(point) > 2.5 or not _placement_ground(point, player):
+		return false
+
+	return not ledger.objects.values().any(
+		func(object):
+			return (
+				object.state == "physical"
+				and object.position.size() == 3
+				and (
+					Vector3(object.position[0], object.position[1], object.position[2]).distance_to(
+						point
+					)
+					< 0.23
+				)
+			)
+	)
+
+func _placement_ground(point: Vector3, player: CharacterBody3D) -> bool:
+	if (
+		Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length()
+		< 0.25
+	):
+		return false
+
+	var ray := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 0.15, point - Vector3.UP * 0.15, 1
+	)
+
+	ray.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+
+	return not hit.is_empty() and hit.normal.y > 0.8
+
+func take_physical(id: String, form: String) -> Dictionary:
+	return transact(func(): return ledger.take(id, form, self))
+
+func farm_action(action: String, index := 0) -> Dictionary:
+	var actions := {
+		"sleep": _advance_day,
+		"prepare": func(): return homestead.prepare(index, self),
+		"plant": func(): return homestead.plant(index),
+		"harvest": func(): return homestead.harvest(index, false, self),
+		"harvest_card": func(): return homestead.harvest(index, true, self),
+		"accept": _accept_request,
+		"deliver": func(): return homestead.deliver(self),
+		"puzzle": func(): return homestead.claim_puzzle(self)
+	}
+
+	if not actions.has(action):
+		return {"ok": false, "message": "Unknown farm action."}
+
+	var result := transact(actions[action])
+
+	if result.ok:
+		reconcile_farm_quest()
+
+		if result.has("card"):
+			transformed.emit(result.card, forms.carrot)
+
+	return result
+
+func _accept_request() -> Dictionary:
+	homestead.state.request_accepted = true
+
+	return {"ok": true}
+
+func _advance_day() -> Dictionary:
+	for object in ledger.objects.values():
+		if (
+			object.state == "physical"
+			and object.form in Homestead.RENEWABLE
+			and not object.get("placed", false)
+		):
+			object.state = "spent"
+
+	return homestead.advance()
+
+func reconcile_farm_quest() -> void:
+	if not legacy_catalog_enabled and homestead.state.request_accepted:
+		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
+		QuestManager.validate_active_quest_objectives()
