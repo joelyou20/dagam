@@ -11,15 +11,9 @@ func is_empty() -> bool:
 	return result
 
 func can_stack(new_item: ItemResource) -> bool:
-	if item is EquipmentResource:
-		return false
-
-	var result = (
-		item != null
-		and item is ConsumableResource
+	return (
+		new_item != null
 		and item == new_item
-		and item.stackable
-		and quantity < item.max_stack
+		and not is_empty()
+		and quantity < Inventory.stack_limit(new_item)
 	)
-
-	return result

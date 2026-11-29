@@ -106,6 +106,8 @@ func load_inventory(data: Dictionary) -> void:
 	restored.initialize(maxi(36, PlayerManager.player.inventory_slots))
 	var source: Dictionary = data.get("slots", {}) if data.get("version") == 2 else data
 
+	var overflow: Array = []
+
 	for key in source:
 		var entry: Dictionary = source[key]
 		var path: String = entry.get("item_path", "")
@@ -133,7 +135,10 @@ func load_inventory(data: Dictionary) -> void:
 		restored.slots[index].quantity = mini(limit, quantity)
 
 		if quantity > limit:
-			restored.add_item(item, quantity - limit)
+			overflow.append({"item": item, "quantity": quantity - limit})
+
+	for extra in overflow:
+		restored.add_item(extra.item, extra.quantity)
 
 	_inventory = restored
 	grid_order.clear()

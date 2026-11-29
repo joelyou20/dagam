@@ -1,7 +1,7 @@
 extends Button
 signal chosen(index: int)
 signal hovered(index: int)
-signal moved(source: int, destination: int)
+signal moved(source: int, destination: int, key: String)
 var index := 0
 var bag_id := 0
 var entry: Dictionary = {}
@@ -103,8 +103,14 @@ func _get_drag_data(_at: Vector2) -> Variant:
 	return {"satchel": bag_id, "source": index, "key": entry.key}
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
-	return data is Dictionary and data.get("satchel") == bag_id and data.get("source") != index
+	return (
+		data is Dictionary
+		and data.get("satchel") == bag_id
+		and data.get("source") is int
+		and data.get("key") is String
+		and data.get("source") != index
+	)
 
 func _drop_data(_at: Vector2, data: Variant) -> void:
 	if _can_drop_data(_at, data):
-		moved.emit(data.source, index)
+		moved.emit(data.source, index, data.key)

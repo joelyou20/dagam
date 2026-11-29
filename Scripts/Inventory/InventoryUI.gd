@@ -8,8 +8,6 @@ var panel: PanelContainer
 var grid: GridContainer
 var scroll: ScrollContainer
 var title: Label
-var selection: Label
-var description: Label
 var action: Button
 var hint: Label
 var tooltip: PanelContainer
@@ -49,6 +47,10 @@ func _build() -> void:
 	title = _label("Inventory", 21)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	action = _button("Use", activate_selected)
+	action.custom_minimum_size.x = 76
+	action.hide()
+	header.add_child(action)
 	var tidy := _button("Organize", organize)
 
 	tidy.tooltip_text = "Arrange items by name"
@@ -70,28 +72,10 @@ func _build() -> void:
 
 	divider.modulate = Color("ae8959")
 	layout.add_child(divider)
-	var footer := HBoxContainer.new()
-
-	footer.add_theme_constant_override("separation", 16)
-	layout.add_child(footer)
-	var details := VBoxContainer.new()
-
-	details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	footer.add_child(details)
-	selection = _label("Your bag", 17)
-	details.add_child(selection)
-	description = _label("Select an item to see its details.", 14)
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	description.max_lines_visible = 2
-	description.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	description.custom_minimum_size = Vector2(0, 40)
-	details.add_child(description)
-	action = _button("Use", activate_selected)
-	action.custom_minimum_size.x = 88
-	action.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	footer.add_child(action)
 	hint = _label("Drag to rearrange · I / Esc to close", 12)
 	hint.modulate = Color(1, 1, 1, 0.75)
+	hint.clip_text = true
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	layout.add_child(hint)
 	_build_tooltip()
 
@@ -167,6 +151,8 @@ func show_ui() -> void:
 	if grid.get_child_count() > 0:
 		grid.get_child(0).grab_focus()
 
+	tooltip.hide()
+
 func hide_ui() -> void:
 	if is_instance_valid(tooltip):
 		tooltip.hide()
@@ -199,7 +185,7 @@ func refresh() -> void:
 		slot.chosen.connect(select)
 		slot.hovered.connect(_hover)
 		slot.mouse_exited.connect(func(): tooltip.hide())
-		slot.moved.connect(move)
+		slot.moved.connect(_drop_stack)
 		grid.add_child(slot)
 
 	_resize()
@@ -213,7 +199,7 @@ func _resize() -> void:
 
 	columns = 12 if screen.x >= 800 else 8 if screen.x >= 560 else 6
 	grid.columns = columns
-	var cell := clampf((screen.x - 70 - (columns - 1) * 5) / columns, 38, 54)
+	var cell := clampf((screen.x - 70 - (columns - 1) * 5) / columns, 38, 48)
 
 	for index in range(grid.get_child_count()):
 		var slot: Button = grid.get_child(index)
@@ -251,17 +237,20 @@ func _update_selection() -> void:
 		)
 
 	title.text = "Inventory"
-	selection.text = "%s ×%d" % [entry.name, entry.quantity] if not entry.is_empty() else "Your bag"
-	description.text = (
-		entry.description if not entry.is_empty() else "Select an item to see its details."
-	)
 	action.visible = entry.get("kind") == "form" or (entry.get("item") is ConsumableResource)
 	action.text = "Place" if entry.get("kind") == "form" else "Use"
-	type_label()
+	_update_hint()
 
-func type_label() -> void:
-	if not hint.text.begins_with("Could not"):
-		hint.text = "Drag to rearrange · %d stacks · I / Esc to close" % model.entries.size()
+func _update_hint() -> void:
+	var entry: Dictionary = model.entries.get(selected_key, {})
+	var name := "%s ×%d · " % [entry.name, entry.quantity] if not entry.is_empty() else ""
+
+	hint.text = name + "Drag to rearrange · I / Esc to close"
+	action.tooltip_text = (action.text + " " + entry.name) if not entry.is_empty() else ""
+
+func _drop_stack(source: int, destination: int, key: String) -> void:
+	if source >= 0 and source < model.order.size() and model.order[source] == key:
+		move(source, destination)
 
 func move(source: int, destination: int) -> void:
 	if model.move(source, destination):

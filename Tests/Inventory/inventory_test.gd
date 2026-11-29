@@ -92,27 +92,33 @@ func check_arranging() -> void:
 	var source: Button = ui.grid.get_child(seed)
 	var target: Button = ui.grid.get_child(destination)
 
-	source.force_drag(
-		{"satchel": ui.get_instance_id(), "source": seed, "key": "seed/carrot"}, Control.new()
-	)
-	var data = source._get_drag_data(Vector2.ZERO)
+	var data: Dictionary = {"satchel": ui.get_instance_id(), "source": seed, "key": "seed/carrot"}
+
+	if DisplayServer.get_name() != "headless":
+		source.force_drag(data, Control.new())
+		data = source._get_drag_data(Vector2.ZERO)
 
 	check(target._can_drop_data(Vector2.ZERO, data), "Empty slots accept item drags")
 	check(
 		not target._can_drop_data(Vector2.ZERO, {"satchel": -1, "source": seed}),
 		"Reject unrelated drag data"
 	)
-	var motion := InputEventMouseMotion.new()
 
-	motion.position = target.get_global_rect().get_center()
-	Input.parse_input_event(motion)
-	await frames()
-	var released := InputEventMouseButton.new()
+	if DisplayServer.get_name() == "headless":
+		target._drop_data(Vector2.ZERO, data)
+	else:
+		var motion := InputEventMouseMotion.new()
 
-	released.button_index = MOUSE_BUTTON_LEFT
-	released.position = target.get_global_rect().get_center()
-	released.pressed = false
-	Input.parse_input_event(released)
+		motion.position = target.get_global_rect().get_center()
+		Input.parse_input_event(motion)
+		await frames()
+		var released := InputEventMouseButton.new()
+
+		released.button_index = MOUSE_BUTTON_LEFT
+		released.position = target.get_global_rect().get_center()
+		released.pressed = false
+		Input.parse_input_event(released)
+
 	await frames()
 	check(ui.model.order[destination] == "seed/carrot", "Drop moves stack to requested empty slot")
 	check(ui.model.entry(seed).is_empty(), "Source is now empty")
@@ -199,7 +205,9 @@ func check_saving() -> void:
 func check_resizing() -> void:
 	var window := get_tree().root
 	var original := window.size
+	var original_scale := window.content_scale_size
 
+	window.content_scale_size = Vector2i(640, 480)
 	window.size = Vector2i(640, 480)
 	await frames()
 	ui._resize()
@@ -212,7 +220,9 @@ func check_resizing() -> void:
 		ui.panel.size.x <= get_viewport().get_visible_rect().size.x,
 		"Small window has no horizontal clipping"
 	)
+	check(ui.grid.columns == 8, "Grid reflows for a smaller viewport")
 	await capture("inventory-small")
+	window.content_scale_size = original_scale
 	window.size = original
 	await frames()
 
@@ -237,6 +247,25 @@ func check_stacks() -> void:
 		inventory.get_items().map(func(slot): return slot.quantity) == [1, 2],
 		"Remaining quantities stay correct"
 	)
+	InventoryManager.load_inventory(
+		{
+			"0": {"item_path": "res://Resources/Items/potion.tres", "quantity": 12},
+			"1": {"item_path": "res://Resources/Items/Equipment/sword.tres", "quantity": 1}
+		}
+	)
+	var potions := 0
+
+	for slot in InventoryManager.get_items():
+		if slot.item.id == "potion":
+			potions += slot.quantity
+
+	check(potions == 12, "Migrating oversized legacy stacks retains every potion")
+	check(
+		InventoryManager.get_items().any(
+			func(slot): return slot.item.resource_path.ends_with("sword.tres")
+		),
+		"Overflow migration cannot overwrite another item"
+	)
 	var resource := ItemResource.new()
 
 	resource.id = "material-test"
@@ -244,6 +273,19 @@ func check_stacks() -> void:
 	check(
 		inventory.get_items().filter(func(slot): return slot.item == resource)[0].quantity == 4,
 		"Ordinary materials can stack"
+	)
+
+	for index in range(37):
+		var material := ItemResource.new()
+
+		material.id = "material-%d" % index
+		material.name = "Material %d" % index
+		InventoryManager.add_item(material)
+
+	ui.refresh()
+	check(ui.model.entries.size() > 36, "More than 36 stacks remain accessible")
+	check(
+		ui.grid.get_child_count() == 48, "Extra stacks add a scrollable row instead of disappearing"
 	)
 
 func capture(name: String) -> void:
