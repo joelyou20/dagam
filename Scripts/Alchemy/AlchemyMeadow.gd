@@ -46,6 +46,7 @@ func refresh() -> void:
 			not AlchemyManager.consumed.has(id)
 			and object.state == "physical"
 			and not object.get("placed", false)
+			and not _blocked_natural(object)
 		):
 			spawn(object)
 
@@ -78,3 +79,29 @@ func spawn(object: Dictionary) -> void:
 	item.instance_id = object.id
 	item.position = Vector3(object.position[0], object.position[1], object.position[2])
 	add_child(item)
+
+func _blocked_natural(object: Dictionary) -> bool:
+	var point := WorldGrid.position_of(object.position)
+	var size := WorldGrid.footprint(object.form)
+
+	for other in AlchemyManager.ledger.objects.values():
+		if (
+			other.id != object.id
+			and other.state == "physical"
+			and other.get("placed", false)
+			and other.position.size() == 3
+			and WorldGrid.overlap(
+				point, size, WorldGrid.position_of(other.position), WorldGrid.footprint(other.form)
+			)
+		):
+			return true
+
+	return InventoryManager.world_items.values().any(
+		func(other):
+			return (
+				other.scene == get_parent().scene_file_path
+				and WorldGrid.overlap(
+					point, size, WorldGrid.position_of(other.position), Vector2i.ONE
+				)
+			)
+	)

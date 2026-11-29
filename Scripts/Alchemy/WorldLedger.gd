@@ -16,6 +16,9 @@ func capture(id: String, form: String, manager: Node) -> Dictionary:
 	if object.form != form:
 		return failure("The object's form has changed.")
 
+	if manager.homestead.state.stamina < manager.Homestead.TRANSFORM_COST:
+		return failure("Not enough stamina to transform. Sleep or eat to recover.")
+
 	if object.card.is_empty():
 		var card: Dictionary = manager.roll_card(form)
 
@@ -24,6 +27,7 @@ func capture(id: String, form: String, manager: Node) -> Dictionary:
 
 		object.card = card.id
 
+	manager.homestead.state.stamina -= manager.Homestead.TRANSFORM_COST
 	object.state = "card"
 	objects[id] = object
 	manager.collection[object.card] = manager.quantity(object.card) + 1

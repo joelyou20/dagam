@@ -5,6 +5,7 @@ var model = Model.new()
 var row: HBoxContainer
 var panel: PanelContainer
 var selected := -1
+var stamina_hud: Control
 
 func _ready() -> void:
 	layer = 4
@@ -26,6 +27,8 @@ func _ready() -> void:
 	InventoryManager.changed.connect(refresh)
 	AlchemyManager.changed.connect(refresh)
 	get_viewport().size_changed.connect(_resize)
+	stamina_hud = load("res://Scripts/Inventory/StaminaHUD.gd").new()
+	add_child(stamina_hud)
 	refresh()
 
 func inventory() -> InventoryMenuUI:
@@ -52,6 +55,9 @@ func refresh() -> void:
 
 	model.refresh()
 
+	if is_instance_valid(stamina_hud):
+		stamina_hud.refresh()
+
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
@@ -74,6 +80,10 @@ func refresh() -> void:
 
 func _resize() -> void:
 	var screen := get_viewport().get_visible_rect().size
+
+	if is_instance_valid(stamina_hud):
+		stamina_hud.position = Vector2(screen.x - 72, screen.y - 155)
+
 	var size := minf(48, (screen.x - 35) / 10.0 - 4)
 
 	for slot in row.get_children():

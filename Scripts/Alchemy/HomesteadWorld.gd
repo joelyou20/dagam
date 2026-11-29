@@ -57,13 +57,21 @@ func refresh() -> void:
 		plots.add_child(plot)
 
 		if data.has("planted"):
-			var crop := Sprite3D.new()
+			if AlchemyManager.homestead.ready(index):
+				var crop := ITEM.new()
 
-			crop.texture = AlchemyManager.sprite("carrot")
-			crop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			crop.pixel_size = 0.001 if AlchemyManager.homestead.ready(index) else 0.0005
-			crop.position = point + Vector3(0, 0.12, 0)
-			plots.add_child(crop)
+				crop.form_id = "carrot"
+				crop.instance_id = data.crop
+				crop.position = point
+				plots.add_child(crop)
+			else:
+				var sprout := Sprite3D.new()
+
+				sprout.texture = AlchemyManager.sprite("carrot")
+				sprout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				sprout.pixel_size = 0.0005
+				sprout.position = point + Vector3.UP * 0.12
+				plots.add_child(sprout)
 
 	ensure_obstacle()
 	update_gate()

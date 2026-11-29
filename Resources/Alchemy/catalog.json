@@ -855,7 +855,8 @@
       "footprint": [
         1,
         1
-      ]
+      ],
+      "stamina_restore": 10
     },
     {
       "id": "soil",

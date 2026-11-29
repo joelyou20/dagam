@@ -26,6 +26,7 @@ GDSCRIPT = [
     "tools/terrain/build_terrain_tiles.gd",
     "Scripts/Player/PlayerAnimation.gd",
     "Scripts/Player/PlayerMovement.gd",
+    "Scripts/Player/PlayerInteract.gd",
     "Scripts/Player/PlayerCamera.gd",
     "Tests/Player/player_animation_test.gd",
     "Tests/Player/terrain_tiles_test.gd",

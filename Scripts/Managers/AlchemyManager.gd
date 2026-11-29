@@ -117,9 +117,9 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	ledger.restore(data, self)
-	homestead.state = data.get("homestead", Homestead.fresh()).duplicate(true)
+	homestead.state = Homestead.fresh().merged(data.get("homestead", {}), true).duplicate(true)
 
-	for key in ["day", "serial", "seeds"]:
+	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
 		homestead.state[key] = int(homestead.state[key])
 
 	if persist and not _persist():
@@ -258,7 +258,7 @@ func valid_placement(id: String, point: Vector3, scene: String) -> bool:
 func take_physical(id: String, form: String) -> Dictionary:
 	return transact(func(): return ledger.take(id, form, self))
 
-func farm_action(action: String, index := 0) -> Dictionary:
+func farm_action(action: String, index := 0, refresh_world := true) -> Dictionary:
 	var actions := {
 		"sleep": _advance_day,
 		"prepare": func(): return homestead.prepare(index, self),
@@ -273,7 +273,7 @@ func farm_action(action: String, index := 0) -> Dictionary:
 	if not actions.has(action):
 		return {"ok": false, "message": "Unknown farm action."}
 
-	var result := transact(actions[action])
+	var result := transact(actions[action], refresh_world)
 
 	if result.ok:
 		reconcile_farm_quest()
@@ -303,3 +303,6 @@ func reconcile_farm_quest() -> void:
 	if not legacy_catalog_enabled and homestead.state.request_accepted:
 		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
 		QuestManager.validate_active_quest_objectives()
+
+func eat(form: String) -> Dictionary:
+	return transact(func(): return homestead.eat(form, self))

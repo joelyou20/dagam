@@ -9,6 +9,11 @@ const PLOTS := [
 const BED := Vector3(0.75, 0.02, 4.0)
 const PLATE := Vector3(-4.25, 0.02, -0.75)
 const RENEWABLE := ["rock", "wildflower", "lily", "river-fish", "sturgeon", "squirrel"]
+const MAX_STAMINA := 100
+const TRANSFORM_COST := 10
+const HOLD_SECONDS := 0.8
+const TAP_SECONDS := 0.2
+const FOOD_DAILY_CAP := 30
 var state: Dictionary = fresh()
 
 static func fresh() -> Dictionary:
@@ -16,6 +21,8 @@ static func fresh() -> Dictionary:
 		"day": 1,
 		"serial": 0,
 		"seeds": 6,
+		"stamina": MAX_STAMINA,
+		"food_restored": 0,
 		"plots": [{}, {}, {}, {}],
 		"request_accepted": false,
 		"request_done": false,
@@ -25,6 +32,8 @@ static func fresh() -> Dictionary:
 
 func advance() -> Dictionary:
 	state.day += 1
+	state.stamina = MAX_STAMINA
+	state.food_restored = 0
 
 	return {
 		"ok": true, "message": "A new day. Your crops have grown and fresh wildlife has arrived."
@@ -69,6 +78,29 @@ func harvest(index: int, as_card: bool, manager: Node) -> Dictionary:
 		return manager.ledger.capture(id, "carrot", manager)
 
 	return manager.ledger.take(id, "carrot", manager)
+
+func eat(form: String, manager: Node) -> Dictionary:
+	var recovery: int = manager.forms.get(form, {}).get("stamina_restore", 0)
+	var food: Array = manager.ledger.bag(form)
+
+	if recovery <= 0 or food.is_empty():
+		return failure("You do not have this food in physical form.")
+
+	if state.stamina >= MAX_STAMINA:
+		return failure("Your stamina is already full.")
+
+	if state.food_restored >= FOOD_DAILY_CAP:
+		return failure("Food cannot restore more stamina today. Sleep to recover.")
+
+	var restored := mini(
+		recovery, mini(MAX_STAMINA - state.stamina, FOOD_DAILY_CAP - state.food_restored)
+	)
+
+	food[0].state = "spent"
+	state.stamina += restored
+	state.food_restored += restored
+
+	return {"ok": true, "restored": restored, "message": "Restored %d stamina." % restored}
 
 func deliver(manager: Node) -> Dictionary:
 	if not state.request_accepted or state.request_done:
@@ -129,8 +161,8 @@ func valid(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("plots") is Array or data.plots.size() != 4:
 		return false
 
-	for key in ["day", "serial", "seeds"]:
-		var number = data.get(key)
+	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
+		var number = data.get(key, {"stamina": MAX_STAMINA, "food_restored": 0}.get(key))
 
 		if (
 			not (number is int or number is float)
@@ -147,7 +179,11 @@ func valid(data: Variant) -> bool:
 		if not data.get(key) is bool:
 			return false
 
-	return data.day >= 1
+	return (
+		data.day >= 1
+		and data.get("stamina", MAX_STAMINA) <= MAX_STAMINA
+		and data.get("food_restored", 0) <= FOOD_DAILY_CAP
+	)
 
 func _valid_plot(plot: Variant, day: int, serial: int) -> bool:
 	if not plot is Dictionary:

@@ -9,12 +9,14 @@ var grid: GridContainer
 var scroll: ScrollContainer
 var title: Label
 var action: Button
+var food_action: Button
 var hint: Label
 var tooltip: PanelContainer
 var tooltip_text: Label
 var selected_key := ""
 var hovered_key := ""
 var outside_time := 0.0
+var feedback := ""
 var columns := 12
 var pending := false
 
@@ -49,6 +51,9 @@ func _build() -> void:
 	title = _label("Inventory", 21)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	food_action = _button("Eat", eat_selected)
+	food_action.hide()
+	header.add_child(food_action)
 	action = _button("Use", activate_selected)
 	action.custom_minimum_size.x = 76
 	action.hide()
@@ -150,6 +155,7 @@ func show_ui() -> void:
 		FarmUI.placement.hide_ui()
 
 	selected_key = ""
+	feedback = ""
 	refresh()
 	super.show_ui()
 
@@ -234,6 +240,7 @@ func _resize() -> void:
 	panel.position = (screen - panel.size) * 0.5
 
 func select(index: int) -> void:
+	feedback = ""
 	selected_key = model.order[index]
 	_update_selection()
 
@@ -248,13 +255,30 @@ func _update_selection() -> void:
 	title.text = "Inventory"
 	action.visible = entry.get("kind") == "form" or (entry.get("item") is ConsumableResource)
 	action.text = "Place" if entry.get("kind") == "form" else "Use"
+	var form: String = selected_key.trim_prefix("form/")
+
+	food_action.visible = (
+		entry.get("kind") == "form"
+		and AlchemyManager.forms.get(form, {}).get("stamina_restore", 0) > 0
+	)
+	food_action.tooltip_text = "Restore stamina, within your daily food recovery limit."
 	_update_hint()
+
+func eat_selected() -> void:
+	var result := AlchemyManager.eat(selected_key.trim_prefix("form/"))
+
+	feedback = result.message
+	refresh()
 
 func _update_hint() -> void:
 	var entry: Dictionary = model.entries.get(selected_key, {})
 	var name := "%s ×%d · " % [entry.name, entry.quantity] if not entry.is_empty() else ""
 
-	hint.text = name + "Hover + 1–0 to pin · Drag outside to place · I / Esc to close"
+	hint.text = (
+		feedback
+		if not feedback.is_empty()
+		else name + "Hover + 1–0 to pin · Drag outside to place · I / Esc to close"
+	)
 	action.tooltip_text = (action.text + " " + entry.name) if not entry.is_empty() else ""
 
 func _drop_stack(source: int, destination: int, key: String) -> void:
