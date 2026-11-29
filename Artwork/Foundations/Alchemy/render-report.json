@@ -1,0 +1,1091 @@
+[
+  {
+    "card": "FD-027",
+    "variant": "full-art",
+    "source_sha256": "1e4989eb8015ac3eeaf22935a3f6e41b24983dbbd14e5769d006bef0d338ea89",
+    "output_sha256": "f24247ba7da6cdc3e2ae49630ed05ce74393f24792d3c7a6614874b89745502a",
+    "file": "prints/FD-027-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-027",
+    "variant": "regular",
+    "source_sha256": "1e4989eb8015ac3eeaf22935a3f6e41b24983dbbd14e5769d006bef0d338ea89",
+    "output_sha256": "b636d969f2e09f7aec05900cb953343ef46cf5fcfa6a136177f77eb205f71c90",
+    "file": "prints/FD-027.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-028",
+    "variant": "full-art",
+    "source_sha256": "61bb0c97fec6cef3a24e7cfa8150733c6e539493ffea6dae9e0317458b10257c",
+    "output_sha256": "02a0745d3e88f5567c72feb4fe9f93e7ed9dc8be3c0cfb212b3f08bfece89248",
+    "file": "prints/FD-028-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1150
+    }
+  },
+  {
+    "card": "FD-028",
+    "variant": "regular",
+    "source_sha256": "61bb0c97fec6cef3a24e7cfa8150733c6e539493ffea6dae9e0317458b10257c",
+    "output_sha256": "8aa080f2f2e24d75c3e48fe67244a2d28d1ad833832ecedbad9ddb3f1122156c",
+    "file": "prints/FD-028.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-029",
+    "variant": "full-art",
+    "source_sha256": "4e611d8345ecaff4f03c0bcbc54635753fa1be6c2bc88e1a92861a9f072c8a09",
+    "output_sha256": "8fb52f0956240115e092b1567d0fe31fc9b9590ef5c844f7a721d8267c12b8b7",
+    "file": "prints/FD-029-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1335
+    }
+  },
+  {
+    "card": "FD-029",
+    "variant": "regular",
+    "source_sha256": "4e611d8345ecaff4f03c0bcbc54635753fa1be6c2bc88e1a92861a9f072c8a09",
+    "output_sha256": "e92563def11bb6cb54eb01f4dc7cfbf944d58bab68ceda4fb0f05051d679cb58",
+    "file": "prints/FD-029.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-030",
+    "variant": "full-art",
+    "source_sha256": "464468309ceff568ffa4e9d7f3094109048e655b86a81218681591ce7a669a01",
+    "output_sha256": "6d07cb9683aa7ec33cee5ed8a183c471d4f6adf6532516d105b92bdd3a8a77a5",
+    "file": "prints/FD-030-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-030",
+    "variant": "regular",
+    "source_sha256": "464468309ceff568ffa4e9d7f3094109048e655b86a81218681591ce7a669a01",
+    "output_sha256": "09c065a4b61c07c47746408585d3735ed0cbf9e6e42410e350e30b7e7ae58a37",
+    "file": "prints/FD-030.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-031",
+    "variant": "full-art",
+    "source_sha256": "3447f6df4f2dd3ea357caf8cf8a66950a49bb3a026a9980fb0c2b7ce4fd9cff1",
+    "output_sha256": "073aeb3c6df6b915fd0bab9d998f81bbf576f0eb38fba7e5c997f25b867a9f21",
+    "file": "prints/FD-031-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-031",
+    "variant": "regular",
+    "source_sha256": "3447f6df4f2dd3ea357caf8cf8a66950a49bb3a026a9980fb0c2b7ce4fd9cff1",
+    "output_sha256": "b834c584d723f26c6d4bdbda0098ed04887c4def87e21e79c2062952e1c8ec5a",
+    "file": "prints/FD-031.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-032",
+    "variant": "full-art",
+    "source_sha256": "01123778ea10483507ef17b62dfa38abac36a327beb1f2f4a101d057b388e6bc",
+    "output_sha256": "0402065ece29bcc294feb0a4db13438b0d40b2beabbf06ec9ca0754fe5becf21",
+    "file": "prints/FD-032-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-032",
+    "variant": "regular",
+    "source_sha256": "01123778ea10483507ef17b62dfa38abac36a327beb1f2f4a101d057b388e6bc",
+    "output_sha256": "b616fe6b6f224ddb627d866aa467de9d24043e8c0123cdbe91997f2718d91725",
+    "file": "prints/FD-032.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-033",
+    "variant": "full-art",
+    "source_sha256": "b0b2e7479535c4285d53920bfa0d9cd826dd44da8bdfe5f3c93102aa2e944932",
+    "output_sha256": "11b2bbbf1ee366d26a3a8b34ae17396ed8cf407f5c0ab8ccbb851b3cfb6ebdb3",
+    "file": "prints/FD-033-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1150
+    }
+  },
+  {
+    "card": "FD-033",
+    "variant": "regular",
+    "source_sha256": "b0b2e7479535c4285d53920bfa0d9cd826dd44da8bdfe5f3c93102aa2e944932",
+    "output_sha256": "a9d6546f5976a848a0ebb0e943083ca87ab3c15584231edf8cca28642948d1a5",
+    "file": "prints/FD-033.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-034",
+    "variant": "full-art",
+    "source_sha256": "3de6f6365dff3bd923d4d2a6d9e21df4704a12668f63d5369eb8d45e702f5fd7",
+    "output_sha256": "be91ffbc42fa07aa9172d9c0cada4eadc154f32fbf1db1ed351067dfb38af394",
+    "file": "prints/FD-034-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-034",
+    "variant": "regular",
+    "source_sha256": "3de6f6365dff3bd923d4d2a6d9e21df4704a12668f63d5369eb8d45e702f5fd7",
+    "output_sha256": "f5660cc510fd9bba55593edea5b602af41d3e67004acd130030e5e0fe4c44267",
+    "file": "prints/FD-034.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-035",
+    "variant": "full-art",
+    "source_sha256": "64856e6525f9f19d3714f7623bbf7c5f4e4e505124f162d16f45c8506d60dce5",
+    "output_sha256": "50b1896777173e15ca66a9ce564dadcd4c9a5f7cbcca662c103ca56906ee201f",
+    "file": "prints/FD-035-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-035",
+    "variant": "regular",
+    "source_sha256": "64856e6525f9f19d3714f7623bbf7c5f4e4e505124f162d16f45c8506d60dce5",
+    "output_sha256": "e82e675bff5b904d147529cc4c8549f019d18f63d2ef487b68b88c28c9dcfa06",
+    "file": "prints/FD-035.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        72,
+        197,
+        952,
+        890
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-036",
+    "variant": "full-art",
+    "source_sha256": "e602bccf42c5e87741a76331e1c71079ad6832b879ac3759b3c7ed212a8cd8f2",
+    "output_sha256": "3b2d011610a217d0a698dc39dd4b4042a02c2ca168c6eb3cadb02a63e772983c",
+    "file": "prints/FD-036-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-036",
+    "variant": "regular",
+    "source_sha256": "e602bccf42c5e87741a76331e1c71079ad6832b879ac3759b3c7ed212a8cd8f2",
+    "output_sha256": "4d25b38bb970181502d39aafc25992eaf5b28d6ed2217e9082475d30b4286dd7",
+    "file": "prints/FD-036.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.16
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-037",
+    "variant": "full-art",
+    "source_sha256": "475678d1980a259cc7bc98c009afb61602ae450b71358c4bca4f2d594ab05a17",
+    "output_sha256": "3d35716690ab53f39dfb7b25d16c39676a93a434b0d3568127719342d9880840",
+    "file": "prints/FD-037-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-037",
+    "variant": "regular",
+    "source_sha256": "475678d1980a259cc7bc98c009afb61602ae450b71358c4bca4f2d594ab05a17",
+    "output_sha256": "c8b20c2ea6dcc142ab5f2311a9953b59acb00fda71da4983d36fec6c09b548a5",
+    "file": "prints/FD-037.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-038",
+    "variant": "full-art",
+    "source_sha256": "edc5fab42eeb503b606565402a42c27d034bbf47e4c972bf3d35351f7e414fc3",
+    "output_sha256": "e1790580ede933f7d43e88cc2cca1130f004872bdfe45af1a27b594dcc906b3e",
+    "file": "prints/FD-038-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-038",
+    "variant": "regular",
+    "source_sha256": "edc5fab42eeb503b606565402a42c27d034bbf47e4c972bf3d35351f7e414fc3",
+    "output_sha256": "07f6d48a4cf87d4589a7b86c47ed1ef8b1cf1a3e9818584dc9ece5ef6503b05c",
+    "file": "prints/FD-038.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-039",
+    "variant": "full-art",
+    "source_sha256": "62b2a079ee53592fbf2bc5b55a61b83623c9b5682cd7f21aa6115bc44c67a650",
+    "output_sha256": "cbd6a302784bb7f7e01cf5231ffc53c74d6868604c61a476947b6194094bc97b",
+    "file": "prints/FD-039-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-039",
+    "variant": "regular",
+    "source_sha256": "62b2a079ee53592fbf2bc5b55a61b83623c9b5682cd7f21aa6115bc44c67a650",
+    "output_sha256": "af0c85ee0e7bbfe99ff8b21ccdbf49195ee05de9156f77d9c6eedcb14566a479",
+    "file": "prints/FD-039.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-040",
+    "variant": "full-art",
+    "source_sha256": "2eed4a645929ed2b7a9c0b03073e8769aa439eb91007edff09bc619f3349ec0d",
+    "output_sha256": "b4077e2c08b0deb5d43c8d9171d49f86c3eb5b16fbb99092d17e23e1feac75fb",
+    "file": "prints/FD-040-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-040",
+    "variant": "regular",
+    "source_sha256": "2eed4a645929ed2b7a9c0b03073e8769aa439eb91007edff09bc619f3349ec0d",
+    "output_sha256": "fb82a0ee6bcbf70e96f168291ec362afbba4909a8b19c60f32bec3cd62db07c3",
+    "file": "prints/FD-040.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-041",
+    "variant": "full-art",
+    "source_sha256": "d18450ab575b9fa2fdcfd0c609eeef524320094d89f1991d1ee7efcfc83094e7",
+    "output_sha256": "12783e9e335d16e55e3caf1c801f411c5d90ef3b95ead99ce1f1c494fef47517",
+    "file": "prints/FD-041-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-041",
+    "variant": "regular",
+    "source_sha256": "d18450ab575b9fa2fdcfd0c609eeef524320094d89f1991d1ee7efcfc83094e7",
+    "output_sha256": "527db3192daab6fc54c28515859f066c64a2b8dac882111b0616d9a9219f4698",
+    "file": "prints/FD-041.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.16
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-042",
+    "variant": "full-art",
+    "source_sha256": "ccd2b6fc4c8a0e6baaeb5755dea0095ff1c13e0933d95166c0c269c307ac7c6c",
+    "output_sha256": "42794e803998520ef38ae81e6a3c887e149856f230af0df26d7ded133754faad",
+    "file": "prints/FD-042-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-042",
+    "variant": "regular",
+    "source_sha256": "ccd2b6fc4c8a0e6baaeb5755dea0095ff1c13e0933d95166c0c269c307ac7c6c",
+    "output_sha256": "9136e1c83499a722340babebf13ced66444eecd226b77fd311b71b38125897d4",
+    "file": "prints/FD-042.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        79,
+        216,
+        944,
+        889
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-043",
+    "variant": "full-art",
+    "source_sha256": "d8cb919d94678faac25f4541569e7d3e4d00908907b0a929a806a7935b2029c4",
+    "output_sha256": "fa98d88b32de9279c4e908127b867b566936ae97d43cfcca57151166b4c89ed6",
+    "file": "prints/FD-043-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-043",
+    "variant": "regular",
+    "source_sha256": "d8cb919d94678faac25f4541569e7d3e4d00908907b0a929a806a7935b2029c4",
+    "output_sha256": "a01d50402856ae464d46649b8f1f0b4b9bd6baf60b49a890004894303a35a297",
+    "file": "prints/FD-043.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-044",
+    "variant": "full-art",
+    "source_sha256": "702e9ec6d068bff707b400130b5e09c5252d22a10d065017aa7001059df3b476",
+    "output_sha256": "2fd2670362a9270a5f03bff97ec49355022975021f62bc61f0b68fbb51de6cb3",
+    "file": "prints/FD-044-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-044",
+    "variant": "regular",
+    "source_sha256": "702e9ec6d068bff707b400130b5e09c5252d22a10d065017aa7001059df3b476",
+    "output_sha256": "f4f80de81bf1c7419b927bf5da8133f4655948aac3f4c0dd73d43e5894180877",
+    "file": "prints/FD-044.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-045",
+    "variant": "full-art",
+    "source_sha256": "b07d36c286111fc21d84dca22ec1bf3c7e34f0f6a6503f20c10a46f680841378",
+    "output_sha256": "7baff7fc4d6a61f72aef9502463770abe5be26b45faf5777b186cedb88a655c4",
+    "file": "prints/FD-045-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-045",
+    "variant": "regular",
+    "source_sha256": "b07d36c286111fc21d84dca22ec1bf3c7e34f0f6a6503f20c10a46f680841378",
+    "output_sha256": "ec57b05a388f79588bc35c1152189af3417d3d48252232d76265754962b1154d",
+    "file": "prints/FD-045.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        72,
+        197,
+        952,
+        890
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-046",
+    "variant": "full-art",
+    "source_sha256": "5d3f8a440538e827e38a6daee45c277c3239e693ec5a63484a773fa764d4c91c",
+    "output_sha256": "aea48db11f320fd59f17da97b5bd21b671247ce96b5f480524fc196d1ecce8b4",
+    "file": "prints/FD-046-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-046",
+    "variant": "regular",
+    "source_sha256": "5d3f8a440538e827e38a6daee45c277c3239e693ec5a63484a773fa764d4c91c",
+    "output_sha256": "921e283d157dc45e1f339df9322daf50bc6a4b5edf7384e89b5c2ef0887cdac3",
+    "file": "prints/FD-046.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        205,
+        957,
+        892
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-047",
+    "variant": "full-art",
+    "source_sha256": "872c84f83ff64821e12efe45d2bc312ff4417cdbb7267bd053e55186b24cd809",
+    "output_sha256": "40971e57ec10fb1ee2485b7acb8da8255f15239901e036c81679ed002c7cafc2",
+    "file": "prints/FD-047-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-047",
+    "variant": "regular",
+    "source_sha256": "872c84f83ff64821e12efe45d2bc312ff4417cdbb7267bd053e55186b24cd809",
+    "output_sha256": "e226cdd3c0dbe890e71cb2b04ccbf3f596875bbf68ea944c97ce0491b51168b7",
+    "file": "prints/FD-047.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-048",
+    "variant": "full-art",
+    "source_sha256": "2d7aa4d0ed82c4acf0e89237d3331fda7cfc6da031dc2c21a3c26dae88ab11bd",
+    "output_sha256": "76fb2cf66a99132fd5c4c4160addd4f1a96b65c32adfdf0b418938fd29f50448",
+    "file": "prints/FD-048-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1298
+    }
+  },
+  {
+    "card": "FD-048",
+    "variant": "regular",
+    "source_sha256": "2d7aa4d0ed82c4acf0e89237d3331fda7cfc6da031dc2c21a3c26dae88ab11bd",
+    "output_sha256": "cb4b411c3e6736a86bb689d87688ca61479c663447d58aa044fa43dd4e91081c",
+    "file": "prints/FD-048.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-049",
+    "variant": "full-art",
+    "source_sha256": "fe01a274322959ecf92cf53e08c9ed79de0943c80ccf69bfe965e3caafcab25c",
+    "output_sha256": "708346cd0fddcffad668530c6ed4775d7e1ffc85cb1ef37bbe016762d4c1959a",
+    "file": "prints/FD-049-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-049",
+    "variant": "regular",
+    "source_sha256": "fe01a274322959ecf92cf53e08c9ed79de0943c80ccf69bfe965e3caafcab25c",
+    "output_sha256": "721f0d69d97d06b783bd5e784bc8889dc1f2e66199df83578d0c21c348d8485f",
+    "file": "prints/FD-049.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-050",
+    "variant": "full-art",
+    "source_sha256": "60e3b5d413b9a674df7e60403f8a9f16778e58d9998fa3ef162d3278f1085f00",
+    "output_sha256": "4a964a74ef631e922b5b8e38890a572c5b24389405218653535e8c8f6c4b92a6",
+    "file": "prints/FD-050-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-050",
+    "variant": "regular",
+    "source_sha256": "60e3b5d413b9a674df7e60403f8a9f16778e58d9998fa3ef162d3278f1085f00",
+    "output_sha256": "89e1a1fba36c136ffef98d689d1eb37790f44c03004951c1e01e00eb745ea8f7",
+    "file": "prints/FD-050.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        72,
+        197,
+        952,
+        890
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-051",
+    "variant": "full-art",
+    "source_sha256": "0e7e53f579d03e7a2a3e5deb64c81ad3b65aa6cd5639c05bce50d76f8757a616",
+    "output_sha256": "3921337b77f69bf8f5412df24a77c19ffe9b96ad18de6f615dbec326789454bf",
+    "file": "prints/FD-051-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1298
+    }
+  },
+  {
+    "card": "FD-051",
+    "variant": "regular",
+    "source_sha256": "0e7e53f579d03e7a2a3e5deb64c81ad3b65aa6cd5639c05bce50d76f8757a616",
+    "output_sha256": "d06db7c07d287ab223055043559fc37c48dd95cdcd98f554a754d5063bc3b4c0",
+    "file": "prints/FD-051.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-052",
+    "variant": "full-art",
+    "source_sha256": "b1af25d7dcf29960d5a099d9ee5e3ec4352e75c880dbcb0ec8debdd5ff9614cb",
+    "output_sha256": "2179b5087dd5b1e5900f6ed15969ddb87bce96f03ef35295fa16b764bbb6ad62",
+    "file": "prints/FD-052-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-052",
+    "variant": "regular",
+    "source_sha256": "b1af25d7dcf29960d5a099d9ee5e3ec4352e75c880dbcb0ec8debdd5ff9614cb",
+    "output_sha256": "0f03330949f239bb620c92f2b4facc2e7c5db8560d439c43e58b3ee60a619ff8",
+    "file": "prints/FD-052.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-053",
+    "variant": "full-art",
+    "source_sha256": "9cb029a148d4536ee53264bd9b977574848f4c8ef95786852cbc7f5f0c134115",
+    "output_sha256": "cfd4747dba91a6dae78716306196ab7c2c8e728858cf49a2d07dc2a3d421671e",
+    "file": "prints/FD-053-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1298
+    }
+  },
+  {
+    "card": "FD-053",
+    "variant": "regular",
+    "source_sha256": "9cb029a148d4536ee53264bd9b977574848f4c8ef95786852cbc7f5f0c134115",
+    "output_sha256": "e4ba5373b0339cb0c1ff11b02cf8ce64ff5bcd8cfa487c6269bac397d887a41a",
+    "file": "prints/FD-053.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-054",
+    "variant": "full-art",
+    "source_sha256": "67c756a6dbad9ffc95d13a50d4c6554e5d4493c29fff98470f6a0934329c45af",
+    "output_sha256": "6da38628d1f681adcbd6db5dd747e3f8eb5798109a5bfa38f68721008f17d01f",
+    "file": "prints/FD-054-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-054",
+    "variant": "regular",
+    "source_sha256": "67c756a6dbad9ffc95d13a50d4c6554e5d4493c29fff98470f6a0934329c45af",
+    "output_sha256": "6552a90c2c634bc8486d456f180a92e0ab66812099793e966a77066bb302d50a",
+    "file": "prints/FD-054.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.16
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-055",
+    "variant": "full-art",
+    "source_sha256": "9d17d66f582f2e6c55e4bda0fe9234e35f70c3280d562a3388880c392d4080f0",
+    "output_sha256": "7b789b220cc904561a2d8ba4d290d26c66ef683130fbfde2cdf4a61f7816ca11",
+    "file": "prints/FD-055-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1187
+    }
+  },
+  {
+    "card": "FD-055",
+    "variant": "regular",
+    "source_sha256": "9d17d66f582f2e6c55e4bda0fe9234e35f70c3280d562a3388880c392d4080f0",
+    "output_sha256": "a091c9fe91c03a5d07adb5cbeb7470d378c79ba3f5e88dc2201c0b5e8ce2d472",
+    "file": "prints/FD-055.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-056",
+    "variant": "full-art",
+    "source_sha256": "40886d49fce14a7e599a7b3cc87e0a97ed1ebeb6952619798af64310b8026d32",
+    "output_sha256": "af5a7be8b5fe3899e4e03f27a814d63334cb6433071cdf08de7f75913c7870d7",
+    "file": "prints/FD-056-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-056",
+    "variant": "regular",
+    "source_sha256": "40886d49fce14a7e599a7b3cc87e0a97ed1ebeb6952619798af64310b8026d32",
+    "output_sha256": "9857e352334d888ba89a0e83b0b7693e9cd0d491d7e0ba931591b0f90b3091f8",
+    "file": "prints/FD-056.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        79,
+        216,
+        944,
+        889
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-057",
+    "variant": "full-art",
+    "source_sha256": "8a6f3da1998c79a3e5b3f8bdf133214e53d8fae57d6843a2f352c5b616ad241f",
+    "output_sha256": "c82b39be00d7ae2cfe19de24626235d2bb068d077c7960d9a3549e01d8f83cc9",
+    "file": "prints/FD-057-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1298
+    }
+  },
+  {
+    "card": "FD-057",
+    "variant": "regular",
+    "source_sha256": "8a6f3da1998c79a3e5b3f8bdf133214e53d8fae57d6843a2f352c5b616ad241f",
+    "output_sha256": "154ff11c07448b7b70e6747fd65d2cc55f82bedf3891347a0fc2b18a13d76b3c",
+    "file": "prints/FD-057.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        67,
+        201,
+        957,
+        887
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.16
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-058",
+    "variant": "full-art",
+    "source_sha256": "9d17748f967fb24b06643a3f93e451848d7cba6b9867ab5f88888af796aec25b",
+    "output_sha256": "9b52bd2195ff955e5d4db86757a03c02bc4ea63c25f3880c4597ac50ca5b081b",
+    "file": "prints/FD-058-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1224
+    }
+  },
+  {
+    "card": "FD-058",
+    "variant": "regular",
+    "source_sha256": "9d17748f967fb24b06643a3f93e451848d7cba6b9867ab5f88888af796aec25b",
+    "output_sha256": "be768d72af9cb856187a9db984c76b9121c551c156f189c951a9b7bf1a2c89eb",
+    "file": "prints/FD-058.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        57,
+        215,
+        965,
+        916
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  },
+  {
+    "card": "FD-059",
+    "variant": "full-art",
+    "source_sha256": "03561aee1efe594d28969f621f7efa0ae4850010519e9f47687dc2d6648d092f",
+    "output_sha256": "1780ae765404b6defed8e51a918b9f6f4bea0a5f8768a1fd4040b49da2a539c7",
+    "file": "prints/FD-059-FA.png",
+    "layout": {
+      "font_size": 30,
+      "text_end": 1261
+    }
+  },
+  {
+    "card": "FD-059",
+    "variant": "regular",
+    "source_sha256": "03561aee1efe594d28969f621f7efa0ae4850010519e9f47687dc2d6648d092f",
+    "output_sha256": "051015ad37d065f3ef26e5fe036f4d97d1706d902f6a7cba570ff350442b8097",
+    "file": "prints/FD-059.png",
+    "layout": {
+      "font_size": 35,
+      "artwork_bounds": [
+        72,
+        197,
+        952,
+        890
+      ],
+      "crop": {
+        "position": [
+          0.5,
+          0.44
+        ]
+      }
+    }
+  }
+]

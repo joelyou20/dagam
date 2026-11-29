@@ -17,6 +17,9 @@ def details(card):
 
 
 def set_title(card):
+    if card.get("set_name"):
+        return card["set_name"].upper()
+
     return (
         "SHATTERED ARCANA" if card["set"] == "shattered-arcana" else "WAR ON ELDERBERRY"
     )
