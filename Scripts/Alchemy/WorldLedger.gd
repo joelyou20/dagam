@@ -1,4 +1,5 @@
 extends RefCounted
+const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 ## An object keeps its card binding while moving between world, bag and collection.
 var objects: Dictionary = {}
 
@@ -21,7 +22,7 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	if object.item != definition:
 		return failure("The object's definition has changed.")
 
-	if manager.homestead.state.stamina < manager.Homestead.TRANSFORM_COST:
+	if manager.homestead.state.stamina < Stamina.TRANSFORM_COST:
 		return failure("Not enough stamina to transform. Sleep or eat to recover.")
 
 	if object.card.is_empty():
@@ -32,7 +33,7 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 
 		object.card = card.id
 
-	manager.homestead.state.stamina -= manager.Homestead.TRANSFORM_COST
+	Stamina.new(manager.homestead.state).spend_transform()
 	object.state = "card"
 	objects[id] = object
 	manager.collection[object.card] = manager.quantity(object.card) + 1

@@ -180,7 +180,7 @@ func _valid_point() -> bool:
 	return item != null and InventoryManager.has_item(item)
 
 func _plot_index() -> int:
-	return AlchemyManager.Homestead.PLOTS.find_custom(
+	return AlchemyManager.homestead.region.plot_positions.find_custom(
 		func(plot): return WorldGrid.cell(plot) == WorldGrid.cell(point)
 	)
 

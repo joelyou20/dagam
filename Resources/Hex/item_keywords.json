@@ -1,0 +1,10 @@
+{
+  "Sprint": "This unit may attack on the turn it is played.",
+  "Shield": "Shield absorbs damage before HP. Shield is consumed as it absorbs damage.",
+  "Destroy": "Destroy the chosen unit. Destroy effects do not count as a Loss.",
+  "Large": "This unit occupies its whole friendly lane. Play it only in an empty lane. No other friendly unit may enter that lane.",
+  "Recycle": "You may play this card from the discard pile. If you do, remove it from the game after it is played.",
+  "Expendable": "When this unit is destroyed, it does not count as a Loss.",
+  "Aerial": "Can attack the back rank. Only Aerial or Ranged units can attack this unit.",
+  "Sleep": "Cannot attack for X owner turns. Taking HP damage wakes this unit."
+}

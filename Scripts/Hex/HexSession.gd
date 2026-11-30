@@ -39,7 +39,11 @@ func initialize(alchemy := false) -> bool:
 			. cards
 		)
 
-		result = runtime.evaluate("HexAlchemy.install(" + JSON.stringify(cards) + ")")
+		var starter := FileAccess.get_file_as_string("res://Resources/Hex/item_starter_deck.json")
+
+		result = runtime.evaluate(
+			"HexAlchemy.install(" + JSON.stringify(cards) + "," + starter + ")"
+		)
 
 		if result != "alchemy-ready":
 			last_error = result

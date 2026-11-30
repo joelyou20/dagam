@@ -17,7 +17,7 @@ func _init(controller: Control) -> void:
 			if not host.targeting.is_empty():
 				host._inspect(host.targeting.source)
 	)
-	host.resolving_card.mouse_exited.connect(func(): host.inspection.hide())
+	host.resolving_card.mouse_exited.connect(func(): host.inspection.request_hide())
 
 func _target_destination(option: Dictionary, op: String, uid: String) -> Dictionary:
 	var task: Dictionary = option.get("task", option)

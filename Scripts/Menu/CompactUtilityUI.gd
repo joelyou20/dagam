@@ -1,5 +1,6 @@
 extends UIBase
 const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 @export var page_kind := "Quests"
 var save_path := "user://savegame.dat"
@@ -145,9 +146,10 @@ func _resize() -> void:
 
 	var screen := get_viewport().get_visible_rect().size
 
-	scroll.custom_minimum_size = Vector2(minf(480, screen.x - 84), minf(280, screen.y - 200))
-	panel.reset_size()
-	panel.position = (screen - panel.size) * 0.5
+	var rect := Layout.frame(screen)
+
+	scroll.custom_minimum_size = rect.size - Vector2(36, 110)
+	Layout.apply(panel, screen)
 	navigation.position_above(panel)
 
 func _outside_input(event: InputEvent) -> void:

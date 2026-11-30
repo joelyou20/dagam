@@ -1,4 +1,6 @@
 extends Node
+const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
+const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 @export var interact_input := "Interact"
 @export var interact_cooldown := 1.0
 
@@ -60,7 +62,7 @@ func _update_hold() -> void:
 
 	if not Input.is_action_pressed(held_action):
 		var target := held_target
-		var tap := not held_done and held_seconds < AlchemyManager.Homestead.TAP_SECONDS
+		var tap := not held_done and held_seconds < Transformation.TAP_SECONDS
 
 		cancel_hold()
 
@@ -73,15 +75,13 @@ func _update_hold() -> void:
 		return
 
 	held_seconds += get_physics_process_delta_time()
-	held_target.set_charge(held_seconds / AlchemyManager.Homestead.HOLD_SECONDS, held_seconds)
+	held_target.set_charge(held_seconds / Transformation.HOLD_SECONDS, held_seconds)
 
-	var exhausted: bool = (
-		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
-	)
+	var exhausted: bool = AlchemyManager.homestead.state.stamina < Stamina.TRANSFORM_COST
 
 	if (
-		held_seconds >= AlchemyManager.Homestead.HOLD_SECONDS
-		or (exhausted and held_seconds >= AlchemyManager.Homestead.TAP_SECONDS)
+		held_seconds >= Transformation.HOLD_SECONDS
+		or (exhausted and held_seconds >= Transformation.TAP_SECONDS)
 	):
 		held_done = true
 		held_target.transform_card()

@@ -263,7 +263,7 @@ func check_seeds_and_resources() -> void:
 	check(not FarmUI.placement.visible, "Changing hotbar selection cancels the previous preview")
 	HotbarUI.select(0)
 	FarmUI.placement.set_process(false)
-	FarmUI.placement.point = AlchemyManager.Homestead.PLOTS[1]
+	FarmUI.placement.point = AlchemyManager.homestead.region.plot_positions[1]
 	check(FarmUI.placement.confirm(), "Seed placement plants the selected prepared cell")
 	FarmUI.placement.set_process(true)
 	check(AlchemyManager.homestead.state.seeds == 5, "Planting spends one seed")

@@ -54,7 +54,9 @@ func _ready() -> void:
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(count)
 
-	tooltip_text = AlchemyManager.items[item_id].name if encountered or unlocked else ""
+	tooltip_text = (
+		(AlchemyManager.items[item_id].name + " · Add to deck") if encountered or unlocked else ""
+	)
 	mouse_entered.connect(func(): inspected.emit(item_id))
 	focus_entered.connect(func(): inspected.emit(item_id))
 	pressed.connect(func(): inspected.emit(item_id))

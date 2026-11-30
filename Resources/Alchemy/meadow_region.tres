@@ -1,0 +1,16 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+[ext_resource type="Script" path="res://Scripts/World/WorldRegion.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_delivery.tres" id="2"]
+[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_puzzle.tres" id="3"]
+[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_rival_reward.tres" id="4"]
+[resource]
+script = ExtResource("1")
+delivery = ExtResource("2")
+puzzle = ExtResource("3")
+rival_reward = ExtResource("4")
+placement_bounds = Rect2(-3, -2.5, 6, 5)
+plot_positions = Array[Vector3]([Vector3(-1.125, 0.02, 1.125), Vector3(-1.375, 0.02, 1.125), Vector3(-1.125, 0.02, 1.375), Vector3(-1.375, 0.02, 1.375)])
+puzzle_plate = Vector3(-2.125, 0.02, -0.375)
+bed_position = Vector3(0.375, 0.02, 2)
+renewable_items = Array[String](["rock", "flower", "lily", "carp", "sturgeon", "squirrel"])
+placements = "res://Resources/Alchemy/meadow.json"

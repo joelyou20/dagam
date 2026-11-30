@@ -78,7 +78,7 @@ globalThis.HexAlchemy = (() => {
       }
     }
   }
-  function install(definitions) {
+  function install(definitions, starter) {
     const cards = definitions
       .filter((c) => ids.includes(c.id))
       .map((c) => ({
@@ -109,7 +109,6 @@ globalThis.HexAlchemy = (() => {
       }));
     if (cards.length !== 36) throw Error("Incomplete item roster");
     for (const card of cards) HEX_CARD[card.id] = card;
-    const starter = [4, 5, 6, 7, 8, 9, 13, 19, 1, 2].flatMap((n) => [id(n), id(n)]);
     const enemy = [4, 5, 6, 9, 13, 18, 19, 20, 3, 15].flatMap((n) => [id(n), id(n)]);
     const base = Hex;
     hexTypeLabel = (card) =>

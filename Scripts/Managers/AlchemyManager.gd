@@ -11,6 +11,7 @@ const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
 const Homestead = preload("res://Scripts/Alchemy/HomesteadState.gd")
 var ledger = Ledger.new()
 var homestead = Homestead.new()
+var deck = preload("res://Scripts/Hex/CollectionDeck.gd").new()
 
 var legacy_catalog_enabled := false
 var save_path := "user://dagam-alchemy-v1.json"
@@ -74,6 +75,7 @@ func card_known(card_id: String) -> bool:
 func save_collection() -> Dictionary:
 	return {
 		"version": 2,
+		"deck": deck.cards.duplicate(),
 		"archive": archive.duplicate(true),
 		"wildlife": wildlife.duplicate(true),
 		"world_grid_version": 2,
@@ -115,6 +117,8 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
 		homestead.state[key] = int(homestead.state[key])
 
+	deck.cards = data.get("deck", deck.starter).duplicate()
+
 	_record_encounters()
 
 	if persist and not _persist():
@@ -126,6 +130,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		seen_items = previous.seen_items
 		ledger.restore(previous, self)
 		homestead.state = previous.homestead
+		deck.cards = previous.deck
 
 		return false
 
@@ -197,6 +202,7 @@ func _valid_data(data: Dictionary) -> bool:
 		_valid_seen(data.get("seen_items", {}))
 		and _valid_wildlife(data.wildlife)
 		and _valid_discoveries(data)
+		and deck.valid(data.get("deck", []), self)
 		and ledger.valid(data, self)
 		and homestead.valid(data.get("homestead", Homestead.fresh()))
 	)
@@ -317,7 +323,7 @@ func farm_action(action: String, index := 0, refresh_world := true) -> Dictionar
 		reconcile_farm_quest()
 
 		if result.has("card"):
-			transformed.emit(result.card, items.carrot)
+			transformed.emit(result.card, items[result.card.item_id])
 
 	return result
 
@@ -330,7 +336,7 @@ func _advance_day() -> Dictionary:
 	for object in ledger.objects.values():
 		if (
 			object.state == "physical"
-			and (object.item in Homestead.RENEWABLE or object.get("wildlife", false))
+			and (object.item in homestead.region.renewable_items or object.get("wildlife", false))
 			and not object.get("placed", false)
 		):
 			object.state = "spent"

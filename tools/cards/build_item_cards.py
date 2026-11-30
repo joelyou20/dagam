@@ -4,6 +4,7 @@ from pathlib import Path
 import colorsys
 import json
 import textwrap
+import re
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,6 +16,8 @@ def build():
     data = json.loads((ROOT / "Resources/Alchemy/catalog.json").read_text())
     items = {item["id"]: item for item in data["items"]}
     atlas = Image.open(ROOT / "Assets/Sprites/MeadowPixel/items.png").convert("RGBA")
+    keywords = json.loads((ROOT / "Resources/Hex/item_keywords.json").read_text())
+    hit_regions = {}
     for index, card in enumerate(data["cards"]):
         image = Image.new("RGB", (1024, 1536), "#20352c")
         draw = ImageDraw.Draw(image)
@@ -63,11 +66,31 @@ def build():
         )
         draw.rounded_rectangle((60, 1020, 964, 1330), radius=22, fill="#f3e6c8")
         lines = []
-        for paragraph in card["rules"].splitlines():
+        rules = re.sub(r"\s*\([^)]*\)", "", card["rules"]).strip()
+        for paragraph in rules.splitlines():
             lines.extend(textwrap.wrap(paragraph, 39) or [""])
         font = ImageFont.truetype(str(FONT), 39)
+        bold = ImageFont.truetype(str(BOLD), 39)
+        regions = []
+        pattern = r"\b((?:" + "|".join(map(re.escape, keywords)) + r")(?:\s+\d+)?)\b"
         for row, line in enumerate(lines):
-            draw.text((90, 1048 + row * 48), line, font=font, fill="#25382d")
+            x, y = 90, 1048 + row * 48
+            for part in re.split(pattern, line):
+                keyword = part.split(" ", 1)[0]
+                tagged = keyword in keywords
+                face = bold if tagged else font
+                width = draw.textlength(part, font=face)
+                if tagged:
+                    draw.rounded_rectangle(
+                        (x - 3, y + 4, x + width + 3, y + 43), radius=5, fill="#dfc582"
+                    )
+                    draw.line((x, y + 42, x + width, y + 42), fill="#685024", width=2)
+                    regions.append(
+                        {"keyword": keyword, "rect": [x - 3, y, width + 6, 48]}
+                    )
+                draw.text((x, y), part, font=face, fill="#25382d")
+                x += width
+        hit_regions[card["id"]] = regions
         if card["card_type"] == "Unit":
             for x, label, value in [
                 (120, "ATK", card["attack"]),
@@ -102,6 +125,9 @@ def build():
         )
         path = ROOT / "Assets/Hex/cards" / (card["id"] + ".hextex")
         image.save(path, format="WEBP", lossless=True, method=6)
+    (ROOT / "Resources/Hex/item_keyword_regions.json").write_text(
+        json.dumps(hit_regions, indent=2) + "\n"
+    )
     print("Built", len(data["cards"]), "item cards")
 
 

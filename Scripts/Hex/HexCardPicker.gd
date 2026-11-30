@@ -101,7 +101,7 @@ func configure(controller: Control, title: String, options: Array) -> void:
 				)
 				host._inspect(inspected)
 		)
-		image.mouse_exited.connect(func(): host.inspection.hide())
+		image.mouse_exited.connect(func(): host.inspection.request_hide())
 		cards.append(image)
 		choices.append(image)
 

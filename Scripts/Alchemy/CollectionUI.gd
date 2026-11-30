@@ -1,8 +1,10 @@
 extends UIBase
+const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
 const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 const Slot = preload("res://Scripts/Alchemy/CollectionSlot.gd")
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")
+var deck_builder: VBoxContainer
 var page_size := 36
 var page := 0
 var page_count := 1
@@ -79,16 +81,18 @@ func _ready() -> void:
 	next_button.text = "›"
 	next_button.pressed.connect(func(): change_page(1))
 	pages.add_child(next_button)
+	deck_builder = load("res://Scripts/Alchemy/CollectionDeckUI.gd").new()
+	layout.add_child(deck_builder)
 	feedback = Label.new()
 	feedback.add_theme_color_override("font_color", Color("7c4230"))
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	feedback.hide()
 	layout.add_child(feedback)
-	preview = TextureRect.new()
+	preview = load("res://Scripts/Hex/KeywordCardPreview.gd").new()
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	preview.mouse_filter = Control.MOUSE_FILTER_STOP
 	preview.hide()
 	root.add_child(preview)
 	navigation = Navigation.new()
@@ -140,6 +144,7 @@ func refresh() -> void:
 		slot.unlocked = AlchemyManager.card_known(card.id)
 		slot.quantity = AlchemyManager.quantity(card.id)
 		slot.inspected.connect(inspect)
+		slot.pressed.connect(func(): deck_builder.add_card(card.id))
 		slot.returned.connect(return_item)
 		slot.mouse_exited.connect(_leave_slot.bind(item_id))
 		grid.add_child(slot)
@@ -152,28 +157,25 @@ func _resize() -> void:
 
 	var screen := get_viewport().get_visible_rect().size
 
-	grid.columns = (
-		12
-		if screen.x >= 1000
-		else 8 if screen.x >= 800 else 6 if screen.x >= 650 else 4 if screen.x >= 480 else 3
-	)
-	var cell := clampf((screen.x * 0.63 - 60) / grid.columns, 36, 48)
+	grid.columns = Layout.columns(screen)
+	var cell := Layout.cell_size(screen)
 
 	for slot in grid.get_children():
 		slot.custom_minimum_size = Vector2(cell, cell)
 
 	scroll.custom_minimum_size = Vector2(
-		grid.columns * (cell + 5) + 7, minf(3 * (cell + 5), screen.y - 180)
+		grid.columns * (cell + 5) + 7, minf(3 * (cell + 5), Layout.frame(screen).size.y - 250)
 	)
-	panel.reset_size()
-	var width := minf(320, screen.x - panel.size.x - 44)
+	Layout.apply(panel, screen)
+	var width := clampf(screen.x - panel.position.x - panel.size.x - 24, 150, 300)
 	var height := minf(screen.y - 48, width * 1.5)
 
 	preview.size = Vector2(height / 1.5, height)
-	preview.position = Vector2(screen.x - preview.size.x - 18, (screen.y - height) * 0.5)
-	panel.position = Vector2(
-		maxf(12, (screen.x - panel.size.x - width - 48) * 0.5), (screen.y - panel.size.y) * 0.5
+	preview.position = Vector2(
+		minf(screen.x - preview.size.x - 8, panel.position.x + panel.size.x + 8),
+		(screen.y - height) * 0.5
 	)
+	deck_builder.refresh()
 
 	navigation.position_above(panel)
 
@@ -190,12 +192,12 @@ func inspect(item_id: String) -> void:
 	preview.visible = AlchemyManager.item_seen(item_id)
 
 	if preview.visible:
-		preview.texture = Card.art(card.id)
+		preview.show_card(card.id)
 
 func _leave_slot(item_id: String) -> void:
+	# Keep the preview open so the cursor can cross the gap and inspect its keywords.
 	if hovered_item == item_id:
-		hovered_item = ""
-		preview.hide()
+		preview.request_hide()
 
 func return_item(item_id: String) -> void:
 	if not visible:

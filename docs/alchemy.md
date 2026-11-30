@@ -39,3 +39,20 @@ Large requires a fully empty friendly lane and reserves its other slot against e
 `Artwork/MeadowPixel` retains source sheets. `tools/terrain/build_pixel_meadow.py` compiles the pixel atlas and edge-matched grass, dirt, and cliff variations. `tools/cards/build_item_cards.py` renders the 36 regular cards from those sprites, catalog text, and colored gradients at 1024 × 1536. Both use the pinned Pillow version in `requirements-dev.txt` and are regenerated in CI.
 
 Collection tests cover direct mappings, archive migration, input, persistence, and rollback. Compact-grid checks also exercise both switch buttons, hidden/half-opacity/unlocked states, right-click and Q conversion, seeds, small layouts, and card previews. Battle regressions exercise every new card plus complete AI matches. World tests cover placement facing, hidden interaction icons, wildlife, and landing without lateral correction. Existing farm, inventory, quest, shop, movement, and archived battle checks remain enabled.
+
+## Compact menus and deck editing
+
+All four tabs use `CompactLayout` for a fixed shell and navigation position, including small viewports. Inventory has a larger sprite, useful item description, and catalog-authored flavour text beneath the grid. Collection has one deck strip: click a collection sprite to add a copy; click its deck sprite to remove one. The deck holds 20 cards with at most two copies. Its selection saves with the collection. Training loans the starter copies and fills incomplete decks from the same `item_starter_deck.json` manifest used by the battle engine. Returning an item card to physical form never deletes the saved deck selection; unavailable copies are replaced by training loans for that battle.
+
+`build_item_cards.py` removes parenthesized reminder text and draws highlighted, bold, underlined keywords. It exports the exact text hit regions to `item_keyword_regions.json`; `KeywordCardPreview` uses those regions and `item_keywords.json` for interactive explanations. Both Collection and battle previews allow the mouse to cross from the source slot onto the card. Gear badges are attached to the unit's floating 3D visual and support multiple Gear cards.
+
+## System boundaries
+
+- `Farming/FarmingSystem` operates on supplied plot positions and a `CropDefinition` resource. It owns preparation, planting, maturity, and harvesting; the crop resource supplies its item, growth duration, and returned seeds.
+- `Player/StaminaSystem` owns food recovery, the daily food cap, transformation spending, and sleep recovery. `TransformationRules` owns interaction timing.
+- `Quests/ItemDelivery` consumes physical ledger items. `OnceReward` handles repeat protection, and `QuestReward.Counter` extends the existing quest reward base while allowing the enclosing transaction to supply its progress dictionary.
+- `Puzzles/PressurePlateReward` validates configured plate and weight items at a configured position. Its messages and reward are resources, not Meadow-specific strings in a general system.
+- `World/WorldRegion` supplies placement bounds and scene configuration. `WorldGrid` queries the active scene's region and obstacle actors, without knowing about Meadow coordinates or crop state. The Meadow setup registers its region and marks planted plots as obstacles.
+- `Wildlife/Wildlife` supplies common roaming, fleeing, interaction pauses, and position persistence. `Worm`, `Butterfly`, and `LilySprite` specialize behaviour. Wildlife definition resources supply the actor script, spawn sources, event, chance, and source-cell allowance. Adding a species does not require editing a central species-name switch.
+
+`HomesteadState` remains a compatibility adapter for the existing flat save schema and older call sites. Domain behaviour delegates to the systems above. Meadow-specific placements, request text, and rewards live in scene configuration resources. This preserves existing saves without introducing a second ownership or quest system. The current prototype still has one farm seed stock; the extracted farming service is a foundation for expanding crops, not a complete multi-farm simulation.

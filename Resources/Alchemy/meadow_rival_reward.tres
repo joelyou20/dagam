@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://Scripts/Quests/OnceReward.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Counter.gd" id="2"]
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("2")
+amount = 2
+[resource]
+script = ExtResource("1")
+reward = SubResource("Reward")
+completion_key = "rival_won"
+message = "Your first victory! Your rival gives you two seeds for tomorrow's crop."
