@@ -41,7 +41,7 @@ func check_input() -> void:
 		if (
 			current_target is NPC
 			or current_target is Shopkeeper
-			or current_target.get("kind") == "rival"
+			or current_target.get("conversation") == "rival"
 		):
 			player.get_node("Animation").play_action("wave", 0.65)
 
