@@ -1,77 +1,64 @@
-[gd_scene load_steps=8 format=3 uid="uid://dfmlnwjpd3qxk"]
-
-[ext_resource type="Texture2D" uid="uid://beslko0tx1ent" path="res://Assets/Sprites/DialogueBox.png" id="1_7nqj8"]
-[ext_resource type="Script" path="res://Scripts/Dialog/DialogUI.gd" id="2_gb077"]
-[ext_resource type="Texture2D" uid="uid://pvybvw7sar85" path="res://Assets/Sprites/DialogueBoxOptions.png" id="3_ihc1g"]
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_uufke"]
-texture = ExtResource("1_7nqj8")
-
-[sub_resource type="LabelSettings" id="LabelSettings_51e2e"]
-font_color = Color(0, 0, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_yw6md"]
-font_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fsh0g"]
-texture = ExtResource("3_ihc1g")
-
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogUI.gd" id="1"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/DejaVuSans-Bold.ttf" id="2"]
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.97, 0.94, 0.85, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.31, 0.21, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 12
+[sub_resource type="StyleBoxFlat" id="Options"]
+bg_color = Color(0.97, 0.94, 0.85, 0.98)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
 [node name="DialogUI" type="CanvasLayer"]
-script = ExtResource("2_gb077")
-
+layer = 6
+script = ExtResource("1")
 [node name="Panel" type="Panel" parent="."]
-offset_right = 1151.0
-offset_bottom = 647.0
-theme_override_styles/panel = SubResource("StyleBoxTexture_uufke")
-
+texture_filter = 1
+theme_override_styles/panel = SubResource("Paper")
 [node name="NameContainer" type="MarginContainer" parent="Panel"]
-layout_mode = 0
-offset_left = 202.0
-offset_top = 432.0
-offset_right = 488.0
-offset_bottom = 459.0
-scale = Vector2(1, 1.16)
-pivot_offset = Vector2(6, 2)
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 0
-theme_override_constants/margin_right = 16
-
+offset_left = 28.0
+offset_top = 20.0
+offset_right = 600.0
+offset_bottom = 51.0
 [node name="NameText" type="Label" parent="Panel/NameContainer"]
 layout_mode = 2
-size_flags_vertical = 1
-text = "Hello
-"
-label_settings = SubResource("LabelSettings_51e2e")
-clip_text = true
-
+theme_override_colors/font_color = Color(0.3, 0.22, 0.14, 1)
+theme_override_fonts/font = ExtResource("2")
+theme_override_font_sizes/font_size = 20
 [node name="DialogContainer" type="MarginContainer" parent="Panel"]
 layout_mode = 0
-offset_left = 202.0
-offset_top = 471.0
-offset_right = 1115.0
-offset_bottom = 624.0
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
-
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 28.0
+offset_top = 61.0
+offset_right = -28.0
+offset_bottom = -24.0
 [node name="DialogText" type="Label" parent="Panel/DialogContainer"]
-custom_minimum_size = Vector2(100, 100)
 layout_mode = 2
-size_flags_vertical = 1
-text = "Hello, this is a test"
-label_settings = SubResource("LabelSettings_yw6md")
-autowrap_mode = 2
-
+theme_override_colors/font_color = Color(0.16, 0.15, 0.13, 1)
+theme_override_font_sizes/font_size = 22
+vertical_alignment = 0
+autowrap_mode = 3
 [node name="DialogOptionsBox" type="Panel" parent="Panel"]
-layout_mode = 0
-offset_right = 1151.0
-offset_bottom = 643.0
-theme_override_styles/panel = SubResource("StyleBoxTexture_fsh0g")
-
+theme_override_styles/panel = SubResource("Options")
 [node name="DialogOptionsContainer" type="VBoxContainer" parent="Panel/DialogOptionsBox"]
 layout_mode = 0
-offset_left = 529.0
-offset_top = 354.0
-offset_right = 1103.0
-offset_bottom = 452.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 12.0
+offset_right = -18.0
+offset_bottom = -12.0
+theme_override_constants/separation = 8

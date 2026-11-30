@@ -45,7 +45,7 @@ func check_gestures() -> void:
 	var item = items.filter(func(node): return node.form_id == "rock")[0]
 	var id: String = item.instance_id
 
-	player.global_position = item.global_position + Vector3(0, 0.14, 0.5)
+	player.global_position = item.global_position + Vector3(0, 0.14, 0.25)
 	interaction.last_input_vector = Vector3.FORWARD
 	await pause(0.3)
 	check(interaction.current_target == item, "World item is selected for interaction")

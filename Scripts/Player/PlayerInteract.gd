@@ -35,6 +35,14 @@ func check_input() -> void:
 			return
 
 		can_interact = false
+
+		if (
+			current_target is NPC
+			or current_target is Shopkeeper
+			or current_target.get("kind") == "rival"
+		):
+			player.get_node("Animation").play_action("wave", 0.65)
+
 		current_target.interact()
 		await _wait_for_unblocked()
 		await get_tree().create_timer(interact_cooldown).timeout

@@ -23,6 +23,8 @@ func _ready():
 	typewriter_timer.one_shot = false
 	typewriter_timer.timeout.connect(_on_typewriter_tick)
 	add_child(typewriter_timer)
+	get_viewport().size_changed.connect(_resize_dialog)
+	_resize_dialog()
 
 func show_dialog(id: String, lines: Array, dialog_name: String = "", options: Array[DialogOption] = []):
 	if lines.size() == 0:
@@ -75,6 +77,8 @@ func _setup_options(npc_id: String, options: Array[DialogOption]) -> void:
 	for option in options:
 		var button := Button.new()
 		button.text = option.text
+		button.add_theme_font_size_override("font_size", 20)
+		button.custom_minimum_size.y = 36
 		button.focus_mode = Control.FOCUS_NONE
 		button.flat = true
 		button.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -118,3 +122,13 @@ func _input(_event):
 
 func is_dialog_active() -> bool:
 	return visible and (is_typing or current_index < dialog_lines.size() - 1)
+
+func _resize_dialog() -> void:
+	var screen := get_viewport().get_visible_rect().size
+	var width := minf(1040, screen.x - 48)
+	var height := minf(210, screen.y * 0.38)
+
+	dialog_box.position = Vector2((screen.x - width) * 0.5, screen.y - height - 24)
+	dialog_box.size = Vector2(width, height)
+	dialog_options_box.position = Vector2(width * 0.35, -190)
+	dialog_options_box.size = Vector2(width * 0.65, 174)

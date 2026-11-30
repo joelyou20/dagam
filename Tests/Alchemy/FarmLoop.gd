@@ -73,7 +73,7 @@ func run() -> void:
 	)
 	check(AlchemyManager.farm_action("sleep").ok, "Rest a second night")
 	check(AlchemyManager.homestead.ready(0), "Crop matures after two nights")
-	PlayerManager.get_player_node().global_position = Vector3(-2.1, 0.15, 3.65)
+	PlayerManager.get_player_node().global_position = Vector3(-1.05, 0.15, 1.825)
 	await frames()
 	await capture("farm-grown")
 	await check_request()
@@ -92,7 +92,7 @@ func run() -> void:
 func check_identity_and_puzzle() -> void:
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = Vector3(-4.15, 0.15, 0)
+	player.global_position = Vector3(-2.075, 0.15, 0.0)
 	await frames()
 	var point := AlchemyManager.Homestead.PLATE
 	var before := AlchemyManager.quantity(stone_card)
@@ -170,13 +170,13 @@ func check_request() -> void:
 	var crop: Dictionary = crops[0]
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = Vector3(-0.4, 0.15, 2.4)
+	player.global_position = Vector3(-0.2, 0.15, 1.2)
 	await frames()
 	check(
 		(
 			AlchemyManager
 			. materialize(
-				crop.id, Vector3(-0.75, 0.02, 2.25), SceneManager.current_scene.scene_file_path
+				crop.id, Vector3(-0.375, 0.02, 1.125), SceneManager.current_scene.scene_file_path
 			)
 			. ok
 		),
@@ -195,7 +195,7 @@ func check_request() -> void:
 		not (
 			AlchemyManager
 			. materialize(
-				crop.id, Vector3(-0.75, 0.02, 2.25), SceneManager.current_scene.scene_file_path
+				crop.id, Vector3(-0.375, 0.02, 1.125), SceneManager.current_scene.scene_file_path
 			)
 			. ok
 		),

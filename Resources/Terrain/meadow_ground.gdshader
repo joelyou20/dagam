@@ -1,6 +1,6 @@
 shader_type spatial;
-uniform sampler2D terrain_tiles : source_color, filter_nearest, repeat_disable;
-uniform float cell_size = 0.5;
+uniform sampler2D terrain_tiles : source_color, filter_linear_mipmap, repeat_disable;
+uniform float cell_size = 0.25;
 varying vec3 world_position;
 
 void vertex() {
@@ -8,7 +8,8 @@ void vertex() {
 }
 
 int terrain_at(vec2 point) {
-	if (distance((point - vec2(-3.5, -2.2)) * vec2(0.9, 1.2), vec2(0.0)) < 1.15) {
+	point *= 2.0;
+	if (distance((point - vec2(4.0, -0.25)) * vec2(0.9, 1.2), vec2(0.0)) < 1.15) {
 		return 2;
 	}
 	bool main_path = abs(point.x) <= 0.5;
@@ -29,6 +30,11 @@ void fragment() {
 	int index = terrain == 0 ? 0 : (terrain - 1) * 16 + mask;
 	vec2 atlas_cell = vec2(float(index % 8), float(index / 8));
 	vec2 local_uv = (vec2(0.5) + fract(grid) * 127.0) / 128.0;
-	ALBEDO = texture(terrain_tiles, (atlas_cell + local_uv) / 8.0).rgb;
+	vec3 detail = texture(terrain_tiles, (atlas_cell + local_uv) / 8.0).rgb;
+	vec3 grass = vec3(0.26, 0.39, 0.15);
+	vec3 earth = vec3(0.52, 0.39, 0.23);
+	vec3 water = vec3(0.21, 0.39, 0.38);
+	vec3 base = terrain == 0 ? grass : terrain == 1 ? earth : water;
+	ALBEDO = mix(base, detail * base * 1.7, 0.28);
 	ROUGHNESS = 1.0;
 }

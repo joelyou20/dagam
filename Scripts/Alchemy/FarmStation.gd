@@ -12,7 +12,7 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 
-	sphere.radius = 0.6
+	sphere.radius = 0.38
 	shape.shape = sphere
 	area.add_child(shape)
 	add_child(area)
@@ -23,8 +23,8 @@ func show_action_bubble() -> void:
 		var label := Label3D.new()
 
 		label.name = "Caption"
-		label.text = "E · " + caption
-		label.font_size = 24
+		label.text = "E"
+		label.font_size = 40
 		label.pixel_size = 0.001
 		label.position.y = 0.22
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

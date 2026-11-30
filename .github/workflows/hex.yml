@@ -1,9 +1,9 @@
 name: Hex project integration
 on:
   push:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/Alchemy/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/**', 'Assets/Textures/Meadow/**', 'Assets/Fonts/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
   pull_request:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/Alchemy/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/**', 'Assets/Textures/Meadow/**', 'Assets/Fonts/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -71,9 +71,11 @@ jobs:
         run: |
           python3 tools/hex/build_engine.py
           python3 tools/player/build_player_frames.py
+          python3 tools/player/build_action_frames.py
+          python3 tools/terrain/build_meadow_scene.py
           python3 tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/shopkeeper.png --output Resources/Characters/shopkeeper_frames.tres
           python3 tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/rival.png --output Resources/Characters/rival_frames.tres
-          git diff --exit-code Resources/Hex/Engine/battle.js Resources/Player/adventurer_frames.tres Resources/Characters
+          git diff --exit-code Resources/Hex/Engine/battle.js Resources/Player/adventurer_frames.tres Resources/Player/adventurer_actions.tres Scenes/Environments/MeadowTest.tscn Resources/Characters
           Godot_v4.6.3-stable_linux.x86_64 --headless --path . --editor --import
       - name: Native runtime, full match, card coverage and UI
         run: |
@@ -89,6 +91,13 @@ jobs:
           set -o pipefail
           XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/Collection.tscn 2>&1 | tee /tmp/alchemy.log
           if grep -E 'SCRIPT ERROR|ERROR:' /tmp/alchemy.log; then exit 1; fi
+      - name: Meadow controls, action sprites, sky, water and fall recovery
+        run: |
+          set -o pipefail
+          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/MeadowPolish.tscn 2>&1 | tee /tmp/meadow-polish.log
+          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/meadow-polish.log
+      - name: Render meadow, carried items and dialogue
+        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/World/MeadowPolish.tscn
       - name: Stamina and hold interaction regression
         run: |
           set -o pipefail

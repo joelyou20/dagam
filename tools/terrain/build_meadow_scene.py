@@ -13,6 +13,10 @@ CELL_SIZE = float(
 )
 
 
+LAYOUT_SCALE = CELL_SIZE / 0.5
+CELL_SIZE = 0.5
+
+
 def build():
     resources = []
     nodes = []
@@ -156,9 +160,9 @@ def build():
         '[node name="CaptainRowan" parent="." instance=ExtResource("4_soldier")]\nposition = Vector3(-1.05, 0.14, 1.15)\n'
     )
     nodes.append(
-        '[node name="Liora" parent="." instance=ExtResource("5_dancer")]\nposition = Vector3(3.1, 0.14, 0.9)\n'
+        '[node name="Liora" parent="." instance=ExtResource("5_dancer")]\nposition = Vector3(2.25, 0.14, 0.75)\n'
     )
-    node("LioraFlowers", "Node3D", properties="position = Vector3(3.1, 0, 0.9)")
+    node("LioraFlowers", "Node3D", properties="position = Vector3(2.25, 0, 0.75)")
     for index in range(6):
         theta = math.pi + index * math.pi / 5
         x, z = math.cos(theta) * 0.55, math.sin(theta) * 0.5
@@ -239,8 +243,10 @@ def build():
         '[ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="6_alchemy"]',
         '[ext_resource type="Script" path="res://Scripts/Alchemy/HomesteadWorld.gd" id="7_farm"]',
         '[ext_resource type="Script" path="res://Scripts/World/GridWorld.gd" id="8_grid"]',
+        '[ext_resource type="Script" path="res://Scripts/World/MeadowScenery.gd" id="9_scenery"]',
         "",
     ]
+    node("Scenery", "Node3D", properties='script = ExtResource("9_scenery")')
     node("Collectibles", "Node3D", properties='script = ExtResource("6_alchemy")')
     node("Homestead", "Node3D", properties='script = ExtResource("7_farm")')
     node("GridWorld", "Node3D", properties='script = ExtResource("8_grid")')
@@ -249,6 +255,30 @@ def build():
         + "\n".join(resources)
         + '\n[node name="MeadowTest" type="Node3D"]\n\n'
         + "\n".join(nodes)
+    )
+
+    def scaled_vector(match):
+        values = [float(value.strip()) * LAYOUT_SCALE for value in match[2].split(",")]
+        return match[1] + "Vector3(" + ", ".join(str(value) for value in values) + ")"
+
+    text = re.sub(r"((?:position|size) = )Vector3\(([^)]+)\)", scaled_vector, text)
+    text = re.sub(
+        r"(size = Vector2\()([^)]+)(\))",
+        lambda m: m[1]
+        + ", ".join(str(float(v) * LAYOUT_SCALE) for v in m[2].split(","))
+        + m[3],
+        text,
+    )
+    text = re.sub(
+        r"^((?:radius|height) = )([0-9.]+)$",
+        lambda m: m[1] + str(float(m[2]) * LAYOUT_SCALE),
+        text,
+        flags=re.M,
+    )
+    text = re.sub(
+        r'(\[node name="(?:Shopkeeper|CaptainRowan|Liora|Rival|PlayerSpawn)"[^\n]*\]\nposition = Vector3\()([^,]+), ([^,]+), ([^)]+)(\))',
+        lambda m: m[1] + m[2] + ", " + str(float(m[3]) + 0.075) + ", " + m[4] + m[5],
+        text,
     )
     (ROOT / "Scenes/Environments/MeadowTest.tscn").write_text(text)
 

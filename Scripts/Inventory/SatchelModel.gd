@@ -73,7 +73,7 @@ func _add_farm_items() -> void:
 				"key": key,
 				"kind": "form",
 				"name": form.name,
-				"description": "Physical item · " + ", ".join(form.types),
+				"description": ", ".join(form.types),
 				"quantity": 0,
 				"texture": AlchemyManager.sprite(object.form),
 				"objects": []

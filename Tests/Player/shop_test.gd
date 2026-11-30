@@ -60,7 +60,7 @@ func check_interaction() -> bool:
 	var player = PlayerManager.get_player_node()
 	var vendor = SceneManager.current_scene.get_node("Market/Shopkeeper")
 
-	player.global_position = vendor.global_position + Vector3(0, 0, 0.4)
+	player.global_position = vendor.global_position + Vector3(0, 0, 0.25)
 	await get_tree().create_timer(0.1).timeout
 
 	if not check(

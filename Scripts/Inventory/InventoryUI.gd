@@ -37,10 +37,12 @@ func _build() -> void:
 	shade.color = Color(0.03, 0.04, 0.03, 0.22)
 	shade.gui_input.connect(_outside_input)
 	root.add_child(shade)
+	shade.set_drag_forwarding(Callable(), _world_can_drop, _world_drop)
 	panel = PanelContainer.new()
 	panel.name = "InventoryGrid"
 	panel.add_theme_stylebox_override("panel", _paper())
 	root.add_child(panel)
+	panel.set_drag_forwarding(Callable(), _world_can_drop, _world_drop)
 	var layout := VBoxContainer.new()
 
 	layout.add_theme_constant_override("separation", 12)
@@ -274,11 +276,7 @@ func _update_hint() -> void:
 	var entry: Dictionary = model.entries.get(selected_key, {})
 	var name := "%s ×%d · " % [entry.name, entry.quantity] if not entry.is_empty() else ""
 
-	hint.text = (
-		feedback
-		if not feedback.is_empty()
-		else name + "Hover + 1–0 to pin · Drag outside to place · I / Esc to close"
-	)
+	hint.text = (feedback if not feedback.is_empty() else name.trim_suffix(" · "))
 	action.tooltip_text = (action.text + " " + entry.name) if not entry.is_empty() else ""
 
 func _drop_stack(source: int, destination: int, key: String) -> void:
@@ -354,6 +352,13 @@ func hotbar_key() -> String:
 
 	return hovered_key if not hovered_key.is_empty() else selected_key
 
+func _world_can_drop(_at: Vector2, data: Variant) -> bool:
+	return HotbarUI.accepts(data)
+
+func _world_drop(_at: Vector2, data: Variant) -> void:
+	if HotbarUI.accepts(data):
+		HotbarUI.start_placement(data.key)
+
 func _process(delta: float) -> void:
 	if not visible or not get_viewport().gui_is_dragging():
 		outside_time = 0.0
@@ -387,7 +392,7 @@ func _update_drag_handoff(delta: float, mouse: Vector2) -> void:
 
 	outside_time += delta
 
-	if outside_time >= 1.0:
+	if outside_time >= 0.18:
 		var key: String = data.key
 
 		get_viewport().gui_cancel_drag()

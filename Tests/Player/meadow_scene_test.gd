@@ -84,7 +84,7 @@ func check_setup(area, player, rival) -> bool:
 		return false
 
 	if not check(
-		player.global_position.z > 2.5 and player.is_on_floor(),
+		player.global_position.z > 1.25 and player.is_on_floor(),
 		"Player must spawn safely on the lower meadow"
 	):
 		return false
@@ -92,27 +92,27 @@ func check_setup(area, player, rival) -> bool:
 	return true
 
 func check_ramp(player) -> bool:
-	player.global_position = Vector3(0, 0.15, 1.25)
+	player.global_position = Vector3(0.0, 0.15, 0.625)
 	player.velocity = Vector3.ZERO
-	Input.action_press("ui_up")
-	await get_tree().create_timer(0.7).timeout
-	Input.action_release("ui_up")
+	Input.action_press("move_up")
+	await get_tree().create_timer(0.85).timeout
+	Input.action_release("move_up")
 	await frames()
 	print("Ramp ascent position: ", player.global_position)
 
 	if not check(
-		player.global_position.z < -1.3 and player.global_position.y > WorldGrid.CELL_SIZE + 0.05,
+		player.global_position.z < -0.65 and player.global_position.y > WorldGrid.CELL_SIZE + 0.05,
 		"Player must ascend the ramp onto the raised clearing"
 	):
 		return false
 
-	Input.action_press("ui_down")
-	await get_tree().create_timer(0.7).timeout
-	Input.action_release("ui_down")
+	Input.action_press("move_down")
+	await get_tree().create_timer(0.85).timeout
+	Input.action_release("move_down")
 	await frames()
 
 	if not check(
-		player.global_position.z > 0.9 and player.global_position.y < 0.2 and player.is_on_floor(),
+		player.global_position.z > 0.45 and player.global_position.y < 0.2 and player.is_on_floor(),
 		"Player must descend the ramp and stay grounded"
 	):
 		return false
@@ -120,10 +120,10 @@ func check_ramp(player) -> bool:
 	return true
 
 func check_fall(player) -> bool:
-	player.global_position = Vector3(-2, 0.75, -2.4)
+	player.global_position = Vector3(-1.0, 0.375, -1.2)
 	player.velocity = Vector3.ZERO
 	await get_tree().create_timer(0.15).timeout
-	Input.action_press("ui_left")
+	Input.action_press("move_left")
 
 	for frame in range(60):
 		await get_tree().physics_frame
@@ -143,7 +143,7 @@ func check_fall(player) -> bool:
 	):
 		return false
 
-	Input.action_press("ui_up")
+	Input.action_press("move_up")
 	await frames()
 
 	if not check(
@@ -155,8 +155,8 @@ func check_fall(player) -> bool:
 	):
 		return false
 
-	Input.action_release("ui_left")
-	Input.action_release("ui_up")
+	Input.action_release("move_left")
+	Input.action_release("move_up")
 
 	for frame in range(90):
 		await get_tree().physics_frame
@@ -175,21 +175,21 @@ func check_fall(player) -> bool:
 	):
 		return false
 
-	Input.action_press("ui_down")
+	Input.action_press("move_down")
 	await frames()
-	Input.action_release("ui_down")
+	Input.action_release("move_down")
 
 	return check(
 		player.global_position.z > origin.z + 0.02, "Horizontal control must resume after landing"
 	)
 
 func check_encounter(area, player, rival) -> bool:
-	player.global_position = rival.global_position + Vector3(0, 0, 0.8)
+	player.global_position = rival.global_position + Vector3(0.0, 0, 0.4)
 	player.velocity = Vector3.ZERO
 	BattleManager.last_battle_time = -100
-	Input.action_press("ui_up")
+	Input.action_press("move_up")
 	await get_tree().create_timer(0.2).timeout
-	Input.action_release("ui_up")
+	Input.action_release("move_up")
 	await frames()
 
 	if not check(
@@ -206,7 +206,7 @@ func check_encounter(area, player, rival) -> bool:
 
 	rival.fled_reactivate_cooldown = 0.02
 	await finish(1)
-	player.global_position = Vector3(0, 0.75, -2)
+	player.global_position = Vector3(0.0, 0.375, -1.0)
 	await get_tree().create_timer(0.06).timeout
 
 	if not check(
@@ -216,11 +216,11 @@ func check_encounter(area, player, rival) -> bool:
 		return false
 
 	BattleManager.last_battle_time = -100
-	player.global_position = rival.global_position + Vector3(0, 0, 0.8)
+	player.global_position = rival.global_position + Vector3(0.0, 0, 0.4)
 	player.velocity = Vector3.ZERO
-	Input.action_press("ui_up")
+	Input.action_press("move_up")
 	await get_tree().create_timer(0.2).timeout
-	Input.action_release("ui_up")
+	Input.action_release("move_up")
 	await frames()
 
 	if not check(HexManager.is_encounter(), "Rival must be challengeable again after defeat"):
