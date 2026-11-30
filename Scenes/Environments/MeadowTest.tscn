@@ -9,7 +9,7 @@
 [ext_resource type="Script" path="res://Scripts/World/MeadowActivities.gd" id="7_farm"]
 [ext_resource type="Script" path="res://Scripts/World/GridWorld.gd" id="8_grid"]
 [ext_resource type="Script" path="res://Scripts/World/MeadowScenery.gd" id="9_scenery"]
-[ext_resource type="Script" path="res://Scripts/Farming/FarmWorld.gd" id="farm_world"]
+[ext_resource type="Script" path="res://Scripts/Farming/FarmWorld.gd" id="10_farm_world"]
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
 albedo_color = Color(0.43529411764705883, 0.3333333333333333, 0.25098039215686274, 1)
 roughness = 1.0
@@ -1311,4 +1311,4 @@ script = ExtResource("7_farm")
 script = ExtResource("8_grid")
 
 [node name="FarmWorld" type="Node3D" parent="."]
-script = ExtResource("farm_world")
+script = ExtResource("10_farm_world")
