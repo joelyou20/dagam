@@ -37,12 +37,12 @@ func _build() -> void:
 	shade.color = Color(0.03, 0.04, 0.03, 0.22)
 	shade.gui_input.connect(_outside_input)
 	root.add_child(shade)
-	shade.set_drag_forwarding(Callable(), _world_can_drop, _world_drop)
+	shade.set_drag_forwarding(Callable(), _world_can_drop.bind(shade), _world_drop.bind(shade))
 	panel = PanelContainer.new()
 	panel.name = "InventoryGrid"
 	panel.add_theme_stylebox_override("panel", _paper())
 	root.add_child(panel)
-	panel.set_drag_forwarding(Callable(), _world_can_drop, _world_drop)
+	panel.set_drag_forwarding(Callable(), _world_can_drop.bind(panel), _world_drop.bind(panel))
 	var layout := VBoxContainer.new()
 
 	layout.add_theme_constant_override("separation", 12)
@@ -352,11 +352,17 @@ func hotbar_key() -> String:
 
 	return hovered_key if not hovered_key.is_empty() else selected_key
 
-func _world_can_drop(_at: Vector2, data: Variant) -> bool:
-	return HotbarUI.accepts(data)
+func _world_can_drop(at: Vector2, data: Variant, surface: Control = null) -> bool:
+	var mouse := surface.get_global_transform_with_canvas() * at if surface != null else at
 
-func _world_drop(_at: Vector2, data: Variant) -> void:
-	if HotbarUI.accepts(data):
+	return (
+		HotbarUI.accepts(data)
+		and not grid.get_global_rect().intersection(scroll.get_global_rect()).has_point(mouse)
+		and not HotbarUI.panel.get_global_rect().has_point(mouse)
+	)
+
+func _world_drop(at: Vector2, data: Variant, surface: Control = null) -> void:
+	if _world_can_drop(at, data, surface):
 		HotbarUI.start_placement(data.key)
 
 func _process(delta: float) -> void:
