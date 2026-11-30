@@ -205,10 +205,10 @@ def build():
 
     # Low boundary rocks hide the static collision walls around the test island.
     for name, position, size in [
-        ("NorthBoundary", (0, 0.1, -4.8), (12, 0.5, 0.2)),
-        ("SouthBoundary", (0, 0.1, 4.8), (12, 0.5, 0.2)),
-        ("WestBoundary", (-5.8, 0.1, 0), (0.2, 0.5, 10)),
-        ("EastBoundary", (5.8, 0.1, 0), (0.2, 0.5, 10)),
+        ("NorthBoundary", (0, 0.1, -5.0), (12, 0.5, 0.2)),
+        ("SouthBoundary", (0, 0.1, 5.0), (12, 0.5, 0.2)),
+        ("WestBoundary", (-6.0, 0.1, 0), (0.2, 0.5, 10)),
+        ("EastBoundary", (6.0, 0.1, 0), (0.2, 0.5, 10)),
     ]:
         box(name, position, size, "rock", True)
 

@@ -41,6 +41,14 @@ func run() -> void:
 		area.get_node("Island").mesh.size == Vector3(6, 0.25, 5),
 		"Terrain and collision use smaller layout"
 	)
+	check(
+		WorldGrid.aligned(area.get_node("SupplyCrate").global_position),
+		"Crate and collider use a grid anchor"
+	)
+	check(
+		area.get_node("SouthBoundary").position.z == 2.5,
+		"Boundary protects the map edge without consuming the last row"
+	)
 	check(area.has_node("Scenery/Pond"), "Meadow has a real water mesh")
 	check(area.get_node("WorldEnvironment").environment.sky != null, "Skybox is installed")
 	check(area.get_node("Homestead").hud.text.is_empty(), "World HUD has no tutorial prose")
