@@ -5,10 +5,12 @@ extends Node
 var input_direction := Vector2.ZERO
 var interaction_handler := InteractionHandler
 var _preferred_axis := 0
+var _cell_target: Variant = null
+var _last_position := Vector3.ZERO
 @onready var player = get_parent()
 
 func move(delta):
-	if interaction_handler.is_blocked():
+	if InteractionHandler.is_movement_blocked(interaction_handler):
 		input_direction = Vector2.ZERO
 
 		return
@@ -21,6 +23,14 @@ func move(delta):
 		Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("ui_down")
 	)
 	var cardinal = _cardinal_input(input, horizontal_pressed, vertical_pressed)
+
+	if (
+		is_instance_valid(SceneManager.current_scene)
+		and SceneManager.current_scene.get_meta("world_grid", false)
+	):
+		_move_cells(delta, cardinal)
+
+		return
 
 	var grounded = player.is_on_floor()
 
@@ -62,3 +72,59 @@ func _cardinal_input(
 		_preferred_axis = 0
 
 	return Vector2(signf(input.x), 0) if _preferred_axis == 0 else Vector2(0, signf(input.y))
+
+func _move_cells(delta: float, direction: Vector2) -> void:
+	var grounded: bool = player.is_on_floor()
+
+	if (
+		_cell_target == null
+		or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 0.1
+	):
+		_cell_target = WorldGrid.snap(player.global_position)
+
+	if not grounded:
+		_cell_target = null
+		player.velocity.x = 0
+		player.velocity.z = 0
+		player.velocity.y -= gravity * delta
+		input_direction = Vector2.ZERO
+	else:
+		var target: Vector3 = _cell_target
+		var distance := Vector2(
+			target.x - player.global_position.x, target.z - player.global_position.z
+		)
+
+		if distance.length() < 0.005:
+			player.global_position.x = target.x
+			player.global_position.z = target.z
+			var step := Vector3(direction.x, 0, direction.y) * WorldGrid.CELL_SIZE
+			var collision := KinematicCollision3D.new()
+
+			if (
+				not direction.is_zero_approx()
+				and (
+					not player.test_move(player.global_transform, step, collision)
+					or collision.get_normal().y > 0.8
+				)
+			):
+				_cell_target = target + step
+
+			target = _cell_target
+			distance = Vector2(
+				target.x - player.global_position.x, target.z - player.global_position.z
+			)
+
+		input_direction = distance.normalized() if distance.length() > 0.005 else Vector2.ZERO
+		var velocity := input_direction * minf(speed, distance.length() / maxf(delta, 0.001))
+
+		player.velocity = Vector3(velocity.x, 0, velocity.y)
+
+	player.move_and_slide()
+
+	if not player.is_on_floor():
+		player.velocity.x = 0
+		player.velocity.z = 0
+		_cell_target = null
+		input_direction = Vector2.ZERO
+
+	_last_position = player.global_position

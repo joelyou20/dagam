@@ -117,9 +117,9 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	ledger.restore(data, self)
-	homestead.state = data.get("homestead", Homestead.fresh()).duplicate(true)
+	homestead.state = Homestead.fresh().merged(data.get("homestead", {}), true).duplicate(true)
 
-	for key in ["day", "serial", "seeds"]:
+	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
 		homestead.state[key] = int(homestead.state[key])
 
 	if persist and not _persist():
@@ -247,54 +247,18 @@ func materialize(id: String, point: Vector3, scene: String) -> Dictionary:
 	return transact(func(): return ledger.materialize(id, point, scene, self))
 
 func valid_placement(id: String, point: Vector3, scene: String) -> bool:
-	var player = PlayerManager.get_player_node()
-
 	if not ledger.objects.has(id) or not ledger.objects[id].state in ["card", "bag"]:
 		return false
 
-	if scene != "res://Scenes/Environments/MeadowTest.tscn" or not is_instance_valid(player):
+	if scene != "res://Scenes/Environments/MeadowTest.tscn":
 		return false
 
-	if not point.is_finite() or absf(point.x) > 5.5 or absf(point.z) > 4.5:
-		return false
-
-	if player.global_position.distance_to(point) > 2.5 or not _placement_ground(point, player):
-		return false
-
-	return not ledger.objects.values().any(
-		func(object):
-			return (
-				object.state == "physical"
-				and object.position.size() == 3
-				and (
-					Vector3(object.position[0], object.position[1], object.position[2]).distance_to(
-						point
-					)
-					< 0.23
-				)
-			)
-	)
-
-func _placement_ground(point: Vector3, player: CharacterBody3D) -> bool:
-	if (
-		Vector2(point.x - player.global_position.x, point.z - player.global_position.z).length()
-		< 0.25
-	):
-		return false
-
-	var ray := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * 0.15, point - Vector3.UP * 0.15, 1
-	)
-
-	ray.exclude = [player.get_rid()]
-	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
-
-	return not hit.is_empty() and hit.normal.y > 0.8
+	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].form), id)
 
 func take_physical(id: String, form: String) -> Dictionary:
 	return transact(func(): return ledger.take(id, form, self))
 
-func farm_action(action: String, index := 0) -> Dictionary:
+func farm_action(action: String, index := 0, refresh_world := true) -> Dictionary:
 	var actions := {
 		"sleep": _advance_day,
 		"prepare": func(): return homestead.prepare(index, self),
@@ -309,7 +273,7 @@ func farm_action(action: String, index := 0) -> Dictionary:
 	if not actions.has(action):
 		return {"ok": false, "message": "Unknown farm action."}
 
-	var result := transact(actions[action])
+	var result := transact(actions[action], refresh_world)
 
 	if result.ok:
 		reconcile_farm_quest()
@@ -339,3 +303,6 @@ func reconcile_farm_quest() -> void:
 	if not legacy_catalog_enabled and homestead.state.request_accepted:
 		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
 		QuestManager.validate_active_quest_objectives()
+
+func eat(form: String) -> Dictionary:
+	return transact(func(): return homestead.eat(form, self))

@@ -1,5 +1,6 @@
 shader_type spatial;
 uniform sampler2D terrain_tiles : source_color, filter_nearest, repeat_disable;
+uniform float cell_size = 0.5;
 varying vec3 world_position;
 
 void vertex() {
@@ -17,12 +18,12 @@ int terrain_at(vec2 point) {
 }
 
 void fragment() {
-	vec2 grid = world_position.xz * 2.0;
+	vec2 grid = world_position.xz / cell_size;
 	vec2 cell = floor(grid);
-	int a = terrain_at(cell * 0.5);
-	int b = terrain_at((cell + vec2(1.0, 0.0)) * 0.5);
-	int c = terrain_at((cell + vec2(0.0, 1.0)) * 0.5);
-	int d = terrain_at((cell + vec2(1.0, 1.0)) * 0.5);
+	int a = terrain_at(cell * cell_size);
+	int b = terrain_at((cell + vec2(1.0, 0.0)) * cell_size);
+	int c = terrain_at((cell + vec2(0.0, 1.0)) * cell_size);
+	int d = terrain_at((cell + vec2(1.0, 1.0)) * cell_size);
 	int terrain = max(max(a, b), max(c, d));
 	int mask = (a == terrain ? 1 : 0) | (b == terrain ? 2 : 0) | (c == terrain ? 4 : 0) | (d == terrain ? 8 : 0);
 	int index = terrain == 0 ? 0 : (terrain - 1) * 16 + mask;

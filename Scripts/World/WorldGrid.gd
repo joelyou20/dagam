@@ -1,0 +1,121 @@
+class_name WorldGrid
+extends RefCounted
+## Terrain texture cells, world footprints and placement share these world units.
+const CELL_SIZE := 0.5
+const SURFACE_OFFSET := 0.02
+const ONE := Vector2i.ONE
+
+static func footprint(form: String) -> Vector2i:
+	var data: Array = AlchemyManager.forms.get(form, {}).get("footprint", [1, 1])
+
+	return Vector2i(data[0], data[1])
+
+static func cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / CELL_SIZE), floori(point.z / CELL_SIZE))
+
+static func snap(point: Vector3, size := ONE) -> Vector3:
+	var origin := Vector2i(
+		floori(point.x / CELL_SIZE - size.x * 0.5 + 0.5),
+		floori(point.z / CELL_SIZE - size.y * 0.5 + 0.5)
+	)
+
+	return Vector3(
+		(origin.x + size.x * 0.5) * CELL_SIZE, point.y, (origin.y + size.y * 0.5) * CELL_SIZE
+	)
+
+static func aligned(point: Vector3, size := ONE) -> bool:
+	var origin := point - Vector3(size.x, 0, size.y) * CELL_SIZE * 0.5
+
+	return (
+		is_equal_approx(origin.x / CELL_SIZE, roundf(origin.x / CELL_SIZE))
+		and is_equal_approx(origin.z / CELL_SIZE, roundf(origin.z / CELL_SIZE))
+	)
+
+static func cells(point: Vector3, size := ONE) -> Array[Vector2i]:
+	var first := Vector2i(
+		roundi(point.x / CELL_SIZE - size.x * 0.5), roundi(point.z / CELL_SIZE - size.y * 0.5)
+	)
+	var result: Array[Vector2i] = []
+
+	for x in range(size.x):
+		for z in range(size.y):
+			result.append(first + Vector2i(x, z))
+
+	return result
+
+static func overlap(a: Vector3, a_size: Vector2i, b: Vector3, b_size: Vector2i) -> bool:
+	return (
+		absf(a.y - b.y) < CELL_SIZE * 0.4
+		and cells(a, a_size).any(func(index): return index in cells(b, b_size))
+	)
+
+static func position_of(data: Array) -> Vector3:
+	return Vector3(data[0], data[1], data[2])
+
+static func can_place(point: Vector3, size := ONE, ignore := "") -> bool:
+	var player = PlayerManager.get_player_node()
+
+	if not is_instance_valid(player) or not point.is_finite() or not aligned(point, size):
+		return false
+
+	if (
+		player.global_position.distance_to(point) > CELL_SIZE * 5
+		or overlap(point, size, snap(player.global_position), ONE)
+	):
+		return false
+
+	for index in cells(point, size):
+		var center := Vector3((index.x + 0.5) * CELL_SIZE, point.y, (index.y + 0.5) * CELL_SIZE)
+
+		if absf(center.x) > 5.75 or absf(center.z) > 4.75 or not supported(center, player):
+			return false
+
+	return not occupied(point, size, ignore)
+
+static func supported(point: Vector3, player: CharacterBody3D) -> bool:
+	var ray := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 0.1, point - Vector3.UP * 0.15, 1
+	)
+
+	ray.exclude = [player.get_rid()]
+	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+
+	return (
+		not hit.is_empty()
+		and hit.collider.is_in_group("grid_floor")
+		and hit.normal.y > 0.995
+		and absf(point.y - hit.position.y - SURFACE_OFFSET) < 0.035
+	)
+
+static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
+	for object in AlchemyManager.ledger.objects.values():
+		if (
+			object.id != ignore
+			and object.state == "physical"
+			and object.position.size() == 3
+			and overlap(point, size, position_of(object.position), footprint(object.form))
+		):
+			return true
+
+	for object in InventoryManager.world_items.values():
+		if (
+			object.scene == SceneManager.current_scene.scene_file_path
+			and overlap(point, size, position_of(object.position), ONE)
+		):
+			return true
+
+	for index in range(AlchemyManager.Homestead.PLOTS.size()):
+		if (
+			AlchemyManager.homestead.state.plots[index].has("planted")
+			and overlap(point, size, AlchemyManager.Homestead.PLOTS[index], ONE)
+		):
+			return true
+
+	for node in SceneManager.current_scene.get_tree().get_nodes_in_group("grid_obstacle"):
+		if (
+			node is Node3D
+			and overlap(point, size, node.global_position, node.get_meta("footprint", ONE))
+		):
+			return true
+
+	return false

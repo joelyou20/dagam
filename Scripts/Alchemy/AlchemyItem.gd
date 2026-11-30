@@ -7,6 +7,11 @@ extends Interactable
 var converting := false
 var visual: Sprite3D
 var display_height := 0.0
+var resting_position := Vector3.ZERO
+var charge_icon: Sprite3D
+var charge_view: SubViewport
+var progress_ring: Control
+var feedback := ""
 
 func _ready() -> void:
 	if AlchemyManager.consumed.has(instance_id):
@@ -14,6 +19,7 @@ func _ready() -> void:
 
 		return
 
+	add_to_group("alchemy_item")
 	var form: Dictionary = AlchemyManager.forms[form_id]
 	var area := Area3D.new()
 
@@ -34,20 +40,29 @@ func _ready() -> void:
 	visual.pixel_size = float(form.height) / visual.texture.get_height()
 	var used := visual.texture.get_image().get_used_rect()
 
+	visual.pixel_size = minf(
+		visual.pixel_size,
+		WorldGrid.footprint(form_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+	)
 	display_height = used.size.y * visual.pixel_size
 
 	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
 	add_child(visual)
+	resting_position = visual.position
 
 	if "Tree" in form.types or "Rock" in form.types:
 		var body := StaticBody3D.new()
 		var collision := CollisionShape3D.new()
-		var trunk := CapsuleShape3D.new()
+		var trunk := BoxShape3D.new()
+		var footprint := WorldGrid.footprint(form_id)
 
-		trunk.radius = 0.10
-		trunk.height = 0.30
+		trunk.size = Vector3(
+			footprint.x * WorldGrid.CELL_SIZE * 0.8,
+			WorldGrid.CELL_SIZE * 0.7,
+			footprint.y * WorldGrid.CELL_SIZE * 0.8
+		)
 		collision.shape = trunk
-		collision.position.y = 0.15
+		collision.position.y = WorldGrid.CELL_SIZE * 0.35
 		body.add_child(collision)
 		add_child(body)
 
@@ -62,36 +77,120 @@ func _calculate_height() -> float:
 
 func show_action_bubble() -> void:
 	if not has_node("Prompt"):
-		var prompt := Label3D.new()
+		_build_prompt()
 
-		prompt.name = "Prompt"
-		prompt.text = "E · Collect " + AlchemyManager.forms[form_id].name
-		prompt.font_size = 24
-		prompt.pixel_size = 0.001
-		prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		prompt.position.y = _calculate_height() + 0.06
-		add_child(prompt)
+	var tired: bool = (
+		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
+	)
 
+	$Prompt.text = (
+		feedback
+		if not feedback.is_empty()
+		else (
+			"Tap: pick up · Too tired to transform"
+			if tired
+			else "Tap: pick up · Hold: transform (%d)" % AlchemyManager.Homestead.TRANSFORM_COST
+		)
+	)
 	$Prompt.show()
+	charge_icon.show()
+	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
+func _build_prompt() -> void:
+	var prompt := Label3D.new()
+
+	prompt.name = "Prompt"
+	prompt.font_size = 28
+	prompt.pixel_size = 0.0015
+	prompt.outline_size = 4
+	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	prompt.no_depth_test = true
+	prompt.position.y = display_height + 0.3
+	add_child(prompt)
+	charge_view = SubViewport.new()
+	charge_view.size = Vector2i(64, 64)
+	charge_view.transparent_bg = true
+	charge_view.disable_3d = true
+	progress_ring = load("res://Scripts/Alchemy/InteractionRing.gd").new()
+	charge_view.add_child(progress_ring)
+	add_child(charge_view)
+	charge_icon = Sprite3D.new()
+	charge_icon.texture = charge_view.get_texture()
+	charge_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	charge_icon.pixel_size = 0.003
+	charge_icon.no_depth_test = true
+	charge_icon.position.y = display_height + 0.14
+	add_child(charge_icon)
 
 func hide_action_bubble() -> void:
 	super.hide_action_bubble()
 
 	if has_node("Prompt"):
 		$Prompt.hide()
+		charge_icon.hide()
+		charge_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
-func _on_interact() -> void:
-	if form_id == "carrot" and not AlchemyManager.legacy_catalog_enabled:
-		FarmUI.open("carrot", 0, instance_id)
+func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
+	return super.get_interaction_score(player_position, player_direction) + 0.1
 
-		return
+func set_charge(progress: float, elapsed: float) -> void:
+	feedback = ""
+	show_action_bubble()
+	var tired: bool = (
+		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
+	)
 
+	progress_ring.set_progress(progress, tired)
+
+	if elapsed > AlchemyManager.Homestead.TAP_SECONDS:
+		visual.position = resting_position + Vector3(sin(elapsed * 65) * 0.015, 0, 0)
+		visual.rotation.z = sin(elapsed * 58) * 0.04
+
+func cancel_charge() -> void:
+	if is_instance_valid(progress_ring):
+		progress_ring.set_progress(0, false)
+
+	if not converting and is_instance_valid(visual):
+		visual.position = resting_position
+		visual.rotation = Vector3.ZERO
+
+func _crop_index() -> int:
+	return AlchemyManager.homestead.state.plots.find_custom(
+		func(plot): return plot.get("crop", "") == instance_id
+	)
+
+func pickup_physical() -> void:
 	if not is_interactable():
 		return
 
-	var result := AlchemyManager.transform(instance_id, form_id)
+	var index := _crop_index()
+	var result: Dictionary = (
+		AlchemyManager.farm_action("harvest", index)
+		if index >= 0
+		else AlchemyManager.take_physical(instance_id, form_id)
+	)
 
 	if not result.ok:
+		feedback = result.message
+
+func _on_interact() -> void:
+	pickup_physical()
+
+func transform_card() -> void:
+	if not is_interactable():
+		return
+
+	cancel_charge()
+	var index := _crop_index()
+	var result: Dictionary = (
+		AlchemyManager.farm_action("harvest_card", index, false)
+		if index >= 0
+		else AlchemyManager.transform(instance_id, form_id)
+	)
+
+	if not result.ok:
+		feedback = result.message
+
 		return
 
 	converting = true
@@ -102,5 +201,8 @@ func _on_interact() -> void:
 	tween.tween_property(visual, "position:y", visual.position.y + 0.25, 0.3)
 	tween.tween_property(visual, "scale", Vector3.ONE * 0.1, 0.3)
 	tween.tween_property(visual, "modulate:a", 0.0, 0.3)
-	await tween.finished
+	tween.finished.connect(_finish_transform)
+
+func _finish_transform() -> void:
 	queue_free()
+	AlchemyManager.state_restored.emit()

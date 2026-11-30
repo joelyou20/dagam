@@ -143,7 +143,7 @@ func check_world() -> void:
 	var before := total()
 
 	Input.action_press("Interact")
-	await frames()
+	await get_tree().create_timer(AlchemyManager.Homestead.HOLD_SECONDS + 0.15).timeout
 	Input.action_release("Interact")
 	await get_tree().create_timer(0.5).timeout
 	check(AlchemyManager.consumed.has(item_id), "E converts the selected physical item")

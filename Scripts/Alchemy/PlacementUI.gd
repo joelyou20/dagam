@@ -1,21 +1,28 @@
 extends UIBase
 var object_id := ""
+var mode := "form"
+var item: ItemResource
+var size := Vector2i.ONE
+var ghost_offset := 0.0
 var ghost: Sprite3D
+var marker: MeshInstance3D
+var lattice: MeshInstance3D
 var point := Vector3.ZERO
 var valid := false
+var wait_release := false
 var hint: Label
 
 func _ready() -> void:
 	super._ready()
 	hint = Label.new()
-	hint.text = "Choose nearby ground · Click to place · Esc to cancel"
-	hint.add_theme_font_size_override("font_size", 20)
+	hint.text = "Choose a cell · Click to place · Esc to cancel"
+	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_constant_override("outline_size", 4)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	hint.offset_left = -320
-	hint.offset_right = 320
-	hint.offset_top = -60
-	hint.offset_bottom = -20
+	hint.offset_left = -330
+	hint.offset_right = 330
+	hint.offset_top = -115
+	hint.offset_bottom = -85
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(hint)
 
@@ -23,21 +30,108 @@ func begin(id: String) -> void:
 	if not AlchemyManager.ledger.objects.has(id) or HexManager.is_battle_open():
 		return
 
-	MenuManager.hide_menu(true)
-	object_id = id
-	var form: Dictionary = AlchemyManager.forms[AlchemyManager.ledger.objects[id].form]
+	var object: Dictionary = AlchemyManager.ledger.objects[id]
 
+	if not object.state in ["card", "bag"]:
+		return
+
+	hide_ui()
+	object_id = id
+	mode = "form"
+	size = WorldGrid.footprint(object.form)
+	_start(AlchemyManager.sprite(object.form), float(AlchemyManager.forms[object.form].height))
+
+func begin_entry(entry: Dictionary) -> void:
+	if entry.get("quantity", 0) <= 0 or HexManager.is_battle_open():
+		return
+
+	if entry.kind == "form":
+		var objects: Array = entry.objects.filter(
+			func(id): return AlchemyManager.ledger.objects.get(id, {}).get("state") == "bag"
+		)
+
+		if not objects.is_empty():
+			begin(objects[0])
+
+		return
+
+	hide_ui()
+	size = Vector2i.ONE
+	mode = entry.kind
+	item = entry.get("item")
+	_start(
+		AlchemyManager.sprite("carrot") if mode == "seed" else item.icon, WorldGrid.CELL_SIZE * 0.8
+	)
+
+func _start(texture: Texture2D, height: float) -> void:
+	MenuManager.hide_menu(true)
 	ghost = Sprite3D.new()
-	ghost.texture = AlchemyManager.sprite(form.id)
+	ghost.texture = texture
 	ghost.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	ghost.pixel_size = float(form.height) / ghost.texture.get_height()
+	ghost.pixel_size = height / maxi(1, texture.get_height()) if texture else 0.01
+
+	if texture:
+		var used := texture.get_image().get_used_rect()
+
+		ghost.pixel_size = minf(
+			ghost.pixel_size, size.x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+		)
+
+	ghost_offset = 0.0
+
+	if texture:
+		var used := texture.get_image().get_used_rect()
+
+		ghost_offset = (used.end.y - texture.get_height() * 0.5) * ghost.pixel_size
+
 	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().root.add_child(ghost)
+	marker = MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+
+	plane.size = Vector2(size) * WorldGrid.CELL_SIZE
+	marker.mesh = plane
+	marker.material_override = _material(Color(0.4, 1, 0.5, 0.35))
+	marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_tree().root.add_child(marker)
+	lattice = MeshInstance3D.new()
+	var lines := ImmediateMesh.new()
+
+	lines.surface_begin(Mesh.PRIMITIVE_LINES)
+
+	for index in range(-2, 4):
+		var offset := index * WorldGrid.CELL_SIZE - WorldGrid.CELL_SIZE * 0.5
+
+		lines.surface_add_vertex(Vector3(offset, 0, -1.25))
+		lines.surface_add_vertex(Vector3(offset, 0, 1.25))
+		lines.surface_add_vertex(Vector3(-1.25, 0, offset))
+		lines.surface_add_vertex(Vector3(1.25, 0, offset))
+
+	lines.surface_end()
+	lattice.mesh = lines
+	lattice.material_override = _material(Color(1, 1, 0.8, 0.4))
+	get_tree().root.add_child(lattice)
+	wait_release = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	valid = false
 	show_ui()
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = color
+	material.no_depth_test = false
+
+	return material
 
 func _process(_delta: float) -> void:
 	if not visible or not is_instance_valid(ghost):
 		return
+
+	if wait_release and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		wait_release = false
 
 	var camera := get_viewport().get_camera_3d()
 
@@ -56,19 +150,66 @@ func _process(_delta: float) -> void:
 
 	valid = false
 
-	if not hit.is_empty() and hit.normal.y > 0.8:
-		point = hit.position + Vector3(0, 0.02, 0)
-		valid = AlchemyManager.valid_placement(
+	if not hit.is_empty():
+		point = WorldGrid.snap(hit.position + Vector3.UP * WorldGrid.SURFACE_OFFSET, size)
+		valid = _valid_point()
+		ghost.global_position = point + Vector3.UP * ghost_offset
+
+		marker.global_position = point
+		lattice.global_position = WorldGrid.snap(point) + Vector3.UP * 0.002
+
+	ghost.modulate = Color(0.7, 1, 0.7, 0.7) if valid else Color(1, 0.4, 0.4, 0.6)
+	marker.material_override.albedo_color = (
+		Color(0.3, 1, 0.4, 0.3) if valid else Color(1, 0.2, 0.2, 0.3)
+	)
+
+func _valid_point() -> bool:
+	if mode == "form":
+		return AlchemyManager.valid_placement(
 			object_id, point, SceneManager.current_scene.scene_file_path
 		)
-		var used := ghost.texture.get_image().get_used_rect()
 
-		ghost.global_position = (
-			point
-			+ Vector3(0, (used.end.y - ghost.texture.get_height() * 0.5) * ghost.pixel_size, 0)
+	if not WorldGrid.can_place(point):
+		return false
+
+	if mode == "seed":
+		var index := _plot_index()
+
+		return (
+			index >= 0
+			and AlchemyManager.homestead.state.seeds > 0
+			and AlchemyManager.homestead.state.plots[index].get("prepared", false)
+			and not AlchemyManager.homestead.state.plots[index].has("planted")
 		)
 
-	ghost.modulate = Color(0.6, 1, 0.7, 0.7) if valid else Color(1, 0.35, 0.35, 0.5)
+	return item != null and InventoryManager.has_item(item)
+
+func _plot_index() -> int:
+	return AlchemyManager.Homestead.PLOTS.find_custom(
+		func(plot): return WorldGrid.cell(plot) == WorldGrid.cell(point)
+	)
+
+func confirm() -> bool:
+	if not _valid_point():
+		return false
+
+	var success := false
+
+	if mode == "form":
+		success = (
+			AlchemyManager
+			. materialize(object_id, point, SceneManager.current_scene.scene_file_path)
+			. ok
+		)
+	elif mode == "seed":
+		success = AlchemyManager.farm_action("plant", _plot_index()).ok
+	else:
+		success = InventoryManager.drop_item(item, point)
+
+	if success:
+		hide_ui()
+
+	return success
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (
@@ -77,22 +218,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		and event.button_index == MOUSE_BUTTON_LEFT
 		and event.pressed
 	):
-		if valid:
-			var result := AlchemyManager.materialize(
-				object_id, point, SceneManager.current_scene.scene_file_path
-			)
-
-			if result.ok:
-				hide_ui()
-			else:
-				hint.text = result.message
+		if not wait_release:
+			confirm()
 
 		get_viewport().set_input_as_handled()
 	else:
 		super._unhandled_input(event)
 
 func hide_ui() -> void:
-	if is_instance_valid(ghost):
-		ghost.queue_free()
+	for node in [ghost, marker, lattice]:
+		if is_instance_valid(node):
+			node.queue_free()
 
+	ghost = null
+	marker = null
+	lattice = null
 	super.hide_ui()

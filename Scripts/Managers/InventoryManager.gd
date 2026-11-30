@@ -3,6 +3,8 @@ extends Node
 signal changed
 const LAYOUT_SAVE := "user://dagam-inventory-layout-v1.json"
 var grid_order: Array[String] = []
+var hotbar: Array[String] = ["", "", "", "", "", "", "", "", "", ""]
+var world_items: Dictionary = {}
 var _inventory: Inventory = null
 
 func _ready():
@@ -14,6 +16,8 @@ func _ready():
 
 		if saved is Array and saved.all(func(key): return key is String):
 			grid_order.assign(saved)
+		elif saved is Dictionary:
+			load_inventory(saved)
 
 
 # --- Item Management ---
@@ -22,6 +26,7 @@ func add_item(item: ItemResource, amount: int = 1) -> bool:
 	var added := _inventory.add_item(item, amount)
 
 	if added:
+		_persist_inventory()
 		changed.emit()
 
 	return added
@@ -30,12 +35,14 @@ func add_item_array(items: Array[ItemResource]) -> void:
 	for item in items:
 		_inventory.add_item(item)
 
+	_persist_inventory()
 	changed.emit()
 
 func remove_item(item: ItemResource, amount: int = -1) -> bool:
 	var removed := _inventory.remove_item(item, amount)
 
 	if removed:
+		_persist_inventory()
 		changed.emit()
 
 	return removed
@@ -98,13 +105,21 @@ func save_inventory() -> Dictionary:
 		if not slot.is_empty():
 			saved[str(index)] = {"item_path": slot.item.resource_path, "quantity": slot.quantity}
 
-	return {"version": 2, "slots": saved, "grid_order": grid_order.duplicate()}
+	return {
+		"version": 3,
+		"slots": saved,
+		"grid_order": grid_order.duplicate(),
+		"hotbar": hotbar.duplicate(),
+		"world_items": world_items.duplicate(true)
+	}
 
 func load_inventory(data: Dictionary) -> void:
 	var restored := Inventory.new()
 
 	restored.initialize(maxi(36, PlayerManager.player.inventory_slots))
-	var source: Dictionary = data.get("slots", {}) if data.get("version") == 2 else data
+	var source: Dictionary = (
+		data.get("slots", {}) if int(data.get("version", 0)) in [2, 3] else data
+	)
 
 	var overflow: Array = []
 
@@ -147,33 +162,120 @@ func load_inventory(data: Dictionary) -> void:
 	if order is Array and order.all(func(key): return key is String):
 		grid_order.assign(order)
 
+	hotbar.assign(["", "", "", "", "", "", "", "", "", ""])
+	var pins = data.get("hotbar", [])
+
+	if pins is Array and pins.size() == 10 and pins.all(func(key): return key is String):
+		hotbar.assign(pins)
+
+	world_items = data.get("world_items", {}).duplicate(true)
+
+	for record in world_items.values():
+		var point := WorldGrid.position_of(record.position)
+
+		record.position = [point.x, point.y, point.z]
+
+	_persist_inventory()
+
 	changed.emit()
 
 func arrange_grid(order: Array[String]) -> bool:
+	var previous := grid_order.duplicate()
+
+	grid_order.assign(order)
+
+	if not _persist_inventory():
+		grid_order.assign(previous)
+
+		return false
+
+	changed.emit()
+
+	return true
+
+func pin_hotbar(index: int, key: String) -> bool:
+	if index < 0 or index >= 10:
+		return false
+
+	var previous := hotbar.duplicate()
+
+	hotbar[index] = key
+
+	if not _persist_inventory():
+		hotbar.assign(previous)
+
+		return false
+
+	changed.emit()
+
+	return true
+
+func drop_item(item: ItemResource, point: Vector3) -> bool:
+	if item == null or not has_item(item) or not WorldGrid.can_place(point):
+		return false
+
+	var previous := save_inventory()
+
+	if not _inventory.remove_item(item, 1):
+		return false
+
+	var id := "drop/%d" % Time.get_ticks_usec()
+
+	world_items[id] = {
+		"path": item.resource_path,
+		"position": [point.x, point.y, point.z],
+		"scene": SceneManager.current_scene.scene_file_path
+	}
+
+	if not _persist_inventory():
+		load_inventory(previous)
+
+		return false
+
+	changed.emit()
+
+	return true
+
+func pick_up(id: String) -> bool:
+	if not world_items.has(id) or HexManager.is_battle_open():
+		return false
+
+	var previous := save_inventory()
+	var item = load(world_items[id].path)
+
+	if not item is ItemResource or not _inventory.add_item(item):
+		return false
+
+	world_items.erase(id)
+
+	if not _persist_inventory():
+		load_inventory(previous)
+
+		return false
+
+	changed.emit()
+
+	return true
+
+func _persist_inventory() -> bool:
 	var file := FileAccess.open(LAYOUT_SAVE + ".tmp", FileAccess.WRITE)
 
 	if file == null:
 		return false
 
-	file.store_string(JSON.stringify(order))
+	file.store_string(JSON.stringify(save_inventory()))
 	file.flush()
 	var error := file.get_error()
 
 	file.close()
 
-	if (
-		error != OK
-		or (
+	return (
+		error == OK
+		and (
 			DirAccess.rename_absolute(
 				ProjectSettings.globalize_path(LAYOUT_SAVE + ".tmp"),
 				ProjectSettings.globalize_path(LAYOUT_SAVE)
 			)
-			!= OK
+			== OK
 		)
-	):
-		return false
-
-	grid_order.assign(order)
-	changed.emit()
-
-	return true
+	)

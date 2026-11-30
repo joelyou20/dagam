@@ -4,7 +4,7 @@ The active game now uses the 33 Foundations Alchemy designs (FD-027–FD-059). E
 
 ## Playing
 
-Start the meadow scene. Face a collectible and press E (or Enter). The existing player interaction chooses the nearby object. It becomes one eligible card and disappears with a short animation. A non-modal card reveal confirms the result. Open Collection in the menu, or use the old H shortcut, to browse discoveries.
+Start the meadow scene. Face a collectible and hold E (or Enter). The existing player interaction chooses the nearby object. It becomes one eligible card and disappears with a short animation. A non-modal card reveal confirms the result. Open Collection in the menu, or use the old H shortcut, to browse discoveries.
 
 The meadow contains 26 individually identified objects across 13 forms: Rock, Wildflowers, Lily, Birch Tree, Oak Tree, Wheat, Carrot, Soil, River Fish, Sturgeon, Squirrel, Mattock and Key. Mattock also has the generic Tool form. The atlas includes an extra trowel illustration reserved for future tool cards; it is not spawned, avoiding a Tool-only pool that would guarantee the sole Legendary card.
 
@@ -18,7 +18,7 @@ Only transformed form types get Collection tabs. Each tab shows the number of kn
 
 ## The farm loop
 
-Start `Scenes/TerrainTest.tscn` for the meadow. Four plots sit southwest of the central path, with a rock blocking the first. Face the rock and press E to collect it. Face a plot and press E to prepare it, then plant a carrot seed. You begin with six seeds. Rest at the blue bed south of the path to advance a day. Carrots mature after two nights; harvest as a physical carrot or a card. Each harvest returns one seed, so farming remains repeatable without rewards.
+Start `Scenes/TerrainTest.tscn` for the meadow. Four plots sit southwest of the central path, with a rock blocking the first. Face the rock and tap E to pick it up, or hold E to transform it. Face a plot and press E to prepare it, then plant a carrot seed. You begin with six seeds. Rest at the blue bed south of the path to advance a day. Carrots mature after two nights; harvest as a physical carrot or a card. Each harvest returns one seed, so farming remains repeatable without rewards.
 
 Speak to the market shopkeeper, Mara, to accept **Carrots for the Kitchen**. The existing quest resource and journal track it. Deliver three physical carrots from the farm satchel for three seeds, once. Cards do not count toward delivery. A carrot card can be materialized and picked up physically to count. Inventory shows seeds and physical items; Collection handles card copies.
 
@@ -67,3 +67,11 @@ godot --headless --path . --script res://Tests/Alchemy/battle_profile.gd
 ```
 
 The farm test covers placement cancellation/commit, permanent card identity, farming, day advancement, delivery, once-only rewards, malformed/JSON/shared saves, write rollback, and repeat practice encounters. The battle test covers all 12 supported cards and two full AI matches. CI also renders the farm loop and keeps its screenshots as test artifacts. Existing archived battle, movement, quest, shop and save tests remain enabled.
+
+## Stamina and physical interactions
+
+Tap E (or Enter) to pick up an item in physical form for free. Hold for 0.8 seconds to transform it: the item shakes and a ring fills around its interaction icon. Releasing after a partial hold cancels without spending stamina or picking up the item. Moving out of range or opening another interaction also cancels.
+
+Stamina starts at 100. Each successful transformation costs 10, including harvesting a crop as a card. Exhaustion blocks transformations but allows physical pickups, planting, placement, movement and battles. Sleeping restores 100 stamina and resets the daily food allowance. Carrots can be eaten from the inventory for 10 stamina, with at most 30 actual stamina recovered from food each day. Full stamina and exhausted daily allowance never consume food. Future edible forms use the same `stamina_restore` metadata and shared cap.
+
+The bottom-right meter shows stamina and remaining food recovery. Stamina, consumed food and daily allowance are saved atomically with object identity and farm progress. Older saves receive full stamina and an unused food allowance. Tuning constants live in `HomesteadState.gd`.

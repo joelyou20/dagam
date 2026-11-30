@@ -21,3 +21,21 @@ godot --headless --path . res://Tests/Inventory/Inventory.tscn
 ```
 
 CI also runs this scene graphically and captures desktop and 640×480 layouts. The graphical run exercises Godot pointer drag/drop; the headless run calls the drop handlers because its display backend does not dispatch pointer drops. Checks cover shortcuts, closing, hover, selection, item use, placement cancellation, swaps, organizing, old and shared saves, overflow, and more than 36 stacks.
+
+## Hotbar and world placement
+
+Ten slots now sit at the bottom of the screen, labelled **1–9, 0**. While inventory is open, drag a stack onto a hotbar slot or hover/select a stack and press its number to assign it. Right-click a hotbar slot to unassign it. Bindings refer to item kinds, aggregate resource stacks and survive depletion, refill and game saves. Assigning never transfers or consumes stock.
+
+Outside inventory, number keys or a hotbar click select a slot. Physical objects and seeds immediately show a placement preview. For consumables, click in the world to use one. Changing slots cancels the previous preview. You can walk between cells with a preview active; collecting is blocked until you finish or cancel. Opening inventory cancels the held preview. Seeds can be planted only in a prepared, empty farm cell.
+
+Hold an inventory drag outside the visible item grid for one continuous second to close inventory and continue in placement mode. Returning to the grid resets the timer; hovering over the hotbar is excluded so assignment remains easy. The handoff ends the GUI drag without spending an item and waits for the mouse button to be released before accepting a placement click. Escape cancels without spending anything. Ordinary resource items can be placed as world pickups and collected again with the existing interaction.
+
+The world uses **0.5-unit cells**, matching terrain texture tiles. `WorldGrid.gd` is the shared source for cell coordinates, anchors, footprints, support and overlap checks. Small forms occupy one cell; trees occupy a two-by-two footprint declared in the form catalog. Terrain platforms use one-cell elevation, while ramps interpolate between levels. Physical sprites fit those logical footprints; small visual details such as leaves and trim do not define additional cells. Active-meadow movement finishes on cell centers and retains straight-down ledge falls.
+
+The preview marks nearby cells and shows the selected footprint in green or red. Placement is revalidated at confirmation: it must be aligned, nearby, fully supported by flat terrain, and clear of objects, crops and reserved structures. Free coordinates, ramp placements, stacking onto props, partial footprints over edges, and overlapping cells are rejected. Existing Alchemy identities and discoveries are preserved while old positions are aligned to the grid.
+
+Inventory snapshots now use version 3 for hotbar bindings and world pickups, and still read versions 1/unversioned and 2. Item quantities, world pickups and layout changes use the same persisted inventory snapshot; Alchemy keeps its existing atomic ownership transactions. Tests use isolated user-data directories so persisted stock from one test cannot influence another.
+
+```sh
+godot --headless --path . res://Tests/World/HotbarGrid.tscn
+```

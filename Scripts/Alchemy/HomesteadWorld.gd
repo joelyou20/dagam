@@ -12,11 +12,11 @@ func _ready() -> void:
 
 	plots = Node3D.new()
 	add_child(plots)
-	station("sleep", Vector3(0.9, 0.02, 4.0), "Rest until tomorrow")
-	box(self, Vector3(0.9, 0.12, 4.0), Vector3(0.5, 0.2, 0.75), Color("725039"))
-	box(self, Vector3(0.9, 0.25, 4.05), Vector3(0.46, 0.08, 0.5), Color("5f889e"))
-	box(self, Vector3(0.9, 0.26, 3.77), Vector3(0.4, 0.08, 0.18), Color("e9dfc1"))
-	station("rival", Vector3(1.25, 0.64, -2.5), "Talk to your rival")
+	station("sleep", FARM.BED, "Rest until tomorrow")
+	box(self, Vector3(0.75, 0.12, 4.0), Vector3(0.5, 0.2, 1.0), Color("725039"))
+	box(self, Vector3(0.75, 0.25, 4.0), Vector3(0.46, 0.08, 0.5), Color("5f889e"))
+	box(self, Vector3(0.75, 0.26, 3.75), Vector3(0.4, 0.08, 0.18), Color("e9dfc1"))
+	station("rival", Vector3(1.25, 0.54, -2.25), "Talk to your rival")
 	build_puzzle()
 	var layer := CanvasLayer.new()
 
@@ -45,7 +45,7 @@ func refresh() -> void:
 		box(
 			plots,
 			point,
-			Vector3(0.6, 0.025, 0.6),
+			Vector3(WorldGrid.CELL_SIZE * 0.9, 0.025, WorldGrid.CELL_SIZE * 0.9),
 			Color("503a29") if not data.is_empty() else Color("567644")
 		)
 		var plot := STATION.new()
@@ -57,13 +57,21 @@ func refresh() -> void:
 		plots.add_child(plot)
 
 		if data.has("planted"):
-			var crop := Sprite3D.new()
+			if AlchemyManager.homestead.ready(index):
+				var crop := ITEM.new()
 
-			crop.texture = AlchemyManager.sprite("carrot")
-			crop.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-			crop.pixel_size = 0.001 if AlchemyManager.homestead.ready(index) else 0.0005
-			crop.position = point + Vector3(0, 0.12, 0)
-			plots.add_child(crop)
+				crop.form_id = "carrot"
+				crop.instance_id = data.crop
+				crop.position = point
+				plots.add_child(crop)
+			else:
+				var sprout := Sprite3D.new()
+
+				sprout.texture = AlchemyManager.sprite("carrot")
+				sprout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+				sprout.pixel_size = 0.0005
+				sprout.position = point + Vector3.UP * 0.12
+				plots.add_child(sprout)
 
 	ensure_obstacle()
 	update_gate()
@@ -89,6 +97,9 @@ func ensure_obstacle() -> void:
 	var object: Dictionary = manager.ledger.objects[id]
 
 	if object.state == "physical":
+		var position := WorldGrid.snap(WorldGrid.position_of(object.position))
+
+		object.position = [position.x, position.y, position.z]
 		var item := ITEM.new()
 
 		item.form_id = "rock"
@@ -116,7 +127,7 @@ func update_gate() -> void:
 	var player = PlayerManager.get_player_node()
 	var inside: bool = (
 		is_instance_valid(player)
-		and player.global_position.z < -1.1
+		and player.global_position.z < -1.25
 		and player.global_position.x > -5.5
 		and player.global_position.x < -2.8
 	)
@@ -129,21 +140,26 @@ func update_gate() -> void:
 func build_puzzle() -> void:
 	station("plate", FARM.PLATE, "Inspect the pressure plate")
 	box(self, FARM.PLATE, Vector3(0.55, 0.035, 0.55), Color("b1a671"))
-	wall(Vector3(-5.5, 0.38, -2.5), Vector3(0.12, 0.75, 2.8))
-	wall(Vector3(-2.8, 0.38, -2.5), Vector3(0.12, 0.75, 2.8))
-	wall(Vector3(-4.15, 0.38, -3.9), Vector3(2.8, 0.75, 0.12))
-	wall(Vector3(-5.05, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	wall(Vector3(-3.25, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	gate = wall(Vector3(-4.15, 0.38, -1.1), Vector3(0.9, 0.75, 0.12))
-	station("chest", Vector3(-4.15, 0.02, -3.0), "Open the gardener's chest")
-	box(self, Vector3(-4.15, 0.16, -3.0), Vector3(0.4, 0.3, 0.3), Color("8c6940"))
+	wall(Vector3(-5.25, 0.25, -2.5), Vector3(0.5, 0.5, 3.0))
+	wall(Vector3(-2.75, 0.25, -2.5), Vector3(0.5, 0.5, 3.0))
+	wall(Vector3(-4.25, 0.25, -3.75), Vector3(3.0, 0.5, 0.5))
+	wall(Vector3(-5.0, 0.25, -1.25), Vector3(1.0, 0.5, 0.5))
+	wall(Vector3(-3.25, 0.25, -1.25), Vector3(1.5, 0.5, 0.5))
+	gate = wall(Vector3(-4.25, 0.25, -1.25), Vector3(0.5, 0.5, 0.5))
+	station("chest", Vector3(-4.25, 0.02, -3.25), "Open the gardener's chest")
+	box(self, Vector3(-4.25, 0.16, -3.25), Vector3(0.4, 0.3, 0.3), Color("8c6940"))
 
 func station(kind: String, point: Vector3, caption: String) -> void:
 	var node := STATION.new()
 
 	node.kind = kind
 	node.caption = caption
-	node.position = point
+
+	if kind in ["sleep", "chest"]:
+		node.add_to_group("grid_obstacle")
+		node.set_meta("footprint", Vector2i(1, 2) if kind == "sleep" else Vector2i.ONE)
+
+	node.position = WorldGrid.snap(point, node.get_meta("footprint", Vector2i.ONE))
 	add_child(node)
 
 func wall(point: Vector3, size: Vector3) -> Node3D:

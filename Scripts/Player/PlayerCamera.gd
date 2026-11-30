@@ -43,7 +43,7 @@ func _process(delta):
 	position = position.lerp(target_position, delta * speed)
 
 func camera_lead(input_vector: Vector2, moving: bool) -> Vector3:
-	if interaction_handler.is_blocked():
+	if InteractionHandler.is_movement_blocked(interaction_handler):
 		target_offset = Vector3.ZERO
 
 		return default_position

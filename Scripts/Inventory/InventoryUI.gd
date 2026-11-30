@@ -9,10 +9,14 @@ var grid: GridContainer
 var scroll: ScrollContainer
 var title: Label
 var action: Button
+var food_action: Button
 var hint: Label
 var tooltip: PanelContainer
 var tooltip_text: Label
 var selected_key := ""
+var hovered_key := ""
+var outside_time := 0.0
+var feedback := ""
 var columns := 12
 var pending := false
 
@@ -47,6 +51,9 @@ func _build() -> void:
 	title = _label("Inventory", 21)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+	food_action = _button("Eat", eat_selected)
+	food_action.hide()
+	header.add_child(food_action)
 	action = _button("Use", activate_selected)
 	action.custom_minimum_size.x = 76
 	action.hide()
@@ -72,7 +79,7 @@ func _build() -> void:
 
 	divider.modulate = Color("ae8959")
 	layout.add_child(divider)
-	hint = _label("Drag to rearrange · I / Esc to close", 12)
+	hint = _label("Hover + 1–0 to pin · Drag outside to place · I / Esc to close", 12)
 	hint.modulate = Color(1, 1, 1, 0.75)
 	hint.clip_text = true
 	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -144,7 +151,11 @@ func _build_tooltip() -> void:
 	tooltip.hide()
 
 func show_ui() -> void:
+	if FarmUI.placement.visible:
+		FarmUI.placement.hide_ui()
+
 	selected_key = ""
+	feedback = ""
 	refresh()
 	super.show_ui()
 
@@ -184,7 +195,11 @@ func refresh() -> void:
 		slot.entry = model.entry(index)
 		slot.chosen.connect(select)
 		slot.hovered.connect(_hover)
-		slot.mouse_exited.connect(func(): tooltip.hide())
+		slot.mouse_exited.connect(
+			func():
+				hovered_key = ""
+				tooltip.hide()
+		)
 		slot.moved.connect(_drop_stack)
 		grid.add_child(slot)
 
@@ -225,6 +240,7 @@ func _resize() -> void:
 	panel.position = (screen - panel.size) * 0.5
 
 func select(index: int) -> void:
+	feedback = ""
 	selected_key = model.order[index]
 	_update_selection()
 
@@ -239,13 +255,30 @@ func _update_selection() -> void:
 	title.text = "Inventory"
 	action.visible = entry.get("kind") == "form" or (entry.get("item") is ConsumableResource)
 	action.text = "Place" if entry.get("kind") == "form" else "Use"
+	var form: String = selected_key.trim_prefix("form/")
+
+	food_action.visible = (
+		entry.get("kind") == "form"
+		and AlchemyManager.forms.get(form, {}).get("stamina_restore", 0) > 0
+	)
+	food_action.tooltip_text = "Restore stamina, within your daily food recovery limit."
 	_update_hint()
+
+func eat_selected() -> void:
+	var result := AlchemyManager.eat(selected_key.trim_prefix("form/"))
+
+	feedback = result.message
+	refresh()
 
 func _update_hint() -> void:
 	var entry: Dictionary = model.entries.get(selected_key, {})
 	var name := "%s ×%d · " % [entry.name, entry.quantity] if not entry.is_empty() else ""
 
-	hint.text = name + "Drag to rearrange · I / Esc to close"
+	hint.text = (
+		feedback
+		if not feedback.is_empty()
+		else name + "Hover + 1–0 to pin · Drag outside to place · I / Esc to close"
+	)
 	action.tooltip_text = (action.text + " " + entry.name) if not entry.is_empty() else ""
 
 func _drop_stack(source: int, destination: int, key: String) -> void:
@@ -284,6 +317,7 @@ func activate_selected() -> void:
 			hint.text = "This item cannot be used right now."
 
 func _hover(index: int) -> void:
+	hovered_key = model.order[index]
 	var entry: Dictionary = model.entry(index)
 
 	if entry.is_empty():
@@ -311,3 +345,51 @@ func _outside_input(event: InputEvent) -> void:
 	):
 		hide_ui()
 		get_viewport().set_input_as_handled()
+
+func hotbar_key() -> String:
+	var data = get_viewport().gui_get_drag_data()
+
+	if HotbarUI.accepts(data):
+		return data.key
+
+	return hovered_key if not hovered_key.is_empty() else selected_key
+
+func _process(delta: float) -> void:
+	if not visible or not get_viewport().gui_is_dragging():
+		outside_time = 0.0
+
+		return
+
+	var data = get_viewport().gui_get_drag_data()
+
+	if not HotbarUI.accepts(data):
+		outside_time = 0.0
+
+		return
+
+	_update_drag_handoff(delta, get_viewport().get_mouse_position())
+
+func _update_drag_handoff(delta: float, mouse: Vector2) -> void:
+	var data = get_viewport().gui_get_drag_data()
+
+	if not visible or not HotbarUI.accepts(data):
+		outside_time = 0.0
+
+		return
+
+	if (
+		grid.get_global_rect().intersection(scroll.get_global_rect()).has_point(mouse)
+		or HotbarUI.panel.get_global_rect().grow(12).has_point(mouse)
+	):
+		outside_time = 0.0
+
+		return
+
+	outside_time += delta
+
+	if outside_time >= 1.0:
+		var key: String = data.key
+
+		get_viewport().gui_cancel_drag()
+		HotbarUI.start_placement(key)
+		outside_time = 0.0

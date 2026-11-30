@@ -85,7 +85,11 @@ func set_battle_active(active: bool) -> void:
 	_refresh()
 	_schedule_ai()
 
-	if engine.state.get("winner") == null and music.stream != null:
+	if (
+		engine.state.get("winner") == null
+		and music.stream != null
+		and DisplayServer.get_name() != "headless"
+	):
 		music.play()
 
 func _button(parent: Node, text: String, callback: Callable) -> Button:
