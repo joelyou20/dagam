@@ -1,5 +1,5 @@
 extends UIBase
-## Only transformed items get tabs; unknown card faces never reveal metadata.
+## Card-type shelves hide unknown cards and keep archived ownership read-only.
 const CARD = preload("res://Scripts/Hex/HexCardUI.gd")
 
 var tabs: TabBar

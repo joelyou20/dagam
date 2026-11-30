@@ -37,6 +37,6 @@ void fragment() {
 	float family = terrain == 0 ? 0.0 : step(0.5, mix(top, bottom, pixel_uv.y));
 	vec3 detail = texture(terrain_variants, (vec2(variant, family) + pixel_uv) / vec2(4.0, 3.0)).rgb;
 	float edge = min(min(pixel_uv.x, 1.0 - pixel_uv.x), min(pixel_uv.y, 1.0 - pixel_uv.y));
-	ALBEDO = mix(base, detail, smoothstep(0.08, 0.22, edge) * 0.70) * vec3(0.88, 0.91, 0.88);
+	ALBEDO = mix(base, detail, smoothstep(0.08, 0.22, edge) * 0.40) * vec3(0.88, 0.91, 0.88);
 	ROUGHNESS = 1.0;
 }

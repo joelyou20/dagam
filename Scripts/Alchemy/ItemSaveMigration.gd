@@ -21,6 +21,10 @@ static func upgrade(source: Dictionary, manager: Node) -> Dictionary:
 		if not source.get(name) is Dictionary:
 			return source
 
+	for name in ["archive", "objects"]:
+		if source.has(name) and not source[name] is Dictionary:
+			return source
+
 	var old = JSON.parse_string(
 		FileAccess.get_file_as_string("res://Resources/Alchemy/Archive/foundations-v1.json")
 	)
@@ -40,6 +44,10 @@ static func upgrade(source: Dictionary, manager: Node) -> Dictionary:
 
 	var data := source.duplicate(true)
 	var archive: Dictionary = data.get("archive", {}).duplicate(true)
+
+	for name in ["collection", "objects"]:
+		if archive.has(name) and not archive[name] is Dictionary:
+			return source
 
 	archive["collection"] = archive.get("collection", {}).duplicate(true)
 	archive["objects"] = archive.get("objects", {}).duplicate(true)
