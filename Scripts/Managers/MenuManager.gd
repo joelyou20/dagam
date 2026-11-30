@@ -1,5 +1,6 @@
 extends Node
 
+const COMPACT_UI_SCENE = preload("res://Scenes/UI/Menus/CompactMenuUI.tscn")
 const MENU_UI_SCENE = preload("res://Scenes/UI/Menus/MenuUI.tscn")
 
 var menu_ui: MenuUI = null
@@ -30,6 +31,22 @@ func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 
 		return
 
+	if not AlchemyManager.legacy_catalog_enabled:
+		tab = (
+			MenuTabs.Tab.COLLECTION
+			if (
+				tab
+				in [
+					MenuTabs.Tab.COLLECTION,
+					MenuTabs.Tab.HEX,
+					MenuTabs.Tab.EQUIPMENT,
+					MenuTabs.Tab.SKILLS,
+					MenuTabs.Tab.FORMATION
+				]
+			)
+			else MenuTabs.Tab.INVENTORY
+		)
+
 	ensure_menu_ui()
 	var change_tab = current_tab == MenuTabs.Tab.UNSET or current_tab != tab
 
@@ -42,7 +59,9 @@ func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 
 func ensure_menu_ui():
 	if menu_ui == null:
-		menu_ui = MENU_UI_SCENE.instantiate()
+		var scene = MENU_UI_SCENE if AlchemyManager.legacy_catalog_enabled else COMPACT_UI_SCENE
+
+		menu_ui = scene.instantiate()
 		menu_ui.visible = false
 		get_tree().get_root().add_child(menu_ui)
 		menu_ui.tree_exited.connect(func(): menu_ui = null)

@@ -226,3 +226,25 @@ func _valid_anchor(anchor: Variant) -> bool:
 
 func _finite_coordinate(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
+
+func return_to_bag(card_id: String, manager: Node) -> Dictionary:
+	var copies := owned(card_id)
+
+	if copies.is_empty() or manager.quantity(card_id) < 1:
+		return failure("You do not own this card.")
+
+	var object: Dictionary = copies[0]
+
+	manager.collection[card_id] -= 1
+
+	if manager.collection[card_id] == 0:
+		manager.collection.erase(card_id)
+
+	# Seed packs join the existing farming stock; other objects enter the bag.
+
+	object.state = "spent" if object.item == "carrot-seeds" else "bag"
+
+	if object.item == "carrot-seeds":
+		manager.homestead.state.seeds += 1
+
+	return {"ok": true, "object": object.id, "item": object.item}

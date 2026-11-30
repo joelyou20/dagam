@@ -17,18 +17,19 @@ const TAB_TO_KEY := {
 }
 
 # Navigation history (keys from content_uis)
+var content_uis: Dictionary = {}
 var _menu_stack: Array[String] = []
 
-@onready var content_uis := {
-	"Adventure": $VBoxContainer/UIContainer/AdventureMenuUI,
-	"Hex": $VBoxContainer/UIContainer/HexDeckBuilderUI,
-	"Collection": $VBoxContainer/UIContainer/CollectionUI,
-	"Inventory": $VBoxContainer/UIContainer/InventoryMenuUI,
-	"Journal": $VBoxContainer/UIContainer/JournalMenuUI,
-	"Options": $VBoxContainer/UIContainer/OptionsMenuUI,
-}
-
 func _ready():
+	content_uis = {
+		"Adventure": $VBoxContainer/UIContainer/AdventureMenuUI,
+		"Hex": $VBoxContainer/UIContainer/HexDeckBuilderUI,
+		"Collection": $VBoxContainer/UIContainer/CollectionUI,
+		"Inventory": $VBoxContainer/UIContainer/InventoryMenuUI,
+		"Journal": $VBoxContainer/UIContainer/JournalMenuUI,
+		"Options": $VBoxContainer/UIContainer/OptionsMenuUI,
+	}
+
 	var legacy := AlchemyManager.legacy_catalog_enabled
 
 	content_uis.erase("Collection" if legacy else "Hex")

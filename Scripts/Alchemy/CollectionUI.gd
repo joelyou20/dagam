@@ -1,208 +1,194 @@
 extends UIBase
-## Card-type shelves hide unknown cards and keep archived ownership read-only.
-const CARD = preload("res://Scripts/Hex/HexCardUI.gd")
-
-var tabs: TabBar
-var grid: HFlowContainer
-var summary: Label
-var item_types: Label
+const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Slot = preload("res://Scripts/Alchemy/CollectionSlot.gd")
+const Card = preload("res://Scripts/Hex/HexCardUI.gd")
+var root: Control
+var panel: PanelContainer
+var grid: GridContainer
+var scroll: ScrollContainer
 var preview: TextureRect
-var selected_item := ""
+var feedback: Label
+var inventory_button: Button
+var hovered_item := ""
+var pending := false
 
 func _ready() -> void:
 	super._ready()
-	var panel := $Panel
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	var shade := ColorRect.new()
 
-	panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var background := ColorRect.new()
-
-	background.color = Color("14251f")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(background)
-	var margin := MarginContainer.new()
-
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	for edge in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 24)
-
-	panel.add_child(margin)
+	shade.color = Color(0.03, 0.04, 0.03, 0.22)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.gui_input.connect(_outside_input)
+	root.add_child(shade)
+	panel = PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", Appearance.paper())
+	root.add_child(panel)
 	var layout := VBoxContainer.new()
 
-	layout.add_theme_constant_override("separation", 16)
-	margin.add_child(layout)
-	summary = Label.new()
-	summary.add_theme_font_size_override("font_size", 25)
-	layout.add_child(summary)
-	tabs = TabBar.new()
-	tabs.scrolling_enabled = true
-	tabs.tab_changed.connect(_select_tab)
-	layout.add_child(tabs)
-	item_types = Label.new()
-	item_types.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(item_types)
-	var scroll := ScrollContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	panel.add_child(layout)
+	var header := HBoxContainer.new()
 
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(header)
+	inventory_button = Button.new()
+	Appearance.button(inventory_button)
+	inventory_button.icon = load("res://Assets/UI/Compact/bag.svg")
+	inventory_button.expand_icon = true
+	inventory_button.custom_minimum_size.x = 44
+	inventory_button.tooltip_text = "Inventory"
+	inventory_button.pressed.connect(func(): MenuManager.menu_ui.open_root(MenuTabs.Tab.INVENTORY))
+	header.add_child(inventory_button)
+	var title := Label.new()
+
+	title.text = "Collection"
+	title.add_theme_color_override("font_color", Color("4a3526"))
+	title.add_theme_font_size_override("font_size", 21)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header.add_child(title)
+	var close := Button.new()
+
+	Appearance.button(close)
+	close.text = "×"
+	close.tooltip_text = "Close"
+	close.pressed.connect(hide_ui)
+	header.add_child(close)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	layout.add_child(scroll)
-	grid = HFlowContainer.new()
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.add_theme_constant_override("h_separation", 18)
-	grid.add_theme_constant_override("v_separation", 18)
+	grid = GridContainer.new()
+	grid.add_theme_constant_override("h_separation", 5)
+	grid.add_theme_constant_override("v_separation", 5)
 	scroll.add_child(grid)
+	feedback = Label.new()
+	feedback.add_theme_color_override("font_color", Color("7c4230"))
+	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	feedback.hide()
+	layout.add_child(feedback)
 	preview = TextureRect.new()
 	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	preview.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-	preview.offset_left = -400
-	preview.offset_right = -20
-	preview.offset_top = -285
-	preview.offset_bottom = 285
 	preview.hide()
-	panel.add_child(preview)
-	AlchemyManager.changed.connect(_on_changed)
+	root.add_child(preview)
+	AlchemyManager.changed.connect(_queue_refresh)
+	get_viewport().size_changed.connect(_resize)
 
 func show_ui() -> void:
+	hovered_item = ""
+	preview.hide()
+	feedback.hide()
 	refresh()
 	super.show_ui()
 
 func hide_ui() -> void:
-	preview.hide()
+	if is_instance_valid(preview):
+		preview.hide()
+
 	super.hide_ui()
 
-func _on_changed() -> void:
-	if visible:
-		refresh()
+func _queue_refresh() -> void:
+	if visible and not pending:
+		pending = true
+		refresh.call_deferred()
 
 func refresh() -> void:
-	tabs.set_block_signals(true)
-	tabs.clear_tabs()
-
-	for kind in ["All", "Unit", "Spell", "Trinket", "Gear", "Battlefield", "Archive"]:
-		tabs.add_tab(kind)
-		tabs.set_tab_metadata(tabs.tab_count - 1, kind)
-
-	tabs.set_block_signals(false)
-	tabs.current_tab = 0
-	_select_tab(0)
-
-func _clear_cards() -> void:
-	preview.hide()
+	pending = false
 
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
 
-func _select_tab(index: int) -> void:
-	if index < 0 or index >= tabs.tab_count:
+	for item_id in AlchemyManager.items:
+		var card := AlchemyManager.card_for_item(item_id)
+		var slot := Slot.new()
+
+		slot.item_id = item_id
+		slot.encountered = AlchemyManager.item_seen(item_id)
+		slot.unlocked = AlchemyManager.card_known(card.id)
+		slot.quantity = AlchemyManager.quantity(card.id)
+		slot.inspected.connect(inspect)
+		slot.returned.connect(return_item)
+		slot.mouse_exited.connect(_leave_slot.bind(item_id))
+		grid.add_child(slot)
+
+	_resize()
+
+func _resize() -> void:
+	if not is_instance_valid(panel):
 		return
 
-	var kind: String = tabs.get_tab_metadata(index)
+	var screen := get_viewport().get_visible_rect().size
 
-	_clear_cards()
-	item_types.hide()
+	grid.columns = 7 if screen.x >= 900 else 6 if screen.x >= 700 else 4 if screen.x >= 520 else 3
+	var cell := clampf((screen.x * 0.58 - 60) / grid.columns, 36, 54)
 
-	if kind == "Archive":
-		var old = JSON.parse_string(
-			FileAccess.get_file_as_string("res://Resources/Alchemy/Archive/foundations-v1.json")
-		)
+	for slot in grid.get_children():
+		slot.custom_minimum_size = Vector2(cell, cell)
 
-		summary.text = "Archive"
-
-		for card in old.cards:
-			_add_entry(
-				{
-					"id": card.id,
-					"known": true,
-					"card": card,
-					"archived": true,
-					"quantity": int(AlchemyManager.archive.get("collection", {}).get(card.id, 0))
-				}
-			)
-
-		return
-
-	var entries := AlchemyManager.cards.values().filter(
-		func(card): return kind == "All" or card.card_type == kind
+	scroll.custom_minimum_size = Vector2(
+		grid.columns * (cell + 5) + 7, minf(3 * (cell + 5), screen.y - 180)
 	)
-	var known := entries.filter(func(card): return AlchemyManager.card_known(card.id)).size()
+	panel.reset_size()
+	var width := minf(320, screen.x - panel.size.x - 44)
+	var height := minf(screen.y - 48, width * 1.5)
 
-	summary.text = "%s · %d / %d" % [kind, known, entries.size()]
+	preview.size = Vector2(height / 1.5, height)
+	preview.position = Vector2(screen.x - preview.size.x - 18, (screen.y - height) * 0.5)
+	panel.position = Vector2(
+		maxf(12, (screen.x - panel.size.x - width - 48) * 0.5), (screen.y - panel.size.y) * 0.5
+	)
 
-	for card in entries:
-		_add_entry({"id": card.id, "known": AlchemyManager.card_known(card.id), "card": card})
+func inspect(item_id: String) -> void:
+	hovered_item = item_id
+	var card := AlchemyManager.card_for_item(item_id)
 
-func _add_entry(entry: Dictionary) -> void:
-	var column := VBoxContainer.new()
+	preview.visible = AlchemyManager.item_seen(item_id)
 
-	column.custom_minimum_size.x = 160
-	grid.add_child(column)
-	var face := TextureRect.new()
+	if preview.visible:
+		preview.texture = Card.art(card.id)
 
-	face.custom_minimum_size = Vector2(160, 240)
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	column.add_child(face)
-	var label := Label.new()
+func _leave_slot(item_id: String) -> void:
+	if hovered_item == item_id:
+		hovered_item = ""
+		preview.hide()
 
-	label.custom_minimum_size.x = 160
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(label)
-
-	if entry.known:
-		face.texture = CARD.art(entry.id)
-		label.text = (
-			"%s\n%s · ×%d"
-			% [
-				entry.card.name,
-				entry.card.rarity,
-				entry.get("quantity", AlchemyManager.quantity(entry.id))
-			]
-		)
-		face.mouse_entered.connect(func(): _show_preview(entry.id))
-		face.mouse_exited.connect(func(): preview.hide())
-
-		if not entry.get("archived", false):
-			materialize_option(column, entry.id)
-	else:
-		var mystery := ColorRect.new()
-
-		mystery.color = Color("22372e")
-		mystery.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		mystery.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		face.add_child(mystery)
-		var question := Label.new()
-
-		question.text = "???"
-		question.add_theme_font_size_override("font_size", 30)
-		question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		question.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		question.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		question.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		face.add_child(question)
-		label.text = "???"
-
-func _show_preview(id: String) -> void:
-	preview.texture = CARD.art(id)
-	preview.show()
-
-func materialize_option(column: VBoxContainer, id: String) -> void:
-	var objects := AlchemyManager.owned_instances(id)
-
-	if objects.is_empty():
+func return_item(item_id: String) -> void:
+	if not visible:
 		return
 
-	var options := OptionButton.new()
+	var card := AlchemyManager.card_for_item(item_id)
 
-	for object in objects:
-		options.add_item(AlchemyManager.items[object.item].name)
+	if card.is_empty() or AlchemyManager.quantity(card.id) <= 0:
+		return
 
-	column.add_child(options)
-	var button := Button.new()
+	var result := AlchemyManager.return_card_to_inventory(card.id)
 
-	button.text = "Materialize"
-	button.pressed.connect(func(): FarmUI.placement.begin(objects[options.selected].id))
-	column.add_child(button)
+	feedback.text = result.get("message", "")
+	feedback.visible = not result.ok
+
+func _unhandled_input(event: InputEvent) -> void:
+	if (
+		visible
+		and event is InputEventKey
+		and event.pressed
+		and not event.echo
+		and (event.physical_keycode == KEY_Q or event.keycode == KEY_Q)
+	):
+		return_item(hovered_item)
+		get_viewport().set_input_as_handled()
+	else:
+		super._unhandled_input(event)
+
+func _outside_input(event: InputEvent) -> void:
+	if (
+		visible
+		and event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_LEFT
+	):
+		hide_ui()
+		get_viewport().set_input_as_handled()

@@ -53,7 +53,7 @@ func run() -> void:
 	ui = MenuManager.menu_ui.content_uis.Inventory
 	check(ui.visible, "I opens the inventory directly")
 	check(
-		not MenuManager.menu_ui.get_node("VBoxContainer/MenuTopNav").visible,
+		not MenuManager.menu_ui.has_node("VBoxContainer/MenuTopNav"),
 		"No large menu navigation above grid"
 	)
 	check(ui.grid.get_child_count() == 36, "Three rows of visible slots including empty spaces")

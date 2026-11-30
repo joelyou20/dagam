@@ -21,6 +21,7 @@ var wildlife: Dictionary = {"rolls": {}}
 var collection: Dictionary = {}
 var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
+var seen_items: Dictionary = {}
 var random := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -39,6 +40,8 @@ func _ready() -> void:
 
 		if saved is Dictionary:
 			load_collection(saved, false)
+
+	_record_encounters()
 
 func eligible_cards(item_id: String) -> Array:
 	var card := card_for_item(item_id)
@@ -68,12 +71,6 @@ func quantity(card_id: String) -> int:
 func card_known(card_id: String) -> bool:
 	return quantity(card_id) > 0 or discoveries.values().any(func(ids): return card_id in ids)
 
-func item_entries(item_id: String) -> Array:
-	# Item identity is stable even after a card is returned to physical play.
-	return eligible_cards(item_id).map(
-		func(card): return {"id": card.id, "known": card_known(card.id), "card": card}
-	)
-
 func save_collection() -> Dictionary:
 	return {
 		"version": 2,
@@ -83,6 +80,7 @@ func save_collection() -> Dictionary:
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
+		"seen_items": seen_items.duplicate(true),
 		"objects": ledger.objects.duplicate(true),
 		"homestead": homestead.state.duplicate(true)
 	}
@@ -100,6 +98,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	collection = data.collection.duplicate(true)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
+	seen_items = data.get("seen_items", {}).duplicate(true)
 	ledger.restore(data, self)
 
 	if int(data.get("world_grid_version", 1)) < 2:
@@ -116,12 +115,15 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
 		homestead.state[key] = int(homestead.state[key])
 
+	_record_encounters()
+
 	if persist and not _persist():
 		archive = previous.archive
 		wildlife = previous.wildlife
 		collection = previous.collection
 		consumed = previous.consumed
 		discoveries = previous.discoveries
+		seen_items = previous.seen_items
 		ledger.restore(previous, self)
 		homestead.state = previous.homestead
 
@@ -192,7 +194,8 @@ func _valid_data(data: Dictionary) -> bool:
 			return false
 
 	return (
-		_valid_wildlife(data.wildlife)
+		_valid_seen(data.get("seen_items", {}))
+		and _valid_wildlife(data.wildlife)
 		and _valid_discoveries(data)
 		and ledger.valid(data, self)
 		and homestead.valid(data.get("homestead", Homestead.fresh()))
@@ -230,6 +233,9 @@ func transact(action: Callable, refresh_world := true) -> Dictionary:
 
 	var previous := save_collection()
 	var result: Dictionary = action.call()
+
+	if result.ok:
+		_record_encounters()
 
 	if not result.ok or not _persist():
 		load_collection(previous, false)
@@ -364,3 +370,41 @@ func place_seed(point: Vector3, scene: String) -> Dictionary:
 
 			return {"ok": true, "object": id}
 	)
+
+func item_seen(item_id: String) -> bool:
+	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
+
+func _valid_seen(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+
+	return data.keys().all(func(id): return items.has(id) and data[id] is bool and data[id])
+
+func _record_encounters() -> void:
+	for object in ledger.objects.values():
+		if (
+			object.state in ["bag", "card"]
+			or (object.get("placed", false) and not object.get("farm_obstacle", false))
+		):
+			seen_items[object.item] = true
+
+	for item_id in consumed.values():
+		seen_items[item_id] = true
+
+	for item_id in discoveries:
+		seen_items[item_id] = true
+
+	if homestead.state.seeds > 0:
+		seen_items["carrot-seeds"] = true
+
+func return_card_to_inventory(card_id: String) -> Dictionary:
+	var menu = MenuManager.menu_ui
+	var collection_ui: Node = menu.content_uis.get("Collection") if menu != null else null
+
+	if (
+		InteractionHandler.is_blocked()
+		and (collection_ui == null or UIManager.top() != collection_ui)
+	):
+		return {"ok": false, "message": "Finish your current interaction first."}
+
+	return transact(func(): return ledger.return_to_bag(card_id, self))

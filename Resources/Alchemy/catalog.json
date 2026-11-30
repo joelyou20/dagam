@@ -296,7 +296,7 @@
         "Fairy",
         "Flower"
       ],
-      "rules": "Gain +1 Attack and Shield 1 for each active friendly Flower unit.",
+      "rules": "Gain +1 Attack and Shield 1 for each other active friendly Flower unit.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "lily-sprite",

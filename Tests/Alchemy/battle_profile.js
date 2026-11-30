@@ -243,21 +243,37 @@ globalThis.AlchemyBattleTests = (() => {
     }
     {
       const g = fresh(),
-        sprite = unit(g, 20),
-        flower = unit(g, 4, 0, 1);
+        sprite = unit(g, 20);
+      assert(
+        hexStats(g, sprite).attack === 1 && sprite.shield === 0,
+        "Lily Sprite never counts itself",
+      );
+      unit(g, 4, 1, 0);
       hexRefresh(g);
       assert(
-        hexStats(g, sprite).attack === 3 && sprite.shield === 2,
-        "Lily Sprite counts both active friendly Flowers",
+        hexStats(g, sprite).attack === 1 && sprite.shield === 0,
+        "Enemy Flower units grant no bonus",
+      );
+      g.players[0].artifacts[0] = card(g, 3);
+      hexRefresh(g);
+      assert(
+        hexStats(g, sprite).attack === 1 && sprite.shield === 0,
+        "The Flower Trinket is not a Flower unit",
+      );
+      const flower = unit(g, 4, 0, 1);
+      hexRefresh(g);
+      assert(
+        hexStats(g, sprite).attack === 2 && sprite.shield === 1,
+        "One other friendly Flower grants exactly one Attack and Shield",
       );
       hexDamage(g, [{ target: sprite.uid, amount: 1 }]);
       hexRefresh(g);
-      assert(sprite.shield === 1, "Flower shield is not replenished by refresh");
+      assert(sprite.shield === 0, "Flower shield is not replenished by refresh");
       g.players[0].board[1] = null;
       hexRefresh(g);
       assert(
-        hexStats(g, sprite).attack === 2 && sprite.shield === 0,
-        "Leaving Flowers remove their aura contribution",
+        hexStats(g, sprite).attack === 1 && sprite.shield === 0,
+        "Leaving friendly Flowers remove their aura contribution",
       );
       assert(flower.hp === 2, "Lily stats remain independent");
     }
