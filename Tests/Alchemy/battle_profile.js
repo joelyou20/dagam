@@ -68,10 +68,7 @@ globalThis.AlchemyBattleTests = (() => {
     return c;
   }
   function regressions() {
-    assert(
-      Hex.dispatch({ op: "catalog" }).cards.length === 21,
-      "Exactly the new 21 cards are active",
-    );
+    assert(Hex.dispatch({ op: "catalog" }).cards.length === 36, "All 36 item cards are active");
     {
       const g = fresh(),
         a = unit(g, 5),
@@ -313,7 +310,7 @@ globalThis.AlchemyBattleTests = (() => {
         "Ground units cannot attack Aerial",
       );
     }
-    assert(coverage.size === 21, "Every current card is represented");
+    assert(coverage.size === 21, "Every original item card is represented");
     return { checks, cards: [...coverage].sort((a, b) => a - b) };
   }
   function match(seed) {

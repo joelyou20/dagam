@@ -54,6 +54,8 @@ GDSCRIPT = [
     ],
     "Scripts/Menu/MenuUI.gd",
     "Scripts/Menu/CompactMenuUI.gd",
+    "Scripts/Menu/CompactNavigation.gd",
+    "Scripts/Menu/CompactUtilityUI.gd",
     "Scripts/Menu/MenuTabs.gd",
     "Scripts/Menu/AdventureMenuUI.gd",
     "Scripts/Controllers/WorldController.gd",

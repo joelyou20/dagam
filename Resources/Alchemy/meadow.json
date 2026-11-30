@@ -277,5 +277,140 @@
       0.02,
       -1.375
     ]
+  },
+  {
+    "id": "meadow/new-log",
+    "item": "log",
+    "position": [
+      -2.375,
+      0.02,
+      0.375
+    ]
+  },
+  {
+    "id": "meadow/new-wolf-spider",
+    "item": "wolf-spider",
+    "position": [
+      -1.875,
+      0.02,
+      0.125
+    ]
+  },
+  {
+    "id": "meadow/new-tarantula",
+    "item": "tarantula",
+    "position": [
+      1.875,
+      0.02,
+      -1.125
+    ]
+  },
+  {
+    "id": "meadow/new-orb-weaver",
+    "item": "orb-weaver",
+    "position": [
+      1.625,
+      0.02,
+      0.125
+    ]
+  },
+  {
+    "id": "meadow/new-spiderling",
+    "item": "spiderling",
+    "position": [
+      -1.625,
+      0.02,
+      -0.125
+    ]
+  },
+  {
+    "id": "meadow/new-maggot",
+    "item": "maggot",
+    "position": [
+      -1.875,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/new-ladybug",
+    "item": "ladybug",
+    "position": [
+      1.625,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/new-seagull",
+    "item": "seagull",
+    "position": [
+      2.625,
+      0.02,
+      -0.125
+    ]
+  },
+  {
+    "id": "meadow/new-trash",
+    "item": "trash",
+    "position": [
+      -2.375,
+      0.02,
+      -1.375
+    ]
+  },
+  {
+    "id": "meadow/new-garbage-can",
+    "item": "garbage-can",
+    "position": [
+      -2.375,
+      0.02,
+      -0.875
+    ]
+  },
+  {
+    "id": "meadow/new-black-fly",
+    "item": "black-fly",
+    "position": [
+      1.875,
+      0.02,
+      0.375
+    ]
+  },
+  {
+    "id": "meadow/new-book",
+    "item": "book",
+    "position": [
+      -1.625,
+      0.02,
+      1.625
+    ]
+  },
+  {
+    "id": "meadow/new-backpack",
+    "item": "backpack",
+    "position": [
+      -1.625,
+      0.02,
+      1.875
+    ]
+  },
+  {
+    "id": "meadow/new-ale",
+    "item": "ale",
+    "position": [
+      -2.125,
+      0.02,
+      1.375
+    ]
+  },
+  {
+    "id": "meadow/new-alley-cat",
+    "item": "alley-cat",
+    "position": [
+      0.875,
+      0.27,
+      -1.375
+    ]
   }
 ]

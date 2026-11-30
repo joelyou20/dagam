@@ -6,7 +6,12 @@ func _ready() -> void:
 	participates_in_ui_stack = false
 	should_block_interaction = false
 	visible = false
-	content_uis = {"Inventory": $InventoryMenuUI, "Collection": $CollectionUI}
+	content_uis = {
+		"Inventory": $InventoryMenuUI,
+		"Collection": $CollectionUI,
+		"Journal": $QuestsUI,
+		"Options": $SettingsUI
+	}
 
 	for key in content_uis:
 		content_uis[key].ui_closed.connect(_sheet_closed.bind(key))
@@ -15,17 +20,8 @@ func open_root(tab: MenuTabs.Tab) -> void:
 	if HexManager.is_battle_open() or ShopManager.is_open():
 		return
 
-	var collection := (
-		tab
-		in [
-			MenuTabs.Tab.COLLECTION,
-			MenuTabs.Tab.HEX,
-			MenuTabs.Tab.EQUIPMENT,
-			MenuTabs.Tab.SKILLS,
-			MenuTabs.Tab.FORMATION
-		]
-	)
-	var key := "Collection" if collection else "Inventory"
+	var canonical := MenuTabs.compact_tab(tab)
+	var key: String = TAB_TO_KEY[canonical]
 
 	switching = true
 
@@ -35,7 +31,7 @@ func open_root(tab: MenuTabs.Tab) -> void:
 	_menu_stack.assign([key])
 	content_uis[key].show_ui()
 	switching = false
-	MenuManager.current_tab = MenuTabs.Tab.COLLECTION if collection else MenuTabs.Tab.INVENTORY
+	MenuManager.current_tab = canonical
 	show_ui()
 
 func show_menu(tab: MenuTabs.Tab) -> void:

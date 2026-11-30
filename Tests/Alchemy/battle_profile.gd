@@ -15,9 +15,20 @@ func run() -> void:
 
 	session.runtime.evaluate(FileAccess.get_file_as_string("res://Tests/Alchemy/battle_profile.js"))
 
-	for expression in ["regressions()", "match(42)", "match(1337)"]:
+	session.runtime.evaluate(
+		FileAccess.get_file_as_string("res://Tests/Alchemy/expansion_profile.js")
+	)
+
+	for expression in [
+		"AlchemyBattleTests.regressions()",
+		"ItemExpansionTests.regressions()",
+		"AlchemyBattleTests.match(42)",
+		"AlchemyBattleTests.match(1337)",
+		"ItemExpansionTests.match(215)",
+		"ItemExpansionTests.match(918)"
+	]:
 		var result = JSON.parse_string(
-			session.runtime.evaluate("JSON.stringify(AlchemyBattleTests." + expression + ")")
+			session.runtime.evaluate("JSON.stringify(" + expression + ")")
 		)
 
 		if not result is Dictionary or result.has("error"):

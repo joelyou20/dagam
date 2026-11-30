@@ -319,6 +319,234 @@
       "item_id": "crow",
       "attack": 1,
       "hp": 1
+    },
+    {
+      "id": "IT-022",
+      "number": 22,
+      "name": "Log",
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Insect units gain Shield 1 when played.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "log"
+    },
+    {
+      "id": "IT-023",
+      "number": 23,
+      "name": "Wolf Spider",
+      "rarity": "Epic",
+      "card_type": "Unit",
+      "subtype": "Arachnid",
+      "unit_types": [
+        "Arachnid"
+      ],
+      "rules": "When played, Destroy 1. (Destroy one target unit. It does not count as a Loss.)",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "wolf-spider",
+      "attack": 3,
+      "hp": 3
+    },
+    {
+      "id": "IT-024",
+      "number": 24,
+      "name": "Tarantula",
+      "rarity": "Rare",
+      "card_type": "Unit",
+      "subtype": "Arachnid",
+      "unit_types": [
+        "Arachnid"
+      ],
+      "rules": "Large",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "tarantula",
+      "attack": 6,
+      "hp": 6
+    },
+    {
+      "id": "IT-025",
+      "number": 25,
+      "name": "Orb Weaver",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Arachnid",
+      "unit_types": [
+        "Arachnid"
+      ],
+      "rules": "Enemy units in this lane can only attack units in the lane in front of them.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "orb-weaver",
+      "attack": 2,
+      "hp": 5
+    },
+    {
+      "id": "IT-026",
+      "number": 26,
+      "name": "Spiderling",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Arachnid",
+      "unit_types": [
+        "Arachnid"
+      ],
+      "rules": "",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "spiderling",
+      "attack": 3,
+      "hp": 1
+    },
+    {
+      "id": "IT-027",
+      "number": 27,
+      "name": "Maggot",
+      "rarity": "Uncommon",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Recycle\nTarget unit gains -3 Attack until end of turn.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "maggot"
+    },
+    {
+      "id": "IT-028",
+      "number": 28,
+      "name": "Ladybug",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Insect \u00b7 Beetle",
+      "unit_types": [
+        "Insect",
+        "Beetle"
+      ],
+      "rules": "When this unit is destroyed, destroy target Trinket.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "ladybug",
+      "attack": 1,
+      "hp": 3
+    },
+    {
+      "id": "IT-029",
+      "number": 29,
+      "name": "Seagull",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Bird",
+      "unit_types": [
+        "Bird"
+      ],
+      "rules": "When played, you may remove a Fish unit from your discard pile from the game. If you do, this unit gains +2 Attack.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "seagull",
+      "attack": 1,
+      "hp": 3
+    },
+    {
+      "id": "IT-030",
+      "number": 30,
+      "name": "Trash",
+      "rarity": "Common",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "At each player's draw phase, put the top card of their deck into their discard pile before they draw.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "trash"
+    },
+    {
+      "id": "IT-031",
+      "number": 31,
+      "name": "Garbage Can",
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Once per turn during your pre-combat or post-combat phase, you may sacrifice a unit to return a card from your discard pile to your hand.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "garbage-can"
+    },
+    {
+      "id": "IT-032",
+      "number": 32,
+      "name": "Black Fly",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Insect",
+      "unit_types": [
+        "Insect"
+      ],
+      "rules": "Recycle\nExpendable",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "black-fly",
+      "attack": 1,
+      "hp": 1
+    },
+    {
+      "id": "IT-033",
+      "number": 33,
+      "name": "Book",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Draw 2 cards.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "book"
+    },
+    {
+      "id": "IT-034",
+      "number": 34,
+      "name": "Backpack",
+      "rarity": "Uncommon",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "The geared unit may be geared two more times.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "backpack"
+    },
+    {
+      "id": "IT-035",
+      "number": 35,
+      "name": "Ale",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Target unit gains +2 Attack and -1 HP until end of turn.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "ale"
+    },
+    {
+      "id": "IT-036",
+      "number": 36,
+      "name": "Alley Cat",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Cat",
+      "unit_types": [
+        "Cat"
+      ],
+      "rules": "When played, gain Sprint if you control another Cat unit.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "alley-cat",
+      "attack": 3,
+      "hp": 2
     }
   ],
   "items": [
@@ -618,6 +846,217 @@
       ],
       "types": [
         "Bird"
+      ]
+    },
+    {
+      "id": "log",
+      "name": "Log",
+      "card_id": "IT-022",
+      "sprite": 24,
+      "height": 0.24,
+      "footprint": [
+        2,
+        1
+      ],
+      "types": [
+        "Log"
+      ]
+    },
+    {
+      "id": "wolf-spider",
+      "name": "Wolf Spider",
+      "card_id": "IT-023",
+      "sprite": 25,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Arachnid"
+      ]
+    },
+    {
+      "id": "tarantula",
+      "name": "Tarantula",
+      "card_id": "IT-024",
+      "sprite": 26,
+      "height": 0.3,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Arachnid"
+      ]
+    },
+    {
+      "id": "orb-weaver",
+      "name": "Orb Weaver",
+      "card_id": "IT-025",
+      "sprite": 27,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Arachnid"
+      ]
+    },
+    {
+      "id": "spiderling",
+      "name": "Spiderling",
+      "card_id": "IT-026",
+      "sprite": 28,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Arachnid"
+      ]
+    },
+    {
+      "id": "maggot",
+      "name": "Maggot",
+      "card_id": "IT-027",
+      "sprite": 29,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Maggot"
+      ]
+    },
+    {
+      "id": "ladybug",
+      "name": "Ladybug",
+      "card_id": "IT-028",
+      "sprite": 30,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Insect",
+        "Beetle"
+      ]
+    },
+    {
+      "id": "seagull",
+      "name": "Seagull",
+      "card_id": "IT-029",
+      "sprite": 31,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Bird"
+      ]
+    },
+    {
+      "id": "trash",
+      "name": "Trash",
+      "card_id": "IT-030",
+      "sprite": 32,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Trash"
+      ]
+    },
+    {
+      "id": "garbage-can",
+      "name": "Garbage Can",
+      "card_id": "IT-031",
+      "sprite": 33,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Garbage Can"
+      ]
+    },
+    {
+      "id": "black-fly",
+      "name": "Black Fly",
+      "card_id": "IT-032",
+      "sprite": 34,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Insect"
+      ]
+    },
+    {
+      "id": "book",
+      "name": "Book",
+      "card_id": "IT-033",
+      "sprite": 35,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Book"
+      ]
+    },
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "card_id": "IT-034",
+      "sprite": 36,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Backpack"
+      ]
+    },
+    {
+      "id": "ale",
+      "name": "Ale",
+      "card_id": "IT-035",
+      "sprite": 37,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Ale"
+      ]
+    },
+    {
+      "id": "alley-cat",
+      "name": "Alley Cat",
+      "card_id": "IT-036",
+      "sprite": 38,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "types": [
+        "Cat"
       ]
     }
   ]

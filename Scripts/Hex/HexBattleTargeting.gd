@@ -123,6 +123,9 @@ func _begin_targeting(label: String, options: Array, op: String, uid: String) ->
 					if card != null and card.uid == source_uid:
 						source = card
 
+	if source.is_empty() and options[0].get("task", {}).get("visualSource") is Dictionary:
+		source = options[0].task.visualSource
+
 	for option in options:
 		var destination = _target_destination(option, op, uid)
 

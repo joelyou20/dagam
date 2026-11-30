@@ -18,9 +18,12 @@ def build():
     for index, card in enumerate(data["cards"]):
         image = Image.new("RGB", (1024, 1536), "#20352c")
         draw = ImageDraw.Draw(image)
-        border = {"Common": "#9b8764", "Uncommon": "#bbcbd2", "Rare": "#e4bd58"}[
-            card["rarity"]
-        ]
+        border = {
+            "Common": "#9b8764",
+            "Uncommon": "#bbcbd2",
+            "Rare": "#e4bd58",
+            "Epic": "#bd80df",
+        }[card["rarity"]]
         draw.rounded_rectangle(
             (20, 20, 1004, 1516), radius=42, fill="#20352c", outline=border, width=14
         )

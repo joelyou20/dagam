@@ -32,7 +32,7 @@ func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
 	check(not AlchemyManager.legacy_catalog_enabled, "Old catalog must default to archived")
-	check(AlchemyManager.cards.size() == 21, "Exactly 21 item cards are active")
+	check(AlchemyManager.cards.size() == 36, "Exactly 36 item cards are active")
 	check(not HexManager.initialize(), "Archived battle engine must stay inactive")
 	check(not ShopManager.buy_booster("first-light").ok, "Archived boosters must be unavailable")
 	var reachable := {}
@@ -41,11 +41,18 @@ func run() -> void:
 		var matching := ids(item_id)
 
 		check(matching.size() == 1, "Every item maps to exactly one card")
-		check(AlchemyManager.sprite(item_id) != null, "Every item needs a sprite")
+		check(
+			AlchemyManager.sprite(item_id).get_image().get_used_rect().has_area(),
+			"Every item needs visible sprite pixels"
+		)
 		check(AlchemyManager.card_for_item(item_id).id == matching[0], "Mapping is deterministic")
+		check(
+			load("res://Scripts/Hex/HexCardUI.gd").art(matching[0]) != null,
+			"Every item has a finished card frame"
+		)
 		reachable[matching[0]] = true
 
-	check(reachable.size() == 21, "Every active card is obtainable")
+	check(reachable.size() == 36, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
 
 	check(first.ok and total() == 1, "Transformation must grant exactly one card")
@@ -111,16 +118,16 @@ func check_ui() -> void:
 	var ui = menu.content_uis.Collection
 
 	check(ui.visible and not menu.content_uis.has("Hex"), "Collection replaces old deck page")
-	check(menu.content_uis.size() == 2, "Only compact inventory and collection exist")
+	check(menu.content_uis.size() == 4, "Only compact sheets exist")
 	check(not menu.has_node("VBoxContainer"), "Regular menu is not instantiated")
-	check(ui.grid.get_child_count() == 21, "Collection lists every item slot")
+	check(ui.grid.get_child_count() == 36, "Collection displays one page of item slots")
 	var mysteries := 0
 
 	for slot in ui.grid.get_children():
 		if slot.text == "?":
 			mysteries += 1
 
-	check(mysteries == 19, "Only the collected Rock and starting seeds are revealed")
+	check(mysteries == 34, "Only the collected Rock and starting seeds are revealed")
 	check(not AlchemyManager.transform("unit/modal", "rock").ok, "Modal UI blocks collection")
 	menu.open_root(MenuTabs.Tab.HEX)
 	check(ui.visible and not HexManager.initialized, "Old Hex hotkey leads to Collection")

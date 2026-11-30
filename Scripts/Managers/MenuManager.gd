@@ -32,20 +32,7 @@ func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 		return
 
 	if not AlchemyManager.legacy_catalog_enabled:
-		tab = (
-			MenuTabs.Tab.COLLECTION
-			if (
-				tab
-				in [
-					MenuTabs.Tab.COLLECTION,
-					MenuTabs.Tab.HEX,
-					MenuTabs.Tab.EQUIPMENT,
-					MenuTabs.Tab.SKILLS,
-					MenuTabs.Tab.FORMATION
-				]
-			)
-			else MenuTabs.Tab.INVENTORY
-		)
+		tab = MenuTabs.compact_tab(tab)
 
 	ensure_menu_ui()
 	var change_tab = current_tab == MenuTabs.Tab.UNSET or current_tab != tab

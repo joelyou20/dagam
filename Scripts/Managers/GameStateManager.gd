@@ -1,6 +1,6 @@
 extends Node
 
-func save_game_to_file(path: String = "user://savegame.dat"):
+func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 	var player_node = PlayerManager.get_player_node()
 	var data := {
 		"alchemy": AlchemyManager.save_collection(),
@@ -24,9 +24,17 @@ func save_game_to_file(path: String = "user://savegame.dat"):
 	}
 	var file := FileAccess.open(path, FileAccess.WRITE)
 
+	if file == null:
+		return false
+
 	file.store_var(data)
+	file.flush()
+	var success := file.get_error() == OK
+
 	print("Game saved to " + path)
 	file.close()
+
+	return success
 
 func load_game_from_file(path: String = "user://savegame.dat"):
 	BattleManager.abort_training()
