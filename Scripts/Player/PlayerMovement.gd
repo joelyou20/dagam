@@ -99,7 +99,7 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 			_cell_target == null
 			or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 0.1
 		):
-			_cell_target = _reachable_anchor()
+			_cell_target = player.global_position
 
 		var target: Vector3 = _cell_target
 		var distance := _distance_to(target)
@@ -107,12 +107,9 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 		if distance.length() < 0.005:
 			player.global_position.x = target.x
 			player.global_position.z = target.z
-			var anchor := _reachable_anchor()
 
-			if _distance_to(anchor).length() > 0.005:
-				_cell_target = anchor
-			elif not direction.is_zero_approx():
-				var candidate := target + Vector3(direction.x, 0, direction.y) * WorldGrid.CELL_SIZE
+			if not direction.is_zero_approx():
+				var candidate := _next_cell(direction)
 
 				if _can_reach(candidate):
 					_cell_target = candidate
@@ -162,19 +159,20 @@ func _can_reach(target: Vector3) -> bool:
 
 	return collision.get_normal().y > 0.8 or motion.dot(collision.get_normal()) >= -0.001
 
-func _reachable_anchor() -> Vector3:
-	var current: Vector3 = player.global_position
-	var snapped := WorldGrid.snap(current)
-	# Rejoin the grid one axis at a time, only where the lower floor is reachable.
-	# An edge may leave the player between cells beside a solid ramp wall.
+func _next_cell(direction: Vector2) -> Vector3:
+	var next: Vector3 = player.global_position
+	var cell := WorldGrid.CELL_SIZE
 
-	for candidate in [
-		Vector3(snapped.x, current.y, current.z), Vector3(current.x, current.y, snapped.z)
-	]:
-		if _distance_to(candidate).length() > 0.005 and _can_reach(candidate):
-			return candidate
+	if direction.x > 0:
+		next.x = (floorf(next.x / cell - 0.5 + 0.001) + 1.5) * cell
+	elif direction.x < 0:
+		next.x = (ceilf(next.x / cell - 0.5 - 0.001) - 0.5) * cell
+	elif direction.y > 0:
+		next.z = (floorf(next.z / cell - 0.5 + 0.001) + 1.5) * cell
+	elif direction.y < 0:
+		next.z = (ceilf(next.z / cell - 0.5 - 0.001) - 0.5) * cell
 
-	return current
+	return next
 
 func _recover_fall() -> void:
 	if player.global_position.y > -2.0:

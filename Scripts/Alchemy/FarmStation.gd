@@ -19,22 +19,10 @@ func _ready() -> void:
 	super._ready()
 
 func show_action_bubble() -> void:
-	if not has_node("Caption"):
-		var label := Label3D.new()
-
-		label.name = "Caption"
-		label.text = "E"
-		label.font_size = 40
-		label.pixel_size = 0.001
-		label.position.y = 0.22
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		add_child(label)
-
-	$Caption.show()
+	pass
 
 func hide_action_bubble() -> void:
-	if has_node("Caption"):
-		$Caption.hide()
+	pass
 
 func _on_interact() -> void:
 	FarmUI.open(kind, index)

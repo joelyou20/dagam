@@ -12,18 +12,7 @@ func _ready() -> void:
 
 	plots = Node3D.new()
 	add_child(plots)
-	station("sleep", FARM.BED, "Rest until tomorrow")
-	MeadowSprite.add(self, 15, FARM.BED, 0.4, WorldGrid.CELL_SIZE)
 	station("rival", Vector3(0.625, 0.27, -1.125), "Talk to your rival")
-	var bed_body := StaticBody3D.new()
-	var bed_shape := CollisionShape3D.new()
-	var bed_box := BoxShape3D.new()
-
-	bed_box.size = Vector3(WorldGrid.CELL_SIZE * 0.92, 0.12, WorldGrid.CELL_SIZE * 1.9)
-	bed_shape.shape = bed_box
-	bed_body.position = FARM.BED + Vector3.UP * 0.04
-	bed_body.add_child(bed_shape)
-	add_child(bed_body)
 	build_puzzle()
 	var layer := CanvasLayer.new()
 
@@ -67,7 +56,7 @@ func refresh() -> void:
 			if AlchemyManager.homestead.ready(index):
 				var crop := ITEM.new()
 
-				crop.form_id = "carrot"
+				crop.item_id = "carrot"
 				crop.instance_id = data.crop
 				crop.position = point
 				plots.add_child(crop)
@@ -92,7 +81,7 @@ func ensure_obstacle() -> void:
 
 		manager.ledger.objects[id] = {
 			"id": id,
-			"form": "rock",
+			"item": "rock",
 			"state": "physical",
 			"card": "",
 			"position": [point.x, point.y, point.z],
@@ -109,7 +98,7 @@ func ensure_obstacle() -> void:
 		object.position = [position.x, position.y, position.z]
 		var item := ITEM.new()
 
-		item.form_id = "rock"
+		item.item_id = "rock"
 		item.instance_id = id
 		item.position = Vector3(object.position[0], object.position[1], object.position[2])
 		plots.add_child(item)
@@ -135,7 +124,14 @@ func update_gate() -> void:
 		and player.global_position.x > -2.75
 		and player.global_position.x < -1.4
 	)
-	var open: bool = manager.ledger.rock_at(FARM.PLATE) or farm.puzzle_done or inside
+	var open: bool = (
+		(
+			manager.ledger.item_at("pressure-plate", FARM.PLATE)
+			and manager.ledger.rock_at(FARM.PLATE)
+		)
+		or farm.puzzle_done
+		or inside
+	)
 
 	gate.visible = not open
 	gate.get_node("Body").collision_layer = 0 if open else 1
@@ -143,7 +139,6 @@ func update_gate() -> void:
 
 func build_puzzle() -> void:
 	station("plate", FARM.PLATE, "Inspect the pressure plate")
-	box(self, FARM.PLATE, Vector3(0.275, 0.0175, 0.275), Color("b1a671"))
 	wall(Vector3(-2.625, 0.125, -1.25), Vector3(0.25, 0.25, 1.5))
 	wall(Vector3(-1.375, 0.125, -1.25), Vector3(0.25, 0.25, 1.5))
 	wall(Vector3(-2.125, 0.125, -1.875), Vector3(1.5, 0.25, 0.25))

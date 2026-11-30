@@ -171,3 +171,16 @@ func _update_best_target():
 
 	if is_instance_valid(current_target):
 		current_target.show_action_bubble()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if (
+		event is InputEventMouseButton
+		and event.pressed
+		and event.button_index == MOUSE_BUTTON_RIGHT
+		and not InteractionHandler.is_blocked()
+		and current_target is AlchemyItem
+		and current_target.item_id == "bed"
+	):
+		cancel_hold()
+		FarmUI.open("sleep")
+		get_viewport().set_input_as_handled()

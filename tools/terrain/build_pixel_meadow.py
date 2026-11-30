@@ -47,6 +47,41 @@ def props():
     atlas.save(OUTPUT / "forms.png")
 
 
+def items():
+    atlas = Image.new("RGBA", (256, 384))
+    atlas.alpha_composite(Image.open(OUTPUT / "forms.png").convert("RGBA"))
+    source = Image.open(ART / "item-extras-source.png").convert("RGBA")
+    for index in range(8):
+        column, row = index % 4, index // 4
+        region = source.crop(
+            (
+                column * source.width // 4,
+                row * source.height // 2,
+                (column + 1) * source.width // 4,
+                (row + 1) * source.height // 2,
+            )
+        )
+        region.putalpha(
+            region.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+        )
+        region = region.crop(region.getbbox())
+        ratio = min(58 / region.width, 58 / region.height)
+        region = region.resize(
+            (max(1, round(region.width * ratio)), max(1, round(region.height * ratio))),
+            Image.Resampling.NEAREST,
+        )
+        atlas.alpha_composite(
+            region,
+            (
+                column * 64 + (64 - region.width) // 2,
+                (row + 4) * 64 + 61 - region.height,
+            ),
+        )
+    atlas.quantize(colors=128, method=Image.Quantize.FASTOCTREE).convert("RGBA").save(
+        OUTPUT / "items.png"
+    )
+
+
 def terrain():
     source = Image.open(ART / "terrain-source.png").convert("RGB")
     width, height = source.size
@@ -64,6 +99,28 @@ def terrain():
         tile = tile.quantize(colors=16).convert("RGB")
         tile.save(OUTPUT / (name + ".png"))
         tiles.append(tile)
+    variants = Image.open(ART / "terrain-variants-source.png").convert("RGB")
+    sheet = Image.new("RGB", (128, 96))
+    for row in range(3):
+        for column in range(4):
+            region = variants.crop(
+                (
+                    column * variants.width // 4,
+                    row * variants.height // 3,
+                    (column + 1) * variants.width // 4,
+                    (row + 1) * variants.height // 3,
+                )
+            )
+            region = (
+                region.resize((32, 32), Image.Resampling.NEAREST)
+                .quantize(colors=20)
+                .convert("RGB")
+            )
+            sheet.paste(region, (column * 32, row * 32))
+    sheet.save(OUTPUT / "variants.png")
+    for index, name in enumerate(["grass", "dirt", "cliff"]):
+        tiles[index] = sheet.crop((0, index * 32, 32, (index + 1) * 32))
+        tiles[index].save(OUTPUT / (name + ".png"))
     grass, dirt, cliff, _ = tiles
     water = ImageOps.colorize(ImageOps.grayscale(grass), "#295e75", "#6fabb0")
     stone = ImageOps.colorize(ImageOps.grayscale(cliff), "#64685e", "#b7b49a")
@@ -97,6 +154,7 @@ def build():
     OUTPUT.mkdir(exist_ok=True, parents=True)
     props()
     terrain()
+    items()
 
 
 if __name__ == "__main__":

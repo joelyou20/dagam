@@ -248,12 +248,12 @@ func check_duel() -> void:
 	check(HexManager.training.start(42), "Open the new-card rival encounter")
 	await frames()
 	check(
-		HexManager.session.catalog.cards.size() == 12,
+		HexManager.session.catalog.cards.size() == 21,
 		"Practice exposes only the supported new roster"
 	)
 	check(HexManager.active_deck.size() == 20, "The practice deck has 20 cards")
 	check(
-		HexManager.active_deck.all(func(id): return id.begins_with("FD-")),
+		HexManager.active_deck.all(func(id): return id.begins_with("IT-")),
 		"No archived cards enter practice"
 	)
 	check(

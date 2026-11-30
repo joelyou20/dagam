@@ -1,13 +1,18 @@
 extends Node3D
 ## Placements are data, so reloads can reconcile consumed objects without respawning loot.
 const ITEM = preload("res://Scripts/Alchemy/AlchemyItem.gd")
+const WILDLIFE = preload("res://Scripts/Alchemy/WildlifeItem.gd")
 
 func _ready() -> void:
 	if AlchemyManager.legacy_catalog_enabled:
 		return
 
 	for child in get_parent().get_children():
-		if child.name.begins_with("Tree") or child.name.begins_with("Rock"):
+		if (
+			child.name.begins_with("Tree")
+			or child.name.begins_with("Rock")
+			or child.name == "SupplyCrate"
+		):
 			child.queue_free()
 
 	AlchemyManager.state_restored.connect(refresh)
@@ -29,7 +34,7 @@ func refresh() -> void:
 		if not AlchemyManager.ledger.objects.has(id):
 			AlchemyManager.ledger.objects[id] = {
 				"id": id,
-				"form": entry.form,
+				"item": entry.item,
 				"state": "physical",
 				"card": "",
 				"position": entry.position,
@@ -54,16 +59,21 @@ func refresh() -> void:
 	for object in AlchemyManager.ledger.objects.values():
 		if (
 			object.state == "physical"
-			and object.get("placed", false)
+			and (object.get("placed", false) or object.get("wildlife", false))
 			and not object.get("farm_obstacle", false)
 			and object.scene == get_parent().scene_file_path
 		):
 			_align(object)
 			spawn(object)
 
+	call_deferred("_seed_wildlife")
+
+func _seed_wildlife() -> void:
+	AlchemyManager.seed_wildlife(get_parent().scene_file_path)
+
 func _align(object: Dictionary) -> void:
 	var position := WorldGrid.snap(
-		WorldGrid.position_of(object.position), WorldGrid.footprint(object.form)
+		WorldGrid.position_of(object.position), WorldGrid.footprint(object.item)
 	)
 
 	position.y = (
@@ -73,17 +83,17 @@ func _align(object: Dictionary) -> void:
 	object.position = [position.x, position.y, position.z]
 
 func spawn(object: Dictionary) -> void:
-	var item := ITEM.new()
+	var item = WILDLIFE.new() if object.get("wildlife", false) else ITEM.new()
 
 	item.name = object.id.replace("/", "_")
-	item.form_id = object.form
+	item.item_id = object.item
 	item.instance_id = object.id
 	item.position = Vector3(object.position[0], object.position[1], object.position[2])
 	add_child(item)
 
 func _blocked_natural(object: Dictionary) -> bool:
 	var point := WorldGrid.position_of(object.position)
-	var size := WorldGrid.footprint(object.form)
+	var size := WorldGrid.footprint(object.item)
 
 	for other in AlchemyManager.ledger.objects.values():
 		if (
@@ -93,7 +103,7 @@ func _blocked_natural(object: Dictionary) -> bool:
 			and other.scene == get_parent().scene_file_path
 			and other.position.size() == 3
 			and WorldGrid.overlap(
-				point, size, WorldGrid.position_of(other.position), WorldGrid.footprint(other.form)
+				point, size, WorldGrid.position_of(other.position), WorldGrid.footprint(other.item)
 			)
 		):
 			return true

@@ -88,9 +88,9 @@ func check_bindings() -> void:
 		HotbarUI.resolve(InventoryManager.hotbar[9]).quantity == 7,
 		"Hotbar aggregates multiple stacks"
 	)
-	bag._hover(bag.model.order.find("form/carrot"))
+	bag._hover(bag.model.order.find("item/carrot"))
 	await number(KEY_0)
-	check(InventoryManager.hotbar[9] == "form/carrot", "Zero addresses the tenth slot")
+	check(InventoryManager.hotbar[9] == "item/carrot", "Zero addresses the tenth slot")
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2,
 		"Pinning physical items does not duplicate them"
@@ -114,8 +114,8 @@ func check_bindings() -> void:
 	await capture("hotbar-inventory")
 
 func check_drag_handoff() -> void:
-	var index: int = bag.model.order.find("form/carrot")
-	var data := {"satchel": bag.get_instance_id(), "source": index, "key": "form/carrot"}
+	var index: int = bag.model.order.find("item/carrot")
+	var data := {"satchel": bag.get_instance_id(), "source": index, "key": "item/carrot"}
 
 	bag.grid.get_child(index).force_drag(data, Control.new())
 	bag._update_drag_handoff(0.06, Vector2(10, 10))
@@ -222,7 +222,7 @@ func check_grid_placement() -> void:
 		),
 		"Server rejects free placement between cells"
 	)
-	HotbarUI.start_placement("form/carrot")
+	HotbarUI.start_placement("item/carrot")
 
 	if DisplayServer.get_name() != "headless":
 		var mouse := InputEventMouseMotion.new()

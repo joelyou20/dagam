@@ -74,7 +74,7 @@ func refresh(message := "") -> void:
 				)
 				button("Deliver three carrots", func(): act("deliver"))
 		"carrot":
-			text("A carrot\nKeep it for the kitchen, or discover its card form?")
+			text("A carrot\nKeep it for the kitchen, or discover its card definition?")
 			button("Keep the physical carrot", take_carrot)
 			button("Turn it into a card", capture_carrot)
 		"plate":
@@ -116,7 +116,7 @@ func plot_options(farm: Dictionary) -> void:
 
 func rock_options() -> void:
 	var rocks: Array = AlchemyManager.ledger.objects.values().filter(
-		func(object): return object.form == "rock" and object.state == "card"
+		func(object): return object.item == "rock" and object.state == "card"
 	)
 
 	if rocks.is_empty():

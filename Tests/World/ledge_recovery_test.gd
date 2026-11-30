@@ -83,10 +83,19 @@ func drop_and_walk(start: Vector3, fall_key: String, escape_key: String) -> void
 	)
 	var landed := player.global_position
 
+	await pause(0.25)
+	check(player.global_position.distance_to(landed) < 0.005, "Landing has no idle wiggle")
 	Input.action_press(escape_key)
 	await pause(0.35)
 	Input.action_release(escape_key)
 	await pause(0.25)
+	var lateral := (
+		absf(player.global_position.x - landed.x)
+		if escape_key in ["move_up", "move_down"]
+		else absf(player.global_position.z - landed.z)
+	)
+
+	check(lateral < 0.005, "Escape does not realign the other axis")
 	var travel := (
 		Vector2(player.global_position.x - landed.x, player.global_position.z - landed.z).length()
 	)

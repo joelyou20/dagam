@@ -28,13 +28,8 @@ func _on_interact():
 	push_error("_on_interact() not implemented in " + str(self))
 
 func show_action_bubble():
-	if not action_bubble:
-		action_bubble = BubbleScene.instantiate()
-		add_child(action_bubble)
-		var height = _calculate_height()
-		action_bubble.position = Vector3(0, height + action_bubble_height_offset, 0)
-	action_bubble.visible = true
-	
+	pass
+
 func _calculate_height() -> float:
 	var max_height := 0.0
 	for child in get_children():

@@ -296,8 +296,13 @@ func sync(state: Dictionary):
 			var tint := Color("63856d") if terrain.has("id") else Color("4d625d")
 			var tile: MeshInstance3D = terrain_tiles[key]
 
-			tile.material_override = material(tint)
-			tile.get_child(0).text = "◆" if terrain.get("locked", false) else ""
+			var plates: Array = state.get("pressurePlates", [[], []])
+			var trapped: bool = slot < plates[side].size() and plates[side][slot] != null
+
+			tile.material_override = material(Color("a76f4c") if trapped else tint)
+			tile.get_child(0).text = (
+				"⌁" if trapped else ("◆" if terrain.get("locked", false) else "")
+			)
 
 	for side in [1, 0]:
 		for zone in ["board", "artifact"]:
@@ -434,6 +439,10 @@ func _update_piece(key: String, c, side: int, slot: int, zone: String, state: Di
 
 	m.shader = PORTRAIT_SHADER
 	m.set_shader_parameter("card_art", Card.art(c.id))
+
+	if str(c.id).begins_with("IT-"):
+		m.set_shader_parameter("portrait_region", Vector4(0.06, 0.12, 0.88, 0.49))
+
 	surface.material_override = m
 	_update_labels(node, c, state)
 	# Cards rise above the arena and settle with a small overshoot.

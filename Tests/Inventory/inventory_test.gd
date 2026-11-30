@@ -60,7 +60,7 @@ func run() -> void:
 	check(ui.grid.columns == 12, "Twelve columns on desktop")
 	check(ui.model.entries.size() == 3, "Seeds, physical items and resources share one grid")
 	check(
-		ui.model.entries["form/carrot"].quantity == 2, "Carrots show one stack with correct count"
+		ui.model.entries["item/carrot"].quantity == 2, "Carrots show one stack with correct count"
 	)
 	check(ui.model.entries["seed/carrot"].quantity == 6, "Seeds show their real farm quantity")
 	check(InventoryManager.save_inventory() == inventory, "Opening does not mutate inventory")
@@ -123,22 +123,22 @@ func check_arranging() -> void:
 	check(ui.model.order[destination] == "seed/carrot", "Drop moves stack to requested empty slot")
 	check(ui.model.entry(seed).is_empty(), "Source is now empty")
 	check(AlchemyManager.homestead.state.seeds == 6, "Dragging cannot spend seeds")
-	var carrot: int = ui.model.order.find("form/carrot")
+	var carrot: int = ui.model.order.find("item/carrot")
 
 	ui.move(destination, carrot)
 	await frames()
 	check(ui.model.order[carrot] == "seed/carrot", "Dropping onto another stack swaps slots")
-	check(ui.model.order[destination] == "form/carrot", "Swap preserves displaced stack")
+	check(ui.model.order[destination] == "item/carrot", "Swap preserves displaced stack")
 	ui.refresh()
-	check(ui.model.order[destination] == "form/carrot", "Refreshing keeps arrangement")
+	check(ui.model.order[destination] == "item/carrot", "Refreshing keeps arrangement")
 	ui._hover(destination)
 	check(
 		ui.tooltip.visible and ui.tooltip_text.text.contains("Carrot"),
-		"Hover shows name, count and physical form"
+		"Hover shows name, count and physical definition"
 	)
 	ui.organize()
 	await frames()
-	check(ui.model.order[0] == "form/carrot", "Organize sorts by name")
+	check(ui.model.order[0] == "item/carrot", "Organize sorts by name")
 	check(ui.model.entries.size() == 3, "Organizing cannot duplicate or remove items")
 
 func check_actions() -> void:
@@ -156,7 +156,7 @@ func check_actions() -> void:
 	check(PlayerManager.player.current_hp > 1, "Potion still runs its existing effect")
 	ui.select(ui.model.order.find("seed/carrot"))
 	check(not ui.action.visible, "Seeds do not offer an invalid consume action")
-	ui.select(ui.model.order.find("form/carrot"))
+	ui.select(ui.model.order.find("item/carrot"))
 	check(ui.action.visible and ui.action.text == "Place", "Physical items get Place action")
 	ui.action.pressed.emit()
 	await frames()

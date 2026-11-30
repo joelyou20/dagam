@@ -1,216 +1,95 @@
 "use strict";
 globalThis.AlchemyBattleTests = (() => {
   let checks = 0;
-  const assert = (value, message) => {
-    if (!value) throw Error(message);
-    checks++;
-  };
-  const id = (n) => "FD-" + String(n).padStart(3, "0");
+  const coverage = new Set();
+  const assert = (value, text) => { if (!value) throw Error(text); checks++; };
+  const id = (n) => "IT-" + String(n).padStart(3, "0");
   function fresh() {
     const g = hexNewGame(Hex.starter, Hex.starter, 42, { context: { alchemy: true } });
-    Object.assign(g, {
-      turn: 5,
-      phase: "pre",
-      active: 0,
-      tasks: [],
-      stack: [],
-      choice: null,
-      attacks: [],
-      winner: null,
-    });
-    for (const p of g.players)
-      Object.assign(p, {
-        hand: [],
-        deck: [],
-        board: Array(6).fill(null),
-        artifacts: [null, null],
-        discard: [],
-        losses: 0,
-        turns: 3,
-      });
+    Object.assign(g,{turn:5,phase:"pre",active:0,tasks:[],stack:[],choice:null,attacks:[],winner:null});
+    for (const p of g.players) Object.assign(p,{hand:[],deck:[],board:Array(6).fill(null),artifacts:[null,null],discard:[],losses:0,turns:3});
     return g;
   }
-  function card(g, n, p = 0) {
-    return { id: id(n), owner: p, originalOwner: p, uid: "new-" + ++g.serial, spent: {} };
-  }
-  function unit(g, n, p = 0, slot = 0) {
-    const c = card(g, n, p),
-      d = hexDef(c);
-    Object.assign(c, {
-      slot,
-      hp: d.hp,
-      maxHp: d.hp,
-      shield: 0,
-      mods: [],
-      playedTurn: 0,
-      playedOwnerTurn: 0,
-    });
-    g.players[p].board[slot] = c;
-    return c;
+  function card(g,n,p=0) { coverage.add(n); return {id:id(n),owner:p,originalOwner:p,uid:"item-test-"+(++g.serial),spent:{}}; }
+  function unit(g,n,p=0,slot=0) {
+    const c=card(g,n,p),d=HEX_CARD[c.id];
+    Object.assign(c,{slot,hp:d.hp,maxHp:d.hp,mods:[],attackBonus:0,shield:0,playedTurn:0,playedOwnerTurn:0});
+    g.players[p].board[slot]=c; hexRefresh(g); return c;
   }
   function settle(g) {
-    for (let i = 0; i < 100 && (g.choice || g.tasks.length || g.stack.length); i++) {
-      if (g.choice) hexChoose(g, g.choice.player, 0);
-      else if (g.stack.length) hexPass(g, g.stack.at(-1).priority);
-      else hexPump(g);
+    for(let n=0;n<200;n++) {
+      if(g.choice) hexChoose(g,g.choice.player,0);
+      else if(g.stack.length) hexPass(g,g.stack.at(-1).priority);
+      else if(g.tasks.length) hexPump(g);
+      else return;
     }
-    assert(!g.choice && !g.tasks.length && !g.stack.length, "Effects settle");
+    throw Error("Effects did not settle");
   }
-  function spell(g, n, target) {
-    const c = card(g, n);
-    g.players[0].hand.push(c);
-    const options = hexPlayOptions(g, 0, c);
-    const index = options.findIndex((o) => o.target === target.uid);
-    assert(index >= 0, "Spell has clickable target: " + n);
-    assert(hexPlay(g, 0, c.uid, index), "Spell can be played: " + n);
-    settle(g);
-    assert(g.players[0].discard.includes(c), "Played spell is discarded");
-  }
+  function cast(g,n,target,p=0,extra={}) { const c=card(g,n,p); hexArcanaSpell(g,p,c,{target:target?.uid,...extra}); settle(g); return c; }
   function regressions() {
-    const catalogue = Hex.dispatch({ op: "catalog" });
-    assert(catalogue.cards.length === 12, "Focused roster");
-    assert(
-      catalogue.cards.every((c) => HexAlchemy.ids.includes(c.id)),
-      "No archived cards",
-    );
+    assert(Hex.dispatch({op:"catalog"}).cards.length===21,"Exactly the new 21 cards are active");
     {
-      const g = fresh(),
-        c = card(g, 28);
-      g.players[0].hand.push(c);
-      assert(hexPlay(g, 0, c.uid, 0), "Play Living Boulder");
-      settle(g);
-      assert(c.hp === 8 && hexStats(g, c).attack === 0, "Boulder stats");
+      const g=fresh(),a=unit(g,5),b=unit(g,6,1); b.hp=3;
+      const rock=card(g,1); assert(hexArcanaOptions(g,0,rock).every(o=>o.target!==a.uid),"Rock only targets enemies");
+      cast(g,1,b);assert(b.hp===2,"Rock deals one");cast(g,2,b);assert(b.hp===3,"Carrot heals one");
+      const before=hexStats(g,a).attack;cast(g,11,a);assert(hexStats(g,a).attack===before+1,"Wheat grants attack");g.turn++;assert(hexStats(g,a).attack===before,"Wheat expires at turn end");
+      a.eq=card(g,15);assert(hexStats(g,a).attack===before+2,"Mattock grants two attack");
     }
     {
-      const g = fresh(),
-        c = unit(g, 32),
-        other = unit(g, 33, 0, 1),
-        enemy = unit(g, 33, 1);
-      hexEntry(g, enemy);
-      assert(hexStats(g, c).attack === 3, "Enemy Plants do not buff Attendent");
-      hexEntry(g, other);
-      assert(
-        hexStats(g, c).attack === 4 && hexStats(g, c).maxHp === 4,
-        "Friendly Plant buffs Attendent",
-      );
-      assert(c.hp === 4, "Gained HP is usable");
+      const g=fresh(),flower=card(g,3),top=card(g,1),bottom=card(g,2);g.players[0].artifacts[0]=flower;g.players[0].deck=[top,bottom];
+      hexStartEffect(g,flower);assert(g.choice.options.length===2,"Flower gives a real top/bottom decision");hexChoose(g,0,1);settle(g);assert(g.players[0].deck[1].uid===top.uid,"Flower puts only top card on bottom");
     }
     {
-      const g = fresh(),
-        c = unit(g, 43);
-      hexEntry(g, c);
-      assert(c.shield === 1 && hexWardRemaining(c) === 1, "Entry grants Shield and Ward");
-      g.players[0].board[0] = null;
-      c.owner = 1;
-      c.slot = 0;
-      g.players[1].board[0] = c;
-      spell(g, 27, c);
-      assert(!c.stoneUntil && hexWardRemaining(c) === 0, "Ward cancels enemy spell once");
+      const g=fresh(),target=unit(g,6),lily=unit(g,4,0,1);target.hp=1;target.stunUntil=99;target.burn={due:4};target.scars=1;target.mods.push({attack:-2,until:99});target.itemSleep={until:9};
+      hexEntry(g,lily);const index=g.choice.options.findIndex(o=>o.task.target===target.uid);hexChoose(g,0,index);settle(g);
+      assert(target.hp===3,"Lily heals fully after removing scars");assert(!target.stunUntil&&!target.burn&&!target.itemSleep&&hexStats(g,target).attack===3,"Lily clears negative statuses and penalties");
     }
     {
-      const g = fresh(),
-        c = unit(g, 28, 1);
-      spell(g, 27, c);
-      assert(c.stunUntil >= g.turn + 2, "Stone stuns for two turns");
-      hexDamage(g, [{ target: c.uid, amount: 4 }]);
-      assert(c.hp === 6, "Stone halves incoming damage");
-      g.turn = c.stoneUntil + 1;
-      hexDamage(g, [{ target: c.uid, amount: 2 }]);
-      assert(c.hp === 4, "Stone protection expires");
+      const g=fresh(),carp=unit(g,5);hexEntry(g,carp);assert(carp.shield===1,"Carp counts its own friendly Fish entry");
+      const sturgeon=unit(g,6,0,1),back=unit(g,9,0,3);hexEntry(g,sturgeon);assert(carp.shield===4&&sturgeon.shield===2,"Sturgeon shields the front and triggers Carp");assert(back.shield===0,"Sturgeon does not shield back rank");
     }
     {
-      const g = fresh(),
-        c = unit(g, 28);
-      c.hp = 3;
-      spell(g, 36, c);
-      assert(c.hp === 5, "Harvest heals two");
-      spell(g, 49, c);
-      assert(c.shield === 2, "Preserve grants two Shield");
+      const g=fresh(),birch=unit(g,7),back=unit(g,9,0,3),oak=unit(g,8,0,1);assert(hexStats(g,back).attack===4,"Birch supports slot behind it");g.players[0].board[0]=null;assert(hexStats(g,back).attack===3,"Birch bonus ends when it leaves");assert(oak.hp===6&&hexStats(g,oak).attack===0,"Oak has its authored stats");back.playedTurn=g.turn;assert(hexReady(g,back),"Squirrel has Sprint");assert(birch.hp===4,"Birch has four HP");
     }
     {
-      const g = fresh(),
-        c = card(g, 33);
-      c.stoneUntil = 99;
-      g.players[0].discard.push(c);
-      spell(g, 40, c);
-      assert(
-        g.players[0].hand.includes(c) && !c.stoneUntil,
-        "Unearth resets and recovers exact card",
-      );
+      const g=fresh(),target=unit(g,8);target.hp=2;g.players[0].artifacts=[card(g,10),card(g,12)];g.players[0].deck=[card(g,1),card(g,2)];
+      hexDraw(g,0,2);settle(g);assert(target.hp===4,"Carrot Seeds heals for each actual draw");assert(hexStats(g,target).attack===2,"Wheat Seeds buffs for each actual draw");g.turn++;assert(hexStats(g,target).attack===0,"Seed attack buffs expire");
     }
     {
-      const g = fresh(),
-        c = unit(g, 47),
-        top = card(g, 28),
-        bottom = card(g, 33);
-      g.players[0].deck = [top, bottom];
-      hexEntry(g, c);
-      assert(g.choice?.options.length === 2, "Tox offers top or bottom");
-      hexChoose(g, 0, 1);
-      settle(g);
-      assert(g.players[0].deck[1] === top, "Tox can put top card on bottom");
+      const g=fresh(),crate=unit(g,13);g.players[0].deck=[card(g,1),card(g,2)];hexDamage(g,[{target:crate.uid,amount:1}]);settle(g);assert(g.players[0].hand.length===2,"Destroyed Crate draws two cards");assert(g.players[0].losses===1,"Crate still counts toward defeat");
     }
     {
-      const g = fresh(),
-        c = unit(g, 48),
-        target = unit(g, 28, 0, 1);
-      target.hp = 3;
-      hexExecute(g, { kind: "draw", owner: 0, skip: true });
-      assert(c.supply === 1, "Supply accrues even on skipped opening draw phase");
-      hexExecute(g, { kind: "draw", owner: 1 });
-      assert(c.supply === 1, "Enemy draw cannot accrue Supply");
-      hexDamage(g, [{ target: c.uid, amount: 99 }]);
-      settle(g);
-      assert(target.hp === 4, "Destroyed Stripetail heals its Supply");
+      const g=fresh(),target=unit(g,6,1);cast(g,14,target);g.active=1;g.players[1].turns=4;assert(!hexReady(g,target),"Sleep blocks first owner turn");g.players[1].turns=5;assert(!hexReady(g,target),"Sleep blocks second owner turn");g.players[1].turns=6;assert(hexReady(g,target),"Sleep ends after two owner turns");g.active=0;g.players[1].turns=3;cast(g,14,target);hexDamage(g,[{target:target.uid,amount:1}]);assert(!target.itemSleep,"HP damage wakes Sleep");
     }
     {
-      const g = fresh(),
-        c = unit(g, 50);
-      hexDamage(g, [{ target: c.uid, amount: 99 }]);
-      settle(g);
-      const summoned = g.players[0].board.filter(Boolean)[0];
-      assert(summoned?.id === id(48) && hexHasType(summoned, "Summon"), "Oak summons Stripetail");
-      assert(g.players[0].losses === 1, "Oak counts as one death");
-      hexDamage(g, [{ target: summoned.uid, amount: 99 }]);
-      settle(g);
-      assert(
-        g.players[0].losses === 1 && !g.players[0].discard.includes(summoned),
-        "Summon is removed without a loss",
-      );
+      const g=fresh(),insect=unit(g,19),worm=unit(g,18,0,1);g.field=card(g,16);assert(hexStats(g,insect).attack===3,"Soil buffs Insects");assert(hexStats(g,worm).attack===1,"Crawler is not automatically an Insect");g.players[0].deck=[card(g,1)];hexEntry(g,insect);assert(g.players[0].hand.length===1,"Butterfly draws on play");
     }
     {
-      const g = fresh(),
-        c = unit(g, 54),
-        target = unit(g, 28, 1);
-      hexDamage(g, [{ target: target.uid, amount: 3, source: c, combat: true }]);
-      settle(g);
-      assert(
-        hexStats(g, target).attack === -1 || hexStats(g, target).attack === 0,
-        "Attack cannot become useful from a penalty",
-      );
-      const victim = unit(g, 32, 1, 1);
-      hexDamage(g, [{ target: victim.uid, amount: 1, source: c, combat: true }]);
-      settle(g);
-      assert(hexStats(g, victim).attack === 2, "Farmhand reduces damaged creature Attack");
+      const g=fresh();cast(g,17,null,0,{side:1,slot:0});assert(g.itemPlates[1][0],"Pressure Plate is saved on an empty slot");
+      const victim=unit(g,6,1);assert(!hexFind(g,victim.uid)&&g.players[1].losses===1,"Plate deals ten on entry");
+      const moving=unit(g,6,1,1);g.players[1].board[1]=null;g.players[1].board[0]=moving;moving.slot=0;hexRefresh(g);assert(!hexFind(g,moving.uid),"Moving onto the same persistent Plate also triggers it");
     }
-    return { checks };
+    {
+      const g=fresh(),worm=unit(g,18),fish=card(g,6);g.players[0].discard=[fish];const options=hexActiveOptions(g,0);const index=options.findIndex(o=>o.task.op==="worm");assert(index>=0,"Worm exposes its sacrifice ability");hexActivate(g,0,index);settle(g);assert(!hexFind(g,worm.uid)&&g.players[0].losses===1,"Worm pays its sacrifice cost");assert(g.players[0].hand.some(c=>c.uid===fish.uid),"Worm returns a Fish from your discard");
+    }
+    {
+      const g=fresh(),sprite=unit(g,20),flower=unit(g,4,0,1);hexRefresh(g);assert(hexStats(g,sprite).attack===3&&sprite.shield===2,"Lily Sprite counts both active friendly Flowers");hexDamage(g,[{target:sprite.uid,amount:1}]);hexRefresh(g);assert(sprite.shield===1,"Flower shield is not replenished by refresh");g.players[0].board[1]=null;hexRefresh(g);assert(hexStats(g,sprite).attack===2&&sprite.shield===0,"Leaving Flowers remove their aura contribution");assert(flower.hp===2,"Lily stats remain independent");
+    }
+    {
+      const g=fresh(),crow=unit(g,21),front=unit(g,5,1),back=unit(g,6,1,3);g.players[0].discard=[card(g,8),card(g,13),card(g,1)];assert(hexStats(g,crow).attack===3,"Crow counts only discarded Units");assert(hexLegalTargets(g,crow).some(c=>c.uid===back.uid),"Aerial reaches the back rank");assert(!hexLegalTargets(g,front).some(c=>c.uid===crow.uid),"Ground units cannot attack Aerial");
+    }
+    assert(coverage.size===21,"Every current card is represented");
+    return {checks,cards:[...coverage].sort((a,b)=>a-b)};
   }
   function match(seed) {
-    Hex.dispatch({ op: "new", seed });
-    const g = Hex.dispatch({ op: "save" }).game;
-    hexCallCoin(g, "heads");
-    hexChooseFirst(g, g.coin.winner);
-    hexKeep(g);
-    const seen = new Set();
-    for (let steps = 0; steps < 700 && g.winner === null; steps++) {
-      for (const p of g.players)
-        for (const c of [...p.hand, ...p.board, ...p.discard].filter(Boolean)) seen.add(c.id);
-      const side = g.choice?.player ?? g.stack.at(-1)?.priority ?? g.active;
-      if (!hexAscendedStep(g, side)) throw Error("AI stalled in " + g.phase);
-      if (steps === 699) throw Error("Match exceeded step limit");
+    Hex.dispatch({op:"new",seed});const g=Hex.dispatch({op:"save"}).game;hexCallCoin(g,"heads");hexChooseFirst(g,g.coin.winner);hexKeep(g);const seen=new Set();
+    for(let steps=0;steps<1400&&g.winner===null;steps++) {
+      for(const p of g.players)for(const c of [...p.hand,...p.board,...p.discard].filter(Boolean))seen.add(c.id);
+      const side=g.choice?.player??g.stack.at(-1)?.priority??g.active;
+      if(!hexAscendedStep(g,side))throw Error("AI stalled in "+g.phase);
+      if(steps===1399)throw Error("Match exceeded step limit");
     }
-    assert(g.winner !== null, "Practice reaches a result");
-    return { seed, winner: g.winner, turn: g.turn, seen: [...seen] };
+    assert(g.winner!==null,"Practice reaches a result");return {seed,winner:g.winner,turn:g.turn,seen:[...seen]};
   }
-  return { regressions, match };
+  return {regressions,match};
 })();

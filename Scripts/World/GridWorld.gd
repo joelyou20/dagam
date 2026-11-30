@@ -20,6 +20,7 @@ func _ready() -> void:
 	for node in get_parent().get_children():
 		if (
 			node is Node3D
+			and not node.is_queued_for_deletion()
 			and (
 				node.name.begins_with("Tree")
 				or node.name in ["Market", "Rival", "CaptainRowan", "Liora", "SupplyCrate"]

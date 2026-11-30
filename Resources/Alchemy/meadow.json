@@ -1,236 +1,281 @@
 [
   {
     "id": "meadow/00-rock",
-    "form": "rock",
     "position": [
       -0.375,
       0.02,
       1.375
-    ]
+    ],
+    "item": "rock"
   },
   {
     "id": "meadow/01-wildflower",
-    "form": "wildflower",
     "position": [
       0.375,
       0.02,
       1.625
-    ]
+    ],
+    "item": "flower"
   },
   {
     "id": "meadow/02-lily",
-    "form": "lily",
     "position": [
       1.125,
       0.02,
       1.375
-    ]
+    ],
+    "item": "lily"
   },
   {
     "id": "meadow/03-birch",
-    "form": "birch",
     "position": [
       -2.375,
       0.02,
       1.875
-    ]
+    ],
+    "item": "birch"
   },
   {
     "id": "meadow/04-oak",
-    "form": "oak",
     "position": [
       2.375,
       0.02,
       1.625
-    ]
+    ],
+    "item": "oak"
   },
   {
     "id": "meadow/05-wheat",
-    "form": "wheat",
     "position": [
       0.875,
       0.02,
       1.375
-    ]
+    ],
+    "item": "wheat"
   },
   {
     "id": "meadow/06-carrot",
-    "form": "carrot",
     "position": [
       1.125,
       0.02,
       1.625
-    ]
+    ],
+    "item": "carrot"
   },
   {
     "id": "meadow/07-soil",
-    "form": "soil",
     "position": [
       -0.625,
       0.02,
       1.875
-    ]
+    ],
+    "item": "soil"
   },
   {
     "id": "meadow/08-river-fish",
-    "form": "river-fish",
     "position": [
       1.625,
       0.02,
       0.625
-    ]
+    ],
+    "item": "carp"
   },
   {
     "id": "meadow/09-sturgeon",
-    "form": "sturgeon",
     "position": [
       1.875,
       0.02,
       0.625
-    ]
+    ],
+    "item": "sturgeon"
   },
   {
     "id": "meadow/10-squirrel",
-    "form": "squirrel",
     "position": [
       1.875,
       0.02,
       1.125
-    ]
+    ],
+    "item": "squirrel"
   },
   {
     "id": "meadow/11-mattock",
-    "form": "mattock",
     "position": [
       -1.875,
       0.02,
       1.125
-    ]
+    ],
+    "item": "mattock"
   },
   {
     "id": "meadow/12-trowel",
-    "form": "mattock",
     "position": [
       -1.875,
       0.02,
       1.875
-    ]
-  },
-  {
-    "id": "meadow/13-key",
-    "form": "key",
-    "position": [
-      0.875,
-      0.02,
-      1.125
-    ]
+    ],
+    "item": "mattock"
   },
   {
     "id": "meadow/14-oak",
-    "form": "oak",
     "position": [
       -2.625,
       0.02,
       -0.125
-    ]
+    ],
+    "item": "oak"
   },
   {
     "id": "meadow/15-birch",
-    "form": "birch",
     "position": [
       2.375,
       0.02,
       -1.875
-    ]
+    ],
+    "item": "birch"
   },
   {
     "id": "meadow/16-rock",
-    "form": "rock",
     "position": [
       -1.375,
       0.02,
       -1.625
-    ]
+    ],
+    "item": "rock"
   },
   {
     "id": "meadow/17-rock",
-    "form": "rock",
     "position": [
       1.875,
       0.02,
       -0.625
-    ]
+    ],
+    "item": "rock"
   },
   {
     "id": "meadow/18-soil",
-    "form": "soil",
     "position": [
       -1.875,
       0.02,
       1.625
-    ]
+    ],
+    "item": "soil"
   },
   {
     "id": "meadow/19-wildflower",
-    "form": "wildflower",
     "position": [
       1.375,
       0.02,
       -0.125
-    ]
+    ],
+    "item": "flower"
   },
   {
     "id": "meadow/20-lily",
-    "form": "lily",
     "position": [
       1.375,
       0.02,
       1.875
-    ]
+    ],
+    "item": "lily"
   },
   {
     "id": "meadow/21-wheat",
-    "form": "wheat",
     "position": [
       1.375,
+      0.02,
+      1.625
+    ],
+    "item": "wheat"
+  },
+  {
+    "id": "meadow/22-carrot",
+    "position": [
+      1.875,
+      0.02,
+      1.375
+    ],
+    "item": "carrot"
+  },
+  {
+    "id": "meadow/23-squirrel",
+    "position": [
+      2.125,
+      0.02,
+      -1.125
+    ],
+    "item": "squirrel"
+  },
+  {
+    "id": "meadow/24-river-fish",
+    "position": [
+      2.125,
+      0.02,
+      0.625
+    ],
+    "item": "carp"
+  },
+  {
+    "id": "meadow/25-sturgeon",
+    "position": [
+      2.375,
+      0.02,
+      0.625
+    ],
+    "item": "sturgeon"
+  },
+  {
+    "id": "meadow/item-carrot-seeds",
+    "item": "carrot-seeds",
+    "position": [
+      -0.625,
       0.02,
       1.625
     ]
   },
   {
-    "id": "meadow/22-carrot",
-    "form": "carrot",
+    "id": "meadow/item-wheat-seeds",
+    "item": "wheat-seeds",
     "position": [
-      1.875,
+      1.125,
       0.02,
-      1.375
+      0.875
     ]
   },
   {
-    "id": "meadow/23-squirrel",
-    "form": "squirrel",
+    "id": "meadow/item-crate",
+    "item": "crate",
     "position": [
-      2.125,
-      0.02,
-      -1.125
-    ]
-  },
-  {
-    "id": "meadow/24-river-fish",
-    "form": "river-fish",
-    "position": [
-      2.125,
+      -2.125,
       0.02,
       0.625
     ]
   },
   {
-    "id": "meadow/25-sturgeon",
-    "form": "sturgeon",
+    "id": "meadow/item-bed",
+    "item": "bed",
     "position": [
-      2.375,
+      0.375,
       0.02,
-      0.625
+      2.0
+    ]
+  },
+  {
+    "id": "meadow/item-pressure-plate",
+    "item": "pressure-plate",
+    "position": [
+      -2.125,
+      0.02,
+      -0.375
+    ]
+  },
+  {
+    "id": "meadow/item-crow",
+    "item": "crow",
+    "position": [
+      2.125,
+      0.02,
+      -1.375
     ]
   }
 ]

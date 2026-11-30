@@ -8,7 +8,7 @@ const PLOTS := [
 ]
 const BED := Vector3(0.375, 0.02, 2.0)
 const PLATE := Vector3(-2.125, 0.02, -0.375)
-const RENEWABLE := ["rock", "wildflower", "lily", "river-fish", "sturgeon", "squirrel"]
+const RENEWABLE := ["rock", "flower", "lily", "carp", "sturgeon", "squirrel"]
 const MAX_STAMINA := 100
 const TRANSFORM_COST := 10
 const HOLD_SECONDS := 0.8
@@ -79,12 +79,12 @@ func harvest(index: int, as_card: bool, manager: Node) -> Dictionary:
 
 	return manager.ledger.take(id, "carrot", manager)
 
-func eat(form: String, manager: Node) -> Dictionary:
-	var recovery: int = manager.forms.get(form, {}).get("stamina_restore", 0)
-	var food: Array = manager.ledger.bag(form)
+func eat(definition: String, manager: Node) -> Dictionary:
+	var recovery: int = manager.items.get(definition, {}).get("stamina_restore", 0)
+	var food: Array = manager.ledger.bag(definition)
 
 	if recovery <= 0 or food.is_empty():
-		return failure("You do not have this food in physical form.")
+		return failure("You do not have this food in physical definition.")
 
 	if state.stamina >= MAX_STAMINA:
 		return failure("Your stamina is already full.")
@@ -109,7 +109,7 @@ func deliver(manager: Node) -> Dictionary:
 	var carrots: Array = manager.ledger.bag("carrot")
 
 	if carrots.size() < 3:
-		return failure("Mara needs three physical carrots. Card forms do not count.")
+		return failure("Mara needs three physical carrots. Card items do not count.")
 
 	for object in carrots.slice(0, 3):
 		object.state = "spent"
@@ -124,7 +124,11 @@ func deliver(manager: Node) -> Dictionary:
 	}
 
 func claim_puzzle(manager: Node) -> Dictionary:
-	if state.puzzle_done or not manager.ledger.rock_at(PLATE):
+	if (
+		state.puzzle_done
+		or not manager.ledger.item_at("pressure-plate", PLATE)
+		or not manager.ledger.rock_at(PLATE)
+	):
 		return failure("The gate needs a rock on the pressure plate.")
 
 	state.puzzle_done = true
@@ -154,7 +158,7 @@ func ready(index: int) -> bool:
 func natural_id(entry: Dictionary) -> String:
 	return (
 		entry.id
-		+ ("/day-" + str(int(state.day)) if entry.form in RENEWABLE and state.day > 1 else "")
+		+ ("/day-" + str(int(state.day)) if entry.item in RENEWABLE and state.day > 1 else "")
 	)
 
 func valid(data: Variant) -> bool:

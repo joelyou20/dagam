@@ -41,10 +41,13 @@ func run() -> void:
 		area.get_node("Island").mesh.size == Vector3(6, 0.25, 5),
 		"Terrain and collision use smaller layout"
 	)
-	check(
-		WorldGrid.aligned(area.get_node("SupplyCrate").global_position),
-		"Crate and collider use a grid anchor"
-	)
+	var crate_aligned := false
+
+	for object in AlchemyManager.ledger.objects.values():
+		if object.item == "crate":
+			crate_aligned = WorldGrid.aligned(WorldGrid.position_of(object.position))
+
+	check(crate_aligned, "Crate and collider use a grid anchor")
 	check(
 		area.get_node("SouthBoundary").position.z == 2.5,
 		"Boundary protects the map edge without consuming the last row"
@@ -66,7 +69,7 @@ func run() -> void:
 		"World uses an orthographic pixel-art view"
 	)
 	check(
-		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 256),
+		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 384),
 		"Props use the compiled pixel sprite sheet"
 	)
 
@@ -129,15 +132,15 @@ func check_placement() -> void:
 	var bag = MenuManager.menu_ui.content_uis.Inventory
 	var data := {
 		"satchel": bag.get_instance_id(),
-		"source": bag.model.order.find("form/carrot"),
-		"key": "form/carrot"
+		"source": bag.model.order.find("item/carrot"),
+		"key": "item/carrot"
 	}
 
 	check(
 		bag._world_can_drop(Vector2.ZERO, data), "World drag is accepted without forbidden cursor"
 	)
 	check(
-		not bag.model.entries["form/carrot"].description.contains("Physical item"),
+		not bag.model.entries["item/carrot"].description.contains("Physical item"),
 		"Inventory has no physical-item filler"
 	)
 	bag._world_drop(bag.grid.get_global_rect().get_center(), data)
@@ -157,6 +160,20 @@ func check_placement() -> void:
 	)
 	check(player.get_node("Animation").held_item.visible, "Selected item appears in raised hands")
 	await capture("meadow-carry")
+
+	for pair in [
+		[Vector3.RIGHT, "right"],
+		[Vector3.LEFT, "left"],
+		[Vector3.FORWARD, "up"],
+		[Vector3.BACK, "down"]
+	]:
+		player.get_node("Animation").face_point(player.global_position + pair[0])
+		player.get_node("Animation").update_motion(Vector3.ZERO, 0.016)
+		check(
+			player.get_node("Animation").facing == pair[1],
+			"Placement faces the target cardinal direction"
+		)
+
 	FarmUI.placement.hide_ui()
 	player.get_node("Animation").play_action("tired", 1)
 	await pause(0.4)

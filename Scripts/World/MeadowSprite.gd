@@ -5,7 +5,7 @@ static func add(root: Node3D, index: int, point: Vector3, height: float, width: 
 	var sprite := Sprite3D.new()
 	var texture := AtlasTexture.new()
 
-	texture.atlas = load("res://Assets/Sprites/MeadowPixel/forms.png")
+	texture.atlas = load("res://Assets/Sprites/MeadowPixel/items.png")
 	texture.region = Rect2((index % 4) * 64, (index / 4) * 64, 64, 64)
 	var used := texture.get_image().get_used_rect()
 

@@ -5,8 +5,8 @@ const CELL_SIZE := 0.25
 const SURFACE_OFFSET := 0.02
 const ONE := Vector2i.ONE
 
-static func footprint(form: String) -> Vector2i:
-	var data: Array = AlchemyManager.forms.get(form, {}).get("footprint", [1, 1])
+static func footprint(definition: String) -> Vector2i:
+	var data: Array = AlchemyManager.items.get(definition, {}).get("footprint", [1, 1])
 
 	return Vector2i(data[0], data[1])
 
@@ -92,8 +92,9 @@ static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
 		if (
 			object.id != ignore
 			and object.state == "physical"
+			and object.item != "pressure-plate"
 			and object.position.size() == 3
-			and overlap(point, size, position_of(object.position), footprint(object.form))
+			and overlap(point, size, position_of(object.position), footprint(object.item))
 		):
 			return true
 
