@@ -42,11 +42,13 @@ func ensure_dialog_ui():
 		dialog_ui.ui_closed.connect(_on_dialog_closed)
 
 func _on_dialog_closed():
-	for action in pending_actions:
-		if action and action.has_method("execute"):
-			action.execute()
+	var actions := pending_actions.duplicate()
 
 	pending_actions.clear()
+
+	for action in actions:
+		if action != null:
+			action.execute()
 
 func show_dialog_by_npc_id(npc_id: String):
 	ensure_dialog_ui()

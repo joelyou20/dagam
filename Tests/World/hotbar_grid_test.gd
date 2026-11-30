@@ -60,7 +60,7 @@ func run() -> void:
 	await check_seeds_and_resources()
 	await check_save()
 	await check_grid_movement()
-	FarmUI.placement.hide_ui()
+	PlacementUI.hide_ui()
 	MenuManager.hide_menu(true)
 	world.queue_free()
 	await frames()
@@ -71,8 +71,8 @@ func check_bindings() -> void:
 	bag._hover(bag.model.order.find("seed/carrot"))
 	await number(KEY_1)
 	check(InventoryManager.hotbar[0] == "seed/carrot", "Hover + 1 pins seeds")
-	check(bag.visible and not FarmUI.placement.visible, "Assigning does not activate the item")
-	check(AlchemyManager.homestead.state.seeds == 6, "Assignment never consumes seeds")
+	check(bag.visible and not PlacementUI.visible, "Assigning does not activate the item")
+	check(AlchemyManager.progress.state.seeds == 6, "Assignment never consumes seeds")
 	var key: String = bag.model.entries.keys().filter(func(k): return k.begins_with("item/"))[0]
 	var data := {"satchel": bag.get_instance_id(), "source": bag.model.order.find(key), "key": key}
 	var slot: Button = HotbarUI.row.get_child(9)
@@ -131,28 +131,25 @@ func check_drag_handoff() -> void:
 	bag._update_drag_handoff(0.10, Vector2(10, 10))
 	bag._update_drag_handoff(0.09, Vector2(10, 10))
 	await frames()
-	check(
-		not bag.visible and FarmUI.placement.visible,
-		"Holding outside briefly hands off to placement"
-	)
+	check(not bag.visible and PlacementUI.visible, "Holding outside briefly hands off to placement")
 	check(not get_viewport().gui_is_dragging(), "The GUI drag is ended cleanly")
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2, "Handoff does not place or spend the item"
 	)
-	FarmUI.placement.set_process(false)
-	FarmUI.placement.point = free_cell()
-	FarmUI.placement.wait_release = true
+	PlacementUI.set_process(false)
+	PlacementUI.point = free_cell()
+	PlacementUI.wait_release = true
 	var click := InputEventMouseButton.new()
 
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	FarmUI.placement._unhandled_input(click)
+	PlacementUI._unhandled_input(click)
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2,
 		"Held drag release cannot accidentally place an item"
 	)
-	FarmUI.placement.set_process(true)
-	FarmUI.placement.on_cancel()
+	PlacementUI.set_process(true)
+	PlacementUI.on_cancel()
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2,
 		"Cancelling the handoff preserves both objects"
@@ -234,10 +231,10 @@ func check_grid_placement() -> void:
 		await frames()
 		await capture("grid-placement-preview")
 
-	FarmUI.placement.set_process(false)
-	FarmUI.placement.point = point
-	check(FarmUI.placement.confirm(), "Grid placement commits a physical item")
-	FarmUI.placement.set_process(true)
+	PlacementUI.set_process(false)
+	PlacementUI.point = point
+	check(PlacementUI.confirm(), "Grid placement commits a physical item")
+	PlacementUI.set_process(true)
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 1,
 		"Placement consumes exactly one physical object"
@@ -253,20 +250,26 @@ func check_seeds_and_resources() -> void:
 	MenuManager.hide_menu(true)
 	PlayerManager.get_player_node().global_position = Vector3(-0.625, 0.15, 1.625)
 	await frames()
-	AlchemyManager.farm_action("prepare", 1)
+	var plant_point := free_cell()
+	var scene: String = SceneManager.current_scene.scene_file_path
+	var crop_key := AlchemyManager.farming.key(plant_point, scene)
+
+	AlchemyManager.farming.plots[crop_key] = {
+		"position": [plant_point.x, plant_point.y, plant_point.z], "scene": scene
+	}
 	HotbarUI.select(0)
 	check(
-		FarmUI.placement.visible and FarmUI.placement.mode == "seed",
+		PlacementUI.visible and PlacementUI.mode == "seed",
 		"Selecting a seed hotbar slot opens grid planting"
 	)
 	HotbarUI.select(9)
-	check(not FarmUI.placement.visible, "Changing hotbar selection cancels the previous preview")
+	check(not PlacementUI.visible, "Changing hotbar selection cancels the previous preview")
 	HotbarUI.select(0)
-	FarmUI.placement.set_process(false)
-	FarmUI.placement.point = AlchemyManager.homestead.region.plot_positions[1]
-	check(FarmUI.placement.confirm(), "Seed placement plants the selected prepared cell")
-	FarmUI.placement.set_process(true)
-	check(AlchemyManager.homestead.state.seeds == 5, "Planting spends one seed")
+	PlacementUI.set_process(false)
+	PlacementUI.point = plant_point
+	check(PlacementUI.confirm(), "Seed placement plants the selected prepared cell")
+	PlacementUI.set_process(true)
+	check(AlchemyManager.progress.state.seeds == 5, "Planting spends one seed")
 	HotbarUI.select(9)
 	PlayerManager.player.current_hp = 1
 	var click := InputEventMouseButton.new()
@@ -282,12 +285,12 @@ func check_seeds_and_resources() -> void:
 		HotbarUI.start_placement(InventoryManager.hotbar[9]),
 		"Ordinary items can also enter placement"
 	)
-	FarmUI.placement.set_process(false)
+	PlacementUI.set_process(false)
 	var point := free_cell()
 
-	FarmUI.placement.point = point
-	check(FarmUI.placement.confirm(), "An ordinary resource can be placed on a grid cell")
-	FarmUI.placement.set_process(true)
+	PlacementUI.point = point
+	check(PlacementUI.confirm(), "An ordinary resource can be placed on a grid cell")
+	PlacementUI.set_process(true)
 	check(
 		InventoryManager.world_items.size() == 1, "Placed resources are stored as world instances"
 	)
@@ -316,7 +319,10 @@ func check_save() -> void:
 	await GameStateManager.load_game_from_file("user://hotbar-grid-world.dat")
 	await frames()
 	check(InventoryManager.save_inventory() == saved, "Shared saves restore hotbar bindings")
-	check(AlchemyManager.homestead.state.plots[1].has("planted"), "Grid crops survive shared saves")
+	check(
+		AlchemyManager.farming.plots.values().any(func(plot): return plot.has("planted")),
+		"Grid crops survive shared saves"
+	)
 	check(InventoryManager.world_items.size() == 1, "Placed resources survive shared saves")
 	var id: String = InventoryManager.world_items.keys()[0]
 
@@ -328,7 +334,7 @@ func check_grid_movement() -> void:
 	player.global_position = Vector3(0.125, 0.15, 1.625)
 	await get_tree().create_timer(0.25).timeout
 	HotbarUI.select(0)
-	check(FarmUI.placement.visible, "Hold a placement preview")
+	check(PlacementUI.visible, "Hold a placement preview")
 	check(
 		InteractionHandler.is_blocked() and InteractionHandler.is_movement_blocked(),
 		"Placement freezes movement and interactions"
@@ -347,8 +353,8 @@ func check_grid_movement() -> void:
 		is_zero_approx(player.velocity.x) and is_zero_approx(player.velocity.z),
 		"Releasing movement finishes the step and stops"
 	)
-	check(FarmUI.placement.visible, "Blocked movement preserves the held preview")
-	FarmUI.placement.hide_ui()
+	check(PlacementUI.visible, "Blocked movement preserves the held preview")
+	PlacementUI.hide_ui()
 	var obstacle := free_cell(true)
 	var start := obstacle + Vector3(WorldGrid.CELL_SIZE, 0, 0)
 

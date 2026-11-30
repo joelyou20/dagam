@@ -7,6 +7,7 @@ amount = 2
 [resource]
 script = ExtResource("1")
 reward = SubResource("Reward")
-position = Vector3(-2.125, 0.02, -0.375)
+position = Vector3(-2, 0.02, -0.25)
 success_message = "Inside the old gardener's chest you find two carrot seeds."
 failure_message = "The gate needs a weight on the pressure plate."
+claimed_message = "The gardener's chest is empty."

@@ -72,11 +72,16 @@ func show_effects(effects: Array, card_rect: Rect2, screen: Vector2) -> void:
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		icon.effect = effect
 		icon.custom_minimum_size = Vector2(22, 22)
+		var amount = effect.get("amount", effect.get("value", 0))
+
+		if not (amount is int or amount is float):
+			amount = 0
+
 		label.text = (
-			effect.name
-			+ (" %d" % effect.amount if effect.amount != 0 else "")
+			effect.get("name", "Status")
+			+ (" %d" % amount if amount != 0 else "")
 			+ "\n"
-			+ effect.description
+			+ effect.get("description", "")
 		)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		label.custom_minimum_size.x = width - 32
@@ -84,7 +89,7 @@ func show_effects(effects: Array, card_rect: Rect2, screen: Vector2) -> void:
 		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		label.add_theme_font_size_override("font_size", 14)
 
-		if effect.id == "resolving":
+		if effect.get("id") == "resolving":
 			label.add_theme_color_override("font_color", Color("b5eaff"))
 			label.add_theme_color_override("font_shadow_color", Color(0.3, 0.75, 1.0, 0.55))
 			label.add_theme_constant_override("shadow_outline_size", 4)

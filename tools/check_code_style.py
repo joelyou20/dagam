@@ -20,6 +20,8 @@ GDSCRIPT = [
     "Scripts/Quests/ItemDelivery.gd",
     "Scripts/Quests/OnceReward.gd",
     "Scripts/Quests/Rewards/QuestReward.Counter.gd",
+    "Scripts/Dialog/Actions/CallbackDialogAction.gd",
+    "Scripts/UIBase.gd",
     "Scripts/Menu/CompactLayout.gd",
     "Scripts/Utils/InteractionHandler.gd",
     "Tests/World",

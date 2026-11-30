@@ -98,22 +98,74 @@ func run() -> void:
 	check(AlchemyManager.deck.cards.size() == 20, "Click collection sprite to add a copy")
 	collection.deck_builder.add_card("IT-001")
 	check(AlchemyManager.deck.cards.size() == 20, "Deck cannot exceed twenty")
+	var builder = collection.deck_builder
+
+	builder.selection.get_child(0).mouse_entered.emit()
+	check(collection.preview.visible, "Hovering the selected deck displays its card preview")
+	check(
+		collection.preview.card_id == AlchemyManager.deck.cards[0],
+		"Deck hover previews its own card"
+	)
+	builder.deck_action(0)
+	await frames()
+	check(
+		AlchemyManager.deck.entries.size() == 2 and AlchemyManager.deck.cards.is_empty(),
+		"New deck starts empty and selected"
+	)
+	var second: String = AlchemyManager.deck.active
+
+	builder.name_input.text = "River tricks"
+	builder.rename_deck()
+	check(AlchemyManager.deck.current().name == "River tricks", "Deck can be named")
+	builder.add_card("IT-001")
+	check(AlchemyManager.deck.cards == ["IT-001"], "The new deck edits independently")
+	builder.select_deck(0)
+	check(AlchemyManager.deck.cards.size() == 20, "Selecting another deck loads its saved cards")
+	builder.select_deck(1)
+	check(
+		AlchemyManager.deck.active == second and AlchemyManager.deck.cards == ["IT-001"],
+		"Dropdown restores the chosen deck"
+	)
+	var library := AlchemyManager.save_collection()
+
+	check(
+		AlchemyManager.load_collection(JSON.parse_string(JSON.stringify(library)), false),
+		"Multiple named decks survive JSON persistence"
+	)
+	builder.delete_dialog.confirmed.emit()
+	await frames()
+	check(
+		AlchemyManager.deck.entries.size() == 1 and AlchemyManager.deck.cards.size() == 20,
+		"Deleting a deck selects the remaining deck"
+	)
+	check(not AlchemyManager.deck.delete(), "The last deck cannot be deleted")
+	check(
+		not "Card:" in inventory.item_details.details.text,
+		"Inventory does not display battle card details"
+	)
+
 	var saved := AlchemyManager.save_collection()
 
 	check(AlchemyManager.load_collection(saved, false), "Deck round trips through existing save")
-	check(AlchemyManager.deck.cards == saved.deck, "Saved deck selection survives load")
+	check(
+		AlchemyManager.deck.cards == saved.decks.entries[0].cards,
+		"Saved deck selection survives load"
+	)
 	var bad: Dictionary = saved.duplicate(true)
 
-	bad.deck = ["not-a-card"]
+	bad.decks.entries[0].cards = ["not-a-card"]
 	check(not AlchemyManager.load_collection(bad, false), "Malformed deck is rejected")
-	check(AlchemyManager.deck.cards == saved.deck, "Rejected save preserves prior deck")
+	check(
+		AlchemyManager.deck.cards == saved.decks.entries[0].cards,
+		"Rejected save preserves prior deck"
+	)
 	bad = saved.duplicate(true)
-	bad.deck = 7
+	bad.decks.entries[0].cards = 7
 	check(
 		not AlchemyManager.load_collection(bad, false),
 		"Invalid deck value types cannot mutate a save"
 	)
-	bad.deck = ["IT-001", "IT-001", "IT-001"]
+	bad.decks.entries[0].cards = ["IT-001", "IT-001", "IT-001"]
 	check(not AlchemyManager.load_collection(bad, false), "Three copies are rejected on load")
 
 	var window := get_window()

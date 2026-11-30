@@ -125,8 +125,8 @@ func _button(text: String, callback: Callable) -> Button:
 	return button
 
 func show_ui() -> void:
-	if FarmUI.placement.visible:
-		FarmUI.placement.hide_ui()
+	if PlacementUI.visible:
+		PlacementUI.hide_ui()
 
 	selected_key = ""
 	feedback = ""
@@ -217,7 +217,9 @@ func _update_selection() -> void:
 	item_details.inspect(entry)
 	title.text = "Inventory"
 	action.visible = entry.get("kind") == "item" or (entry.get("item") is ConsumableResource)
-	action.text = "Place" if entry.get("kind") == "item" else "Use"
+	action.text = (
+		"Use" if entry.get("tool") == "till" else "Place" if entry.get("kind") == "item" else "Use"
+	)
 	var definition: String = selected_key.trim_prefix("item/")
 
 	food_action.visible = (
@@ -266,7 +268,11 @@ func activate_selected() -> void:
 
 		if not objects.is_empty():
 			MenuManager.hide_menu(true)
-			FarmUI.placement.begin(objects[0])
+
+			if entry.get("tool") == "till":
+				PlacementUI.begin_entry(entry)
+			else:
+				PlacementUI.begin(objects[0])
 	elif entry.get("item") is ConsumableResource:
 		var used := InventoryManager.use_item(entry.item)
 

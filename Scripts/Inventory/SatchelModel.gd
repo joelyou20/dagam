@@ -51,7 +51,7 @@ func refresh() -> void:
 		order.append("")
 
 func _add_farm_items() -> void:
-	var seeds: int = AlchemyManager.homestead.state.seeds
+	var seeds: int = AlchemyManager.progress.state.seeds
 
 	if seeds > 0:
 		entries["seed/carrot"] = {
@@ -73,7 +73,8 @@ func _add_farm_items() -> void:
 				"key": key,
 				"kind": "item",
 				"name": definition.name,
-				"card_rules": AlchemyManager.card_for_item(object.item).get("rules", ""),
+				"item_id": object.item,
+				"tool": definition.get("tool", ""),
 				"flavour_text": definition.get("flavour_text", ""),
 				"description":
 				(

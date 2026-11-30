@@ -5,4 +5,4 @@ func _on_interact() -> void:
 	if AlchemyManager.legacy_catalog_enabled:
 		ShopManager.open_shop()
 	else:
-		FarmUI.open("request")
+		load("res://Scripts/World/WorldConversations.gd").request()

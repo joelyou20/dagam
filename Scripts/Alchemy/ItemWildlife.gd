@@ -5,7 +5,7 @@ const BUTTERFLY_CHANCE := 0.35
 const WORM_CHANCE := 0.40
 
 static func key(manager: Node, source: String, kind: String) -> String:
-	return "%s/%s/day-%d" % [kind, source, manager.homestead.state.day]
+	return "%s/%s/day-%d" % [kind, source, manager.progress.state.day]
 
 static func needs_seed(manager: Node) -> bool:
 	for object in manager.ledger.objects.values():

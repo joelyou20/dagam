@@ -8,16 +8,19 @@ const DATA := "res://Resources/Alchemy/catalog.json"
 
 const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
-const Homestead = preload("res://Scripts/Alchemy/HomesteadState.gd")
+const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
+const Progress = preload("res://Scripts/World/WorldProgress.gd")
+const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 var ledger = Ledger.new()
-var homestead = Homestead.new()
-var deck = preload("res://Scripts/Hex/CollectionDeck.gd").new()
+var progress = Progress.new()
+var farming = preload("res://Scripts/Farming/FarmingSystem.gd").new()
+var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
+var deck = Decks.new()
 
 var legacy_catalog_enabled := false
-var save_path := "user://dagam-alchemy-v1.json"
+var save_path := "user://dagam-items-v3.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
-var archive: Dictionary = {}
 var wildlife: Dictionary = {"rolls": {}}
 var collection: Dictionary = {}
 var consumed: Dictionary = {}
@@ -74,63 +77,62 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 2,
-		"deck": deck.cards.duplicate(),
-		"archive": archive.duplicate(true),
+		"version": 3,
+		"decks": deck.save(),
+		"farm": farming.plots.duplicate(true),
 		"wildlife": wildlife.duplicate(true),
-		"world_grid_version": 2,
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
 		"seen_items": seen_items.duplicate(true),
 		"objects": ledger.objects.duplicate(true),
-		"homestead": homestead.state.duplicate(true)
+		"progress": progress.state.duplicate(true)
 	}
 
 func load_collection(data: Dictionary, persist := true) -> bool:
-	data = load("res://Scripts/Alchemy/ItemSaveMigration.gd").upgrade(data, self)
+	if data.is_empty():
+		var defaults = Decks.new()
+
+		data = {
+			"version": 3,
+			"decks": defaults.save(),
+			"farm": {},
+			"progress": Progress.fresh(),
+			"wildlife": {"rolls": {}},
+			"collection": {},
+			"consumed": {},
+			"discoveries": {},
+			"seen_items": {},
+			"objects": {}
+		}
 
 	if not _valid_data(data):
 		return false
 
 	var previous := save_collection()
 
-	archive = data.get("archive", {}).duplicate(true)
-	wildlife = data.get("wildlife", {"rolls": {}}).duplicate(true)
+	wildlife = data.wildlife.duplicate(true)
 	collection = data.collection.duplicate(true)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
-	seen_items = data.get("seen_items", {}).duplicate(true)
+	seen_items = data.seen_items.duplicate(true)
 	ledger.restore(data, self)
-
-	if int(data.get("world_grid_version", 1)) < 2:
-		for object in ledger.objects.values():
-			if object.position.size() == 3:
-				object.position = [
-					object.position[0] * 0.5,
-					(object.position[1] - 0.02) * 0.5 + 0.02,
-					object.position[2] * 0.5
-				]
-
-	homestead.state = Homestead.fresh().merged(data.get("homestead", {}), true).duplicate(true)
-
-	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
-		homestead.state[key] = int(homestead.state[key])
-
-	deck.cards = data.get("deck", deck.starter).duplicate()
+	progress.state = data.progress.duplicate(true)
+	farming.plots = data.farm.duplicate(true)
+	deck.restore(data.decks)
 
 	_record_encounters()
 
 	if persist and not _persist():
-		archive = previous.archive
 		wildlife = previous.wildlife
 		collection = previous.collection
 		consumed = previous.consumed
 		discoveries = previous.discoveries
 		seen_items = previous.seen_items
 		ledger.restore(previous, self)
-		homestead.state = previous.homestead
-		deck.cards = previous.deck
+		progress.state = previous.progress
+		farming.plots = previous.farm
+		deck.restore(previous.decks)
 
 		return false
 
@@ -178,10 +180,10 @@ func _create_toast() -> void:
 	reconcile_farm_quest()
 
 func _valid_data(data: Dictionary) -> bool:
-	if data.get("version") != 2:
+	if data.get("version") != 3:
 		return false
 
-	for key in ["collection", "consumed", "discoveries", "archive", "wildlife"]:
+	for key in ["collection", "consumed", "discoveries", "seen_items", "wildlife"]:
 		if not data.get(key) is Dictionary:
 			return false
 
@@ -202,9 +204,10 @@ func _valid_data(data: Dictionary) -> bool:
 		_valid_seen(data.get("seen_items", {}))
 		and _valid_wildlife(data.wildlife)
 		and _valid_discoveries(data)
-		and deck.valid(data.get("deck", []), self)
+		and deck.valid_library(data.get("decks"), self)
 		and ledger.valid(data, self)
-		and homestead.valid(data.get("homestead", Homestead.fresh()))
+		and progress.valid(data.get("progress"))
+		and farming.valid(data.get("farm"), int(data.progress.day))
 	)
 
 func _valid_wildlife(data: Dictionary) -> bool:
@@ -259,12 +262,9 @@ func transact(action: Callable, refresh_world := true) -> Dictionary:
 
 	return result
 
-func owned_instances(id: String) -> Array:
-	return ledger.owned(id)
-
 func materialize(id: String, point: Vector3, scene: String) -> Dictionary:
 	if not valid_placement(id, point, scene):
-		return {"ok": false, "message": "Choose clear nearby ground in the meadow."}
+		return {"ok": false, "message": "Choose clear nearby ground."}
 
 	return transact(func(): return ledger.materialize(id, point, scene, self))
 
@@ -272,7 +272,10 @@ func valid_placement(id: String, point: Vector3, scene: String) -> bool:
 	if not ledger.objects.has(id) or not ledger.objects[id].state in ["card", "bag"]:
 		return false
 
-	if scene != "res://Scenes/Environments/MeadowTest.tscn":
+	if (
+		not is_instance_valid(SceneManager.current_scene)
+		or scene != SceneManager.current_scene.scene_file_path
+	):
 		return false
 
 	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].item), id)
@@ -302,33 +305,34 @@ func seed_wildlife(scene: String) -> void:
 	if result.ok and result.spawned > 0:
 		state_restored.emit()
 
-func farm_action(action: String, index := 0, refresh_world := true) -> Dictionary:
+func farm_action(action: String) -> Dictionary:
 	var actions := {
 		"sleep": _advance_day,
-		"prepare": func(): return homestead.prepare(index, self),
-		"plant": func(): return homestead.plant(index),
-		"harvest": func(): return homestead.harvest(index, false, self),
-		"harvest_card": func(): return homestead.harvest(index, true, self),
 		"accept": _accept_request,
-		"deliver": func(): return homestead.deliver(self),
-		"puzzle": func(): return homestead.claim_puzzle(self)
+		"deliver": func(): return region.delivery.complete(self, progress.state),
+		"puzzle": func(): return region.puzzle.claim(self, progress.state)
 	}
 
 	if not actions.has(action):
-		return {"ok": false, "message": "Unknown farm action."}
+		return {"ok": false, "message": "Unknown interaction."}
 
-	var result := transact(actions[action], refresh_world)
+	var result := transact(actions[action])
 
 	if result.ok:
 		reconcile_farm_quest()
 
-		if result.has("card"):
-			transformed.emit(result.card, items[result.card.item_id])
+	return result
+
+func harvest_crop(id: String, as_card: bool) -> Dictionary:
+	var result := transact(func(): return farming.harvest(id, as_card, self), not as_card)
+
+	if result.ok and result.has("card"):
+		transformed.emit(result.card, items[result.card.item_id])
 
 	return result
 
 func _accept_request() -> Dictionary:
-	homestead.state.request_accepted = true
+	progress.state.request_accepted = true
 
 	return {"ok": true}
 
@@ -336,20 +340,23 @@ func _advance_day() -> Dictionary:
 	for object in ledger.objects.values():
 		if (
 			object.state == "physical"
-			and (object.item in homestead.region.renewable_items or object.get("wildlife", false))
+			and (object.item in region.renewable_items or object.get("wildlife", false))
 			and not object.get("placed", false)
 		):
 			object.state = "spent"
 
-	return homestead.advance()
+	progress.state.day += 1
+	Stamina.new(progress.state).reset_day()
+
+	return {"ok": true}
 
 func reconcile_farm_quest() -> void:
-	if not legacy_catalog_enabled and homestead.state.request_accepted:
+	if not legacy_catalog_enabled and progress.state.request_accepted:
 		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
 		QuestManager.validate_active_quest_objectives()
 
 func eat(definition: String) -> Dictionary:
-	return transact(func(): return homestead.eat(definition, self))
+	return transact(func(): return Stamina.new(progress.state).eat(definition, self))
 
 func place_seed(point: Vector3, scene: String) -> Dictionary:
 	if not WorldGrid.can_place(point):
@@ -357,12 +364,12 @@ func place_seed(point: Vector3, scene: String) -> Dictionary:
 
 	return transact(
 		func():
-			if homestead.state.seeds <= 0:
+			if progress.state.seeds <= 0:
 				return {"ok": false, "message": "No seeds left."}
 
-			homestead.state.seeds -= 1
-			homestead.state.serial += 1
-			var id := "seed/carrot/" + str(int(homestead.state.serial))
+			progress.state.seeds -= 1
+			progress.state.serial += 1
+			var id := "seed/carrot/" + str(int(progress.state.serial))
 
 			ledger.objects[id] = {
 				"id": id,
@@ -400,7 +407,7 @@ func _record_encounters() -> void:
 	for item_id in discoveries:
 		seen_items[item_id] = true
 
-	if homestead.state.seeds > 0:
+	if progress.state.seeds > 0:
 		seen_items["carrot-seeds"] = true
 
 func return_card_to_inventory(card_id: String) -> Dictionary:

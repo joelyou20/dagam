@@ -72,6 +72,7 @@ func _setup_options(npc_id: String, options: Array[DialogOption]) -> void:
 	options_container.theme = null  # Prevent inherited styling from interfering
 
 	for child in options_container.get_children():
+		options_container.remove_child(child)
 		child.queue_free()
 
 	for option in options:

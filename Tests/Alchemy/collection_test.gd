@@ -59,41 +59,14 @@ func run() -> void:
 	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
 	check(total() == 1 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
-	var legacy := {
-		"version": 1,
-		"collection": {"FD-050": 1},
-		"consumed": {"old/card": "squirrel", "old/bag": "wildflower"},
-		"discoveries": {"squirrel": ["FD-050"]},
-		"objects":
-		{
-			"old/card":
-			{
-				"id": "old/card",
-				"form": "squirrel",
-				"state": "card",
-				"card": "FD-050",
-				"position": [],
-				"scene": ""
-			},
-			"old/bag":
-			{
-				"id": "old/bag",
-				"form": "wildflower",
-				"state": "bag",
-				"card": "",
-				"position": [],
-				"scene": ""
-			}
-		},
-		"homestead": AlchemyManager.homestead.state.duplicate(true)
-	}
 
-	check(AlchemyManager.load_collection(legacy, false), "Legacy saves migrate")
-	check(AlchemyManager.collection.is_empty(), "Old cards are not playable")
-	check(AlchemyManager.archive.collection.get("FD-050") == 1, "Old ownership is archived")
-	check(AlchemyManager.ledger.bag("flower").size() == 1, "Physical inventory survives migration")
-	check(AlchemyManager.homestead.state == saved.homestead, "Farm and stamina survive migration")
-	check(AlchemyManager.load_collection(saved, false), "Restore current item snapshot")
+	check(
+		not AlchemyManager.load_collection({"version": 2}, false),
+		"Obsolete save versions are rejected without adapters"
+	)
+	check(
+		AlchemyManager.save_collection() == saved, "Rejected old data leaves current state intact"
+	)
 
 	check(not AlchemyManager.load_collection({"version": 1}), "Reject malformed saves")
 	var invalid := saved.duplicate(true)
@@ -160,7 +133,11 @@ func check_world() -> void:
 	var before := total()
 
 	Input.action_press("Interact")
-	await get_tree().create_timer(AlchemyManager.Homestead.HOLD_SECONDS + 0.15).timeout
+	await (
+		get_tree()
+		. create_timer(load("res://Scripts/Alchemy/TransformationRules.gd").HOLD_SECONDS + 0.15)
+		. timeout
+	)
 	Input.action_release("Interact")
 	await get_tree().create_timer(0.5).timeout
 	check(AlchemyManager.consumed.has(item_id), "E converts the selected physical item")

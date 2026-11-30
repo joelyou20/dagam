@@ -53,7 +53,7 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 
 	action_time = maxf(0, action_time - delta)
 	var pose := ("walk_" if moving else "idle_") + facing
-	var placing := is_instance_valid(FarmUI.placement) and FarmUI.placement.visible
+	var placing: bool = is_instance_valid(PlacementUI) and PlacementUI.visible
 
 	if not player.is_on_floor() and player.velocity.y < -0.4:
 		pose = "drop_" + facing
@@ -64,8 +64,8 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 
 	held_item.visible = placing
 
-	if placing and is_instance_valid(FarmUI.placement.ghost):
-		held_item.texture = FarmUI.placement.ghost.texture
+	if placing and is_instance_valid(PlacementUI.ghost):
+		held_item.texture = PlacementUI.ghost.texture
 
 		if held_item.texture != null:
 			var used := held_item.texture.get_image().get_used_rect()

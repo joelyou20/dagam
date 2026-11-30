@@ -4,7 +4,7 @@ extends QuestReward
 @export var amount := 1
 
 func apply_reward() -> void:
-	apply_to(AlchemyManager.homestead.state)
+	apply_to(AlchemyManager.progress.state)
 
 func apply_to(progress: Dictionary) -> void:
 	progress[counter] = progress.get(counter, 0) + amount

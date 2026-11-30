@@ -78,7 +78,7 @@ static func supported(point: Vector3, player: CharacterBody3D) -> bool:
 	)
 
 	ray.exclude = [player.get_rid()]
-	var hit := player.get_world_3d().direct_space_state.intersect_ray(ray)
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
 
 	return (
 		not hit.is_empty()
@@ -120,3 +120,25 @@ static func contains(point: Vector3) -> bool:
 	var region = scene.get_meta("grid_region", null) if is_instance_valid(scene) else null
 
 	return region == null or region.contains(point)
+
+static func farmable(point: Vector3) -> bool:
+	var player = PlayerManager.get_player_node()
+
+	if not is_instance_valid(player):
+		return false
+
+	var ray := PhysicsRayQueryParameters3D.create(
+		point + Vector3.UP * 0.1, point - Vector3.UP * 0.15, 1
+	)
+
+	ray.exclude = [player.get_rid()]
+	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
+
+	if hit.is_empty() or not hit.collider.is_in_group("farmable_floor"):
+		return false
+
+	for node in player.get_tree().get_nodes_in_group("unfarmable_area"):
+		if node.contains(point):
+			return false
+
+	return true

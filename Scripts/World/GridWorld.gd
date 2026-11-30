@@ -16,6 +16,7 @@ func _ready() -> void:
 
 		if body != null:
 			body.add_to_group("grid_floor")
+			body.add_to_group("farmable_floor")
 
 	for node in get_parent().get_children():
 		if (

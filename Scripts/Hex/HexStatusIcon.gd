@@ -133,7 +133,8 @@ func _draw() -> void:
 	elif id == "amber":
 		draw_line(center + Vector2(-3, 2), center + Vector2(3, 2), tint, 2, true)
 
-	var amount = int(effect.get("amount", 0))
+	var count = effect.get("amount", effect.get("value", 0))
+	var amount := int(count) if count is int or count is float else 0
 
 	if amount != 0:
 		var text = str(amount)

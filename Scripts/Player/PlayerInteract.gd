@@ -41,7 +41,7 @@ func check_input() -> void:
 		if (
 			current_target is NPC
 			or current_target is Shopkeeper
-			or current_target.get("kind") == "rival"
+			or current_target.get("conversation") == "rival"
 		):
 			player.get_node("Animation").play_action("wave", 0.65)
 
@@ -77,7 +77,7 @@ func _update_hold() -> void:
 	held_seconds += get_physics_process_delta_time()
 	held_target.set_charge(held_seconds / Transformation.HOLD_SECONDS, held_seconds)
 
-	var exhausted: bool = AlchemyManager.homestead.state.stamina < Stamina.TRANSFORM_COST
+	var exhausted: bool = AlchemyManager.progress.state.stamina < Stamina.TRANSFORM_COST
 
 	if (
 		held_seconds >= Transformation.HOLD_SECONDS
@@ -182,5 +182,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		and current_target.item_id == "bed"
 	):
 		cancel_hold()
-		FarmUI.open("sleep")
+		load("res://Scripts/World/WorldConversations.gd").sleep()
 		get_viewport().set_input_as_handled()

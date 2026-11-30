@@ -20,17 +20,24 @@ func _ready() -> void:
 	crop.item_id = "wheat"
 	crop.growth_days = 5
 	crop.returned_seeds = 2
-	var data := {"day": 1, "serial": 0, "seeds": 3, "plots": [{"prepared": true}]}
-	var positions: Array[Vector3] = [Vector3(105, 0.02, 105)]
-	var farm = load("res://Scripts/Farming/FarmingSystem.gd").new(data, positions, crop)
+	var farm = load("res://Scripts/Farming/FarmingSystem.gd").new()
 
-	check(farm.plant(0).ok, "Farming accepts a non-carrot crop and one-plot layout")
-	check(data.plots[0].crop == "crop/wheat/1", "Crop identities come from their resource")
-	data.day = 5
-	check(not farm.ready(0), "Configured crop growth is respected")
-	data.day = 6
-	check(farm.ready(0), "Configured crop matures after five days")
-	check(not farm.plant(1).ok, "Plot bounds use the provided farm, not four hardcoded plots")
+	crop.seed_item_id = "test-seed"
+	farm.definitions.append(crop)
+	var point := Vector3(105.125, 0.02, 105.125)
+	var id: String = farm.key(point, "another-world")
+
+	farm.plots[id] = {
+		"position": [point.x, point.y, point.z],
+		"scene": "another-world",
+		"planted": 1,
+		"seed": "test-seed",
+		"crop": "crop/wheat/test"
+	}
+	check(not farm.ready(id, 5), "Configured crop growth is respected")
+	check(farm.ready(id, 6), "Custom crop matures on an arbitrary cell outside Meadow")
+	check(farm.valid(farm.plots, 6), "Farm state supports a custom crop and world location")
+	check(not farm.ready("missing", 6), "An absent cell has no harvest")
 	var factory = load("res://Scripts/Wildlife/WildlifeFactory.gd")
 	var worm = factory.create("worm")
 	var butterfly = factory.create("butterfly")

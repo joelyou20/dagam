@@ -241,15 +241,17 @@ def build():
         '[ext_resource type="PackedScene" path="res://Scenes/Characters/CaptainRowan.tscn" id="4_soldier"]',
         '[ext_resource type="PackedScene" path="res://Scenes/Characters/Liora.tscn" id="5_dancer"]',
         '[ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="6_alchemy"]',
-        '[ext_resource type="Script" path="res://Scripts/Alchemy/HomesteadWorld.gd" id="7_farm"]',
+        '[ext_resource type="Script" path="res://Scripts/World/MeadowActivities.gd" id="7_farm"]',
         '[ext_resource type="Script" path="res://Scripts/World/GridWorld.gd" id="8_grid"]',
         '[ext_resource type="Script" path="res://Scripts/World/MeadowScenery.gd" id="9_scenery"]',
+        '[ext_resource type="Script" path="res://Scripts/Farming/FarmWorld.gd" id="10_farm_world"]',
         "",
     ]
     node("Scenery", "Node3D", properties='script = ExtResource("9_scenery")')
     node("Collectibles", "Node3D", properties='script = ExtResource("6_alchemy")')
-    node("Homestead", "Node3D", properties='script = ExtResource("7_farm")')
+    node("MeadowActivities", "Node3D", properties='script = ExtResource("7_farm")')
     node("GridWorld", "Node3D", properties='script = ExtResource("8_grid")')
+    node("FarmWorld", "Node3D", properties='script = ExtResource("10_farm_world")')
     text = (
         "\n".join(header)
         + "\n".join(resources)
