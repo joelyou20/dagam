@@ -166,7 +166,8 @@ func check_world() -> void:
 	check(AlchemyManager.load_collection({}, false), "New game snapshot clears Alchemy")
 	await frames()
 	check(
-		objects.get_child_count() >= initial_count, "Restoring uncollected state respawns objects"
+		objects.get_children().any(func(node): return node.instance_id == item_id),
+		"Restoring uncollected state respawns the rock"
 	)
 	await GameStateManager.load_game_from_file("user://alchemy-world.dat")
 	await frames()
