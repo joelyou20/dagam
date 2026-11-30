@@ -40,8 +40,8 @@ func run() -> void:
 		"Player must remain a billboard in the existing 3D world"
 	)
 	check(
-		sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR,
-		"Character art uses smooth filtering"
+		sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST,
+		"World sprites use crisp pixel filtering"
 	)
 	check(
 		frames.get_animation_names().size() == 24,

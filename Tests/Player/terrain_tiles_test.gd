@@ -21,8 +21,19 @@ func corners(index: int) -> Array:
 	return result
 
 func run() -> void:
-	var image = load("res://Assets/Sprites/Terrain/test_area_autotiles.png").get_image()
-	var tileset = load("res://Resources/Terrain/test_area_tileset.tres") as TileSet
+	var pixel := "--pixel" in OS.get_cmdline_user_args()
+	var atlas := (
+		"res://Assets/Sprites/MeadowPixel/autotiles.png"
+		if pixel
+		else "res://Assets/Sprites/Terrain/test_area_autotiles.png"
+	)
+	var image = load(atlas).get_image()
+	var path := (
+		"res://Resources/Terrain/meadow_pixel_tileset.tres"
+		if pixel
+		else "res://Resources/Terrain/test_area_tileset.tres"
+	)
+	var tileset = load(path) as TileSet
 
 	assert(image.get_size() == Vector2i(1024, 1024))
 	assert(tileset.get_terrains_count(0) == 5)

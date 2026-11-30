@@ -16,6 +16,7 @@ func move(delta):
 
 	if InteractionHandler.is_movement_blocked(interaction_handler):
 		input_direction = Vector2.ZERO
+		_cell_target = null
 		player.velocity.x = 0
 		player.velocity.z = 0
 
@@ -89,50 +90,41 @@ func _cardinal_input(
 	return Vector2(signf(input.x), 0) if _preferred_axis == 0 else Vector2(0, signf(input.y))
 
 func _move_cells(delta: float, direction: Vector2) -> void:
-	var grounded: bool = player.is_on_floor()
-
-	if (
-		_cell_target == null
-		or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 0.1
-	):
-		_cell_target = WorldGrid.snap(player.global_position)
-
-	if not grounded:
+	if not player.is_on_floor():
 		_cell_target = null
-		player.velocity.x = 0
-		player.velocity.z = 0
-		player.velocity.y -= gravity * delta
 		input_direction = Vector2.ZERO
+		player.velocity = Vector3(0, player.velocity.y - gravity * delta, 0)
 	else:
+		if (
+			_cell_target == null
+			or player.global_position.distance_to(_last_position) > WorldGrid.CELL_SIZE * 0.1
+		):
+			_cell_target = _reachable_anchor()
+
 		var target: Vector3 = _cell_target
-		var distance := Vector2(
-			target.x - player.global_position.x, target.z - player.global_position.z
-		)
+		var distance := _distance_to(target)
 
 		if distance.length() < 0.005:
 			player.global_position.x = target.x
 			player.global_position.z = target.z
-			var step := Vector3(direction.x, 0, direction.y) * WorldGrid.CELL_SIZE
-			var collision := KinematicCollision3D.new()
+			var anchor := _reachable_anchor()
 
-			if (
-				not direction.is_zero_approx()
-				and (
-					not player.test_move(player.global_transform, step, collision)
-					or collision.get_normal().y > 0.8
-				)
-			):
-				_cell_target = target + step
+			if _distance_to(anchor).length() > 0.005:
+				_cell_target = anchor
+			elif not direction.is_zero_approx():
+				var candidate := target + Vector3(direction.x, 0, direction.y) * WorldGrid.CELL_SIZE
 
-			target = _cell_target
-			distance = Vector2(
-				target.x - player.global_position.x, target.z - player.global_position.z
-			)
+				if _can_reach(candidate):
+					_cell_target = candidate
+
+			distance = _distance_to(_cell_target)
 
 		input_direction = distance.normalized() if distance.length() > 0.005 else Vector2.ZERO
 		var velocity := input_direction * minf(speed, distance.length() / maxf(delta, 0.001))
 
 		player.velocity = Vector3(velocity.x, 0, velocity.y)
+
+	var before: Vector3 = player.global_position
 
 	player.move_and_slide()
 
@@ -141,11 +133,48 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 		player.velocity.z = 0
 		_cell_target = null
 		input_direction = Vector2.ZERO
+	elif not input_direction.is_zero_approx():
+		var travel := Vector2(
+			player.global_position.x - before.x, player.global_position.z - before.z
+		)
+
+		# A landing or changed collider can invalidate a previously reachable cell.
+		# Never keep retrying that cell while ignoring a new escape direction.
+
+		if travel.length() < 0.001:
+			_cell_target = null
 
 	_last_position = player.global_position
 
 	if player.is_on_floor() and player.global_position.y > -0.1:
 		_safe_position = player.global_position
+
+func _distance_to(target: Vector3) -> Vector2:
+	return Vector2(target.x - player.global_position.x, target.z - player.global_position.z)
+
+func _can_reach(target: Vector3) -> bool:
+	var distance := _distance_to(target)
+	var motion := Vector3(distance.x, 0, distance.y)
+	var collision := KinematicCollision3D.new()
+
+	if motion.is_zero_approx() or not player.test_move(player.global_transform, motion, collision):
+		return true
+
+	return collision.get_normal().y > 0.8 or motion.dot(collision.get_normal()) >= -0.001
+
+func _reachable_anchor() -> Vector3:
+	var current: Vector3 = player.global_position
+	var snapped := WorldGrid.snap(current)
+	# Rejoin the grid one axis at a time, only where the lower floor is reachable.
+	# An edge may leave the player between cells beside a solid ramp wall.
+
+	for candidate in [
+		Vector3(snapped.x, current.y, current.z), Vector3(current.x, current.y, snapped.z)
+	]:
+		if _distance_to(candidate).length() > 0.005 and _can_reach(candidate):
+			return candidate
+
+	return current
 
 func _recover_fall() -> void:
 	if player.global_position.y > -2.0:

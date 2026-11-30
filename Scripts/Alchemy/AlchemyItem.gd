@@ -36,7 +36,7 @@ func _ready() -> void:
 	visual = Sprite3D.new()
 	visual.texture = AlchemyManager.sprite(form_id)
 	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	visual.pixel_size = float(form.height) / visual.texture.get_height()
 	var used := visual.texture.get_image().get_used_rect()
 
@@ -49,9 +49,6 @@ func _ready() -> void:
 	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
 	add_child(visual)
 	resting_position = visual.position
-
-	if "Tree" in form.types or "Rock" in form.types:
-		FormModel.attach(visual, "Tree" in form.types)
 
 	if "Tree" in form.types or "Rock" in form.types:
 		var body := StaticBody3D.new()
