@@ -255,19 +255,19 @@ func _update_selection() -> void:
 		)
 
 	title.text = "Inventory"
-	action.visible = entry.get("kind") == "form" or (entry.get("item") is ConsumableResource)
-	action.text = "Place" if entry.get("kind") == "form" else "Use"
-	var form: String = selected_key.trim_prefix("form/")
+	action.visible = entry.get("kind") == "item" or (entry.get("item") is ConsumableResource)
+	action.text = "Place" if entry.get("kind") == "item" else "Use"
+	var definition: String = selected_key.trim_prefix("item/")
 
 	food_action.visible = (
-		entry.get("kind") == "form"
-		and AlchemyManager.forms.get(form, {}).get("stamina_restore", 0) > 0
+		entry.get("kind") == "item"
+		and AlchemyManager.items.get(definition, {}).get("stamina_restore", 0) > 0
 	)
 	food_action.tooltip_text = "Restore stamina, within your daily food recovery limit."
 	_update_hint()
 
 func eat_selected() -> void:
-	var result := AlchemyManager.eat(selected_key.trim_prefix("form/"))
+	var result := AlchemyManager.eat(selected_key.trim_prefix("item/"))
 
 	feedback = result.message
 	refresh()
@@ -298,7 +298,7 @@ func organize() -> void:
 func activate_selected() -> void:
 	var entry: Dictionary = model.entries.get(selected_key, {})
 
-	if entry.get("kind") == "form":
+	if entry.get("kind") == "item":
 		var objects: Array = entry.objects.filter(
 			func(id): return AlchemyManager.ledger.objects.get(id, {}).get("state") == "bag"
 		)

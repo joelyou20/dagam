@@ -1,0 +1,943 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "FD-027",
+      "number": 27,
+      "name": "Encase in Stone",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Stun target creature for two turns. They take half damage during that period.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Rock",
+      "art_direction": "A startled red-scaled kobold trapped up to its shoulders in a huge rough limestone shell, eyes wide, suspended pebble shards. Close three-quarter view at a wind-scoured white quarry under hard cobalt noon; ochre rock, crimson scarf, deep blue shadows.",
+      "forms": [
+        "Rock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "FD-028",
+      "number": 28,
+      "name": "Living Boulder",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Elemental",
+      "rules": "",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 0,
+      "hp": 8,
+      "physical_form": "Rock",
+      "art_direction": "A squat massive basalt boulder elemental with small warm amber eyes and tiny moss eyebrows, bracing peacefully against a blizzard on an alpine ledge. Low angle monumental silhouette, slate, icy turquoise, rust-orange lichen; stout stone arms, no humanoid armor.",
+      "forms": [
+        "Rock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "FD-029",
+      "number": 29,
+      "name": "Dazzling Geode",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "subtype": "Artifact",
+      "rules": "At the beginning of each of your turns, place a \"Grade\" stack on this card. During your pre-combat or post-combat phase you may sacrifice this card to draw X cards where X is the number of Grade stacks accumulated.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Rock",
+      "art_direction": "An enormous split amethyst geode balanced on a jeweller's black velvet table, brilliantly angular indigo and magenta crystals growing in concentric layers, tiny grading brass rings and magnifier nearby. Intimate macro still life, raking violet light, dramatic near-black background.",
+      "forms": [
+        "Rock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "FD-030",
+      "number": 30,
+      "name": "Fragrant Lullaby",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Target creature gains Sleep 3",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Flower",
+      "art_direction": "A drowsy pale-blue fox curling among enormous pale pink night-blooming flowers as visible soft golden pollen curls into musical arcs. Bird's-eye circular composition in a moonlit courtyard, dusty rose, midnight navy, cream; sleepy eyelids, serene ears.",
+      "forms": [
+        "Flower"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.18
+        ]
+      }
+    },
+    {
+      "id": "FD-031",
+      "number": 31,
+      "name": "Vial of Lily Nectar",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "subtype": "Artifact",
+      "rules": "Whenever you draw a Plant creature card, select an active Plant creature, that creature gains +1 Attack until the end of the turn.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Lily",
+      "art_direction": "A slender corked teardrop glass vial filled with luminous peach nectar hanging from a bent white lily above a garden pond. Eye-level intimate botanical still life, clear glass refractions, mint, ivory and peach, raindrops, woven reed cord, soft morning mist.",
+      "forms": [
+        "Lily"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.18
+        ]
+      }
+    },
+    {
+      "id": "FD-032",
+      "number": 32,
+      "name": "Attendent of the Vernal Fae",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "subtype": "Fairy \u00b7 Plant",
+      "rules": "Gain +1 Attack and +1 HP whenever another friendly plant creature is played.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 3,
+      "hp": 3,
+      "physical_form": "Flower",
+      "art_direction": "An elegant small fairy-plant attendant with dark bark skin, lilac petal hair and four translucent insect wings, crouched while tying a silken ribbon to an unopened flower bud. Tilted close composition in a scarlet-and-teal tropical conservatory; concentrated gentle smile, leaf clothing.",
+      "forms": [
+        "Flower"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.02
+        ]
+      }
+    },
+    {
+      "id": "FD-033",
+      "number": 33,
+      "name": "Voracious Sapling",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Plant",
+      "rules": "",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 2,
+      "hp": 2,
+      "physical_form": "Tree",
+      "art_direction": "A scrappy young tree monster with a wide toothy bark mouth, grabbing a fallen pumpkin with root legs on an autumn orchard slope. Ground-level diagonal action, burnt orange leaves and plum shadows, mischievous hungry face, bright squash flesh, scattered apple baskets.",
+      "forms": [
+        "Tree"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.16
+        ]
+      }
+    },
+    {
+      "id": "FD-034",
+      "number": 34,
+      "name": "Rootweaver",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "subtype": "Plant \u00b7 Mage",
+      "rules": "Creatures cannot be moved. Battlefield cards cannot be played.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 1,
+      "hp": 3,
+      "physical_form": "Tree",
+      "art_direction": "An elderly plant mage made of pale birch bark with delicate fern beard, sitting cross-legged and weaving luminous roots between fingers. Symmetric quiet composition inside a dark root-walled cavern, aquamarine magic against chalk-white bark and espresso earth; solemn expression, root lattice.",
+      "forms": [
+        "Tree"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.06
+        ]
+      }
+    },
+    {
+      "id": "FD-035",
+      "number": 35,
+      "name": "Proliferation of Oak",
+      "rarity": "Rare",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Summon a Voracious Sapling on all empty slots on your side of the battlemap. They gain Sprint and Doomed.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Oak Tree",
+      "art_direction": "A sweeping wave of tiny animated oak saplings bursting from ploughed earth toward the horizon, multiple distinct energetic silhouettes, fresh roots and leaves unfurling. Vast aerial diagonal view over terraced fields during a copper sunrise, emerald and copper, heroic scale, no central human.",
+      "forms": [
+        "Oak Tree"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.38
+        ]
+      }
+    },
+    {
+      "id": "FD-036",
+      "number": 36,
+      "name": "Bountiful Harvest",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Heal target creature 2 HP",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Crop",
+      "art_direction": "A laughing stocky elderly woman farmer holding an overflowing basket of purple aubergines, ruby tomatoes and golden grain toward the viewer, joyful eyes. Waist-up wide lens in a sunny open-air farm kitchen, butter yellow walls, turquoise shutters, rich food colors.",
+      "framing": {
+        "position": [
+          0.5,
+          0.04
+        ]
+      },
+      "forms": [
+        "Crop"
+      ]
+    },
+    {
+      "id": "FD-037",
+      "number": 37,
+      "name": "Carrot on a Stick",
+      "rarity": "Uncommon",
+      "card_type": "Equipment",
+      "subtype": "Equipment",
+      "rules": "Force enemy creatures to attack this creature each combat phase, if they are able.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Carrot",
+      "art_direction": "A comically oversized carrot on a dangling string tied to an arched wooden pole strapped to a confused shaggy goat's harness. Full side view across a lavender heather moor, goat squinting at the carrot just out of reach, pale clouded sky, orange focal point, whimsical motion.",
+      "forms": [
+        "Carrot"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.2
+        ]
+      }
+    },
+    {
+      "id": "FD-038",
+      "number": 38,
+      "name": "Carrot Thief",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "subtype": "Squirrel \u00b7 Thief",
+      "rules": "When creature deals combat damage to a creature with equipment, remove that equipment and place it on one of your creatures",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 2,
+      "hp": 1,
+      "physical_form": "Carrot",
+      "art_direction": "A nimble charcoal-grey squirrel thief wearing a tiny burgundy waistcoat, leaping sideways off a vegetable stall with a stolen carrot and dangling brass buckle. Dynamic tilted street scene at blue hour, lantern amber and cobalt, sly open grin, trailing striped market awnings.",
+      "forms": [
+        "Carrot"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.2
+        ]
+      }
+    },
+    {
+      "id": "FD-039",
+      "number": 39,
+      "name": "Fertile Farmland",
+      "rarity": "Common",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "rules": "Draw 2 cards on your draw step.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Soil, Mattock",
+      "art_direction": "A panoramic patchwork of lush vegetable rows, trellised beans, wheat and irrigation channels, a small red barn on the far ridge. High viewpoint from a windmill platform, crisp fresh morning light, rich chocolate soil, lime crops, pale blue sky, distant busy tiny farmers.",
+      "forms": [
+        "Soil",
+        "Mattock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.35
+        ]
+      }
+    },
+    {
+      "id": "FD-040",
+      "number": 40,
+      "name": "Unearth",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Return one card from your discard pile to your hand.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Soil",
+      "art_direction": "Two gloved hands lifting an ancient ornate ceramic seed jar from dark wet earth, roots parting and a small golden glow emerging from the lid. Tight overhead excavation view under rainy grey light, terracotta, umber and verdigris; a narrow trowel and worms, no visible face.",
+      "forms": [
+        "Soil"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.4
+        ]
+      }
+    },
+    {
+      "id": "FD-041",
+      "number": 41,
+      "name": "Dirty Your Hands",
+      "rarity": "Uncommon",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Sacrifice one creature then draw 3 cards.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Soil",
+      "art_direction": "A young freckled farm apprentice in rolled sleeves kneeling elbow-deep in mud, grinning with tired satisfaction as three luminous seedlings emerge from the soil. Low intimate angle beside a broken wheelbarrow after rain, mauve sky, dark brown mud, citron new shoots, splashed cheeks.",
+      "framing": {
+        "position": [
+          0.5,
+          0.04
+        ]
+      },
+      "forms": [
+        "Soil"
+      ]
+    },
+    {
+      "id": "FD-042",
+      "number": 42,
+      "name": "Sodden Behemoth",
+      "rarity": "Legendary",
+      "card_type": "Creature",
+      "subtype": "Elemental",
+      "rules": "When creature comes into play, sacrifice 2 creatures, if you cannot, sacrifice this creature instead.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 8,
+      "hp": 8,
+      "art_direction": "A colossal rain-soaked earth elemental hauling itself out of a flooded peat bog, body of black clay, tangled tree trunks and waterfalls, hollow turquoise eyes. Extremely low distant viewpoint with tiny reeds for scale, leaden thunderstorm, green-black mass and silver rain, imposing broad silhouette.",
+      "forms": [
+        "Soil"
+      ],
+      "physical_form": "Soil",
+      "framing": {
+        "position": [
+          0.5,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "FD-043",
+      "number": 43,
+      "name": "Steadfast Atlantean",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Atlantean",
+      "rules": "Ward 1, Shield 1",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 1,
+      "hp": 4,
+      "physical_form": "Fish",
+      "art_direction": "A sturdy teal-scaled fishfolk sentinel with gill fins and pearl-white armor, planted behind a round shell shield on a tide-washed causeway, calm vigilant eyes. Straight frontal medium full-body view, pale pink dawn, oxidized bronze spear, foamy white surf, weathered coral masonry.",
+      "forms": [
+        "Fish"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "FD-044",
+      "number": 44,
+      "name": "Council of the Tides",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "subtype": "Atlantean",
+      "rules": "On your turn, you may discard a card and grant target creature +3 Attack.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 4,
+      "hp": 3,
+      "physical_form": "Fish",
+      "art_direction": "Three distinct elegant fishfolk councillors with fanlike fins gathered over a glowing tidal map in a circular submerged council chamber, one reaching decisively across the table. High oblique view, deep indigo, electric cyan and coral-red robes, shafts of underwater light, formal tense faces.",
+      "forms": [
+        "Fish"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "FD-045",
+      "number": 45,
+      "name": "Atlantis, the Cerulean City",
+      "rarity": "Rare",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "rules": "Creatures that do not attack during their combat phase are stunned for one turn",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Fish",
+      "art_direction": "A breathtaking submerged city of soaring cerulean glass towers and spiralling pearl bridges beneath a vast surface wave, luminous kelp gardens and small fish swimming between buildings. Wide architectural vista from a ruined foreground arch, saturated sapphire, white and shimmering gold, immense depth.",
+      "forms": [
+        "Fish"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.3
+        ]
+      }
+    },
+    {
+      "id": "FD-046",
+      "number": 46,
+      "name": "Seriph, Warrior of Atlantis",
+      "rarity": "Epic",
+      "card_type": "Creature",
+      "subtype": "Atlantean",
+      "rules": "Stalwart 2, other Atlanteans gain Stalwart 1",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 5,
+      "hp": 4,
+      "physical_form": "Sturgeon",
+      "art_direction": "An athletic silver-and-cobalt fishfolk warrior with swept-back crimson fins lunging through a breaking wave with a long trident, fierce focused eyes. Dramatic foreshortened low-angle action at a moonlit sea cliff, dark cyan, scarlet and silver spray; ornate asymmetric shell pauldrons.",
+      "forms": [
+        "Sturgeon"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "FD-047",
+      "number": 47,
+      "name": "Tox, Scampering Guide",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Beast \u00b7 Squirrel",
+      "rules": "When played, look at the top card of your deck, you may choose to place it on the bottom of your deck or leave it on top",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 2,
+      "hp": 3,
+      "physical_form": "Squirrel",
+      "art_direction": "A bright russet squirrel wearing a tiny moss-green neckerchief, perched atop a weathered woodland signpost and pointing down a twisting trail while glancing back invitingly. Cheerful open mouth, long fluffy curved tail, warm autumn forest and pale golden mist, eye-level off-center composition.",
+      "forms": [
+        "Squirrel"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.12
+        ]
+      }
+    },
+    {
+      "id": "FD-048",
+      "number": 48,
+      "name": "Nibbling Stripetail",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Beast \u00b7 Squirrel",
+      "rules": "At each of your Draw Phases place a \"Supply\" stack on this card, when this card is destroyed, heal target creature for X HP where X is equal to the number of \"Supply\" stacks accumulated.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 2,
+      "hp": 2,
+      "physical_form": "Squirrel",
+      "art_direction": "A round cream-and-brown striped squirrel with bulging cheeks sitting in a snow-dusted hollow log, nibbling a hazelnut beside neatly stacked winter stores. Cozy intimate close view from inside the hollow, cool powder-blue snow outside, warm sienna fur and golden nuts; innocent focused eyes.",
+      "forms": [
+        "Squirrel"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "FD-049",
+      "number": 49,
+      "name": "Preserve for Winter",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Target creature gains Shield 2",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Squirrel",
+      "art_direction": "Small squirrel paws carefully sealing an acorn-filled glass jar with wax under a wool blanket in a snug pantry, rows of berry preserves behind. Close still life with hands, honey candlelight versus blue frosty window, red wax, patterned cloth, protective peaceful mood.",
+      "forms": [
+        "Squirrel"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.25
+        ]
+      }
+    },
+    {
+      "id": "FD-050",
+      "number": 50,
+      "name": "Oak Ancient's Inhabitants",
+      "rarity": "Rare",
+      "card_type": "Creature",
+      "subtype": "Plant \u00b7 Squirrel",
+      "rules": "When this creature is sent to the discard pile, summon a Nibbling Stripetail on an empty spot, if available.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 3,
+      "hp": 3,
+      "physical_form": "Oak, Squirrel",
+      "art_direction": "An ancient walking oak with a kind knotted face and broad hollow chest full of squirrel homes, several squirrels peeking from branches and one waving an acorn. Full towering body seen across a sunlit forest stream, warm moss, soft peach sky, dappled amber, dignified smile, no round house doors.",
+      "forms": [
+        "Oak Tree",
+        "Squirrel"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "FD-051",
+      "number": 51,
+      "name": "Tox's Hoard",
+      "rarity": "Uncommon",
+      "card_type": "Artifact",
+      "subtype": "Artifact",
+      "rules": "If an active friendly Squirrel creature is destroyed, you may sacrifice this card to put that creature into your hand instead of the discard pile.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Squirrel",
+      "art_direction": "A hidden squirrel cache in a ruined stone gargoyle's open mouth, overflowing with acorns, silver buttons, colorful marbles and one red ribbon, bushy tail just disappearing round the edge. Playful close perspective at stormy dusk, emerald moss, jewel-colored treasures, charcoal carved stone.",
+      "forms": [
+        "Squirrel"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.3
+        ]
+      }
+    },
+    {
+      "id": "FD-052",
+      "number": 52,
+      "name": "Till the Earth",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "rules": "Change one tile to \"Tilled Earth\". (Tilled Earth grants the creature on the slot +1 HP when entering the slot)",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Mattock",
+      "art_direction": "A farmer's boots and wooden mattock in mid-swing cutting a fresh furrow through dry cloddy soil, seed dust and earth chunks arcing toward the camera. Strong ground-level diagonal, terracotta and wheat gold under sharp white noon, distant strip of violet hills, no full visible character.",
+      "forms": [
+        "Mattock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.34
+        ]
+      }
+    },
+    {
+      "id": "FD-053",
+      "number": 53,
+      "name": "Gardening Tools",
+      "rarity": "Common",
+      "card_type": "Equipment",
+      "subtype": "Equipment",
+      "rules": "When the equipped creature deals combat damage to a creature you may look at the top card of your deck and choose to place it on the bottom of your deck or leave it on top",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Mattock",
+      "art_direction": "A lovingly worn brass watering can, pruning shears, hand fork and leather gardening gloves arranged on a pale turquoise workbench by a greenhouse window, small white blossoms growing through a crack. Clean top-down still life, pastel apricot and turquoise, bright diffuse spring light.",
+      "forms": [
+        "Mattock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.32
+        ]
+      }
+    },
+    {
+      "id": "FD-054",
+      "number": 54,
+      "name": "Disgruntled Farmhand",
+      "rarity": "Common",
+      "card_type": "Creature",
+      "subtype": "Wiskin",
+      "rules": "When this creature deals combat damage, gain -1 Attack to the creature damaged.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 3,
+      "hp": 2,
+      "physical_form": "Mattock",
+      "art_direction": "An annoyed small humanoid rodent Wiskin farmer with rounded ears, short brown-and-white fur, long furry tail and compact proportions, leaning heavily on a mattock beside a collapsed fence. Three-quarter full body, furrowed brows, dusty overalls, tawny late-summer grass and dusky red sunset, not human.",
+      "framing": {
+        "position": [
+          0.5,
+          0.0
+        ]
+      },
+      "forms": [
+        "Mattock"
+      ]
+    },
+    {
+      "id": "FD-055",
+      "number": 55,
+      "name": "Rusty Mattock",
+      "rarity": "Common",
+      "card_type": "Equipment",
+      "subtype": "Equipment",
+      "rules": "Equipped creature gains +2 Attack and -2 HP",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Mattock",
+      "art_direction": "A heavily rusted iron mattock with a cracked ashwood handle embedded in a large bleached root in an abandoned garden, flaking orange metal in sharp focus. Long diagonal close-up, desaturated sage weeds, faded cream stones, overcast silver light, no people or other tools.",
+      "forms": [
+        "Mattock"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.35
+        ]
+      }
+    },
+    {
+      "id": "FD-056",
+      "number": 56,
+      "name": "Erilid, Goddess of the Harvest",
+      "rarity": "Legendary",
+      "card_type": "Creature",
+      "subtype": "Celestial",
+      "rules": "When played, draw 1 card. Whenever a battlefield card is played, all friendly creatures gain +2 Attack until end of turn.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 5,
+      "hp": 4,
+      "physical_form": "Tool",
+      "art_direction": "A radiant dark-skinned celestial harvest goddess with braided black hair crowned in wheat and sunflowers, flowing ivory-and-coral robes, arms opened as seeds spiral around her. Majestic full figure seen from slightly below atop a terraced barley hill, rosy sunset and gold, compassionate confident expression.",
+      "forms": [
+        "Tool"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "FD-057",
+      "number": 57,
+      "name": "Skeleton Key",
+      "rarity": "Common",
+      "card_type": "Artifact",
+      "subtype": "Artifact",
+      "rules": "When this card is played, draw 2 cards. This card can be played from the discard pile. When this card enters the discard pile from the battlemap, remove it instead.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Key",
+      "art_direction": "An intricate ivory skeleton-shaped key with tiny articulated finger-shaped teeth resting upright in a keyhole-shaped shaft of cold light on a dark marble plinth. Graphic centered macro still life, bone white, midnight blue and small garnet details, faint spectral motes, a closed iron lock nearby.",
+      "framing": {
+        "position": [
+          0.5,
+          0.02
+        ]
+      },
+      "forms": [
+        "Key"
+      ]
+    },
+    {
+      "id": "FD-058",
+      "number": 58,
+      "name": "Lockpicker Adept",
+      "rarity": "Uncommon",
+      "card_type": "Creature",
+      "subtype": "Thief",
+      "rules": "When played, steal 1 card at random from the enemy player's hand.",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "attack": 1,
+      "hp": 1,
+      "physical_form": "Key",
+      "art_direction": "An agile young human woman thief with deep brown skin, short silver curls and an intent half-smile, hanging upside down from a beam to pick a huge ornate lock with two fine picks. Interior of a richly patterned burgundy vault corridor, diagonal view, warm copper light, practical navy jacket.",
+      "forms": [
+        "Key"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.38
+        ]
+      }
+    },
+    {
+      "id": "FD-059",
+      "number": 59,
+      "name": "Vault of Baeld",
+      "rarity": "Rare",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "rules": "One additional artifact card can be actively played, when this battlefield is removed from played, both players sacrifice one artifact",
+      "set": "foundations",
+      "set_name": "Foundations",
+      "physical_form": "Key",
+      "art_direction": "A monumental circular bank vault door carved with dwarven geometric reliefs, ajar to reveal floating ancient relics on individual pedestals, a tiny explorer silhouette before it. Wide low-angle architectural composition, obsidian, brass and cold violet-white interior light, chains and stone stairs, imposing scale.",
+      "forms": [
+        "Key"
+      ],
+      "framing": {
+        "position": [
+          0.5,
+          0.25
+        ]
+      }
+    }
+  ],
+  "forms": [
+    {
+      "id": "rock",
+      "name": "Rock",
+      "types": [
+        "Rock"
+      ],
+      "height": 0.16,
+      "sprite": 0,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "wildflower",
+      "name": "Wildflowers",
+      "types": [
+        "Flower"
+      ],
+      "height": 0.14,
+      "sprite": 1,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "lily",
+      "name": "Lily",
+      "types": [
+        "Flower",
+        "Lily"
+      ],
+      "height": 0.16,
+      "sprite": 2,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "birch",
+      "name": "Birch Tree",
+      "types": [
+        "Tree",
+        "Birch Tree"
+      ],
+      "height": 0.75,
+      "sprite": 3,
+      "footprint": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "oak",
+      "name": "Oak Tree",
+      "types": [
+        "Tree",
+        "Oak Tree"
+      ],
+      "height": 0.75,
+      "sprite": 4,
+      "footprint": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "wheat",
+      "name": "Wheat",
+      "types": [
+        "Crop",
+        "Wheat"
+      ],
+      "height": 0.18,
+      "sprite": 5,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "carrot",
+      "name": "Carrot",
+      "types": [
+        "Crop",
+        "Carrot"
+      ],
+      "height": 0.13,
+      "sprite": 6,
+      "footprint": [
+        1,
+        1
+      ],
+      "stamina_restore": 10
+    },
+    {
+      "id": "soil",
+      "name": "Soil",
+      "types": [
+        "Soil"
+      ],
+      "height": 0.1,
+      "sprite": 7,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "river-fish",
+      "name": "River Fish",
+      "types": [
+        "Fish",
+        "River Fish"
+      ],
+      "height": 0.12,
+      "sprite": 8,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "sturgeon",
+      "name": "Sturgeon",
+      "types": [
+        "Fish",
+        "Sturgeon"
+      ],
+      "height": 0.16,
+      "sprite": 9,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "squirrel",
+      "name": "Squirrel",
+      "types": [
+        "Squirrel"
+      ],
+      "height": 0.16,
+      "sprite": 10,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "mattock",
+      "name": "Mattock",
+      "types": [
+        "Tool",
+        "Mattock"
+      ],
+      "height": 0.21,
+      "sprite": 11,
+      "footprint": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "key",
+      "name": "Key",
+      "types": [
+        "Key"
+      ],
+      "height": 0.12,
+      "sprite": 13,
+      "footprint": [
+        1,
+        1
+      ]
+    }
+  ]
+}

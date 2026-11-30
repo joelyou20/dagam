@@ -161,13 +161,13 @@ func load_inventory(data: Dictionary) -> void:
 	var order = data.get("grid_order", [])
 
 	if order is Array and order.all(func(key): return key is String):
-		grid_order.assign(order)
+		grid_order.assign(order.map(_item_binding))
 
 	hotbar.assign(["", "", "", "", "", "", "", "", "", ""])
 	var pins = data.get("hotbar", [])
 
 	if pins is Array and pins.size() == 10 and pins.all(func(key): return key is String):
-		hotbar.assign(pins)
+		hotbar.assign(pins.map(_item_binding))
 
 	world_items = data.get("world_items", {}).duplicate(true)
 
@@ -282,4 +282,9 @@ func _persist_inventory() -> bool:
 			)
 			== OK
 		)
+	)
+
+func _item_binding(key: String) -> String:
+	return key.replace("form/", "item/").replace("item/wildflower", "item/flower").replace(
+		"item/river-fish", "item/carp"
 	)

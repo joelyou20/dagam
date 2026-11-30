@@ -248,12 +248,12 @@ func check_duel() -> void:
 	check(HexManager.training.start(42), "Open the new-card rival encounter")
 	await frames()
 	check(
-		HexManager.session.catalog.cards.size() == 12,
+		HexManager.session.catalog.cards.size() == 21,
 		"Practice exposes only the supported new roster"
 	)
 	check(HexManager.active_deck.size() == 20, "The practice deck has 20 cards")
 	check(
-		HexManager.active_deck.all(func(id): return id.begins_with("FD-")),
+		HexManager.active_deck.all(func(id): return id.begins_with("IT-")),
 		"No archived cards enter practice"
 	)
 	check(
@@ -262,6 +262,31 @@ func check_duel() -> void:
 	)
 	check(InteractionHandler.is_blocked(), "Duel suspends world interaction")
 	await capture("farm-practice")
+	HexManager.session.runtime.evaluate(
+		FileAccess.get_file_as_string("res://Tests/Alchemy/battle_profile.js")
+	)
+	HexManager.session.runtime.evaluate("AlchemyBattleTests.displayFixture()")
+	HexManager.session.request({"op": "view"})
+	var battle = HexManager.battle_ui.battle
+
+	battle.paused = true
+	battle._refresh()
+	await frames()
+	check(
+		HexManager.session.state.pressurePlates[0][2] != null,
+		"Pressure plate is visible on the empty slot"
+	)
+	check(
+		HexManager.session.state.players[0].board[1].statuses.any(
+			func(status): return status.id == "sleep"
+		),
+		"Sleep appears in the unit status display"
+	)
+	check(battle.stage.pieces.size() >= 12, "Item units render on the hex board")
+	await capture("farm-item-battle")
+	battle._inspect(HexManager.session.state.players[0].board[3])
+	await capture("farm-item-card")
+
 	var seeds: int = AlchemyManager.homestead.state.seeds
 
 	HexManager.session.runtime.evaluate(

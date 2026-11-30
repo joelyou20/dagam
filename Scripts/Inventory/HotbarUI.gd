@@ -111,7 +111,7 @@ func binding(key: String) -> String:
 	model.refresh()
 	var entry: Dictionary = model.entries.get(key, {})
 
-	return "resource/" + entry.item.resource_path if entry.get("kind") == "item" else key
+	return "resource/" + entry.item.resource_path if entry.get("item") is ItemResource else key
 
 func pin(index: int, key: String) -> void:
 	if InventoryManager.pin_hotbar(index, binding(key)):
@@ -145,7 +145,7 @@ func resolve(key: String) -> Dictionary:
 
 	return {
 		"key": key,
-		"kind": "item",
+		"kind": "resource",
 		"name": item.name,
 		"quantity": quantity,
 		"texture": item.icon,
@@ -154,17 +154,23 @@ func resolve(key: String) -> Dictionary:
 
 func _empty_binding(key: String) -> Dictionary:
 	if key == "seed/carrot":
-		return {"key": key, "kind": "seed", "name": "Carrot seeds", "quantity": 0, "texture": null}
+		return {
+			"key": key,
+			"kind": "seed",
+			"name": "Carrot seeds",
+			"quantity": 0,
+			"texture": AlchemyManager.sprite("carrot-seeds")
+		}
 
-	if key.begins_with("form/") and AlchemyManager.forms.has(key.trim_prefix("form/")):
-		var form: String = key.trim_prefix("form/")
+	if key.begins_with("item/") and AlchemyManager.items.has(key.trim_prefix("item/")):
+		var definition: String = key.trim_prefix("item/")
 
 		return {
 			"key": key,
-			"kind": "form",
-			"name": AlchemyManager.forms[form].name,
+			"kind": "item",
+			"name": AlchemyManager.items[definition].name,
 			"quantity": 0,
-			"texture": AlchemyManager.sprite(form),
+			"texture": AlchemyManager.sprite(definition),
 			"objects": []
 		}
 
@@ -186,7 +192,7 @@ func select(index: int) -> void:
 
 	var entry := resolve(InventoryManager.hotbar[index])
 
-	if entry.get("quantity", 0) > 0 and entry.get("kind") in ["form", "seed"]:
+	if entry.get("quantity", 0) > 0 and entry.get("kind") in ["item", "seed"]:
 		start_placement(InventoryManager.hotbar[index])
 
 func start_placement(key: String) -> bool:

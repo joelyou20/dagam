@@ -85,3 +85,18 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 		if moving and pose.begins_with("walk_")
 		else 1.0
 	)
+
+func face_point(point: Vector3) -> void:
+	var direction := Vector2(point.x - player.global_position.x, point.z - player.global_position.z)
+
+	if direction.length() < 0.02:
+		return
+
+	var cardinal := (
+		Vector2(signf(direction.x), 0)
+		if absf(direction.x) > absf(direction.y)
+		else Vector2(0, signf(direction.y))
+	)
+
+	player.get_node("Movement").facing_direction = cardinal
+	player.get_node("Interact").update_last_input(cardinal)

@@ -1,13 +1,13 @@
 extends UIBase
-## Only transformed forms get tabs; unknown card faces never reveal metadata.
+## Card-type shelves hide unknown cards and keep archived ownership read-only.
 const CARD = preload("res://Scripts/Hex/HexCardUI.gd")
 
 var tabs: TabBar
 var grid: HFlowContainer
 var summary: Label
-var form_types: Label
+var item_types: Label
 var preview: TextureRect
-var selected_form := ""
+var selected_item := ""
 
 func _ready() -> void:
 	super._ready()
@@ -39,9 +39,9 @@ func _ready() -> void:
 	tabs.scrolling_enabled = true
 	tabs.tab_changed.connect(_select_tab)
 	layout.add_child(tabs)
-	form_types = Label.new()
-	form_types.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	layout.add_child(form_types)
+	item_types = Label.new()
+	item_types.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	layout.add_child(item_types)
 	var scroll := ScrollContainer.new()
 
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -77,37 +77,16 @@ func _on_changed() -> void:
 		refresh()
 
 func refresh() -> void:
-	var ids := AlchemyManager.discoveries.keys()
-
-	ids.sort()
 	tabs.set_block_signals(true)
 	tabs.clear_tabs()
-	var selected := 0
 
-	for id in ids:
-		var entries := AlchemyManager.form_entries(id)
-		var known := entries.filter(func(entry): return entry.known).size()
+	for kind in ["All", "Unit", "Spell", "Trinket", "Gear", "Battlefield", "Archive"]:
+		tabs.add_tab(kind)
+		tabs.set_tab_metadata(tabs.tab_count - 1, kind)
 
-		tabs.add_tab("%s  %d/%d" % [AlchemyManager.forms[id].name, known, entries.size()])
-		tabs.set_tab_metadata(tabs.tab_count - 1, id)
-
-		if id == selected_form:
-			selected = tabs.tab_count - 1
-
-	tabs.visible = not ids.is_empty()
-
-	if ids.is_empty():
-		selected_form = ""
-		_clear_cards()
-		summary.text = "Your collection starts here"
-		form_types.text = "Explore the meadow. Face an item and press E to turn it into a card."
-		tabs.set_block_signals(false)
-
-		return
-
-	tabs.current_tab = selected
 	tabs.set_block_signals(false)
-	_select_tab(selected)
+	tabs.current_tab = 0
+	_select_tab(0)
 
 func _clear_cards() -> void:
 	preview.hide()
@@ -120,17 +99,40 @@ func _select_tab(index: int) -> void:
 	if index < 0 or index >= tabs.tab_count:
 		return
 
-	selected_form = tabs.get_tab_metadata(index)
-	var form: Dictionary = AlchemyManager.forms[selected_form]
-	var entries := AlchemyManager.form_entries(selected_form)
-	var known := entries.filter(func(entry): return entry.known).size()
+	var kind: String = tabs.get_tab_metadata(index)
 
-	summary.text = "%s · %d / %d cards discovered" % [form.name, known, entries.size()]
-	form_types.text = "Form types: " + ", ".join(form.types)
 	_clear_cards()
+	item_types.hide()
 
-	for entry in entries:
-		_add_entry(entry)
+	if kind == "Archive":
+		var old = JSON.parse_string(
+			FileAccess.get_file_as_string("res://Resources/Alchemy/Archive/foundations-v1.json")
+		)
+
+		summary.text = "Archive"
+
+		for card in old.cards:
+			_add_entry(
+				{
+					"id": card.id,
+					"known": true,
+					"card": card,
+					"archived": true,
+					"quantity": int(AlchemyManager.archive.get("collection", {}).get(card.id, 0))
+				}
+			)
+
+		return
+
+	var entries := AlchemyManager.cards.values().filter(
+		func(card): return kind == "All" or card.card_type == kind
+	)
+	var known := entries.filter(func(card): return AlchemyManager.card_known(card.id)).size()
+
+	summary.text = "%s · %d / %d" % [kind, known, entries.size()]
+
+	for card in entries:
+		_add_entry({"id": card.id, "known": AlchemyManager.card_known(card.id), "card": card})
 
 func _add_entry(entry: Dictionary) -> void:
 	var column := VBoxContainer.new()
@@ -153,11 +155,18 @@ func _add_entry(entry: Dictionary) -> void:
 	if entry.known:
 		face.texture = CARD.art(entry.id)
 		label.text = (
-			"%s\n%s · ×%d" % [entry.card.name, entry.card.rarity, AlchemyManager.quantity(entry.id)]
+			"%s\n%s · ×%d"
+			% [
+				entry.card.name,
+				entry.card.rarity,
+				entry.get("quantity", AlchemyManager.quantity(entry.id))
+			]
 		)
 		face.mouse_entered.connect(func(): _show_preview(entry.id))
 		face.mouse_exited.connect(func(): preview.hide())
-		materialize_option(column, entry.id)
+
+		if not entry.get("archived", false):
+			materialize_option(column, entry.id)
 	else:
 		var mystery := ColorRect.new()
 
@@ -189,7 +198,7 @@ func materialize_option(column: VBoxContainer, id: String) -> void:
 	var options := OptionButton.new()
 
 	for object in objects:
-		options.add_item(AlchemyManager.forms[object.form].name)
+		options.add_item(AlchemyManager.items[object.item].name)
 
 	column.add_child(options)
 	var button := Button.new()

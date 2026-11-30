@@ -1,7 +1,7 @@
 class_name AlchemyItem
 extends Interactable
 ## Reuses the player's existing proximity, facing and E-button interaction.
-@export var form_id := "rock"
+@export var item_id := "rock"
 @export var instance_id := ""
 
 var converting := false
@@ -20,7 +20,7 @@ func _ready() -> void:
 		return
 
 	add_to_group("alchemy_item")
-	var form: Dictionary = AlchemyManager.forms[form_id]
+	var definition: Dictionary = AlchemyManager.items[item_id]
 	var area := Area3D.new()
 
 	area.name = "Area3D"
@@ -34,15 +34,15 @@ func _ready() -> void:
 	area.add_child(shape)
 	add_child(area)
 	visual = Sprite3D.new()
-	visual.texture = AlchemyManager.sprite(form_id)
+	visual.texture = AlchemyManager.sprite(item_id)
 	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.pixel_size = float(form.height) / visual.texture.get_height()
+	visual.pixel_size = float(definition.height) / visual.texture.get_height()
 	var used := visual.texture.get_image().get_used_rect()
 
 	visual.pixel_size = minf(
 		visual.pixel_size,
-		WorldGrid.footprint(form_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+		WorldGrid.footprint(item_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
 	)
 	display_height = used.size.y * visual.pixel_size
 
@@ -50,11 +50,11 @@ func _ready() -> void:
 	add_child(visual)
 	resting_position = visual.position
 
-	if "Tree" in form.types or "Rock" in form.types:
+	if item_id in ["birch", "oak", "rock", "crate", "bed"]:
 		var body := StaticBody3D.new()
 		var collision := CollisionShape3D.new()
 		var trunk := BoxShape3D.new()
-		var footprint := WorldGrid.footprint(form_id)
+		var footprint := WorldGrid.footprint(item_id)
 
 		trunk.size = Vector3(
 			footprint.x * WorldGrid.CELL_SIZE * 0.8,
@@ -66,7 +66,7 @@ func _ready() -> void:
 		body.add_child(collision)
 		add_child(body)
 
-	interaction_priority = 3
+	interaction_priority = 1 if item_id == "pressure-plate" else 3
 	super._ready()
 
 func is_interactable() -> bool:
@@ -81,7 +81,7 @@ func show_action_bubble() -> void:
 
 	$Prompt.text = feedback
 	$Prompt.visible = not feedback.is_empty() and AlchemyManager.homestead.state.stamina >= 10
-	charge_icon.show()
+	charge_icon.visible = progress_ring.progress > 0
 	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 func _build_prompt() -> void:
@@ -119,7 +119,10 @@ func hide_action_bubble() -> void:
 		charge_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
-	return super.get_interaction_score(player_position, player_direction) + 0.1
+	return (
+		super.get_interaction_score(player_position, player_direction)
+		+ (0.1 if item_id != "pressure-plate" else -2.0)
+	)
 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
@@ -155,7 +158,7 @@ func pickup_physical() -> void:
 	var result: Dictionary = (
 		AlchemyManager.farm_action("harvest", index)
 		if index >= 0
-		else AlchemyManager.take_physical(instance_id, form_id)
+		else AlchemyManager.take_physical(instance_id, item_id)
 	)
 
 	if not result.ok:
@@ -173,7 +176,7 @@ func transform_card() -> void:
 	var result: Dictionary = (
 		AlchemyManager.farm_action("harvest_card", index, false)
 		if index >= 0
-		else AlchemyManager.transform(instance_id, form_id)
+		else AlchemyManager.transform(instance_id, item_id)
 	)
 
 	if not result.ok:

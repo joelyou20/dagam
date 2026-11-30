@@ -42,7 +42,7 @@ func check_gestures() -> void:
 	var player = PlayerManager.get_player_node()
 	var interaction = player.get_node("Interact")
 	var items := get_tree().get_nodes_in_group("alchemy_item")
-	var item = items.filter(func(node): return node.form_id == "rock")[0]
+	var item = items.filter(func(node): return node.item_id == "rock")[0]
 	var id: String = item.instance_id
 
 	player.global_position = item.global_position + Vector3(0, 0.14, 0.25)
@@ -128,7 +128,7 @@ func check_food_and_saves() -> void:
 	await pause(0.15)
 	var ui = MenuManager.menu_ui.content_uis.Inventory
 
-	ui.select(ui.model.order.find("form/carrot"))
+	ui.select(ui.model.order.find("item/carrot"))
 	check(ui.food_action.visible, "Edible physical item exposes Eat action")
 	ui.food_action.pressed.emit()
 	check(AlchemyManager.homestead.state.stamina == 10, "Eat button restores stamina")

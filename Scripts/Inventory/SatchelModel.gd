@@ -16,7 +16,7 @@ func refresh() -> void:
 
 			entries[key] = {
 				"key": key,
-				"kind": "item",
+				"kind": "resource",
 				"name": slot.item.name,
 				"description": slot.item.description,
 				"quantity": slot.quantity,
@@ -58,29 +58,29 @@ func _add_farm_items() -> void:
 			"key": "seed/carrot",
 			"kind": "seed",
 			"name": "Carrot seeds",
-			"description": "Plant in prepared soil. Ready after two nights.",
+			"description": "",
 			"quantity": seeds,
-			"texture": null
+			"texture": AlchemyManager.sprite("carrot-seeds")
 		}
 
 	for object in AlchemyManager.ledger.bag():
-		var key: String = "form/" + object.form
+		var key: String = "item/" + object.item
 
 		if not entries.has(key):
-			var form: Dictionary = AlchemyManager.forms[object.form]
+			var definition: Dictionary = AlchemyManager.items[object.item]
 
 			entries[key] = {
 				"key": key,
-				"kind": "form",
-				"name": form.name,
+				"kind": "item",
+				"name": definition.name,
 				"description":
 				(
-					("Restores %d stamina" % form.stamina_restore)
-					if form.get("stamina_restore", 0) > 0
+					("Restores %d stamina" % definition.stamina_restore)
+					if definition.get("stamina_restore", 0) > 0
 					else ""
 				),
 				"quantity": 0,
-				"texture": AlchemyManager.sprite(object.form),
+				"texture": AlchemyManager.sprite(object.item),
 				"objects": []
 			}
 

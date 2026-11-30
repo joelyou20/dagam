@@ -2,11 +2,11 @@ extends Node
 ## Active collection and once-only world conversions share one atomic save.
 signal changed
 signal state_restored
-signal transformed(card: Dictionary, form: Dictionary)
+signal transformed(card: Dictionary, definition: Dictionary)
 
 const DATA := "res://Resources/Alchemy/catalog.json"
-const WEIGHTS := {"Common": 100, "Uncommon": 45, "Rare": 18, "Epic": 7, "Legendary": 2}
 
+const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
 const Homestead = preload("res://Scripts/Alchemy/HomesteadState.gd")
 var ledger = Ledger.new()
@@ -15,7 +15,9 @@ var homestead = Homestead.new()
 var legacy_catalog_enabled := false
 var save_path := "user://dagam-alchemy-v1.json"
 var cards: Dictionary = {}
-var forms: Dictionary = {}
+var items: Dictionary = {}
+var archive: Dictionary = {}
+var wildlife: Dictionary = {"rolls": {}}
 var collection: Dictionary = {}
 var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
@@ -29,8 +31,8 @@ func _ready() -> void:
 	for card in data.cards:
 		cards[card.id] = card
 
-	for form in data.forms:
-		forms[form.id] = form
+	for definition in data.items:
+		items[definition.id] = definition
 
 	if FileAccess.file_exists(save_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
@@ -38,47 +40,25 @@ func _ready() -> void:
 		if saved is Dictionary:
 			load_collection(saved, false)
 
-func eligible_cards(form_id: String) -> Array:
-	if not forms.has(form_id):
-		return []
+func eligible_cards(item_id: String) -> Array:
+	var card := card_for_item(item_id)
 
-	var types: Array = forms[form_id].types
+	return [] if card.is_empty() else [card]
 
-	return cards.values().filter(
-		func(card): return card.forms.any(func(type): return type in types)
-	)
+func card_for_item(item_id: String) -> Dictionary:
+	return cards.get(items.get(item_id, {}).get("card_id", ""), {})
 
-func roll_card(form_id: String) -> Dictionary:
-	var pool := eligible_cards(form_id)
-	var total := 0
-
-	for card in pool:
-		total += WEIGHTS[card.rarity]
-
-	if total == 0:
-		return {}
-
-	var roll := random.randi_range(1, total)
-
-	for card in pool:
-		roll -= WEIGHTS[card.rarity]
-
-		if roll <= 0:
-			return card
-
-	return {}
-
-func transform(instance_id: String, form_id: String) -> Dictionary:
-	if instance_id.is_empty() or consumed.has(instance_id) or not forms.has(form_id):
+func transform(instance_id: String, item_id: String) -> Dictionary:
+	if instance_id.is_empty() or consumed.has(instance_id) or not items.has(item_id):
 		return {"ok": false, "message": "This item is no longer available."}
 
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := transact(func(): return ledger.capture(instance_id, form_id, self), false)
+	var result := transact(func(): return ledger.capture(instance_id, item_id, self), false)
 
 	if result.ok:
-		transformed.emit(result.card, forms[form_id])
+		transformed.emit(result.card, items[item_id])
 
 	return result
 
@@ -88,15 +68,17 @@ func quantity(card_id: String) -> int:
 func card_known(card_id: String) -> bool:
 	return quantity(card_id) > 0 or discoveries.values().any(func(ids): return card_id in ids)
 
-func form_entries(form_id: String) -> Array:
-	# Global knowledge reveals a crossover card in every discovered matching form.
-	return eligible_cards(form_id).map(
+func item_entries(item_id: String) -> Array:
+	# Item identity is stable even after a card is returned to physical play.
+	return eligible_cards(item_id).map(
 		func(card): return {"id": card.id, "known": card_known(card.id), "card": card}
 	)
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 1,
+		"version": 2,
+		"archive": archive.duplicate(true),
+		"wildlife": wildlife.duplicate(true),
 		"world_grid_version": 2,
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
@@ -106,14 +88,15 @@ func save_collection() -> Dictionary:
 	}
 
 func load_collection(data: Dictionary, persist := true) -> bool:
-	if data.is_empty():
-		data = {"version": 1, "collection": {}, "consumed": {}, "discoveries": {}}
+	data = load("res://Scripts/Alchemy/ItemSaveMigration.gd").upgrade(data, self)
 
 	if not _valid_data(data):
 		return false
 
 	var previous := save_collection()
 
+	archive = data.get("archive", {}).duplicate(true)
+	wildlife = data.get("wildlife", {"rolls": {}}).duplicate(true)
 	collection = data.collection.duplicate(true)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
@@ -134,6 +117,8 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		homestead.state[key] = int(homestead.state[key])
 
 	if persist and not _persist():
+		archive = previous.archive
+		wildlife = previous.wildlife
 		collection = previous.collection
 		consumed = previous.consumed
 		discoveries = previous.discoveries
@@ -170,12 +155,12 @@ func _persist() -> bool:
 		== OK
 	)
 
-func sprite(form_id: String) -> AtlasTexture:
+func sprite(item_id: String) -> AtlasTexture:
 	var texture := AtlasTexture.new()
 
-	texture.atlas = load("res://Assets/Sprites/MeadowPixel/forms.png")
+	texture.atlas = load("res://Assets/Sprites/MeadowPixel/items.png")
 	var size := texture.atlas.get_width() / 4.0
-	var index: int = forms[form_id].sprite
+	var index: int = items[item_id].sprite
 
 	texture.region = Rect2((index % 4) * size, floori(index / 4.0) * size, size, size)
 
@@ -186,10 +171,10 @@ func _create_toast() -> void:
 	reconcile_farm_quest()
 
 func _valid_data(data: Dictionary) -> bool:
-	if data.get("version") != 1:
+	if data.get("version") != 2:
 		return false
 
-	for key in ["collection", "consumed", "discoveries"]:
+	for key in ["collection", "consumed", "discoveries", "archive", "wildlife"]:
 		if not data.get(key) is Dictionary:
 			return false
 
@@ -203,23 +188,37 @@ func _valid_data(data: Dictionary) -> bool:
 			return false
 
 	for id in data.consumed:
-		if not id is String or id.is_empty() or not forms.has(data.consumed[id]):
+		if not id is String or id.is_empty() or not items.has(data.consumed[id]):
 			return false
 
 	return (
-		_valid_discoveries(data)
+		_valid_wildlife(data.wildlife)
+		and _valid_discoveries(data)
 		and ledger.valid(data, self)
 		and homestead.valid(data.get("homestead", Homestead.fresh()))
 	)
 
-func _valid_discoveries(data: Dictionary) -> bool:
-	for form_id in data.discoveries:
-		if not forms.has(form_id) or not data.discoveries[form_id] is Array:
+func _valid_wildlife(data: Dictionary) -> bool:
+	if not data.get("rolls") is Dictionary:
+		return false
+
+	for roll in data.rolls.values():
+		if not (roll is int or roll is float):
 			return false
 
-		var eligible := eligible_cards(form_id).map(func(card): return card.id)
+		if not is_finite(float(roll)) or roll < 0 or roll >= 1:
+			return false
 
-		for id in data.discoveries[form_id]:
+	return true
+
+func _valid_discoveries(data: Dictionary) -> bool:
+	for item_id in data.discoveries:
+		if not items.has(item_id) or not data.discoveries[item_id] is Array:
+			return false
+
+		var eligible := eligible_cards(item_id).map(func(card): return card.id)
+
+		for id in data.discoveries[item_id]:
 			if not id in eligible:
 				return false
 
@@ -264,10 +263,32 @@ func valid_placement(id: String, point: Vector3, scene: String) -> bool:
 	if scene != "res://Scenes/Environments/MeadowTest.tscn":
 		return false
 
-	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].form), id)
+	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].item), id)
 
-func take_physical(id: String, form: String) -> Dictionary:
-	return transact(func(): return ledger.take(id, form, self))
+func take_physical(id: String, definition: String) -> Dictionary:
+	if id.is_empty() or not items.has(definition):
+		return {"ok": false, "message": "Unknown item."}
+
+	return transact(
+		func():
+			var result: Dictionary = ledger.take(id, definition, self)
+
+			if result.ok:
+				Wildlife.pickup(self, ledger.objects[id])
+
+			return result
+	)
+
+func seed_wildlife(scene: String) -> void:
+	var spawner = Wildlife
+
+	if not spawner.needs_seed(self):
+		return
+
+	var result := transact(func(): return spawner.seed(self, scene), false)
+
+	if result.ok and result.spawned > 0:
+		state_restored.emit()
 
 func farm_action(action: String, index := 0, refresh_world := true) -> Dictionary:
 	var actions := {
@@ -290,7 +311,7 @@ func farm_action(action: String, index := 0, refresh_world := true) -> Dictionar
 		reconcile_farm_quest()
 
 		if result.has("card"):
-			transformed.emit(result.card, forms.carrot)
+			transformed.emit(result.card, items.carrot)
 
 	return result
 
@@ -303,7 +324,7 @@ func _advance_day() -> Dictionary:
 	for object in ledger.objects.values():
 		if (
 			object.state == "physical"
-			and object.form in Homestead.RENEWABLE
+			and (object.item in Homestead.RENEWABLE or object.get("wildlife", false))
 			and not object.get("placed", false)
 		):
 			object.state = "spent"
@@ -315,5 +336,31 @@ func reconcile_farm_quest() -> void:
 		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
 		QuestManager.validate_active_quest_objectives()
 
-func eat(form: String) -> Dictionary:
-	return transact(func(): return homestead.eat(form, self))
+func eat(definition: String) -> Dictionary:
+	return transact(func(): return homestead.eat(definition, self))
+
+func place_seed(point: Vector3, scene: String) -> Dictionary:
+	if not WorldGrid.can_place(point):
+		return {"ok": false, "message": "Choose clear ground."}
+
+	return transact(
+		func():
+			if homestead.state.seeds <= 0:
+				return {"ok": false, "message": "No seeds left."}
+
+			homestead.state.seeds -= 1
+			homestead.state.serial += 1
+			var id := "seed/carrot/" + str(int(homestead.state.serial))
+
+			ledger.objects[id] = {
+				"id": id,
+				"item": "carrot-seeds",
+				"state": "physical",
+				"card": "",
+				"position": [point.x, point.y, point.z],
+				"scene": scene,
+				"placed": true
+			}
+
+			return {"ok": true, "object": id}
+	)

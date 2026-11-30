@@ -1,6 +1,6 @@
 extends UIBase
 var object_id := ""
-var mode := "form"
+var mode := "item"
 var item: ItemResource
 var size := Vector2i.ONE
 var ghost_offset := 0.0
@@ -37,15 +37,15 @@ func begin(id: String) -> void:
 
 	hide_ui()
 	object_id = id
-	mode = "form"
-	size = WorldGrid.footprint(object.form)
-	_start(AlchemyManager.sprite(object.form), float(AlchemyManager.forms[object.form].height))
+	mode = "item"
+	size = WorldGrid.footprint(object.item)
+	_start(AlchemyManager.sprite(object.item), float(AlchemyManager.items[object.item].height))
 
 func begin_entry(entry: Dictionary) -> void:
 	if entry.get("quantity", 0) <= 0 or HexManager.is_battle_open():
 		return
 
-	if entry.kind == "form":
+	if entry.kind == "item":
 		var objects: Array = entry.objects.filter(
 			func(id): return AlchemyManager.ledger.objects.get(id, {}).get("state") == "bag"
 		)
@@ -60,7 +60,8 @@ func begin_entry(entry: Dictionary) -> void:
 	mode = entry.kind
 	item = entry.get("item")
 	_start(
-		AlchemyManager.sprite("carrot") if mode == "seed" else item.icon, WorldGrid.CELL_SIZE * 0.8
+		AlchemyManager.sprite("carrot-seeds") if mode == "seed" else item.icon,
+		WorldGrid.CELL_SIZE * 0.8
 	)
 
 func _start(texture: Texture2D, height: float) -> void:
@@ -152,6 +153,7 @@ func _process(_delta: float) -> void:
 
 	if not hit.is_empty():
 		point = WorldGrid.snap(hit.position + Vector3.UP * WorldGrid.SURFACE_OFFSET, size)
+		player.get_node("Animation").face_point(point)
 		valid = _valid_point()
 		ghost.global_position = point + Vector3.UP * ghost_offset
 
@@ -164,7 +166,7 @@ func _process(_delta: float) -> void:
 	)
 
 func _valid_point() -> bool:
-	if mode == "form":
+	if mode == "item":
 		return AlchemyManager.valid_placement(
 			object_id, point, SceneManager.current_scene.scene_file_path
 		)
@@ -173,14 +175,7 @@ func _valid_point() -> bool:
 		return false
 
 	if mode == "seed":
-		var index := _plot_index()
-
-		return (
-			index >= 0
-			and AlchemyManager.homestead.state.seeds > 0
-			and AlchemyManager.homestead.state.plots[index].get("prepared", false)
-			and not AlchemyManager.homestead.state.plots[index].has("planted")
-		)
+		return AlchemyManager.homestead.state.seeds > 0
 
 	return item != null and InventoryManager.has_item(item)
 
@@ -190,19 +185,32 @@ func _plot_index() -> int:
 	)
 
 func confirm() -> bool:
+	PlayerManager.get_player_node().get_node("Animation").face_point(point)
+
 	if not _valid_point():
 		return false
 
 	var success := false
 
-	if mode == "form":
+	if mode == "item":
 		success = (
 			AlchemyManager
 			. materialize(object_id, point, SceneManager.current_scene.scene_file_path)
 			. ok
 		)
 	elif mode == "seed":
-		success = AlchemyManager.farm_action("plant", _plot_index()).ok
+		var plot := _plot_index()
+
+		if (
+			plot >= 0
+			and AlchemyManager.homestead.state.plots[plot].get("prepared", false)
+			and not AlchemyManager.homestead.state.plots[plot].has("planted")
+		):
+			success = AlchemyManager.farm_action("plant", plot).ok
+		else:
+			success = (
+				AlchemyManager.place_seed(point, SceneManager.current_scene.scene_file_path).ok
+			)
 	else:
 		success = InventoryManager.drop_item(item, point)
 

@@ -88,7 +88,7 @@ func _adventure() -> void:
 		_text("Face a rock, flower, tree or other item and press E to turn it into a card.")
 		_text(
 			(
-				"%d / %d cards discovered · %d forms collected"
+				"%d / %d cards discovered · %d items collected"
 				% [
 					AlchemyManager.cards.keys().filter(AlchemyManager.card_known).size(),
 					AlchemyManager.cards.size(),
