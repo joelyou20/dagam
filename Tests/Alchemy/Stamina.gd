@@ -97,6 +97,27 @@ func check_food_and_saves() -> void:
 	)
 	check(AlchemyManager.save_collection() == before, "Blocked transformation changes nothing")
 
+	var player = PlayerManager.get_player_node()
+	var sources := get_tree().get_nodes_in_group("alchemy_item")
+	var source = sources.filter(func(node): return node.instance_id == "farm/clearing-rock")[0]
+
+	player.global_position = source.global_position + Vector3(0.25, 0.14, 0)
+	player.get_node("Interact").last_input_vector = Vector3.LEFT
+	await pause(0.25)
+	Input.action_press("Interact")
+	await pause(0.4)
+	Input.action_release("Interact")
+	await pause(0.1)
+	check(
+		player.get_node("Sprite").animation.begins_with("tired_"),
+		"Exhausted hold shows tired animation"
+	)
+	check(
+		AlchemyManager.ledger.objects["farm/clearing-rock"].state == "physical",
+		"Exhausted hold keeps physical object"
+	)
+	check(AlchemyManager.homestead.state.stamina == 0, "Exhausted hold never overspends")
+
 	for index in range(5):
 		check(
 			AlchemyManager.take_physical("stamina/carrot/" + str(index), "carrot").ok,

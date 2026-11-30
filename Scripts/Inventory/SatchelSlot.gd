@@ -39,7 +39,7 @@ func _ready() -> void:
 		picture.offset_right = -6
 		picture.offset_bottom = -7
 		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		add_child(picture)
 
 	if entry.quantity != 1:

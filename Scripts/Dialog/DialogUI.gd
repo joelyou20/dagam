@@ -126,7 +126,7 @@ func is_dialog_active() -> bool:
 func _resize_dialog() -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var width := minf(1040, screen.x - 48)
-	var height := minf(210, screen.y * 0.38)
+	var height := minf(220, screen.y - 80)
 
 	dialog_box.position = Vector2((screen.x - width) * 0.5, screen.y - height - 24)
 	dialog_box.size = Vector2(width, height)

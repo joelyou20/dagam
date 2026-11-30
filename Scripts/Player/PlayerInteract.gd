@@ -75,7 +75,14 @@ func _update_hold() -> void:
 	held_seconds += get_physics_process_delta_time()
 	held_target.set_charge(held_seconds / AlchemyManager.Homestead.HOLD_SECONDS, held_seconds)
 
-	if held_seconds >= AlchemyManager.Homestead.HOLD_SECONDS:
+	var exhausted: bool = (
+		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
+	)
+
+	if (
+		held_seconds >= AlchemyManager.Homestead.HOLD_SECONDS
+		or (exhausted and held_seconds >= AlchemyManager.Homestead.TAP_SECONDS)
+	):
 		held_done = true
 		held_target.transform_card()
 

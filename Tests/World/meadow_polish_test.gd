@@ -180,3 +180,7 @@ func check_recovery() -> void:
 	camera.current = true
 	await pause(0.1)
 	await capture("meadow-overview")
+	camera.global_position = Vector3(2.0, 1.5, 1.8)
+	camera.look_at(Vector3(2, 0, -0.125))
+	await pause(0.15)
+	await capture("meadow-water")

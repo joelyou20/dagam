@@ -19,9 +19,10 @@ func move(delta):
 		player.velocity.x = 0
 		player.velocity.z = 0
 
-		if not player.is_on_floor():
-			player.velocity.y -= gravity * delta
-			player.move_and_slide()
+		player.velocity.y = (
+			-gravity * delta if player.is_on_floor() else player.velocity.y - gravity * delta
+		)
+		player.move_and_slide()
 
 		return
 

@@ -1,14 +1,14 @@
 """Slice the four action sets, four directions and four frames in the 8x8 atlas."""
 
 from pathlib import Path
-from PIL import Image
+import struct
 
 ROOT = Path(__file__).resolve().parents[2]
 ATLAS = "Assets/Sprites/Player/adventurer_actions.png"
 
 
 def build():
-    width, height = Image.open(ROOT / ATLAS).size
+    width, height = struct.unpack(">II", (ROOT / ATLAS).read_bytes()[16:24])
     lines = [
         '[gd_resource type="SpriteFrames" load_steps=66 format=3]',
         f'[ext_resource type="Texture2D" path="res://{ATLAS}" id="1"]',

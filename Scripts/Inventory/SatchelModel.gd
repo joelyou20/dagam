@@ -73,7 +73,12 @@ func _add_farm_items() -> void:
 				"key": key,
 				"kind": "form",
 				"name": form.name,
-				"description": ", ".join(form.types),
+				"description":
+				(
+					("Restores %d stamina" % form.stamina_restore)
+					if form.get("stamina_restore", 0) > 0
+					else ""
+				),
 				"quantity": 0,
 				"texture": AlchemyManager.sprite(object.form),
 				"objects": []

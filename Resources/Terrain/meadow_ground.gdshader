@@ -9,9 +9,6 @@ void vertex() {
 
 int terrain_at(vec2 point) {
 	point *= 2.0;
-	if (distance((point - vec2(4.0, -0.25)) * vec2(0.9, 1.2), vec2(0.0)) < 1.15) {
-		return 2;
-	}
 	bool main_path = abs(point.x) <= 0.5;
 	bool market_path = point.x >= -3.5 && point.x <= 0.0 && point.y >= 1.0 && point.y <= 1.5;
 	bool clearing = point.x >= 0.0 && point.x <= 2.0 && point.y >= -3.0 && point.y <= -1.5;
