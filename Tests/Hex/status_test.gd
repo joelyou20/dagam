@@ -166,6 +166,20 @@ func run() -> void:
 	await process_frame
 	check(tooltip.get_rect().end.y <= game.size.y, "Long status lists must stay within the screen")
 
+	game.status_display.show_effects(
+		[
+			{"id": "gear", "name": "Gear", "description": "Mattock"},
+			{"id": "shield", "name": "Shield", "description": "Absorbs damage.", "value": 2},
+			{"id": "sleep", "name": "Sleep", "description": "Cannot attack.", "amount": null}
+		],
+		Rect2(30, 30, 200, 300),
+		Vector2(1152, 648)
+	)
+	check(
+		game.status_display.tooltip.visible,
+		"Counted and uncounted engine statuses can be inspected safely"
+	)
+
 	game.music.stop()
 	await process_frame
 	game.queue_free()

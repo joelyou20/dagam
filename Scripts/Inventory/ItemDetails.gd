@@ -30,15 +30,11 @@ func inspect(entry: Dictionary) -> void:
 	var name_text: String = str(entry.name).replace("[", "[lb]")
 	var description: String = entry.get("description", "")
 	var lore: String = entry.get("flavour_text", "")
-	var card_rules: String = entry.get("card_rules", "")
 
 	details.text = "[b]%s[/b]" % name_text
 
 	if not description.is_empty():
 		details.text += "\n" + description
-
-	if not card_rules.is_empty():
-		details.text += "\n[b]Card:[/b] " + card_rules
 
 	if not lore.is_empty():
 		details.text += "\n[color=#85694c][i]" + lore + "[/i][/color]"

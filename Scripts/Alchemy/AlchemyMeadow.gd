@@ -17,7 +17,7 @@ func _ready() -> void:
 			child.queue_free()
 
 	get_parent().set_meta("grid_region", region)
-	AlchemyManager.homestead.region = region
+	AlchemyManager.region = region
 	AlchemyManager.state_restored.connect(refresh)
 	InventoryManager.changed.connect(refresh)
 	refresh()
@@ -30,7 +30,16 @@ func refresh() -> void:
 	var data = JSON.parse_string(FileAccess.get_file_as_string(region.placements))
 
 	for entry in data:
-		var id: String = AlchemyManager.homestead.natural_id(entry)
+		if AlchemyManager.farming.covers(
+			WorldGrid.position_of(entry.position),
+			WorldGrid.footprint(entry.item),
+			get_parent().scene_file_path
+		):
+			continue
+
+		var id: String = AlchemyManager.progress.natural_id(
+			entry, AlchemyManager.region.renewable_items
+		)
 
 		if not AlchemyManager.ledger.objects.has(id):
 			AlchemyManager.ledger.objects[id] = {
@@ -93,6 +102,9 @@ func spawn(object: Dictionary) -> void:
 	add_child(item)
 
 func _blocked_natural(object: Dictionary) -> bool:
+	if not AlchemyManager.items[object.item].get("blocks_placement", true):
+		return false
+
 	var point := WorldGrid.position_of(object.position)
 	var size := WorldGrid.footprint(object.item)
 

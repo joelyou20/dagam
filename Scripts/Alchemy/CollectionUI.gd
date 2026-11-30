@@ -83,6 +83,8 @@ func _ready() -> void:
 	pages.add_child(next_button)
 	deck_builder = load("res://Scripts/Alchemy/CollectionDeckUI.gd").new()
 	layout.add_child(deck_builder)
+	deck_builder.inspected.connect(inspect_card)
+	deck_builder.preview_exited.connect(func(): preview.request_hide())
 	feedback = Label.new()
 	feedback.add_theme_color_override("font_color", Color("7c4230"))
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -164,7 +166,7 @@ func _resize() -> void:
 		slot.custom_minimum_size = Vector2(cell, cell)
 
 	scroll.custom_minimum_size = Vector2(
-		grid.columns * (cell + 5) + 7, minf(3 * (cell + 5), Layout.frame(screen).size.y - 250)
+		grid.columns * (cell + 5) + 7, minf(3 * (cell + 5), Layout.frame(screen).size.y - 258)
 	)
 	Layout.apply(panel, screen)
 	var width := clampf(screen.x - panel.position.x - panel.size.x - 24, 150, 300)
@@ -235,3 +237,9 @@ func _outside_input(event: InputEvent) -> void:
 	):
 		hide_ui()
 		get_viewport().set_input_as_handled()
+
+func inspect_card(id: String) -> void:
+	if AlchemyManager.cards.has(id):
+		hovered_item = AlchemyManager.cards[id].item_id
+		preview.show_card(id)
+		preview.show()

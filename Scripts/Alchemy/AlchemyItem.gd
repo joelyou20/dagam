@@ -10,6 +10,7 @@ var converting := false
 var visual: Sprite3D
 var display_height := 0.0
 var resting_position := Vector3.ZERO
+var resting_rotation := Vector3.ZERO
 var charge_icon: Sprite3D
 var charge_view: SubViewport
 var progress_ring: Control
@@ -50,7 +51,19 @@ func _ready() -> void:
 
 	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
 	add_child(visual)
+
+	if definition.get("ground_sprite", false):
+		visual.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		visual.rotation.x = -PI / 2
+		visual.pixel_size = (
+			WorldGrid.footprint(item_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
+		)
+		visual.offset = Vector2(32, 32) - Vector2(used.get_center())
+		visual.position = Vector3.UP * 0.006
+		display_height = 0.02
+
 	resting_position = visual.position
+	resting_rotation = visual.rotation
 
 	if definition.get("solid", false):
 		var body := StaticBody3D.new()
@@ -83,7 +96,7 @@ func show_action_bubble() -> void:
 
 	$Prompt.text = feedback
 	$Prompt.visible = (
-		not feedback.is_empty() and AlchemyManager.homestead.state.stamina >= Stamina.TRANSFORM_COST
+		not feedback.is_empty() and AlchemyManager.progress.state.stamina >= Stamina.TRANSFORM_COST
 	)
 	charge_icon.visible = progress_ring.progress > 0
 	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -125,13 +138,13 @@ func hide_action_bubble() -> void:
 func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
 	return (
 		super.get_interaction_score(player_position, player_direction)
-		+ (0.1 if item_id != "pressure-plate" else -2.0)
+		+ float(AlchemyManager.items[item_id].get("interaction_bias", 0.1))
 	)
 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
 	show_action_bubble()
-	var tired: bool = AlchemyManager.homestead.state.stamina < Stamina.TRANSFORM_COST
+	var tired: bool = AlchemyManager.progress.state.stamina < Stamina.TRANSFORM_COST
 
 	progress_ring.set_progress(progress, tired)
 
@@ -145,21 +158,19 @@ func cancel_charge() -> void:
 
 	if not converting and is_instance_valid(visual):
 		visual.position = resting_position
-		visual.rotation = Vector3.ZERO
+		visual.rotation = resting_rotation
 
-func _crop_index() -> int:
-	return AlchemyManager.homestead.state.plots.find_custom(
-		func(plot): return plot.get("crop", "") == instance_id
-	)
+func _crop_key() -> String:
+	return AlchemyManager.farming.crop_key(instance_id)
 
 func pickup_physical() -> void:
 	if not is_interactable():
 		return
 
-	var index := _crop_index()
+	var crop := _crop_key()
 	var result: Dictionary = (
-		AlchemyManager.farm_action("harvest", index)
-		if index >= 0
+		AlchemyManager.harvest_crop(crop, false)
+		if not crop.is_empty()
 		else AlchemyManager.take_physical(instance_id, item_id)
 	)
 
@@ -174,10 +185,10 @@ func transform_card() -> void:
 		return
 
 	cancel_charge()
-	var index := _crop_index()
+	var crop := _crop_key()
 	var result: Dictionary = (
-		AlchemyManager.farm_action("harvest_card", index, false)
-		if index >= 0
+		AlchemyManager.harvest_crop(crop, true)
+		if not crop.is_empty()
 		else AlchemyManager.transform(instance_id, item_id)
 	)
 
@@ -185,7 +196,7 @@ func transform_card() -> void:
 		feedback = result.message
 		var player = PlayerManager.get_player_node()
 
-		if is_instance_valid(player) and AlchemyManager.homestead.state.stamina < 10:
+		if is_instance_valid(player) and AlchemyManager.progress.state.stamina < 10:
 			player.get_node("Animation").play_action("tired", 1.2)
 
 		return

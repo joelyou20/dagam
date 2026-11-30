@@ -38,8 +38,7 @@ func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 
 func load_game_from_file(path: String = "user://savegame.dat"):
 	BattleManager.abort_training()
-	FarmUI.hide_ui()
-	FarmUI.placement.hide_ui()
+	PlacementUI.hide_ui()
 	ShopManager.close_shop()
 	HexManager.close_battle(true)
 	MenuManager.hide_menu(true)

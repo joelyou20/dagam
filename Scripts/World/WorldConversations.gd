@@ -1,0 +1,77 @@
+extends RefCounted
+const CallbackAction = preload("res://Scripts/Dialog/Actions/CallbackDialogAction.gd")
+
+static func show(speaker: String, text: String, choices: Array = []) -> void:
+	DialogManager.ensure_dialog_ui()
+	var options: Array[DialogOption] = []
+
+	for choice in choices:
+		var option := DialogOption.new()
+		var action := CallbackAction.new()
+
+		option.text = choice.text
+		action.callback = choice.action
+		option.actions.append(action)
+		options.append(option)
+
+	DialogManager.dialog_ui.show_dialog("world-conversation", [text], speaker, options)
+
+static func request() -> void:
+	var state: Dictionary = AlchemyManager.progress.state
+
+	if state.request_done:
+		show("Mara", "That soup was a triumph. Thank you, farmer.")
+	elif not state.request_accepted:
+		show(
+			"Mara",
+			(
+				"I promised everyone carrot soup. Three real carrots would save my evening. "
+				+ "Could you grow some for the kitchen?"
+			),
+			[
+				{
+					"text": "I'll bring them.",
+					"action": func(): AlchemyManager.farm_action("accept")
+				},
+				{"text": "Maybe later.", "action": func(): pass}
+			]
+		)
+	else:
+		show(
+			"Mara",
+			"Have you brought the carrots for the kitchen?",
+			[
+				{"text": "Here are the carrots.", "action": deliver},
+				{"text": "I'm still growing them.", "action": func(): pass}
+			]
+		)
+
+static func deliver() -> void:
+	var result := AlchemyManager.farm_action("deliver")
+
+	show("Mara", result.get("message", "Thank you."))
+
+static func rival() -> void:
+	show(
+		"Rival",
+		"Ready to see what your collecting has taught you? I'll lend any cards you're missing.",
+		[
+			{"text": "Let's play.", "action": func(): HexManager.training.start()},
+			{"text": "Not yet.", "action": func(): pass}
+		]
+	)
+
+static func sleep() -> void:
+	show(
+		"",
+		"Rest until tomorrow?",
+		[
+			{"text": "Sleep.", "action": func(): AlchemyManager.farm_action("sleep")},
+			{"text": "Stay up.", "action": func(): pass}
+		]
+	)
+
+static func chest() -> void:
+	var result := AlchemyManager.farm_action("puzzle")
+
+	show("", result.get("message", "The chest is empty."))

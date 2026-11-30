@@ -81,7 +81,7 @@ func run() -> void:
 		),
 		"Card preview sits on the right, outside the grid"
 	)
-	var stamina: int = AlchemyManager.homestead.state.stamina
+	var stamina: int = AlchemyManager.progress.state.stamina
 	var click := InputEventMouseButton.new()
 
 	click.button_index = MOUSE_BUTTON_RIGHT
@@ -104,7 +104,7 @@ func run() -> void:
 		"Q converts the hovered card into the same inventory item"
 	)
 	check(
-		AlchemyManager.homestead.state.stamina == stamina,
+		AlchemyManager.progress.state.stamina == stamina,
 		"Returning a card does not spend transformation stamina"
 	)
 	collection_ui.return_item("rock")
@@ -218,13 +218,13 @@ func check_navigation_and_pages() -> void:
 		FileAccess.file_exists(settings.save_path) and settings.message.text == "Saved",
 		"Settings saves through the existing shared save system"
 	)
-	var seeds: int = AlchemyManager.homestead.state.seeds
+	var seeds: int = AlchemyManager.progress.state.seeds
 
-	AlchemyManager.homestead.state.seeds += 7
+	AlchemyManager.progress.state.seeds += 7
 	await settings.perform("Load")
 	await frames()
 	check(
-		AlchemyManager.homestead.state.seeds == seeds and not menu.visible,
+		AlchemyManager.progress.state.seeds == seeds and not menu.visible,
 		"Settings load restores gameplay state and closes the menu"
 	)
 	check(not InteractionHandler.is_blocked(), "Loading releases menu input blocking")
@@ -237,7 +237,7 @@ func persistence_and_rollback() -> void:
 		AlchemyManager.item_seen("carrot") and not AlchemyManager.card_known("IT-002"),
 		"Item-only discovery persists"
 	)
-	AlchemyManager.homestead.state.stamina -= 10
+	AlchemyManager.progress.state.stamina -= 10
 	check(
 		AlchemyManager.eat("carrot").ok and AlchemyManager.item_seen("carrot"),
 		"Using up an item retains its discovery"
@@ -251,10 +251,8 @@ func persistence_and_rollback() -> void:
 	var older := before.duplicate(true)
 
 	older.erase("seen_items")
-	check(
-		AlchemyManager.load_collection(older, false), "Old saves without encounter tracking migrate"
-	)
-	check(AlchemyManager.item_seen("carrot"), "Migration derives discovery from retained objects")
+	check(not AlchemyManager.load_collection(older, false), "Incomplete current saves are rejected")
+	check(AlchemyManager.item_seen("carrot"), "Rejected saves preserve existing discovery")
 	var malformed := before.duplicate(true)
 
 	malformed.seen_items = {"not-a-real-item": true}
@@ -262,14 +260,14 @@ func persistence_and_rollback() -> void:
 		not AlchemyManager.load_collection(malformed, false), "Unknown discovery IDs are rejected"
 	)
 	check(AlchemyManager.transform("grid/seeds", "carrot-seeds").ok, "Collect seed card")
-	var seeds: int = AlchemyManager.homestead.state.seeds
+	var seeds: int = AlchemyManager.progress.state.seeds
 
 	check(
 		AlchemyManager.return_card_to_inventory("IT-010").ok, "Seed card returns to farming stock"
 	)
 	check(
 		(
-			AlchemyManager.homestead.state.seeds == seeds + 1
+			AlchemyManager.progress.state.seeds == seeds + 1
 			and AlchemyManager.ledger.bag("carrot-seeds").is_empty()
 		),
 		"Seed conversion never duplicates seed stock"

@@ -7,7 +7,7 @@ func _ready() -> void:
 	refresh()
 
 func refresh() -> void:
-	var state: Dictionary = AlchemyManager.homestead.state
+	var state: Dictionary = AlchemyManager.progress.state
 
 	tooltip_text = (
 		"Stamina %d / %d\nTransformation: %d\nFood recovery today: %d / %d"
@@ -22,7 +22,7 @@ func refresh() -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	var state: Dictionary = AlchemyManager.homestead.state
+	var state: Dictionary = AlchemyManager.progress.state
 	var font := ThemeDB.fallback_font
 	var cream := Color("fff0d1")
 	var ratio: float = float(state.stamina) / Stamina.MAX_STAMINA

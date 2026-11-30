@@ -264,9 +264,9 @@
     "id": "meadow/item-pressure-plate",
     "item": "pressure-plate",
     "position": [
-      -2.125,
+      -2,
       0.02,
-      -0.375
+      -0.25
     ]
   },
   {

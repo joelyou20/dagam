@@ -4,6 +4,11 @@ const WATER_CENTER := Vector3(2.0, 0.014, -0.125)
 const WATER_RADIUS := Vector2(0.6, 0.46)
 
 func _ready() -> void:
+	var excluded = load("res://Scripts/Farming/UnfarmableArea.gd").new()
+
+	excluded.position = WATER_CENTER
+	excluded.radius = WATER_RADIUS
+	add_child(excluded)
 	var root := get_parent()
 
 	for visual in root.find_children("*", "MeshInstance3D", true, false):

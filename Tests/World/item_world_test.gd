@@ -155,12 +155,12 @@ func rock_pickup() -> void:
 	)
 
 func seeds() -> void:
-	var count: int = AlchemyManager.homestead.state.seeds
+	var count: int = AlchemyManager.progress.state.seeds
 
 	check(AlchemyManager.take_physical("test/seeds", "carrot-seeds").ok, "Seed pickup succeeds")
 	check(
 		(
-			AlchemyManager.homestead.state.seeds == count + 1
+			AlchemyManager.progress.state.seeds == count + 1
 			and AlchemyManager.ledger.bag("carrot-seeds").is_empty()
 		),
 		"Seed stock is counted once"

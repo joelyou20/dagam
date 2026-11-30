@@ -44,9 +44,7 @@ func _process(_delta: float) -> void:
 		is_instance_valid(get_tree().root.get_node_or_null("World/Player"))
 		and not AlchemyManager.legacy_catalog_enabled
 		and not HexManager.is_battle_open()
-		and (
-			not UIManager.has_open_ui() or (bag != null and bag.visible) or FarmUI.placement.visible
-		)
+		and (not UIManager.has_open_ui() or (bag != null and bag.visible) or PlacementUI.visible)
 	)
 
 func refresh() -> void:
@@ -184,11 +182,11 @@ func select(index: int) -> void:
 	if bag != null and bag.visible:
 		return
 
-	if UIManager.has_open_ui() and not FarmUI.placement.visible:
+	if UIManager.has_open_ui() and not PlacementUI.visible:
 		return
 
-	if FarmUI.placement.visible:
-		FarmUI.placement.hide_ui()
+	if PlacementUI.visible:
+		PlacementUI.hide_ui()
 
 	var entry := resolve(InventoryManager.hotbar[index])
 
@@ -202,7 +200,7 @@ func start_placement(key: String) -> bool:
 	if entry.get("quantity", 0) <= 0:
 		return false
 
-	FarmUI.placement.begin_entry(entry)
+	PlacementUI.begin_entry(entry)
 
 	return true
 

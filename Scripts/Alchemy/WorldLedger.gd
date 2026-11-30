@@ -22,7 +22,7 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	if object.item != definition:
 		return failure("The object's definition has changed.")
 
-	if manager.homestead.state.stamina < Stamina.TRANSFORM_COST:
+	if manager.progress.state.stamina < Stamina.TRANSFORM_COST:
 		return failure("Not enough stamina to transform. Sleep or eat to recover.")
 
 	if object.card.is_empty():
@@ -33,7 +33,7 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 
 		object.card = card.id
 
-	Stamina.new(manager.homestead.state).spend_transform()
+	Stamina.new(manager.progress.state).spend_transform()
 	object.state = "card"
 	objects[id] = object
 	manager.collection[object.card] = manager.quantity(object.card) + 1
@@ -86,7 +86,7 @@ func take(id: String, definition: String, manager: Node) -> Dictionary:
 	object.state = "spent" if definition == "carrot-seeds" else "bag"
 
 	if definition == "carrot-seeds":
-		manager.homestead.state.seeds += 1
+		manager.progress.state.seeds += 1
 
 	objects[id] = object
 	manager.consumed[id] = definition
@@ -119,42 +119,11 @@ func rock_at(point: Vector3, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool
 
 	return false
 
-func restore(data: Dictionary, manager: Node) -> void:
+func restore(data: Dictionary, _manager: Node) -> void:
 	objects = data.get("objects", {}).duplicate(true)
 
-	if data.has("objects"):
-		return
-	# Older collection saves did not retain individual bindings. Assign each owned
-	# copy a deterministic eligible origin once, without changing its card identity.
-
-	for card_id in manager.collection:
-		var matching: Array = manager.items.keys().filter(
-			func(definition):
-				return manager.eligible_cards(definition).any(func(card): return card.id == card_id)
-		)
-
-		matching.sort()
-		var recorded := matching.filter(
-			func(definition): return card_id in manager.discoveries.get(definition, [])
-		)
-
-		if not recorded.is_empty():
-			matching = recorded
-
-		for index in range(manager.quantity(card_id)):
-			var id := "inherited/%s/%d" % [card_id, index]
-
-			objects[id] = {
-				"id": id,
-				"item": matching[0],
-				"state": "card",
-				"card": card_id,
-				"position": [],
-				"scene": ""
-			}
-
 func valid(data: Dictionary, manager: Node) -> bool:
-	if not data.get("objects", {}) is Dictionary:
+	if not data.get("objects") is Dictionary:
 		return false
 
 	var quantities := {}
@@ -167,9 +136,6 @@ func valid(data: Dictionary, manager: Node) -> bool:
 
 		if object.state == "card":
 			quantities[object.card] = int(quantities.get(object.card, 0)) + 1
-
-	if not data.has("objects"):
-		return true
 
 	if quantities.size() != data.collection.size():
 		return false
@@ -246,6 +212,6 @@ func return_to_bag(card_id: String, manager: Node) -> Dictionary:
 	object.state = "spent" if object.item == "carrot-seeds" else "bag"
 
 	if object.item == "carrot-seeds":
-		manager.homestead.state.seeds += 1
+		manager.progress.state.seeds += 1
 
 	return {"ok": true, "object": object.id, "item": object.item}

@@ -781,7 +781,8 @@
       "types": [
         "Mattock"
       ],
-      "flavour_text": "Worn smooth by patient hands."
+      "flavour_text": "Worn smooth by patient hands.",
+      "tool": "till"
     },
     {
       "id": "soil",
@@ -803,17 +804,19 @@
       "name": "Pressure Plate",
       "card_id": "IT-017",
       "sprite": 18,
-      "height": 0.04,
+      "height": 0.26,
       "footprint": [
-        1,
-        1
+        2,
+        2
       ],
       "types": [
         "Pressure Plate"
       ],
       "blocks_placement": false,
       "flavour_text": "An old mechanism waits for a little weight.",
-      "interaction_priority": 1
+      "interaction_priority": 3,
+      "ground_sprite": true,
+      "interaction_bias": -0.1
     },
     {
       "id": "worm",

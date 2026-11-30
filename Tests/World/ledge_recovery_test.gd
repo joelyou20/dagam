@@ -113,7 +113,7 @@ func placement_lock() -> void:
 	AlchemyManager.take_physical("ledge/held-carrot", "carrot")
 	Input.action_press("move_right")
 	await pause(0.03)
-	FarmUI.placement.begin("ledge/held-carrot")
+	PlacementUI.begin("ledge/held-carrot")
 	var held := player.global_position
 
 	await pause(0.3)
@@ -125,7 +125,7 @@ func placement_lock() -> void:
 		),
 		"Opening placement stops an in-progress step"
 	)
-	FarmUI.placement.hide_ui()
+	PlacementUI.hide_ui()
 	Input.action_press("move_left")
 	await pause(0.35)
 	Input.action_release("move_left")

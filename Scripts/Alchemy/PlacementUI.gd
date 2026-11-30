@@ -1,4 +1,5 @@
 extends UIBase
+var seed_item := "carrot-seeds"
 var object_id := ""
 var mode := "item"
 var item: ItemResource
@@ -43,6 +44,25 @@ func begin(id: String) -> void:
 
 func begin_entry(entry: Dictionary) -> void:
 	if entry.get("quantity", 0) <= 0 or HexManager.is_battle_open():
+		return
+
+	if entry.get("tool") == "till":
+		hide_ui()
+		mode = "till"
+		size = Vector2i.ONE
+		_start(entry.texture, WorldGrid.CELL_SIZE * 0.8)
+
+		return
+
+	var seed := "carrot-seeds" if entry.kind == "seed" else str(entry.get("item_id", ""))
+
+	if AlchemyManager.farming.crop_for_seed(seed) != null:
+		hide_ui()
+		mode = "seed"
+		seed_item = seed
+		size = Vector2i.ONE
+		_start(AlchemyManager.sprite(seed), WorldGrid.CELL_SIZE * 0.8)
+
 		return
 
 	if entry.kind == "item":
@@ -166,23 +186,18 @@ func _process(_delta: float) -> void:
 	)
 
 func _valid_point() -> bool:
-	if mode == "item":
-		return AlchemyManager.valid_placement(
-			object_id, point, SceneManager.current_scene.scene_file_path
-		)
+	var scene: String = SceneManager.current_scene.scene_file_path
 
-	if not WorldGrid.can_place(point):
-		return false
+	if mode == "till":
+		return AlchemyManager.farming.can_till(point, scene, AlchemyManager)
 
 	if mode == "seed":
-		return AlchemyManager.homestead.state.seeds > 0
+		return AlchemyManager.farming.can_plant(point, scene, seed_item, AlchemyManager)
 
-	return item != null and InventoryManager.has_item(item)
+	if mode == "item":
+		return AlchemyManager.valid_placement(object_id, point, scene)
 
-func _plot_index() -> int:
-	return AlchemyManager.homestead.region.plot_positions.find_custom(
-		func(plot): return WorldGrid.cell(plot) == WorldGrid.cell(point)
-	)
+	return WorldGrid.can_place(point) and item != null and InventoryManager.has_item(item)
 
 func confirm() -> bool:
 	PlayerManager.get_player_node().get_node("Animation").face_point(point)
@@ -199,22 +214,14 @@ func confirm() -> bool:
 			. ok
 		)
 	elif mode == "seed":
-		var plot := _plot_index()
+		success = AlchemyManager.transact(_plant).ok
+	elif mode == "till":
+		success = AlchemyManager.transact(_till).ok
 
-		if (
-			plot >= 0
-			and AlchemyManager.homestead.state.plots[plot].get("prepared", false)
-			and not AlchemyManager.homestead.state.plots[plot].has("planted")
-		):
-			success = AlchemyManager.farm_action("plant", plot).ok
-		else:
-			success = (
-				AlchemyManager.place_seed(point, SceneManager.current_scene.scene_file_path).ok
-			)
 	else:
 		success = InventoryManager.drop_item(item, point)
 
-	if success:
+	if success and mode != "till":
 		hide_ui()
 
 	return success
@@ -242,3 +249,13 @@ func hide_ui() -> void:
 	marker = null
 	lattice = null
 	super.hide_ui()
+
+func _plant() -> Dictionary:
+	return AlchemyManager.farming.plant(
+		point, SceneManager.current_scene.scene_file_path, seed_item, AlchemyManager
+	)
+
+func _till() -> Dictionary:
+	return AlchemyManager.farming.till(
+		point, SceneManager.current_scene.scene_file_path, AlchemyManager
+	)

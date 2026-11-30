@@ -3,7 +3,6 @@ extends Resource
 @export var puzzle: Resource
 @export var rival_reward: Resource
 @export var placement_bounds := Rect2()
-@export var plot_positions: Array[Vector3] = []
 @export var puzzle_plate := Vector3.ZERO
 @export var bed_position := Vector3.ZERO
 @export var renewable_items: Array[String] = []

@@ -124,7 +124,7 @@ func check_arranging() -> void:
 	await frames()
 	check(ui.model.order[destination] == "seed/carrot", "Drop moves stack to requested empty slot")
 	check(ui.model.entry(seed).is_empty(), "Source is now empty")
-	check(AlchemyManager.homestead.state.seeds == 6, "Dragging cannot spend seeds")
+	check(AlchemyManager.progress.state.seeds == 6, "Dragging cannot spend seeds")
 	var carrot: int = ui.model.order.find("item/carrot")
 
 	ui.move(destination, carrot)
@@ -167,8 +167,8 @@ func check_actions() -> void:
 	check(ui.action.visible and ui.action.text == "Place", "Physical items get Place action")
 	ui.action.pressed.emit()
 	await frames()
-	check(FarmUI.placement.visible and not ui.visible, "Place goes directly to world placement")
-	FarmUI.placement.on_cancel()
+	check(PlacementUI.visible and not ui.visible, "Place goes directly to world placement")
+	PlacementUI.on_cancel()
 	check(
 		AlchemyManager.ledger.bag("carrot").size() == 2,
 		"Cancelling placement retains exact physical objects"

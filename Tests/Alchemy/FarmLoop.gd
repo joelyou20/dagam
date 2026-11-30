@@ -1,8 +1,8 @@
 extends Node
+const Conversations = preload("res://Scripts/World/WorldConversations.gd")
 var checks := 0
 var world: Node
-var stone_id := "farm/clearing-rock"
-var stone_card := ""
+var player: CharacterBody3D
 
 func _ready() -> void:
 	call_deferred("run")
@@ -16,232 +16,267 @@ func check(value: bool, message: String) -> void:
 		assert(value, message)
 
 func frames() -> void:
+	await get_tree().process_frame
 	await get_tree().physics_frame
-	await get_tree().physics_frame
+	await get_tree().process_frame
 
-func choose(text: String) -> void:
-	var buttons := FarmUI.layout.get_children().filter(
-		func(node): return node is Button and node.text.begins_with(text)
-	)
+func free_cell() -> Vector3:
+	for x in range(-4, 4):
+		for z in range(3, 8):
+			var point := Vector3(
+				(x + 0.5) * WorldGrid.CELL_SIZE, 0.02, (z + 0.5) * WorldGrid.CELL_SIZE
+			)
 
-	check(buttons.size() == 1, "Expected farm action: " + text)
-	buttons[0].pressed.emit()
+			if (
+				WorldGrid.can_place(point)
+				and WorldGrid.farmable(point)
+				and not AlchemyManager.farming.plots.has(
+					AlchemyManager.farming.key(point, SceneManager.current_scene.scene_file_path)
+				)
+			):
+				return point
+
+	return Vector3.INF
 
 func run() -> void:
-	AlchemyManager.save_path = "user://farm-loop-regression.json"
-	check(AlchemyManager.load_collection({}, false), "Start a fresh homestead")
+	AlchemyManager.save_path = "user://direct-farm.json"
+	check(AlchemyManager.load_collection({}, false), "Start with the current save schema")
 	world = load("res://Scenes/TerrainTest.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
-	await get_tree().create_timer(0.3).timeout
-	await capture("farm-start")
-	check(AlchemyManager.homestead.state.day == 1, "Start on day one")
-	check(not AlchemyManager.farm_action("prepare", 0).ok, "A rock blocks preparation")
-	var captured := AlchemyManager.transform(stone_id, "rock")
-
-	check(captured.ok, "Clear the farm by collecting its rock")
-	stone_card = captured.card.id
-	FarmUI.open("plot", 0)
-	choose("Prepare")
-	check(AlchemyManager.homestead.state.plots[0].prepared, "Soil can be prepared")
-	choose("Plant")
-	check(AlchemyManager.homestead.state.seeds == 5, "Planting spends exactly one seed")
-	FarmUI.hide_ui()
-	check(not AlchemyManager.farm_action("harvest", 0).ok, "No early harvest")
-
-	for index in [1, 2]:
-		check(AlchemyManager.farm_action("prepare", index).ok, "Prepare another plot")
-		check(AlchemyManager.farm_action("plant", index).ok, "Plant another seed")
-
-	await check_identity_and_puzzle()
-	FarmUI.open("sleep")
-	choose("Sleep")
-	check(AlchemyManager.homestead.state.day == 2, "Sleeping advances exactly one day")
-	check(not AlchemyManager.homestead.ready(0), "One night is insufficient")
-	var data = JSON.parse_string(
-		FileAccess.get_file_as_string("res://Resources/Alchemy/meadow.json")
+	await get_tree().create_timer(0.4).timeout
+	player = PlayerManager.get_player_node()
+	player.global_position = Vector3(-0.125, 0.15, 1.625)
+	await frames()
+	check(not get_tree().root.has_node("FarmUI"), "The old action-menu interface is removed")
+	check(AlchemyManager.farming.plots.is_empty(), "No fixed pre-created farm plots")
+	var mattocks: Array = AlchemyManager.ledger.objects.values().filter(
+		func(object): return object.item == "mattock" and object.state == "physical"
 	)
-	var natural: Dictionary = data[0]
 
+	check(not mattocks.is_empty(), "A Mattock is available in the meadow")
+	check(AlchemyManager.take_physical(mattocks[0].id, "mattock").ok, "Pick up the Mattock")
+	await frames()
+	var point := free_cell()
+	var scene: String = SceneManager.current_scene.scene_file_path
+
+	check(point.is_finite(), "There is clear farmable ground nearby")
+	HotbarUI.pin(0, "item/mattock")
+	HotbarUI.select(0)
 	check(
-		AlchemyManager.homestead.natural_id(natural).ends_with("day-2"),
-		"New day gets new natural resources"
+		PlacementUI.visible and PlacementUI.mode == "till",
+		"Using the Mattock opens the direct ground cursor"
 	)
+	PlacementUI.set_process(false)
+	PlacementUI.point = point
+	check(PlacementUI.confirm(), "Mattock tills a chosen grid cell")
+	var crop: String = AlchemyManager.farming.key(point, scene)
+
+	check(AlchemyManager.farming.plots.has(crop), "The chosen cell becomes arable")
+	check(not PlacementUI.confirm(), "Tilling the same cell does not duplicate it")
+	check(PlacementUI.visible, "Mattock stays ready to till another cell")
+	PlacementUI.hide_ui()
+	PlacementUI.set_process(true)
+	HotbarUI.pin(1, "seed/carrot")
+	HotbarUI.select(1)
+	PlacementUI.set_process(false)
+	PlacementUI.point = free_cell()
+	var seeds: int = AlchemyManager.progress.state.seeds
+
+	check(not PlacementUI.confirm(), "Seeds cannot be planted on untilled ground")
+	check(AlchemyManager.progress.state.seeds == seeds, "Invalid planting spends nothing")
+	PlacementUI.point = point
+	check(PlacementUI.confirm(), "Held seeds plant directly on tilled ground")
+	check(AlchemyManager.progress.state.seeds == seeds - 1, "Planting uses one seed")
+	check(not PlacementUI.visible, "Planting returns to the world")
+	PlacementUI.set_process(true)
 	check(
-		AlchemyManager.ledger.objects[stone_id].card == stone_card,
-		"A placed object's identity survives a day"
+		not AlchemyManager.harvest_crop(crop, false).ok, "Growing crops cannot be harvested early"
 	)
-	check(AlchemyManager.farm_action("sleep").ok, "Rest a second night")
-	check(AlchemyManager.homestead.ready(0), "Crop matures after two nights")
-	PlayerManager.get_player_node().global_position = Vector3(-1.05, 0.15, 1.825)
+	check(AlchemyManager.farm_action("sleep").ok, "Sleep advances the day")
+	check(
+		not AlchemyManager.farming.ready(crop, AlchemyManager.progress.state.day),
+		"Carrots need two nights"
+	)
+	check(AlchemyManager.farm_action("sleep").ok, "Sleep a second night")
+	check(
+		AlchemyManager.farming.ready(crop, AlchemyManager.progress.state.day), "The carrot matures"
+	)
 	await frames()
 	await capture("farm-grown")
-	await check_request()
-	await check_saved_world(natural)
+	var instance: String = AlchemyManager.farming.plots[crop].crop
+
+	await frames()
+	var actors := get_tree().get_nodes_in_group("alchemy_item").filter(
+		func(actor): return actor.instance_id == instance
+	)
+
+	check(actors.size() == 1, "The crop becomes a normal world item")
+	actors[0].pickup_physical()
+	check(
+		AlchemyManager.ledger.bag("carrot").size() == 1,
+		"Tap harvest adds the physical crop to inventory"
+	)
+	check(
+		not AlchemyManager.farming.plots[crop].has("planted"), "Harvest leaves reusable tilled soil"
+	)
+	check(AlchemyManager.progress.state.seeds == seeds, "Harvest recovers a seed")
+	await check_wheat()
+	await check_dialogue()
+	await check_plate()
+	var saved := AlchemyManager.save_collection()
+
+	check(AlchemyManager.farm_action("sleep").ok, "Day can advance after saving")
+	check(AlchemyManager.load_collection(saved, false), "Current farm and deck state round trip")
+	check(AlchemyManager.save_collection() == saved, "Loading restores every current system")
+	var path: String = AlchemyManager.save_path
+
+	AlchemyManager.save_path = "user://missing/farm.json"
+	check(not AlchemyManager.farm_action("sleep").ok, "A failed save cannot advance the day")
+	check(AlchemyManager.save_collection() == saved, "Failed actions roll back all current state")
+	AlchemyManager.save_path = path
 	await check_duel()
 	world.queue_free()
 
 	if is_instance_valid(HexManager.battle_ui):
 		HexManager.battle_ui.queue_free()
 
-	FarmUI.hide_ui()
-	await get_tree().create_timer(0.2).timeout
-	print("Reversible cards, farm, days, request, puzzle and rival checks passed: ", checks)
-	get_tree().quit(0)
-
-func check_identity_and_puzzle() -> void:
-	var player = PlayerManager.get_player_node()
-
-	player.global_position = Vector3(-2.075, 0.15, 0.0)
 	await frames()
-	var point: Vector3 = AlchemyManager.homestead.region.puzzle_plate
-	var before := AlchemyManager.quantity(stone_card)
+	print("Direct farming, dialogue, plate and battle checks passed: ", checks)
+	get_tree().quit()
 
-	FarmUI.placement.begin(stone_id)
-	check(InteractionHandler.is_blocked(), "Placement blocks accidental world interactions")
-	FarmUI.placement.hide_ui()
-	check(AlchemyManager.quantity(stone_card) == before, "Cancelling placement spends nothing")
-	check(
-		not (
-			AlchemyManager
-			. materialize(
-				stone_id, Vector3(100, 0, 100), SceneManager.current_scene.scene_file_path
-			)
-			. ok
-		),
-		"Reject distant placement"
-	)
-	FarmUI.placement.begin(stone_id)
-	FarmUI.placement.point = point
-	FarmUI.placement.valid = true
-	var click := InputEventMouseButton.new()
+func check_wheat() -> void:
+	var point := free_cell()
+	var scene: String = SceneManager.current_scene.scene_file_path
+	var key: String = AlchemyManager.farming.key(point, scene)
 
-	click.button_index = MOUSE_BUTTON_LEFT
-	click.pressed = true
-	FarmUI.placement._unhandled_input(click)
-	check(not FarmUI.placement.visible, "Clicking valid ground completes placement")
-	check(AlchemyManager.quantity(stone_card) == before - 1, "Materialization removes a card copy")
-	check(AlchemyManager.card_known(stone_card), "Discovery remains known at zero owned copies")
-	await frames()
-	check(
-		AlchemyManager.ledger.rock_at(AlchemyManager.homestead.region.puzzle_plate),
-		"The rock weighs down the plate"
-	)
-	var home = SceneManager.current_scene.get_node("Homestead")
-
-	check(
-		not home.gate.visible and home.gate.get_node("Body").collision_layer == 0,
-		"The physical gate opens"
-	)
-	var seeds: int = AlchemyManager.homestead.state.seeds
-
-	check(AlchemyManager.farm_action("puzzle").ok, "Claim the chamber's reward")
-	check(AlchemyManager.homestead.state.seeds == seeds + 2, "Chest grants two seeds once")
-	check(not AlchemyManager.farm_action("puzzle").ok, "Chest cannot pay twice")
-	var random_state: int = AlchemyManager.random.state
-	var recaptured := AlchemyManager.transform(stone_id, "rock")
-
-	check(
-		recaptured.ok and recaptured.card.id == stone_card, "Recollecting preserves the exact card"
-	)
-	check(AlchemyManager.random.state == random_state, "Recollection cannot reroll rarity")
-	check(not AlchemyManager.transform(stone_id, "rock").ok, "Duplicate collection is rejected")
-	await frames()
-	check(not home.gate.visible, "Completed chamber stays safely open")
-
-func check_request() -> void:
-	FarmUI.open("request")
-	await capture("farm-request")
-	FarmUI.hide_ui()
-	check(AlchemyManager.farm_action("accept").ok, "Accept Mara's request")
-	check(
-		QuestManager.is_quest_active(QuestData.QuestName.FARM_CARROTS),
-		"Request uses the quest manager"
-	)
-	check(AlchemyManager.farm_action("harvest_card", 0).ok, "A crop can be harvested as a card")
-	check(AlchemyManager.ledger.bag("carrot").is_empty(), "A card is not a physical carrot")
-	check(not AlchemyManager.farm_action("deliver").ok, "Cards cannot satisfy the delivery")
-	check(AlchemyManager.farm_action("harvest", 1).ok, "Keep the second carrot physically")
-	check(AlchemyManager.farm_action("harvest", 2).ok, "Keep the third carrot physically")
-	var objects: Array = AlchemyManager.ledger.objects.values()
-	var crops := objects.filter(
-		func(object): return object.id.begins_with("crop/") and object.state == "card"
-	)
-	var crop: Dictionary = crops[0]
-	var player = PlayerManager.get_player_node()
-
-	player.global_position = Vector3(-0.2, 0.15, 1.2)
-	await frames()
 	check(
 		(
 			AlchemyManager
-			. materialize(
-				crop.id, Vector3(-0.375, 0.02, 1.125), SceneManager.current_scene.scene_file_path
-			)
+			. transact(func(): return AlchemyManager.farming.till(point, scene, AlchemyManager))
 			. ok
 		),
-		"Restore a carrot card to its original physical form"
+		"Till another arbitrary cell"
 	)
-	check(AlchemyManager.take_physical(crop.id, "carrot").ok, "Put the restored carrot in the bag")
-	check(AlchemyManager.ledger.bag("carrot").size() == 3, "Three physical carrots are ready")
-	var seeds: int = AlchemyManager.homestead.state.seeds
-
-	check(AlchemyManager.farm_action("deliver").ok, "Deliver three physical carrots")
-	check(AlchemyManager.ledger.bag("carrot").is_empty(), "Delivery consumes exactly three objects")
-	check(AlchemyManager.homestead.state.seeds == seeds + 3, "Request grants three seeds")
-	check("FARM_CARROTS" in QuestManager.completed_quests, "Journal records completion")
-	check(not AlchemyManager.farm_action("deliver").ok, "Delivery rewards cannot repeat")
 	check(
-		not (
-			AlchemyManager
-			. materialize(
-				crop.id, Vector3(-0.375, 0.02, 1.125), SceneManager.current_scene.scene_file_path
-			)
-			. ok
-		),
-		"Delivered objects cannot return"
+		AlchemyManager.take_physical("farm/wheat-seed", "wheat-seeds").ok,
+		"Obtain a physical Wheat Seeds item"
+	)
+	HotbarUI.pin(2, "item/wheat-seeds")
+	HotbarUI.select(2)
+	check(
+		PlacementUI.mode == "seed" and PlacementUI.seed_item == "wheat-seeds",
+		"The crop resource selects the correct seed behaviour"
+	)
+	PlacementUI.set_process(false)
+	PlacementUI.point = point
+	check(PlacementUI.confirm(), "Wheat Seeds plant directly on tilled soil")
+	PlacementUI.set_process(true)
+	check(
+		AlchemyManager.ledger.bag("wheat-seeds").is_empty(), "Planting consumes the physical seed"
+	)
+	AlchemyManager.farm_action("sleep")
+	AlchemyManager.farm_action("sleep")
+	check(
+		AlchemyManager.harvest_crop(key, true).ok,
+		"A mature wheat crop can be transformed into its card"
+	)
+	check(AlchemyManager.quantity("IT-011") == 1, "Wheat transformation grants its matching card")
+	check(
+		AlchemyManager.ledger.bag("wheat-seeds").size() == 1,
+		"Wheat harvest returns its own seed type"
 	)
 
-func check_saved_world(natural: Dictionary) -> void:
-	GameStateManager.save_game_to_file("user://farm-loop-world.dat")
-	var saved := AlchemyManager.save_collection()
-	var id: String = AlchemyManager.homestead.natural_id(natural)
+func check_dialogue() -> void:
+	Conversations.request()
+	check(DialogManager.is_showing_dialog(), "Mara uses the same dialogue UI as Rowan and Liora")
+	var ui: DialogUI = DialogManager.dialog_ui
 
-	check(AlchemyManager.farm_action("sleep").ok, "Advance beyond the saved day")
-	await GameStateManager.load_game_from_file("user://farm-loop-world.dat")
+	ui._fast_forward_or_next()
+	ui._fast_forward_or_next()
+	check(ui.options_container.get_child_count() == 2, "Dialogue offers accept or decline")
+	ui.options_container.get_child(0).pressed.emit()
+	await frames()
+	check(AlchemyManager.progress.state.request_accepted, "Accepting the dialogue starts the quest")
+	check(
+		QuestManager.is_quest_active(QuestData.QuestName.FARM_CARROTS),
+		"The existing quest system tracks delivery"
+	)
+
+	for index in range(2):
+		check(
+			AlchemyManager.take_physical("farm/delivery/%d" % index, "carrot").ok,
+			"Prepare physical delivery"
+		)
+
+	Conversations.request()
+	ui.options_container.get_child(0).pressed.emit()
+	check(DialogManager.is_showing_dialog(), "Delivery feedback uses the normal dialogue UI")
+	check(InteractionHandler.is_blocked(), "Opening follow-up dialogue preserves the input block")
+	check(AlchemyManager.progress.state.request_done, "Delivery completes the existing quest")
+	ui.hide_ui()
+	await frames()
+
+func check_plate() -> void:
+	var puzzle: Resource = AlchemyManager.region.puzzle
+	var plates: Array = AlchemyManager.ledger.objects.values().filter(
+		func(object): return object.item == "pressure-plate" and object.state == "physical"
+	)
+
+	check(plates.size() == 1, "There is one physical pressure plate")
+	check(
+		WorldGrid.footprint("pressure-plate") == Vector2i(2, 2),
+		"Pressure plate has a larger two-by-two footprint"
+	)
+	var plate: Dictionary = plates[0]
+
+	check(not puzzle.pressed(AlchemyManager), "An empty pressure plate is not pressed")
+	player.global_position = Vector3(-2.125, 0.15, 0.375)
 	await frames()
 	check(
-		AlchemyManager.save_collection() == saved,
-		"World, identities, crops and quest restore together"
+		AlchemyManager.take_physical("farm/weight", "crate").ok,
+		"Obtain a physical weight other than Rock"
+	)
+	PlacementUI.begin("farm/weight")
+	PlacementUI.set_process(false)
+	PlacementUI.point = Vector3(-2.125, 0.02, -0.125)
+	check(
+		PlacementUI.confirm(), "Place a weight directly over the plate without selecting the plate"
+	)
+	PlacementUI.set_process(true)
+	check(
+		puzzle.pressed(AlchemyManager),
+		"The placed object's footprint automatically presses the plate"
+	)
+	var seeds: int = AlchemyManager.progress.state.seeds
+
+	check(AlchemyManager.farm_action("puzzle").ok, "The weighted plate enables the chest reward")
+	check(AlchemyManager.progress.state.seeds == seeds + 2, "Chest uses its configured reward")
+	check(not AlchemyManager.farm_action("puzzle").ok, "The chest cannot pay twice")
+	await frames()
+	var actors := get_tree().get_nodes_in_group("alchemy_item").filter(
+		func(actor): return actor.instance_id == plate.id
+	)
+
+	check(
+		actors.size() == 1 and actors[0].has_method("set_charge"),
+		"Plate remains an ordinary transformable item"
 	)
 	check(
-		AlchemyManager.homestead.natural_id(natural) == id,
-		"Reloading cannot refresh same-day resources"
+		actors[0].visual.billboard == BaseMaterial3D.BILLBOARD_DISABLED,
+		"Plate lies flat on the ground"
 	)
-	var decoded: Dictionary = JSON.parse_string(JSON.stringify(saved))
-
-	check(AlchemyManager.load_collection(decoded, false), "JSON snapshots preserve bindings")
 	check(
-		AlchemyManager.homestead.natural_id(natural) == id,
-		"JSON number conversion cannot duplicate resources"
+		AlchemyManager.transform(plate.id, "pressure-plate").ok,
+		"The plate can be transformed even while a weight occupies it"
 	)
-	var before := AlchemyManager.save_collection()
-	var invalid := decoded.duplicate(true)
-
-	invalid.homestead.plots[0] = {"planted": "bad"}
-	check(not AlchemyManager.load_collection(invalid, false), "Malformed crop data is rejected")
-	invalid = decoded.duplicate(true)
-	invalid.objects[stone_id].position = ["bad", 0, 0]
-	check(not AlchemyManager.load_collection(invalid, false), "Malformed positions are rejected")
-	check(AlchemyManager.save_collection() == before, "Invalid loads leave the farm unchanged")
-
-	AlchemyManager.save_path = "user://missing-folder/farm.json"
-	check(not AlchemyManager.farm_action("sleep").ok, "A failed save cannot advance the day")
-	check(AlchemyManager.save_collection() == before, "Failed farm writes roll back everything")
-	AlchemyManager.save_path = "user://farm-loop-regression.json"
+	check(not puzzle.pressed(AlchemyManager), "Removing the plate removes its pressure signal")
+	await frames()
 
 func check_duel() -> void:
-	FarmUI.hide_ui()
+	if DialogManager.is_showing_dialog():
+		DialogManager.dialog_ui.hide_ui()
+
 	var collection := AlchemyManager.collection.duplicate(true)
 	var discovered := AlchemyManager.discoveries.duplicate(true)
 
@@ -287,7 +322,7 @@ func check_duel() -> void:
 	battle._inspect(HexManager.session.state.players[0].board[3])
 	await capture("farm-item-card")
 
-	var seeds: int = AlchemyManager.homestead.state.seeds
+	var seeds: int = AlchemyManager.progress.state.seeds
 
 	HexManager.session.runtime.evaluate(
 		"var t=Hex.dispatch({op:'save'}).game;t.winner=0;t.phase='over';"
@@ -299,14 +334,15 @@ func check_duel() -> void:
 		not HexManager.training_mode and not HexManager.is_battle_open(),
 		"Return to the farm after the duel"
 	)
-	check(
-		AlchemyManager.homestead.state.seeds == seeds + 2, "First rival victory rewards two seeds"
-	)
+	check(AlchemyManager.progress.state.seeds == seeds + 2, "First rival victory rewards two seeds")
 	check(
 		AlchemyManager.collection == collection and AlchemyManager.discoveries == discovered,
 		"Loaned cards do not unlock discoveries"
 	)
-	FarmUI.hide_ui()
+
+	if DialogManager.is_showing_dialog():
+		DialogManager.dialog_ui.hide_ui()
+
 	check(not InteractionHandler.is_blocked(), "World controls resume after the duel")
 	check(HexManager.training.start(1337), "A second practice match can open")
 	await frames()
@@ -315,9 +351,12 @@ func check_duel() -> void:
 	)
 	HexManager.request({"op": "view"})
 	BattleManager.end_battle()
-	FarmUI.hide_ui()
+
+	if DialogManager.is_showing_dialog():
+		DialogManager.dialog_ui.hide_ui()
+
 	check(
-		AlchemyManager.homestead.state.seeds == seeds + 2,
+		AlchemyManager.progress.state.seeds == seeds + 2,
 		"Repeated wins cannot farm the first-win reward"
 	)
 

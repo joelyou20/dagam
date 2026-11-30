@@ -54,7 +54,7 @@ func run() -> void:
 	)
 	check(area.has_node("Scenery/Pond"), "Meadow has a real water mesh")
 	check(area.get_node("WorldEnvironment").environment.sky != null, "Skybox is installed")
-	check(area.get_node("Homestead").hud.text.is_empty(), "World HUD has no tutorial prose")
+	check(not area.has_node("Homestead"), "World HUD has no tutorial prose")
 	var sprite: AnimatedSprite3D = player.get_node("Sprite")
 
 	for action in ["carry", "tired", "drop", "wave"]:
@@ -145,7 +145,7 @@ func check_placement() -> void:
 	)
 	bag._world_drop(bag.grid.get_global_rect().get_center(), data)
 	check(
-		bag.visible and not FarmUI.placement.visible,
+		bag.visible and not PlacementUI.visible,
 		"Dropping back into inventory cancels world handoff"
 	)
 	bag.grid.get_child(data.source).force_drag(data, Control.new())
@@ -153,7 +153,7 @@ func check_placement() -> void:
 	check(bag.visible, "Brief drag remains cancellable")
 	bag._update_drag_handoff(0.09, Vector2(5, 5))
 	await pause(0.65)
-	check(not bag.visible and FarmUI.placement.visible, "Fast drag hands off to placement")
+	check(not bag.visible and PlacementUI.visible, "Fast drag hands off to placement")
 	check(
 		player.get_node("Sprite").animation.begins_with("carry_"),
 		"Placement uses overhead carry pose"
@@ -174,7 +174,7 @@ func check_placement() -> void:
 			"Placement faces the target cardinal direction"
 		)
 
-	FarmUI.placement.hide_ui()
+	PlacementUI.hide_ui()
 	player.get_node("Animation").play_action("tired", 1)
 	await pause(0.4)
 	check(player.get_node("Sprite").animation.begins_with("tired_"), "Exhaustion pose is available")

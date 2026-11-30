@@ -49,9 +49,13 @@ func finish(outcome: String, show_message := true) -> void:
 	manager.training_mode = false
 	manager.session.state = {}
 	var result := AlchemyManager.transact(
-		func(): return AlchemyManager.homestead.finish_duel(outcome == "victory")
+		func():
+			return AlchemyManager.region.rival_reward.claim(
+				AlchemyManager.progress.state, outcome == "victory"
+			)
 	)
 
 	if show_message:
-		FarmUI.open("rival")
-		FarmUI.refresh(result.get("message", "Practice complete. Your collection is unchanged."))
+		load("res://Scripts/World/WorldConversations.gd").show(
+			"Rival", result.get("message", "Good game. Let's play again soon.")
+		)
