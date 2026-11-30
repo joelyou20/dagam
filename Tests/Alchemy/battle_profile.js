@@ -180,6 +180,14 @@ globalThis.AlchemyBattleTests = (() => {
       const g = fresh(),
         target = unit(g, 6, 1);
       cast(g, 14, target);
+      Hex.dispatch({ op: "load", game: g });
+      const sleep = Hex.dispatch({ op: "view" }).state.players[1].board[0].statuses.find(
+        (s) => s.id === "sleep",
+      );
+      assert(
+        sleep.value === 2,
+        "Sleep shows two turns immediately, including before the owner's next turn",
+      );
       g.active = 1;
       g.players[1].turns = 4;
       assert(!hexReady(g, target), "Sleep blocks first owner turn");

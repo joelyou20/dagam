@@ -27,7 +27,7 @@ globalThis.HexAlchemy = (() => {
     choice: hexBotChoiceScore,
   };
   const sleepRemaining = (g, c) =>
-    Math.max(0, (c.itemSleep?.until ?? -1) - g.players[c.owner].turns + 1);
+    Math.max(0, Math.min(2, (c.itemSleep?.until ?? -1) - g.players[c.owner].turns + 1));
   const unitChoices = (g, owner, op, amount, source) =>
     hexAll(g)
       .filter(hexSpellTargetable)
