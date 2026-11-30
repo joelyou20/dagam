@@ -68,7 +68,7 @@
       "unit_types": [
         "Fish"
       ],
-      "rules": "Gain Shield 1 whenever a friendly Fish unit is played.",
+      "rules": "Gain Shield 1 whenever another friendly Fish unit is played.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "carp",

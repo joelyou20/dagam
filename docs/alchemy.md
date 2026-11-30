@@ -26,7 +26,7 @@ Butterflies have a 35% daily chance near each Flower or Lily. Lily Sprites have 
 
 All 21 item-card abilities are implemented in the isolated `alchemy-training.js` profile. It uses the existing standard 20-card battle engine and stronger AI. Archived cards cannot enter this table. The rival temporarily loans a starter deck when the collection is too small.
 
-Aerial can attack the back rank and can only be attacked by Aerial or Ranged units. Sleep 2 prevents attacking for two owner turns and ends early on HP damage. Pressure Plate affects an empty slot on either side, persists, and deals 10 damage whenever a unit enters that slot. Lily Sprite counts only other friendly Flower units; shield granted by its aura is not refilled merely by recalculating stats. Worm must be sacrificed to recover a Fish from its controller's discard pile.
+Aerial can attack the back rank and can only be attacked by Aerial or Ranged units. Sleep 2 prevents attacking for two owner turns and ends early on HP damage. Pressure Plate affects an empty slot on either side, persists, and deals 10 damage whenever a unit enters that slot. Carp gains Shield only when another friendly Fish unit is played. Lily Sprite counts only other friendly Flower units; shield granted by its aura is not refilled merely by recalculating stats. Worm must be sacrificed to recover a Fish from its controller's discard pile.
 
 ## Assets and verification
 

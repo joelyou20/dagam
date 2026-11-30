@@ -205,7 +205,8 @@ globalThis.HexAlchemy = (() => {
       original.entry(g, card);
       if (!active(g) || !hexFind(g, card.uid)) return;
       const allies = g.players[card.owner].board.filter(Boolean);
-      if (hexHasType(card, "Fish")) for (const c of allies) if (c.id === id(5)) hexShield(g, c, 1);
+      if (hexHasType(card, "Fish"))
+        for (const c of allies) if (c.id === id(5) && c.uid !== card.uid) hexShield(g, c, 1);
       if (card.id === id(6)) for (const c of allies) if (c.slot < hexColumns(g)) hexShield(g, c, 2);
       if (card.id === id(4))
         hexAsk(
