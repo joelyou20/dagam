@@ -118,22 +118,22 @@ func check_drag_handoff() -> void:
 	var data := {"satchel": bag.get_instance_id(), "source": index, "key": "form/carrot"}
 
 	bag.grid.get_child(index).force_drag(data, Control.new())
-	bag._update_drag_handoff(0.6, Vector2(10, 10))
+	bag._update_drag_handoff(0.06, Vector2(10, 10))
 	check(bag.visible, "A brief drag outside does not close inventory")
 	bag._update_drag_handoff(1.2, HotbarUI.panel.get_global_rect().get_center())
 	check(
 		bag.visible and bag.outside_time == 0,
 		"Hovering hotbar is an assignment target, not a world drag"
 	)
-	bag._update_drag_handoff(0.6, Vector2(10, 10))
+	bag._update_drag_handoff(0.06, Vector2(10, 10))
 	bag._update_drag_handoff(0.1, bag.grid.get_global_rect().get_center())
-	check(bag.outside_time == 0, "Returning to grid resets the one-second timer")
-	bag._update_drag_handoff(0.55, Vector2(10, 10))
-	bag._update_drag_handoff(0.5, Vector2(10, 10))
+	check(bag.outside_time == 0, "Returning to grid resets the handoff timer")
+	bag._update_drag_handoff(0.10, Vector2(10, 10))
+	bag._update_drag_handoff(0.09, Vector2(10, 10))
 	await frames()
 	check(
 		not bag.visible and FarmUI.placement.visible,
-		"Holding outside for a second hands off to placement"
+		"Holding outside briefly hands off to placement"
 	)
 	check(not get_viewport().gui_is_dragging(), "The GUI drag is ended cleanly")
 	check(
@@ -184,7 +184,7 @@ func free_cell() -> Vector3:
 func check_grid_placement() -> void:
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = Vector3(-0.75, 0.15, 3.25)
+	player.global_position = Vector3(-0.375, 0.15, 1.625)
 	await frames()
 	var point := free_cell()
 
@@ -192,7 +192,7 @@ func check_grid_placement() -> void:
 	check(WorldGrid.aligned(point), "Placement anchors share terrain cell centers")
 
 	for size in [Vector2i.ONE, Vector2i(2, 2)]:
-		var snapped := WorldGrid.snap(Vector3(-1.32, 0.02, 2.44), size)
+		var snapped := WorldGrid.snap(Vector3(-0.66, 0.02, 1.22), size)
 
 		check(
 			WorldGrid.snap(snapped, size) == snapped, "Snapping is stable for every footprint size"
@@ -208,7 +208,9 @@ func check_grid_placement() -> void:
 		not (
 			AlchemyManager
 			. materialize(
-				object.id, point + Vector3(0.08, 0, 0), SceneManager.current_scene.scene_file_path
+				object.id,
+				point + Vector3(0.04, 0.0, 0.0),
+				SceneManager.current_scene.scene_file_path
 			)
 			. ok
 		),
@@ -243,7 +245,7 @@ func check_grid_placement() -> void:
 
 func check_seeds_and_resources() -> void:
 	MenuManager.hide_menu(true)
-	PlayerManager.get_player_node().global_position = Vector3(-1.25, 0.15, 3.25)
+	PlayerManager.get_player_node().global_position = Vector3(-0.625, 0.15, 1.625)
 	await frames()
 	AlchemyManager.farm_action("prepare", 1)
 	HotbarUI.select(0)
@@ -317,7 +319,7 @@ func check_save() -> void:
 func check_grid_movement() -> void:
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = Vector3(0.25, 0.15, 3.25)
+	player.global_position = Vector3(0.125, 0.15, 1.625)
 	await get_tree().create_timer(0.25).timeout
 	HotbarUI.select(0)
 	check(FarmUI.placement.visible, "Hold a placement item while walking")
@@ -325,9 +327,9 @@ func check_grid_movement() -> void:
 		InteractionHandler.is_blocked() and not InteractionHandler.is_movement_blocked(),
 		"Placement protects interactions without freezing movement"
 	)
-	Input.action_press("ui_right")
+	Input.action_press("move_right")
 	await get_tree().create_timer(0.16).timeout
-	Input.action_release("ui_right")
+	Input.action_release("move_right")
 	await get_tree().create_timer(0.25).timeout
 	check(WorldGrid.aligned(player.global_position), "Player movement settles on shared grid cells")
 	check(
@@ -354,9 +356,9 @@ func check_grid_movement() -> void:
 		"Put a solid object in the next cell"
 	)
 	await frames()
-	Input.action_press("ui_left")
+	Input.action_press("move_left")
 	await get_tree().create_timer(0.2).timeout
-	Input.action_release("ui_left")
+	Input.action_release("move_left")
 	await get_tree().create_timer(0.15).timeout
 	check(
 		is_equal_approx(player.global_position.x, start.x),

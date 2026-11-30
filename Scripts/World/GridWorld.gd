@@ -22,7 +22,7 @@ func _ready() -> void:
 			node is Node3D
 			and (
 				node.name.begins_with("Tree")
-				or node.name in ["Market", "Rival", "CaptainRowan", "Liora"]
+				or node.name in ["Market", "Rival", "CaptainRowan", "Liora", "SupplyCrate"]
 			)
 		):
 			node.position = WorldGrid.snap(

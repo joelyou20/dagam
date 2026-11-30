@@ -107,6 +107,7 @@ func save_inventory() -> Dictionary:
 
 	return {
 		"version": 3,
+		"world_grid_version": 2,
 		"slots": saved,
 		"grid_order": grid_order.duplicate(),
 		"hotbar": hotbar.duplicate(),
@@ -172,6 +173,9 @@ func load_inventory(data: Dictionary) -> void:
 
 	for record in world_items.values():
 		var point := WorldGrid.position_of(record.position)
+
+		if int(data.get("world_grid_version", 1)) < 2:
+			point = Vector3(point.x * 0.5, (point.y - 0.02) * 0.5 + 0.02, point.z * 0.5)
 
 		record.position = [point.x, point.y, point.z]
 

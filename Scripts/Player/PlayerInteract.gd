@@ -35,6 +35,14 @@ func check_input() -> void:
 			return
 
 		can_interact = false
+
+		if (
+			current_target is NPC
+			or current_target is Shopkeeper
+			or current_target.get("kind") == "rival"
+		):
+			player.get_node("Animation").play_action("wave", 0.65)
+
 		current_target.interact()
 		await _wait_for_unblocked()
 		await get_tree().create_timer(interact_cooldown).timeout
@@ -67,7 +75,14 @@ func _update_hold() -> void:
 	held_seconds += get_physics_process_delta_time()
 	held_target.set_charge(held_seconds / AlchemyManager.Homestead.HOLD_SECONDS, held_seconds)
 
-	if held_seconds >= AlchemyManager.Homestead.HOLD_SECONDS:
+	var exhausted: bool = (
+		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
+	)
+
+	if (
+		held_seconds >= AlchemyManager.Homestead.HOLD_SECONDS
+		or (exhausted and held_seconds >= AlchemyManager.Homestead.TAP_SECONDS)
+	):
 		held_done = true
 		held_target.transform_card()
 

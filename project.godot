@@ -46,7 +46,9 @@ HotbarUI="*res://Scripts/Inventory/HotbarUI.gd"
 
 [display]
 
-window/stretch/mode="viewport"
+window/stretch/mode="canvas_items"
+window/size/viewport_width=1152
+window/size/viewport_height=648
 
 [dotnet]
 
@@ -64,6 +66,26 @@ NPC=""
 Item=""
 
 [input]
+
+move_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":65)]
+}
+
+move_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":68)]
+}
+
+move_up={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":87)]
+}
+
+move_down={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":83)]
+}
 
 Interact={
 "deadzone": 0.5,
@@ -115,5 +137,5 @@ ai_assistant_hub/preferences/always_scroll_to_bottom=false
 
 [rendering]
 
-textures/canvas_textures/default_texture_filter=0
+textures/canvas_textures/default_texture_filter=1
 2d/snap/snap_2d_transforms_to_pixel=true

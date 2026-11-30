@@ -45,7 +45,7 @@ func check_gestures() -> void:
 	var item = items.filter(func(node): return node.form_id == "rock")[0]
 	var id: String = item.instance_id
 
-	player.global_position = item.global_position + Vector3(0, 0.14, 0.5)
+	player.global_position = item.global_position + Vector3(0, 0.14, 0.25)
 	interaction.last_input_vector = Vector3.FORWARD
 	await pause(0.3)
 	check(interaction.current_target == item, "World item is selected for interaction")
@@ -96,6 +96,27 @@ func check_food_and_saves() -> void:
 		"Exhaustion blocks transformation"
 	)
 	check(AlchemyManager.save_collection() == before, "Blocked transformation changes nothing")
+
+	var player = PlayerManager.get_player_node()
+	var sources := get_tree().get_nodes_in_group("alchemy_item")
+	var source = sources.filter(func(node): return node.instance_id == "farm/clearing-rock")[0]
+
+	player.global_position = source.global_position + Vector3(0.25, 0.14, 0)
+	player.get_node("Interact").last_input_vector = Vector3.LEFT
+	await pause(0.25)
+	Input.action_press("Interact")
+	await pause(0.4)
+	Input.action_release("Interact")
+	await pause(0.1)
+	check(
+		player.get_node("Sprite").animation.begins_with("tired_"),
+		"Exhausted hold shows tired animation"
+	)
+	check(
+		AlchemyManager.ledger.objects["farm/clearing-rock"].state == "physical",
+		"Exhausted hold keeps physical object"
+	)
+	check(AlchemyManager.homestead.state.stamina == 0, "Exhausted hold never overspends")
 
 	for index in range(5):
 		check(

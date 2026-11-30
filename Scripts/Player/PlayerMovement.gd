@@ -1,28 +1,43 @@
 class_name PlayerMovement
 extends Node
-@export var speed = 5.0
+@export var speed = 2.0
 @export var gravity := 9.8
 var input_direction := Vector2.ZERO
+var facing_direction := Vector2.DOWN
 var interaction_handler := InteractionHandler
 var _preferred_axis := 0
 var _cell_target: Variant = null
 var _last_position := Vector3.ZERO
+var _safe_position: Variant = null
 @onready var player = get_parent()
 
 func move(delta):
+	_recover_fall()
+
 	if InteractionHandler.is_movement_blocked(interaction_handler):
 		input_direction = Vector2.ZERO
+		player.velocity.x = 0
+		player.velocity.z = 0
+
+		player.velocity.y = (
+			-gravity * delta if player.is_on_floor() else player.velocity.y - gravity * delta
+		)
+		player.move_and_slide()
 
 		return
 
-	var input = Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	var input = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var horizontal_pressed = (
-		Input.is_action_just_pressed("ui_left") or Input.is_action_just_pressed("ui_right")
+		Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right")
 	)
 	var vertical_pressed = (
-		Input.is_action_just_pressed("ui_up") or Input.is_action_just_pressed("ui_down")
+		Input.is_action_just_pressed("move_up") or Input.is_action_just_pressed("move_down")
 	)
 	var cardinal = _cardinal_input(input, horizontal_pressed, vertical_pressed)
+
+	if not cardinal.is_zero_approx() and player.is_on_floor():
+		facing_direction = cardinal
+		player.get_node("Interact").update_last_input(cardinal)
 
 	if (
 		is_instance_valid(SceneManager.current_scene)
@@ -127,4 +142,20 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 		_cell_target = null
 		input_direction = Vector2.ZERO
 
+	_last_position = player.global_position
+
+	if player.is_on_floor() and player.global_position.y > -0.1:
+		_safe_position = player.global_position
+
+func _recover_fall() -> void:
+	if player.global_position.y > -2.0:
+		return
+
+	var destination: Vector3 = (
+		_safe_position if _safe_position != null else Vector3(0.125, 0.2, 1.625)
+	)
+
+	player.global_position = destination + Vector3.UP * 0.08
+	player.velocity = Vector3.ZERO
+	_cell_target = null
 	_last_position = player.global_position

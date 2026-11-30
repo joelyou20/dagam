@@ -40,10 +40,13 @@ func run() -> void:
 		"Player must remain a billboard in the existing 3D world"
 	)
 	check(
-		sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST,
-		"Pixel art must use nearest filtering"
+		sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_LINEAR,
+		"Character art uses smooth filtering"
 	)
-	check(frames.get_animation_names().size() == 8, "Four facings need idle and walking loops")
+	check(
+		frames.get_animation_names().size() == 24,
+		"Four facings include movement and four action sets"
+	)
 
 	for facing in ["down", "left", "right", "up"]:
 		for action in ["idle", "walk"]:
@@ -89,14 +92,14 @@ func run() -> void:
 	root.get_node("InteractionHandler").unblock("animation-test")
 	player.set_physics_process(true)
 	await create_timer(0.15).timeout
-	Input.action_press("ui_left")
+	Input.action_press("move_left")
 	await physics_frame
 	await physics_frame
 	await physics_frame
 	check(
 		sprite.animation == "walk_left", "Real input must drive animation through PlayerController"
 	)
-	Input.action_release("ui_left")
+	Input.action_release("move_left")
 	await physics_frame
 	await physics_frame
 	check(sprite.animation == "idle_left", "Releasing movement must immediately idle")
@@ -134,10 +137,10 @@ func run() -> void:
 		"Analogue movement must use the dominant axis"
 	)
 
-	Input.action_press("ui_right")
+	Input.action_press("move_right")
 	await physics_frame
 	await physics_frame
-	Input.action_press("ui_up")
+	Input.action_press("move_up")
 	await physics_frame
 	await physics_frame
 	await physics_frame
@@ -149,14 +152,14 @@ func run() -> void:
 	check(
 		movement.input_direction == Vector2.UP, "Camera lead must receive the chosen cardinal input"
 	)
-	Input.action_release("ui_up")
+	Input.action_release("move_up")
 	await physics_frame
 	await physics_frame
 	check(
 		player.velocity.x > 0 and is_zero_approx(player.velocity.z),
 		"Releasing newest key must resume the older held key"
 	)
-	Input.action_release("ui_right")
+	Input.action_release("move_right")
 	await physics_frame
 	await physics_frame
 
@@ -170,10 +173,10 @@ func run() -> void:
 	wall.add_child(collider)
 	world.add_child(wall)
 	wall.global_position = player.global_position + Vector3(0.35, 0, 0)
-	Input.action_press("ui_right")
+	Input.action_press("move_right")
 	await create_timer(0.4).timeout
 	check(sprite.animation == "idle_right", "Pushing against a wall must not keep walking in place")
-	Input.action_release("ui_right")
+	Input.action_release("move_right")
 	world.queue_free()
 	await process_frame
 	print("Player movement animation checks passed: ", checks)

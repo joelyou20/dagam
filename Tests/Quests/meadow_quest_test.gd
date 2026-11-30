@@ -25,7 +25,7 @@ func talk(name: String) -> void:
 	var npc = SceneManager.current_scene.get_node(name)
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = npc.global_position + Vector3(0, 0, 0.4)
+	player.global_position = npc.global_position + Vector3(0, 0, 0.25)
 	player.get_node("Interact").interact_cooldown = 0.01
 	await get_tree().create_timer(0.1).timeout
 	assert(

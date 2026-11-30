@@ -29,14 +29,14 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	var sphere := SphereShape3D.new()
 
-	sphere.radius = 0.65
+	sphere.radius = 0.38
 	shape.shape = sphere
 	area.add_child(shape)
 	add_child(area)
 	visual = Sprite3D.new()
 	visual.texture = AlchemyManager.sprite(form_id)
 	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	visual.pixel_size = float(form.height) / visual.texture.get_height()
 	var used := visual.texture.get_image().get_used_rect()
 
@@ -49,6 +49,9 @@ func _ready() -> void:
 	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
 	add_child(visual)
 	resting_position = visual.position
+
+	if "Tree" in form.types or "Rock" in form.types:
+		FormModel.attach(visual, "Tree" in form.types)
 
 	if "Tree" in form.types or "Rock" in form.types:
 		var body := StaticBody3D.new()
@@ -79,20 +82,8 @@ func show_action_bubble() -> void:
 	if not has_node("Prompt"):
 		_build_prompt()
 
-	var tired: bool = (
-		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
-	)
-
-	$Prompt.text = (
-		feedback
-		if not feedback.is_empty()
-		else (
-			"Tap: pick up · Too tired to transform"
-			if tired
-			else "Tap: pick up · Hold: transform (%d)" % AlchemyManager.Homestead.TRANSFORM_COST
-		)
-	)
-	$Prompt.show()
+	$Prompt.text = feedback
+	$Prompt.visible = not feedback.is_empty() and AlchemyManager.homestead.state.stamina >= 10
 	charge_icon.show()
 	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -190,6 +181,10 @@ func transform_card() -> void:
 
 	if not result.ok:
 		feedback = result.message
+		var player = PlayerManager.get_player_node()
+
+		if is_instance_valid(player) and AlchemyManager.homestead.state.stamina < 10:
+			player.get_node("Animation").play_action("tired", 1.2)
 
 		return
 

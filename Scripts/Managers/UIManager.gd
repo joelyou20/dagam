@@ -2,6 +2,12 @@ extends Node
 
 var _stack: Array[UIBase] = []
 
+func _ready() -> void:
+	var theme: Theme = load("res://Resources/UI/game_theme.tres")
+	ThemeDB.get_default_theme().default_font = theme.default_font
+	ThemeDB.get_default_theme().default_font_size = theme.default_font_size
+
+
 func push(ui: UIBase) -> void:
 	if _stack.has(ui):
 		return

@@ -88,7 +88,7 @@ func bag(form: String = "") -> Array:
 		func(object): return object.state == "bag" and (form.is_empty() or object.form == form)
 	)
 
-func rock_at(point: Vector3, radius: float = 0.32) -> bool:
+func rock_at(point: Vector3, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool:
 	for object in objects.values():
 		if object.state != "physical" or object.form != "rock" or object.position.size() != 3:
 			continue

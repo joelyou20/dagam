@@ -97,6 +97,7 @@ func form_entries(form_id: String) -> Array:
 func save_collection() -> Dictionary:
 	return {
 		"version": 1,
+		"world_grid_version": 2,
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
@@ -117,6 +118,16 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	ledger.restore(data, self)
+
+	if int(data.get("world_grid_version", 1)) < 2:
+		for object in ledger.objects.values():
+			if object.position.size() == 3:
+				object.position = [
+					object.position[0] * 0.5,
+					(object.position[1] - 0.02) * 0.5 + 0.02,
+					object.position[2] * 0.5
+				]
+
 	homestead.state = Homestead.fresh().merged(data.get("homestead", {}), true).duplicate(true)
 
 	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:

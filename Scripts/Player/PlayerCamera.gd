@@ -24,10 +24,13 @@ func _process(delta):
 
 	var input_vector = Vector2(
 		(
-			input_handler.get_action_strength("ui_right")
-			- input_handler.get_action_strength("ui_left")
+			input_handler.get_action_strength("move_right")
+			- input_handler.get_action_strength("move_left")
 		),
-		input_handler.get_action_strength("ui_down") - input_handler.get_action_strength("ui_up")
+		(
+			input_handler.get_action_strength("move_down")
+			- input_handler.get_action_strength("move_up")
+		)
 	)
 
 	var movement = player.get_node_or_null("Movement")

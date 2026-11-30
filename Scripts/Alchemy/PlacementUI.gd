@@ -15,7 +15,7 @@ var hint: Label
 func _ready() -> void:
 	super._ready()
 	hint = Label.new()
-	hint.text = "Choose a cell · Click to place · Esc to cancel"
+	hint.text = ""
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_constant_override("outline_size", 4)
 	hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -84,7 +84,7 @@ func _start(texture: Texture2D, height: float) -> void:
 
 		ghost_offset = (used.end.y - texture.get_height() * 0.5) * ghost.pixel_size
 
-	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().root.add_child(ghost)
 	marker = MeshInstance3D.new()
@@ -103,10 +103,10 @@ func _start(texture: Texture2D, height: float) -> void:
 	for index in range(-2, 4):
 		var offset := index * WorldGrid.CELL_SIZE - WorldGrid.CELL_SIZE * 0.5
 
-		lines.surface_add_vertex(Vector3(offset, 0, -1.25))
-		lines.surface_add_vertex(Vector3(offset, 0, 1.25))
-		lines.surface_add_vertex(Vector3(-1.25, 0, offset))
-		lines.surface_add_vertex(Vector3(1.25, 0, offset))
+		lines.surface_add_vertex(Vector3(offset, 0, -WorldGrid.CELL_SIZE * 2.5))
+		lines.surface_add_vertex(Vector3(offset, 0, WorldGrid.CELL_SIZE * 2.5))
+		lines.surface_add_vertex(Vector3(-WorldGrid.CELL_SIZE * 2.5, 0, offset))
+		lines.surface_add_vertex(Vector3(WorldGrid.CELL_SIZE * 2.5, 0, offset))
 
 	lines.surface_end()
 	lattice.mesh = lines

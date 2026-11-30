@@ -1,7 +1,7 @@
 class_name WorldGrid
 extends RefCounted
 ## Terrain texture cells, world footprints and placement share these world units.
-const CELL_SIZE := 0.5
+const CELL_SIZE := 0.25
 const SURFACE_OFFSET := 0.02
 const ONE := Vector2i.ONE
 
@@ -67,7 +67,7 @@ static func can_place(point: Vector3, size := ONE, ignore := "") -> bool:
 	for index in cells(point, size):
 		var center := Vector3((index.x + 0.5) * CELL_SIZE, point.y, (index.y + 0.5) * CELL_SIZE)
 
-		if absf(center.x) > 5.75 or absf(center.z) > 4.75 or not supported(center, player):
+		if absf(center.x) > 2.875 or absf(center.z) > 2.375 or not supported(center, player):
 			return false
 
 	return not occupied(point, size, ignore)

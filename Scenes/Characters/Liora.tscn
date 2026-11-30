@@ -2,9 +2,9 @@
 [ext_resource type="Script" path="res://Scripts/NPC.gd" id="1_npc"]
 [ext_resource type="SpriteFrames" path="res://Resources/Characters/dancer_frames.tres" id="2_frames"]
 [sub_resource type="SphereShape3D" id="Range"]
-radius = 0.55
+radius = 0.38
 [sub_resource type="CapsuleShape3D" id="Body"]
-radius = 0.10
+radius = 0.0650
 height = 0.27
 [node name="Liora" type="Node3D" groups=["Interactable"]]
 script = ExtResource("1_npc")
@@ -14,7 +14,7 @@ display_name = "Liora"
 position = Vector3(0, 0.02, 0)
 pixel_size = 0.00204
 billboard = 1
-texture_filter = 0
+texture_filter = 1
 alpha_cut = 1
 alpha_scissor_threshold = 0.05
 sprite_frames = ExtResource("2_frames")

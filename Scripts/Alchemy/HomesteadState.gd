@@ -1,13 +1,13 @@
 extends RefCounted
 ## Farm progress and consumable rewards are part of the same Alchemy transaction.
 const PLOTS := [
-	Vector3(-2.25, 0.02, 2.25),
-	Vector3(-2.75, 0.02, 2.25),
-	Vector3(-2.25, 0.02, 2.75),
-	Vector3(-2.75, 0.02, 2.75)
+	Vector3(-1.125, 0.02, 1.125),
+	Vector3(-1.375, 0.02, 1.125),
+	Vector3(-1.125, 0.02, 1.375),
+	Vector3(-1.375, 0.02, 1.375)
 ]
-const BED := Vector3(0.75, 0.02, 4.0)
-const PLATE := Vector3(-4.25, 0.02, -0.75)
+const BED := Vector3(0.375, 0.02, 2.0)
+const PLATE := Vector3(-2.125, 0.02, -0.375)
 const RENEWABLE := ["rock", "wildflower", "lily", "river-fish", "sturgeon", "squirrel"]
 const MAX_STAMINA := 100
 const TRANSFORM_COST := 10
@@ -43,7 +43,7 @@ func prepare(index: int, manager: Node) -> Dictionary:
 	if not _plot_index(index) or not state.plots[index].is_empty():
 		return failure("This plot is already prepared.")
 
-	if manager.ledger.rock_at(PLOTS[index], 0.35):
+	if manager.ledger.rock_at(PLOTS[index], WorldGrid.CELL_SIZE * 0.7):
 		return failure("Clear the rock from this plot first.")
 
 	state.plots[index] = {"prepared": true}

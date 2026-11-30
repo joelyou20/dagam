@@ -119,7 +119,7 @@
       "name": "Attendent of the Vernal Fae",
       "rarity": "Uncommon",
       "card_type": "Creature",
-      "subtype": "Fairy · Plant",
+      "subtype": "Fairy \u00b7 Plant",
       "rules": "Gain +1 Attack and +1 HP whenever another friendly plant creature is played.",
       "set": "foundations",
       "set_name": "Foundations",
@@ -167,7 +167,7 @@
       "name": "Rootweaver",
       "rarity": "Uncommon",
       "card_type": "Creature",
-      "subtype": "Plant · Mage",
+      "subtype": "Plant \u00b7 Mage",
       "rules": "Creatures cannot be moved. Battlefield cards cannot be played.",
       "set": "foundations",
       "set_name": "Foundations",
@@ -257,7 +257,7 @@
       "name": "Carrot Thief",
       "rarity": "Uncommon",
       "card_type": "Creature",
-      "subtype": "Squirrel · Thief",
+      "subtype": "Squirrel \u00b7 Thief",
       "rules": "When creature deals combat damage to a creature with equipment, remove that equipment and place it on one of your creatures",
       "set": "foundations",
       "set_name": "Foundations",
@@ -466,7 +466,7 @@
       "name": "Tox, Scampering Guide",
       "rarity": "Common",
       "card_type": "Creature",
-      "subtype": "Beast · Squirrel",
+      "subtype": "Beast \u00b7 Squirrel",
       "rules": "When played, look at the top card of your deck, you may choose to place it on the bottom of your deck or leave it on top",
       "set": "foundations",
       "set_name": "Foundations",
@@ -490,7 +490,7 @@
       "name": "Nibbling Stripetail",
       "rarity": "Common",
       "card_type": "Creature",
-      "subtype": "Beast · Squirrel",
+      "subtype": "Beast \u00b7 Squirrel",
       "rules": "At each of your Draw Phases place a \"Supply\" stack on this card, when this card is destroyed, heal target creature for X HP where X is equal to the number of \"Supply\" stacks accumulated.",
       "set": "foundations",
       "set_name": "Foundations",
@@ -536,7 +536,7 @@
       "name": "Oak Ancient's Inhabitants",
       "rarity": "Rare",
       "card_type": "Creature",
-      "subtype": "Plant · Squirrel",
+      "subtype": "Plant \u00b7 Squirrel",
       "rules": "When this creature is sent to the discard pile, summon a Nibbling Stripetail on an empty spot, if available.",
       "set": "foundations",
       "set_name": "Foundations",
@@ -767,7 +767,7 @@
       "types": [
         "Rock"
       ],
-      "height": 0.5,
+      "height": 0.16,
       "sprite": 0,
       "footprint": [
         1,
@@ -780,7 +780,7 @@
       "types": [
         "Flower"
       ],
-      "height": 0.5,
+      "height": 0.14,
       "sprite": 1,
       "footprint": [
         1,
@@ -794,7 +794,7 @@
         "Flower",
         "Lily"
       ],
-      "height": 0.5,
+      "height": 0.16,
       "sprite": 2,
       "footprint": [
         1,
@@ -808,11 +808,11 @@
         "Tree",
         "Birch Tree"
       ],
-      "height": 1.5,
+      "height": 0.75,
       "sprite": 3,
       "footprint": [
-        2,
-        2
+        3,
+        3
       ]
     },
     {
@@ -822,11 +822,11 @@
         "Tree",
         "Oak Tree"
       ],
-      "height": 1.5,
+      "height": 0.75,
       "sprite": 4,
       "footprint": [
-        2,
-        2
+        3,
+        3
       ]
     },
     {
@@ -836,7 +836,7 @@
         "Crop",
         "Wheat"
       ],
-      "height": 0.5,
+      "height": 0.18,
       "sprite": 5,
       "footprint": [
         1,
@@ -850,7 +850,7 @@
         "Crop",
         "Carrot"
       ],
-      "height": 0.5,
+      "height": 0.13,
       "sprite": 6,
       "footprint": [
         1,
@@ -864,7 +864,7 @@
       "types": [
         "Soil"
       ],
-      "height": 0.5,
+      "height": 0.1,
       "sprite": 7,
       "footprint": [
         1,
@@ -878,7 +878,7 @@
         "Fish",
         "River Fish"
       ],
-      "height": 0.5,
+      "height": 0.12,
       "sprite": 8,
       "footprint": [
         1,
@@ -892,7 +892,7 @@
         "Fish",
         "Sturgeon"
       ],
-      "height": 0.5,
+      "height": 0.16,
       "sprite": 9,
       "footprint": [
         1,
@@ -905,7 +905,7 @@
       "types": [
         "Squirrel"
       ],
-      "height": 0.5,
+      "height": 0.16,
       "sprite": 10,
       "footprint": [
         1,
@@ -919,7 +919,7 @@
         "Tool",
         "Mattock"
       ],
-      "height": 0.5,
+      "height": 0.21,
       "sprite": 11,
       "footprint": [
         1,
@@ -932,7 +932,7 @@
       "types": [
         "Key"
       ],
-      "height": 0.5,
+      "height": 0.12,
       "sprite": 13,
       "footprint": [
         1,
