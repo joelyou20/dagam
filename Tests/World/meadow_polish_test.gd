@@ -125,6 +125,11 @@ func check_placement() -> void:
 		not bag.model.entries["form/carrot"].description.contains("Physical item"),
 		"Inventory has no physical-item filler"
 	)
+	bag._world_drop(bag.grid.get_global_rect().get_center(), data)
+	check(
+		bag.visible and not FarmUI.placement.visible,
+		"Dropping back into inventory cancels world handoff"
+	)
 	bag.grid.get_child(data.source).force_drag(data, Control.new())
 	bag._update_drag_handoff(0.1, Vector2(5, 5))
 	check(bag.visible, "Brief drag remains cancellable")
