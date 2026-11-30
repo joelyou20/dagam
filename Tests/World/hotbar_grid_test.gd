@@ -158,7 +158,7 @@ func check_drag_handoff() -> void:
 		"Cancelling the handoff preserves both objects"
 	)
 
-func free_cell() -> Vector3:
+func free_cell(clear_approach := false) -> Vector3:
 	var player = PlayerManager.get_player_node()
 
 	var offsets: Array[Vector2i] = []
@@ -176,7 +176,13 @@ func free_cell() -> Vector3:
 
 		point.y = 0.02
 
-		if WorldGrid.can_place(point):
+		if (
+			WorldGrid.can_place(point)
+			and (
+				not clear_approach
+				or WorldGrid.can_place(point + Vector3.RIGHT * WorldGrid.CELL_SIZE)
+			)
+		):
 			return point
 
 	return Vector3(INF, INF, INF)
@@ -343,7 +349,7 @@ func check_grid_movement() -> void:
 	)
 	check(FarmUI.placement.visible, "Blocked movement preserves the held preview")
 	FarmUI.placement.hide_ui()
-	var obstacle := free_cell()
+	var obstacle := free_cell(true)
 	var start := obstacle + Vector3(WorldGrid.CELL_SIZE, 0, 0)
 
 	check(not WorldGrid.occupied(start, Vector2i.ONE), "The blocked-step approach cell is clear")
