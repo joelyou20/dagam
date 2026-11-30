@@ -173,7 +173,7 @@ func _persist() -> bool:
 func sprite(form_id: String) -> AtlasTexture:
 	var texture := AtlasTexture.new()
 
-	texture.atlas = load("res://Assets/Sprites/Alchemy/forms.png")
+	texture.atlas = load("res://Assets/Sprites/MeadowPixel/forms.png")
 	var size := texture.atlas.get_width() / 4.0
 	var index: int = forms[form_id].sprite
 

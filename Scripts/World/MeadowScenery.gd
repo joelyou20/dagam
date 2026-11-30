@@ -22,8 +22,23 @@ func _ready() -> void:
 		elif title in ["Counter", "Ramp"] or title.begins_with("RampPlank"):
 			surface = "bark"
 
+		if title == "SupplyCrate" or title.begins_with("CardBox"):
+			var point: Vector3 = visual.global_position
+
+			point.y = 0.02 if title == "SupplyCrate" else point.y
+			MeadowSprite.add(
+				self, 14, to_local(point), 0.20 if title == "SupplyCrate" else 0.09, 0.22
+			)
+			visual.visible = false
+
 		if not surface.is_empty():
 			visual.material_override = load("res://Resources/World/" + surface + ".tres")
+		elif visual.get_active_material(0) is StandardMaterial3D:
+			var flat: StandardMaterial3D = visual.get_active_material(0).duplicate()
+
+			flat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			flat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			visual.material_override = flat
 
 	var environment: Environment = root.get_node("WorldEnvironment").environment
 	var sky := Sky.new()

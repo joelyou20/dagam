@@ -23,7 +23,7 @@ func _ready() -> void:
 
 	held_item = Sprite3D.new()
 	held_item.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	held_item.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	held_item.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	held_item.position = Vector3(0, 0.25, 0.015)
 	held_item.no_depth_test = true
 	player.add_child.call_deferred(held_item)

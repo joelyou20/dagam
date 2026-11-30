@@ -61,6 +61,21 @@ func run() -> void:
 				"Directional action frames exist"
 			)
 
+	check(
+		get_viewport().get_camera_3d().projection == Camera3D.PROJECTION_ORTHOGONAL,
+		"World uses an orthographic pixel-art view"
+	)
+	check(
+		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 256),
+		"Props use the compiled pixel sprite sheet"
+	)
+
+	for item in get_tree().get_nodes_in_group("alchemy_item"):
+		check(
+			item.visual.texture != null and item.visual.get_child_count() == 0,
+			"Collectibles remain sprites, not rendered models"
+		)
+
 	await check_movement()
 	await check_placement()
 	await check_dialogue()

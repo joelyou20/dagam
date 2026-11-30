@@ -21,7 +21,7 @@ floor_constant_speed = true
 position = Vector3(0, 0.02, 0)
 pixel_size = 0.002
 billboard = 1
-texture_filter = 1
+texture_filter = 0
 sprite_frames = ExtResource("2_qouwo")
 animation = &"idle_down"
 autoplay = "idle_down"
@@ -31,7 +31,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00671387, 0.0181466, 0.006
 shape = SubResource("BoxShape3D_sassp")
 
 [node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.843701, 0.536814, 0, -0.536814, 0.843701, 0, 0.678, 1.295)
+position = Vector3(0, 1.65, 1.15)
+rotation_degrees = Vector3(-55, 0, 0)
+projection = 1
+size = 2.6
 current = true
 script = ExtResource("3_bssik")
 max_offset = 0.25

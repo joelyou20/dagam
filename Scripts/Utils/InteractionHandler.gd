@@ -14,6 +14,5 @@ func is_blocked() -> bool:
 func is_movement_blocked(source: Object = null) -> bool:
 	if source != null and source != self:
 		return source.is_blocked()
-	# A held placement preview blocks interactions, while walking stays available.
 
-	return _blockers.keys().any(func(key): return key != "Placement")
+	return is_blocked()

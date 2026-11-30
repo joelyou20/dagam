@@ -13,9 +13,7 @@ func _ready() -> void:
 	plots = Node3D.new()
 	add_child(plots)
 	station("sleep", FARM.BED, "Rest until tomorrow")
-	box(self, Vector3(0.375, 0.06, 2.0), Vector3(0.25, 0.1, 0.5), Color("725039"))
-	box(self, Vector3(0.375, 0.125, 2.0), Vector3(0.23, 0.04, 0.25), Color("5f889e"))
-	box(self, Vector3(0.375, 0.13, 1.875), Vector3(0.2, 0.04, 0.09), Color("e9dfc1"))
+	MeadowSprite.add(self, 15, FARM.BED, 0.4, WorldGrid.CELL_SIZE)
 	station("rival", Vector3(0.625, 0.27, -1.125), "Talk to your rival")
 	var bed_body := StaticBody3D.new()
 	var bed_shape := CollisionShape3D.new()
@@ -153,7 +151,7 @@ func build_puzzle() -> void:
 	wall(Vector3(-1.625, 0.125, -0.625), Vector3(0.75, 0.25, 0.25))
 	gate = wall(Vector3(-2.125, 0.125, -0.625), Vector3(0.25, 0.25, 0.25))
 	station("chest", Vector3(-2.125, 0.01, -1.625), "Open the gardener's chest")
-	box(self, Vector3(-2.125, 0.08, -1.625), Vector3(0.2, 0.15, 0.15), Color("8c6940"))
+	MeadowSprite.add(self, 14, Vector3(-2.125, 0.02, -1.625), 0.17, 0.20)
 
 func station(kind: String, point: Vector3, caption: String) -> void:
 	var node := STATION.new()
@@ -195,13 +193,12 @@ func box(parent: Node, point: Vector3, size: Vector3, color: Color) -> void:
 	var material := StandardMaterial3D.new()
 
 	material.albedo_color = color
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 
-	if color == Color("79725d"):
+	if color in [Color("79725d"), Color("8c6940")]:
 		material.albedo_color = Color.WHITE
-		material.albedo_texture = load("res://Assets/Textures/Meadow/wall.png")
-	elif color == Color("8c6940"):
-		material.albedo_color = Color.WHITE
-		material.albedo_texture = load("res://Assets/Textures/Meadow/crate.png")
+		material.albedo_texture = load("res://Assets/Sprites/MeadowPixel/wood.png")
 
 	mesh.material = material
 	visual.mesh = mesh

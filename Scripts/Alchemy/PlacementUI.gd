@@ -84,7 +84,7 @@ func _start(texture: Texture2D, height: float) -> void:
 
 		ghost_offset = (used.end.y - texture.get_height() * 0.5) * ghost.pixel_size
 
-	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	ghost.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	get_tree().root.add_child(ghost)
 	marker = MeshInstance3D.new()

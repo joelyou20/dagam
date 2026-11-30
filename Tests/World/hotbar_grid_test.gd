@@ -158,7 +158,7 @@ func check_drag_handoff() -> void:
 		"Cancelling the handoff preserves both objects"
 	)
 
-func free_cell() -> Vector3:
+func free_cell(clear_approach := false) -> Vector3:
 	var player = PlayerManager.get_player_node()
 
 	var offsets: Array[Vector2i] = []
@@ -176,7 +176,13 @@ func free_cell() -> Vector3:
 
 		point.y = 0.02
 
-		if WorldGrid.can_place(point):
+		if (
+			WorldGrid.can_place(point)
+			and (
+				not clear_approach
+				or WorldGrid.can_place(point + Vector3.RIGHT * WorldGrid.CELL_SIZE)
+			)
+		):
 			return point
 
 	return Vector3(INF, INF, INF)
@@ -322,23 +328,28 @@ func check_grid_movement() -> void:
 	player.global_position = Vector3(0.125, 0.15, 1.625)
 	await get_tree().create_timer(0.25).timeout
 	HotbarUI.select(0)
-	check(FarmUI.placement.visible, "Hold a placement item while walking")
+	check(FarmUI.placement.visible, "Hold a placement preview")
 	check(
-		InteractionHandler.is_blocked() and not InteractionHandler.is_movement_blocked(),
-		"Placement protects interactions without freezing movement"
+		InteractionHandler.is_blocked() and InteractionHandler.is_movement_blocked(),
+		"Placement freezes movement and interactions"
 	)
+	var held_position: Vector3 = player.global_position
+
 	Input.action_press("move_right")
 	await get_tree().create_timer(0.16).timeout
 	Input.action_release("move_right")
 	await get_tree().create_timer(0.25).timeout
-	check(WorldGrid.aligned(player.global_position), "Player movement settles on shared grid cells")
+	check(
+		player.global_position.distance_to(held_position) < 0.005, "WASD cannot move while placing"
+	)
+	check(WorldGrid.aligned(player.global_position), "Placement keeps the player on the grid")
 	check(
 		is_zero_approx(player.velocity.x) and is_zero_approx(player.velocity.z),
 		"Releasing movement finishes the step and stops"
 	)
-	check(FarmUI.placement.visible, "Moving between cells preserves the held preview")
+	check(FarmUI.placement.visible, "Blocked movement preserves the held preview")
 	FarmUI.placement.hide_ui()
-	var obstacle := free_cell()
+	var obstacle := free_cell(true)
 	var start := obstacle + Vector3(WorldGrid.CELL_SIZE, 0, 0)
 
 	check(not WorldGrid.occupied(start, Vector2i.ONE), "The blocked-step approach cell is clear")
