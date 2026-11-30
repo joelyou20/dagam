@@ -1,0 +1,158 @@
+extends Node
+var checks := 0
+var failures := 0
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+
+	if not value:
+		failures += 1
+		push_error(message)
+
+func _ready() -> void:
+	call_deferred("run")
+
+func frames() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+func run() -> void:
+	AlchemyManager.save_path = "user://menu-systems.json"
+	AlchemyManager.load_collection({}, false)
+	var world = load("res://Scenes/TerrainTest.tscn").instantiate()
+
+	get_tree().root.add_child(world)
+	get_tree().current_scene = world
+	await get_tree().create_timer(0.4).timeout
+	check(AlchemyManager.take_physical("menu/rock", "rock").ok, "Discover an item for preview")
+	MenuManager.set_menu(true, MenuTabs.Tab.INVENTORY)
+	await frames()
+	var menu = MenuManager.menu_ui
+	var inventory = menu.content_uis.Inventory
+
+	check(
+		AlchemyManager.take_physical("menu/carrot", "carrot").ok, "Prepare inventory item details"
+	)
+	await frames()
+	inventory._hover(inventory.model.order.find("item/carrot"))
+
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://menu-Inventory.png")
+
+	var expected: Rect2 = inventory.panel.get_global_rect()
+	var nav: Vector2 = inventory.navigation.position
+
+	for tab in [MenuTabs.Tab.COLLECTION, MenuTabs.Tab.JOURNAL, MenuTabs.Tab.OPTIONS]:
+		menu.open_root(tab)
+		await frames()
+		var sheet = UIManager.top()
+
+		check(
+			sheet.panel.get_global_rect().is_equal_approx(expected),
+			"Every tab keeps the inventory footprint"
+		)
+		check(sheet.navigation.position.is_equal_approx(nav), "Navigation never moves between tabs")
+
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(
+				"user://menu-%s.png" % sheet.navigation.selected
+			)
+
+	menu.open_root(MenuTabs.Tab.COLLECTION)
+	await frames()
+	var collection = menu.content_uis.Collection
+
+	collection.inspect("rock")
+	collection._leave_slot("rock")
+	check(
+		collection.preview.visible, "Card remains available when cursor crosses to its effect tags"
+	)
+	var preview = collection.preview
+
+	preview.show_card("IT-023")
+	check(preview.regions.has("IT-023"), "Card renderer exports keyword hit regions")
+	var region: Dictionary = preview.regions["IT-023"][0]
+	var rect: Array = region.rect
+	var ratio: float = minf(preview.size.x / 1024.0, preview.size.y / 1536.0)
+	var origin: Vector2 = (preview.size - Vector2(1024, 1536) * ratio) * 0.5
+	var point: Vector2 = origin + Vector2(rect[0] + rect[2] / 2, rect[1] + rect[3] / 2) * ratio
+
+	check(
+		preview.keyword_at(point) == "Destroy",
+		"Hover regions match actual printed keyword positions"
+	)
+	var motion := InputEventMouseMotion.new()
+
+	motion.position = point
+	preview._gui_input(motion)
+	check(
+		preview.explanation.visible and "Loss" in preview.explanation.text,
+		"Keyword hover explains the rule"
+	)
+	check(AlchemyManager.deck.cards.size() == 20, "Collection starts with a complete training deck")
+	collection.deck_builder.remove_card("IT-001")
+	check(AlchemyManager.deck.cards.size() == 19, "Click deck sprite to remove one copy")
+	collection.deck_builder.add_card("IT-001")
+	check(AlchemyManager.deck.cards.size() == 20, "Click collection sprite to add a copy")
+	collection.deck_builder.add_card("IT-001")
+	check(AlchemyManager.deck.cards.size() == 20, "Deck cannot exceed twenty")
+	var saved := AlchemyManager.save_collection()
+
+	check(AlchemyManager.load_collection(saved, false), "Deck round trips through existing save")
+	check(AlchemyManager.deck.cards == saved.deck, "Saved deck selection survives load")
+	var bad: Dictionary = saved.duplicate(true)
+
+	bad.deck = ["not-a-card"]
+	check(not AlchemyManager.load_collection(bad, false), "Malformed deck is rejected")
+	check(AlchemyManager.deck.cards == saved.deck, "Rejected save preserves prior deck")
+	bad = saved.duplicate(true)
+	bad.deck = 7
+	check(
+		not AlchemyManager.load_collection(bad, false),
+		"Invalid deck value types cannot mutate a save"
+	)
+	bad.deck = ["IT-001", "IT-001", "IT-001"]
+	check(not AlchemyManager.load_collection(bad, false), "Three copies are rejected on load")
+
+	var window := get_window()
+	var original := window.size
+	var scale_size := window.content_scale_size
+
+	for dimensions in [Vector2i(640, 480), Vector2i(560, 420)]:
+		window.content_scale_size = dimensions
+		window.size = dimensions
+		menu.open_root(MenuTabs.Tab.INVENTORY)
+		await frames()
+		inventory._resize()
+		await frames()
+		expected = inventory.panel.get_global_rect()
+		nav = inventory.navigation.position
+
+		for tab in [MenuTabs.Tab.COLLECTION, MenuTabs.Tab.JOURNAL, MenuTabs.Tab.OPTIONS]:
+			menu.open_root(tab)
+			await frames()
+			var sheet = UIManager.top()
+
+			check(
+				sheet.panel.get_global_rect().is_equal_approx(expected),
+				"Small viewport tabs share a fixed frame"
+			)
+			check(
+				sheet.navigation.position.is_equal_approx(nav),
+				"Small viewport navigation stays fixed"
+			)
+			check(
+				sheet.panel.position.y + sheet.panel.size.y <= dimensions.y,
+				"Sheet stays within viewport height"
+			)
+
+	window.content_scale_size = scale_size
+	window.size = original
+	MenuManager.set_menu(false)
+	await frames()
+	world.queue_free()
+	await frames()
+	print("Shared menu and deck checks passed: ", checks)
+	get_tree().quit(1 if failures else 0)

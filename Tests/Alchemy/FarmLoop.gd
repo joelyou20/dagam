@@ -94,7 +94,7 @@ func check_identity_and_puzzle() -> void:
 
 	player.global_position = Vector3(-2.075, 0.15, 0.0)
 	await frames()
-	var point := AlchemyManager.Homestead.PLATE
+	var point: Vector3 = AlchemyManager.homestead.region.puzzle_plate
 	var before := AlchemyManager.quantity(stone_card)
 
 	FarmUI.placement.begin(stone_id)
@@ -124,7 +124,7 @@ func check_identity_and_puzzle() -> void:
 	check(AlchemyManager.card_known(stone_card), "Discovery remains known at zero owned copies")
 	await frames()
 	check(
-		AlchemyManager.ledger.rock_at(AlchemyManager.Homestead.PLATE),
+		AlchemyManager.ledger.rock_at(AlchemyManager.homestead.region.puzzle_plate),
 		"The rock weighs down the plate"
 	)
 	var home = SceneManager.current_scene.get_node("Homestead")

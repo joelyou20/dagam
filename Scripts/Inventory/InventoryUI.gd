@@ -4,6 +4,8 @@ const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 const Model = preload("res://Scripts/Inventory/SatchelModel.gd")
 const Cell = preload("res://Scripts/Inventory/SatchelSlot.gd")
+const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
+var item_details: HBoxContainer
 var navigation: HBoxContainer
 var sort_button: Button
 var collection_button: Button
@@ -16,8 +18,6 @@ var title: Label
 var action: Button
 var food_action: Button
 var hint: Label
-var tooltip: PanelContainer
-var tooltip_text: Label
 var selected_key := ""
 var hovered_key := ""
 var outside_time := 0.0
@@ -88,6 +88,8 @@ func _build() -> void:
 
 	divider.modulate = Color("ae8959")
 	layout.add_child(divider)
+	item_details = load("res://Scripts/Inventory/ItemDetails.gd").new()
+	layout.add_child(item_details)
 	hint = _label("Hover + 1–0 to pin · Drag outside to place · I / Esc to close", 12)
 	hint.modulate = Color(1, 1, 1, 0.75)
 	hint.clip_text = true
@@ -98,7 +100,6 @@ func _build() -> void:
 	root.add_child(navigation)
 	collection_button = navigation.buttons.Collection
 	navigation.visible = not AlchemyManager.legacy_catalog_enabled
-	_build_tooltip()
 
 func _paper() -> StyleBoxFlat:
 	return Appearance.paper()
@@ -123,22 +124,6 @@ func _button(text: String, callback: Callable) -> Button:
 
 	return button
 
-func _build_tooltip() -> void:
-	tooltip = PanelContainer.new()
-	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tooltip.z_index = 20
-	var paper := _paper()
-
-	paper.set_content_margin_all(10)
-	paper.set_border_width_all(1)
-	tooltip.add_theme_stylebox_override("panel", paper)
-	root.add_child(tooltip)
-	tooltip_text = _label("", 14)
-	tooltip_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tooltip_text.custom_minimum_size.x = 230
-	tooltip.add_child(tooltip_text)
-	tooltip.hide()
-
 func show_ui() -> void:
 	if FarmUI.placement.visible:
 		FarmUI.placement.hide_ui()
@@ -150,14 +135,6 @@ func show_ui() -> void:
 
 	if grid.get_child_count() > 0:
 		grid.get_child(0).grab_focus()
-
-	tooltip.hide()
-
-func hide_ui() -> void:
-	if is_instance_valid(tooltip):
-		tooltip.hide()
-
-	super.hide_ui()
 
 func _queue_refresh() -> void:
 	if visible and not pending:
@@ -184,11 +161,7 @@ func refresh() -> void:
 		slot.entry = model.entry(index)
 		slot.chosen.connect(select)
 		slot.hovered.connect(_hover)
-		slot.mouse_exited.connect(
-			func():
-				hovered_key = ""
-				tooltip.hide()
-		)
+		slot.mouse_exited.connect(func(): hovered_key = "")
 		slot.moved.connect(_drop_stack)
 		grid.add_child(slot)
 
@@ -201,9 +174,9 @@ func _resize() -> void:
 
 	var screen := get_viewport().get_visible_rect().size
 
-	columns = 12 if screen.x >= 800 else 8 if screen.x >= 560 else 6
+	columns = Layout.columns(screen)
 	grid.columns = columns
-	var cell := clampf((screen.x - 70 - (columns - 1) * 5) / columns, 38, 48)
+	var cell := Layout.cell_size(screen)
 
 	for index in range(grid.get_child_count()):
 		var slot: Button = grid.get_child(index)
@@ -222,11 +195,10 @@ func _resize() -> void:
 		)
 
 	scroll.custom_minimum_size = Vector2(
-		columns * cell + (columns - 1) * 5 + 12, minf(3 * cell + 10, screen.y - 230)
+		columns * cell + (columns - 1) * 5 + 12,
+		minf(3 * cell + 10, Layout.frame(screen).size.y - 245)
 	)
-	panel.size = Vector2.ZERO
-	panel.reset_size()
-	panel.position = (screen - panel.size) * 0.5
+	Layout.apply(panel, screen)
 	navigation.position_above(panel)
 
 func select(index: int) -> void:
@@ -242,6 +214,7 @@ func _update_selection() -> void:
 			not selected_key.is_empty() and slot.entry.get("key") == selected_key
 		)
 
+	item_details.inspect(entry)
 	title.text = "Inventory"
 	action.visible = entry.get("kind") == "item" or (entry.get("item") is ConsumableResource)
 	action.text = "Place" if entry.get("kind") == "item" else "Use"
@@ -304,23 +277,7 @@ func activate_selected() -> void:
 
 func _hover(index: int) -> void:
 	hovered_key = model.order[index]
-	var entry: Dictionary = model.entry(index)
-
-	if entry.is_empty():
-		tooltip.hide()
-
-		return
-
-	tooltip_text.text = "%s ×%d\n%s" % [entry.name, entry.quantity, entry.description]
-	tooltip.reset_size()
-	var slot: Control = grid.get_child(index)
-	var screen := get_viewport().get_visible_rect().size
-
-	tooltip.position = Vector2(
-		clampf(slot.global_position.x, 10, screen.x - tooltip.size.x - 10),
-		clampf(slot.global_position.y - tooltip.size.y - 8, 10, screen.y - tooltip.size.y - 10)
-	)
-	tooltip.show()
+	item_details.inspect(model.entry(index))
 
 func _outside_input(event: InputEvent) -> void:
 	if (

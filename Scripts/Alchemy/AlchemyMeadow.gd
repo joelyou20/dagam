@@ -1,7 +1,8 @@
 extends Node3D
 ## Placements are data, so reloads can reconcile consumed objects without respawning loot.
 const ITEM = preload("res://Scripts/Alchemy/AlchemyItem.gd")
-const WILDLIFE = preload("res://Scripts/Alchemy/WildlifeItem.gd")
+const WILDLIFE = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
+@export var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 
 func _ready() -> void:
 	if AlchemyManager.legacy_catalog_enabled:
@@ -15,6 +16,8 @@ func _ready() -> void:
 		):
 			child.queue_free()
 
+	get_parent().set_meta("grid_region", region)
+	AlchemyManager.homestead.region = region
 	AlchemyManager.state_restored.connect(refresh)
 	InventoryManager.changed.connect(refresh)
 	refresh()
@@ -24,9 +27,7 @@ func refresh() -> void:
 		remove_child(child)
 		child.queue_free()
 
-	var data = JSON.parse_string(
-		FileAccess.get_file_as_string("res://Resources/Alchemy/meadow.json")
-	)
+	var data = JSON.parse_string(FileAccess.get_file_as_string(region.placements))
 
 	for entry in data:
 		var id: String = AlchemyManager.homestead.natural_id(entry)
@@ -83,7 +84,7 @@ func _align(object: Dictionary) -> void:
 	object.position = [position.x, position.y, position.z]
 
 func spawn(object: Dictionary) -> void:
-	var item = WILDLIFE.new() if object.get("wildlife", false) else ITEM.new()
+	var item = WILDLIFE.create(object.item) if object.get("wildlife", false) else ITEM.new()
 
 	item.name = object.id.replace("/", "_")
 	item.item_id = object.item

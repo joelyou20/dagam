@@ -58,7 +58,7 @@ func _add_farm_items() -> void:
 			"key": "seed/carrot",
 			"kind": "seed",
 			"name": "Carrot seeds",
-			"description": "",
+			"description": "Plant in prepared soil. Grows into a carrot in two days.",
 			"quantity": seeds,
 			"texture": AlchemyManager.sprite("carrot-seeds")
 		}
@@ -73,6 +73,8 @@ func _add_farm_items() -> void:
 				"key": key,
 				"kind": "item",
 				"name": definition.name,
+				"card_rules": AlchemyManager.card_for_item(object.item).get("rules", ""),
+				"flavour_text": definition.get("flavour_text", ""),
 				"description":
 				(
 					("Restores %d stamina" % definition.stamina_restore)

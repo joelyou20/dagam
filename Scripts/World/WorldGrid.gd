@@ -67,7 +67,7 @@ static func can_place(point: Vector3, size := ONE, ignore := "") -> bool:
 	for index in cells(point, size):
 		var center := Vector3((index.x + 0.5) * CELL_SIZE, point.y, (index.y + 0.5) * CELL_SIZE)
 
-		if absf(center.x) > 2.875 or absf(center.z) > 2.375 or not supported(center, player):
+		if not contains(center) or not supported(center, player):
 			return false
 
 	return not occupied(point, size, ignore)
@@ -92,7 +92,8 @@ static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
 		if (
 			object.id != ignore
 			and object.state == "physical"
-			and object.item != "pressure-plate"
+			and object.scene == SceneManager.current_scene.scene_file_path
+			and AlchemyManager.items.get(object.item, {}).get("blocks_placement", true)
 			and object.position.size() == 3
 			and overlap(point, size, position_of(object.position), footprint(object.item))
 		):
@@ -105,13 +106,6 @@ static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
 		):
 			return true
 
-	for index in range(AlchemyManager.Homestead.PLOTS.size()):
-		if (
-			AlchemyManager.homestead.state.plots[index].has("planted")
-			and overlap(point, size, AlchemyManager.Homestead.PLOTS[index], ONE)
-		):
-			return true
-
 	for node in SceneManager.current_scene.get_tree().get_nodes_in_group("grid_obstacle"):
 		if (
 			node is Node3D
@@ -120,3 +114,9 @@ static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
 			return true
 
 	return false
+
+static func contains(point: Vector3) -> bool:
+	var scene = SceneManager.current_scene
+	var region = scene.get_meta("grid_region", null) if is_instance_valid(scene) else null
+
+	return region == null or region.contains(point)

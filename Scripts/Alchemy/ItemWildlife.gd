@@ -1,4 +1,5 @@
 extends RefCounted
+const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
 const LILY_CHANCE := 0.02
 const BUTTERFLY_CHANCE := 0.35
 const WORM_CHANCE := 0.40
@@ -7,49 +8,60 @@ static func key(manager: Node, source: String, kind: String) -> String:
 	return "%s/%s/day-%d" % [kind, source, manager.homestead.state.day]
 
 static func needs_seed(manager: Node) -> bool:
-	return manager.ledger.objects.values().any(
-		func(object):
-			return (
-				object.state == "physical"
-				and object.item in ["flower", "lily"]
-				and not manager.wildlife.rolls.has(key(manager, object.id, "butterfly"))
-			)
-	)
+	for object in manager.ledger.objects.values():
+		if object.state != "physical":
+			continue
+
+		for entry in Factory.definitions():
+			if (
+				entry.trigger == "nearby"
+				and object.item in entry.source_items
+				and not manager.wildlife.rolls.has(key(manager, object.id, entry.item_id))
+			):
+				return true
+
+	return false
 
 static func seed(manager: Node, scene: String) -> Dictionary:
 	var spawned := 0
 
 	for source in manager.ledger.objects.values().duplicate():
-		if (
-			source.state != "physical"
-			or source.item not in ["flower", "lily"]
-			or source.scene != scene
-		):
+		if source.state != "physical" or source.scene != scene:
 			continue
 
-		spawned += attempt(manager, source, "butterfly", BUTTERFLY_CHANCE)
-
-		if source.item == "lily":
-			spawned += attempt(manager, source, "lily-sprite", LILY_CHANCE)
+		spawned += trigger(manager, source, "nearby")
 
 	return {"ok": true, "spawned": spawned}
 
 static func pickup(manager: Node, source: Dictionary) -> void:
-	if source.get("item") == "rock" and source.get("position", []).size() == 3:
-		attempt(manager, source, "worm", WORM_CHANCE)
+	if source.get("position", []).size() == 3:
+		trigger(manager, source, "pickup")
+
+static func trigger(manager: Node, source: Dictionary, event: String) -> int:
+	var spawned := 0
+
+	for entry in Factory.definitions():
+		if entry.trigger == event and source.item in entry.source_items:
+			spawned += attempt(manager, source, entry.item_id, entry.chance)
+
+	return spawned
 
 static func valid_point(point: Vector3) -> bool:
 	var player = PlayerManager.get_player_node()
 
 	return (
 		is_instance_valid(player)
-		and absf(point.x) <= 2.875
-		and absf(point.z) <= 2.375
+		and WorldGrid.contains(point)
 		and not WorldGrid.occupied(point, Vector2i.ONE)
 		and WorldGrid.supported(point, player)
 	)
 
 static func attempt(manager: Node, source: Dictionary, kind: String, chance: float) -> int:
+	var definition := Factory.definition(kind)
+
+	if definition == null:
+		return 0
+
 	var roll_key := key(manager, source.id, kind)
 
 	if manager.wildlife.rolls.has(roll_key):
@@ -65,7 +77,7 @@ static func attempt(manager: Node, source: Dictionary, kind: String, chance: flo
 	var anchor := WorldGrid.position_of(source.position)
 	var offsets: Array[Vector2i] = []
 
-	if kind == "worm":
+	if definition.allow_source_cell:
 		offsets.append(Vector2i.ZERO)
 
 	for radius in [1, 2, 3]:

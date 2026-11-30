@@ -136,6 +136,10 @@ jobs:
           set -o pipefail
           XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Inventory/CollectionGrid.tscn 2>&1 | tee /tmp/collection-grid.log
           ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/collection-grid.log
+      - name: Test reusable world systems
+        run: Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/ReusableSystems.tscn
+      - name: Test shared menu layout and collection deck
+        run: xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy res://Tests/Inventory/MenuSystems.tscn
       - name: Compact inventory grid, item actions and save migration
         run: |
           set -o pipefail

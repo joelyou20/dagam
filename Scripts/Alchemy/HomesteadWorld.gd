@@ -1,7 +1,6 @@
 extends Node3D
 const STATION = preload("res://Scripts/Alchemy/FarmStation.gd")
 const ITEM = preload("res://Scripts/Alchemy/AlchemyItem.gd")
-const FARM = preload("res://Scripts/Alchemy/HomesteadState.gd")
 var plots: Node3D
 var gate: Node3D
 var hud: Label
@@ -34,8 +33,8 @@ func refresh() -> void:
 
 	var farm: Dictionary = AlchemyManager.homestead.state
 
-	for index in range(FARM.PLOTS.size()):
-		var point: Vector3 = FARM.PLOTS[index]
+	for index in range(AlchemyManager.homestead.region.plot_positions.size()):
+		var point: Vector3 = AlchemyManager.homestead.region.plot_positions[index]
 		var data: Dictionary = farm.plots[index]
 
 		box(
@@ -48,22 +47,24 @@ func refresh() -> void:
 
 		plot.kind = "plot"
 		plot.index = index
-		plot.caption = "Carrot plot"
+		plot.caption = AlchemyManager.items[AlchemyManager.homestead.crop.item_id].name + " plot"
 		plot.position = point
 		plots.add_child(plot)
 
 		if data.has("planted"):
+			plot.add_to_group("grid_obstacle")
+
 			if AlchemyManager.homestead.ready(index):
 				var crop := ITEM.new()
 
-				crop.item_id = "carrot"
+				crop.item_id = AlchemyManager.homestead.crop.item_id
 				crop.instance_id = data.crop
 				crop.position = point
 				plots.add_child(crop)
 			else:
 				var sprout := Sprite3D.new()
 
-				sprout.texture = AlchemyManager.sprite("carrot")
+				sprout.texture = AlchemyManager.sprite(AlchemyManager.homestead.crop.item_id)
 				sprout.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 				sprout.pixel_size = 0.0005
 				sprout.position = point + Vector3.UP * 0.12
@@ -77,7 +78,7 @@ func ensure_obstacle() -> void:
 	var manager := AlchemyManager
 
 	if not manager.ledger.objects.has(id):
-		var point: Vector3 = FARM.PLOTS[0]
+		var point: Vector3 = AlchemyManager.homestead.region.plot_positions[0]
 
 		manager.ledger.objects[id] = {
 			"id": id,
@@ -126,8 +127,8 @@ func update_gate() -> void:
 	)
 	var open: bool = (
 		(
-			manager.ledger.item_at("pressure-plate", FARM.PLATE)
-			and manager.ledger.rock_at(FARM.PLATE)
+			manager.ledger.item_at("pressure-plate", AlchemyManager.homestead.region.puzzle_plate)
+			and manager.ledger.rock_at(AlchemyManager.homestead.region.puzzle_plate)
 		)
 		or farm.puzzle_done
 		or inside
@@ -138,7 +139,7 @@ func update_gate() -> void:
 	gate.get_node("Body").collision_mask = 0 if open else 1
 
 func build_puzzle() -> void:
-	station("plate", FARM.PLATE, "Inspect the pressure plate")
+	station("plate", AlchemyManager.homestead.region.puzzle_plate, "Inspect the pressure plate")
 	wall(Vector3(-2.625, 0.125, -1.25), Vector3(0.25, 0.25, 1.5))
 	wall(Vector3(-1.375, 0.125, -1.25), Vector3(0.25, 0.25, 1.5))
 	wall(Vector3(-2.125, 0.125, -1.875), Vector3(1.5, 0.25, 0.25))

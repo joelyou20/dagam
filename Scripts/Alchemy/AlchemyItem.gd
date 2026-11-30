@@ -1,5 +1,7 @@
 class_name AlchemyItem
 extends Interactable
+const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
+const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 ## Reuses the player's existing proximity, facing and E-button interaction.
 @export var item_id := "rock"
 @export var instance_id := ""
@@ -50,7 +52,7 @@ func _ready() -> void:
 	add_child(visual)
 	resting_position = visual.position
 
-	if item_id in ["birch", "oak", "rock", "crate", "bed"]:
+	if definition.get("solid", false):
 		var body := StaticBody3D.new()
 		var collision := CollisionShape3D.new()
 		var trunk := BoxShape3D.new()
@@ -66,7 +68,7 @@ func _ready() -> void:
 		body.add_child(collision)
 		add_child(body)
 
-	interaction_priority = 1 if item_id == "pressure-plate" else 3
+	interaction_priority = definition.get("interaction_priority", 3)
 	super._ready()
 
 func is_interactable() -> bool:
@@ -80,7 +82,9 @@ func show_action_bubble() -> void:
 		_build_prompt()
 
 	$Prompt.text = feedback
-	$Prompt.visible = not feedback.is_empty() and AlchemyManager.homestead.state.stamina >= 10
+	$Prompt.visible = (
+		not feedback.is_empty() and AlchemyManager.homestead.state.stamina >= Stamina.TRANSFORM_COST
+	)
 	charge_icon.visible = progress_ring.progress > 0
 	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
@@ -127,13 +131,11 @@ func get_interaction_score(player_position: Vector3, player_direction: Vector3) 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
 	show_action_bubble()
-	var tired: bool = (
-		AlchemyManager.homestead.state.stamina < AlchemyManager.Homestead.TRANSFORM_COST
-	)
+	var tired: bool = AlchemyManager.homestead.state.stamina < Stamina.TRANSFORM_COST
 
 	progress_ring.set_progress(progress, tired)
 
-	if elapsed > AlchemyManager.Homestead.TAP_SECONDS:
+	if elapsed > Transformation.TAP_SECONDS:
 		visual.position = resting_position + Vector3(sin(elapsed * 65) * 0.015, 0, 0)
 		visual.rotation.z = sin(elapsed * 58) * 0.04
 

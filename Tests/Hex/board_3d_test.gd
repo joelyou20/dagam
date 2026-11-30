@@ -234,8 +234,8 @@ func run():
 	game._inspect(played)
 
 	if not check(
-		game.inspection is TextureRect and game.inspection.get_child_count() == 0,
-		"Hover must show only the card"
+		game.inspection is TextureRect and not game.inspection.explanation.visible,
+		"Hover shows only the card until an effect tag is inspected"
 	):
 		return
 

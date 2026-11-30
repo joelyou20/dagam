@@ -46,7 +46,7 @@
       "name": "Lily",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Flower \u00b7 Plant",
+      "subtype": "Flower · Plant",
       "unit_types": [
         "Flower",
         "Plant"
@@ -291,7 +291,7 @@
       "name": "Lily Sprite",
       "rarity": "Rare",
       "card_type": "Unit",
-      "subtype": "Fairy \u00b7 Flower",
+      "subtype": "Fairy · Flower",
       "unit_types": [
         "Fairy",
         "Flower"
@@ -343,7 +343,7 @@
       "unit_types": [
         "Arachnid"
       ],
-      "rules": "When played, Destroy 1. (Destroy one target unit. It does not count as a Loss.)",
+      "rules": "When played, Destroy 1.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wolf-spider",
@@ -420,7 +420,7 @@
       "name": "Ladybug",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Insect \u00b7 Beetle",
+      "subtype": "Insect · Beetle",
       "unit_types": [
         "Insect",
         "Beetle"
@@ -562,7 +562,9 @@
       ],
       "types": [
         "Rock"
-      ]
+      ],
+      "flavour_text": "A pocket-sized piece of a much older world.",
+      "solid": true
     },
     {
       "id": "carrot",
@@ -577,7 +579,8 @@
       "types": [
         "Carrot"
       ],
-      "stamina_restore": 10
+      "stamina_restore": 10,
+      "flavour_text": "Sweet enough to make a long afternoon shorter."
     },
     {
       "id": "flower",
@@ -592,7 +595,8 @@
       "types": [
         "Flower",
         "Plant"
-      ]
+      ],
+      "flavour_text": "A little colour that insists on growing."
     },
     {
       "id": "lily",
@@ -607,7 +611,8 @@
       "types": [
         "Flower",
         "Plant"
-      ]
+      ],
+      "flavour_text": "Still water makes room for quiet beauty."
     },
     {
       "id": "carp",
@@ -621,7 +626,8 @@
       ],
       "types": [
         "Fish"
-      ]
+      ],
+      "flavour_text": "An unhurried flash of gold beneath the ripples."
     },
     {
       "id": "sturgeon",
@@ -635,7 +641,8 @@
       ],
       "types": [
         "Fish"
-      ]
+      ],
+      "flavour_text": "An ancient traveller of the riverbed."
     },
     {
       "id": "birch",
@@ -649,7 +656,9 @@
       ],
       "types": [
         "Tree"
-      ]
+      ],
+      "flavour_text": "Pale bark catches the last of the daylight.",
+      "solid": true
     },
     {
       "id": "oak",
@@ -663,7 +672,9 @@
       ],
       "types": [
         "Tree"
-      ]
+      ],
+      "flavour_text": "A hundred seasons held in a single trunk.",
+      "solid": true
     },
     {
       "id": "squirrel",
@@ -677,7 +688,8 @@
       ],
       "types": [
         "Animal"
-      ]
+      ],
+      "flavour_text": "Always watching for the next hidden acorn."
     },
     {
       "id": "carrot-seeds",
@@ -691,7 +703,8 @@
       ],
       "types": [
         "Carrot Seeds"
-      ]
+      ],
+      "flavour_text": "Tomorrow’s supper, waiting to happen."
     },
     {
       "id": "wheat",
@@ -705,7 +718,8 @@
       ],
       "types": [
         "Wheat"
-      ]
+      ],
+      "flavour_text": "Every stalk bends, and the field keeps standing."
     },
     {
       "id": "wheat-seeds",
@@ -719,7 +733,8 @@
       ],
       "types": [
         "Wheat Seeds"
-      ]
+      ],
+      "flavour_text": "A whole harvest fits in the palm of a hand."
     },
     {
       "id": "crate",
@@ -733,7 +748,9 @@
       ],
       "types": [
         "Object"
-      ]
+      ],
+      "flavour_text": "Someone has packed and unpacked a life in this.",
+      "solid": true
     },
     {
       "id": "bed",
@@ -747,7 +764,9 @@
       ],
       "types": [
         "Bed"
-      ]
+      ],
+      "flavour_text": "The best adventures pause for a good night’s rest.",
+      "solid": true
     },
     {
       "id": "mattock",
@@ -761,7 +780,8 @@
       ],
       "types": [
         "Mattock"
-      ]
+      ],
+      "flavour_text": "Worn smooth by patient hands."
     },
     {
       "id": "soil",
@@ -775,7 +795,8 @@
       ],
       "types": [
         "Soil"
-      ]
+      ],
+      "flavour_text": "Small beginnings thrive in good soil."
     },
     {
       "id": "pressure-plate",
@@ -789,7 +810,10 @@
       ],
       "types": [
         "Pressure Plate"
-      ]
+      ],
+      "blocks_placement": false,
+      "flavour_text": "An old mechanism waits for a little weight.",
+      "interaction_priority": 1
     },
     {
       "id": "worm",
@@ -803,7 +827,8 @@
       ],
       "types": [
         "Crawler"
-      ]
+      ],
+      "flavour_text": "A quiet gardener working out of sight."
     },
     {
       "id": "butterfly",
@@ -817,7 +842,8 @@
       ],
       "types": [
         "Insect"
-      ]
+      ],
+      "flavour_text": "A moment of colour on the breeze."
     },
     {
       "id": "lily-sprite",
@@ -832,7 +858,8 @@
       "types": [
         "Fairy",
         "Flower"
-      ]
+      ],
+      "flavour_text": "Rarely seen far from the lilies."
     },
     {
       "id": "crow",
@@ -846,7 +873,8 @@
       ],
       "types": [
         "Bird"
-      ]
+      ],
+      "flavour_text": "The meadow’s sharp-eyed observer."
     },
     {
       "id": "log",
@@ -860,7 +888,8 @@
       ],
       "types": [
         "Log"
-      ]
+      ],
+      "flavour_text": "A fallen branch becomes a small world of its own."
     },
     {
       "id": "wolf-spider",
@@ -874,7 +903,8 @@
       ],
       "types": [
         "Arachnid"
-      ]
+      ],
+      "flavour_text": "Eight patient feet and excellent timing."
     },
     {
       "id": "tarantula",
@@ -888,7 +918,8 @@
       ],
       "types": [
         "Arachnid"
-      ]
+      ],
+      "flavour_text": "A gentle giant, best admired at a distance."
     },
     {
       "id": "orb-weaver",
@@ -902,7 +933,8 @@
       ],
       "types": [
         "Arachnid"
-      ]
+      ],
+      "flavour_text": "Morning dew gives away the finest threads."
     },
     {
       "id": "spiderling",
@@ -916,7 +948,8 @@
       ],
       "types": [
         "Arachnid"
-      ]
+      ],
+      "flavour_text": "Small enough to disappear into a leaf."
     },
     {
       "id": "maggot",
@@ -930,7 +963,8 @@
       ],
       "types": [
         "Maggot"
-      ]
+      ],
+      "flavour_text": "Nothing in nature stays wasted for long."
     },
     {
       "id": "ladybug",
@@ -945,7 +979,8 @@
       "types": [
         "Insect",
         "Beetle"
-      ]
+      ],
+      "flavour_text": "A bright visitor with a useful appetite."
     },
     {
       "id": "seagull",
@@ -959,7 +994,8 @@
       ],
       "types": [
         "Bird"
-      ]
+      ],
+      "flavour_text": "The riverbank’s loudest critic."
     },
     {
       "id": "trash",
@@ -973,7 +1009,8 @@
       ],
       "types": [
         "Trash"
-      ]
+      ],
+      "flavour_text": "Even discarded things have another story."
     },
     {
       "id": "garbage-can",
@@ -987,7 +1024,8 @@
       ],
       "types": [
         "Garbage Can"
-      ]
+      ],
+      "flavour_text": "A place for yesterday’s leftovers."
     },
     {
       "id": "black-fly",
@@ -1001,7 +1039,8 @@
       ],
       "types": [
         "Insect"
-      ]
+      ],
+      "flavour_text": "A tiny traveller with very few standards."
     },
     {
       "id": "book",
@@ -1015,7 +1054,8 @@
       ],
       "types": [
         "Book"
-      ]
+      ],
+      "flavour_text": "Someone’s thoughts, kept safe between covers."
     },
     {
       "id": "backpack",
@@ -1029,7 +1069,8 @@
       ],
       "types": [
         "Backpack"
-      ]
+      ],
+      "flavour_text": "Room for one more thing. Always."
     },
     {
       "id": "ale",
@@ -1043,7 +1084,8 @@
       ],
       "types": [
         "Ale"
-      ]
+      ],
+      "flavour_text": "A little warmth after a long day."
     },
     {
       "id": "alley-cat",
@@ -1057,7 +1099,8 @@
       ],
       "types": [
         "Cat"
-      ]
+      ],
+      "flavour_text": "Every alley is part of its kingdom."
     }
   ]
 }

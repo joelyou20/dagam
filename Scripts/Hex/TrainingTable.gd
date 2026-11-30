@@ -43,20 +43,7 @@ func start(seed := 0) -> bool:
 	return true
 
 func build_deck() -> Array:
-	var deck: Array = []
-	var supported: Array = manager.session.catalog.cards.map(func(card): return card.id)
-
-	for id in AlchemyManager.collection:
-		if id in supported:
-			for count in range(mini(2, AlchemyManager.quantity(id))):
-				if deck.size() < 20:
-					deck.append(id)
-
-	for id in manager.session.catalog.starter:
-		if deck.size() < 20 and deck.count(id) < 2:
-			deck.append(id)
-
-	return deck
+	return AlchemyManager.deck.playable(AlchemyManager)
 
 func finish(outcome: String, show_message := true) -> void:
 	manager.training_mode = false

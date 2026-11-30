@@ -253,10 +253,10 @@ func _layout() -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(overlay)
-	inspection = TextureRect.new()
+	inspection = preload("res://Scripts/Hex/KeywordCardPreview.gd").new()
 	inspection.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	inspection.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	inspection.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inspection.mouse_filter = Control.MOUSE_FILTER_STOP
 	inspection.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	inspection.visible = false
 	inspection.z_index = 50
@@ -301,7 +301,7 @@ func _inspect(c: Dictionary) -> void:
 	if c.is_empty():
 		return
 
-	inspection.texture = Card.art(c.id)
+	inspection.show_card(c.id)
 	var effects: Array = c.get("statuses", []).duplicate()
 
 	if not targeting.is_empty() and c.get("uid", "") == targeting.source.get("uid", ""):
@@ -354,7 +354,7 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 
 	button.configure(display, dest, size, glow)
 	button.inspect.connect(_inspect)
-	button.mouse_exited.connect(func(): inspection.visible = false)
+	button.mouse_exited.connect(func(): inspection.request_hide())
 	button.picked.connect(func(value): _clicked(value, dest))
 	button.dropped.connect(_drop)
 
@@ -1089,7 +1089,7 @@ func _pile_control(side: int, zone: String, player: Dictionary):
 	if zone == "discard" and not player.discard.is_empty():
 		pile.mouse_entered.connect(func(): _inspect(player.discard.back()))
 
-	pile.mouse_exited.connect(func(): inspection.visible = false)
+	pile.mouse_exited.connect(func(): inspection.request_hide())
 
 func _utility_action(id: int):
 	match id:

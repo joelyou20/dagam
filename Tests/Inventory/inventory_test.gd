@@ -95,6 +95,7 @@ func check_arranging() -> void:
 	var data: Dictionary = {"satchel": ui.get_instance_id(), "source": seed, "key": "seed/carrot"}
 
 	if DisplayServer.get_name() != "headless":
+		get_viewport().warp_mouse(source.get_global_rect().get_center())
 		source.force_drag(data, Control.new())
 		data = source._get_drag_data(Vector2.ZERO)
 
@@ -107,6 +108,7 @@ func check_arranging() -> void:
 	if DisplayServer.get_name() == "headless":
 		target._drop_data(Vector2.ZERO, data)
 	else:
+		get_viewport().warp_mouse(target.get_global_rect().get_center())
 		var motion := InputEventMouseMotion.new()
 
 		motion.position = target.get_global_rect().get_center()
@@ -133,8 +135,13 @@ func check_arranging() -> void:
 	check(ui.model.order[destination] == "item/carrot", "Refreshing keeps arrangement")
 	ui._hover(destination)
 	check(
-		ui.tooltip.visible and ui.tooltip_text.text.contains("Carrot"),
-		"Hover shows name, count and physical definition"
+		(
+			ui.item_details.picture.texture != null
+			and ui.item_details.details.text.contains("Carrot")
+			and ui.item_details.details.text.contains("Restores")
+			and ui.item_details.details.text.contains("[i]")
+		),
+		"Hover shows a larger sprite, useful item details and flavour text"
 	)
 	ui.organize()
 	await frames()

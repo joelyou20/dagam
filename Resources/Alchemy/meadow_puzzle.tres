@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+[ext_resource type="Script" path="res://Scripts/Puzzles/PressurePlateReward.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Counter.gd" id="2"]
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("2")
+amount = 2
+[resource]
+script = ExtResource("1")
+reward = SubResource("Reward")
+position = Vector3(-2.125, 0.02, -0.375)
+success_message = "Inside the old gardener's chest you find two carrot seeds."
+failure_message = "The gate needs a weight on the pressure plate."

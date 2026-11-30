@@ -470,6 +470,9 @@ func _update_labels(node: Node3D, c, state: Dictionary):
 	if c == null:
 		return
 
+	if node.get_meta("zone") == "board":
+		load("res://Scripts/Hex/GearBadges.gd").update(node, c)
+
 	node.set_meta(
 		"ready",
 		c.get("ready", false) and c.get("owner", 1) == state.active and state.phase == "combat"
