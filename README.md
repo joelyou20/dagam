@@ -1,4 +1,4 @@
-> Current prototype: collect objects into cards, materialize them again, grow carrots, fulfill a town request, solve a rock-and-gate puzzle, and practice against the rival with the 21 item cards. Earlier card sets and saves remain archived. See [Alchemy farm prototype](docs/alchemy.md).
+> Current prototype: collect objects into cards, materialize them again, grow carrots, fulfill a town request, solve a rock-and-gate puzzle, and practice against the rival with the 36 item cards. Earlier card sets and saves remain archived. See [Alchemy farm prototype](docs/alchemy.md).
 
 # dagam
 ## Hex

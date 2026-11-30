@@ -40,7 +40,7 @@ func run() -> void:
 	var menu = MenuManager.menu_ui
 	var inventory = menu.content_uis.Inventory
 
-	check(menu.content_uis.keys().size() == 2, "Regular menu pages are absent")
+	check(menu.content_uis.keys().size() == 4, "Regular menu pages are absent")
 	check(not menu.has_node("VBoxContainer"), "No hidden regular menu shell is constructed")
 	check(inventory.collection_button.icon != null, "Card icon switches the inventory sheet")
 	inventory.collection_button.pressed.emit()
@@ -53,8 +53,8 @@ func run() -> void:
 	)
 	check(MenuManager.current_tab == MenuTabs.Tab.COLLECTION, "Switch updates current sheet")
 	check(
-		collection_ui.grid.get_child_count() == AlchemyManager.items.size(),
-		"One grid cell for every catalog object"
+		collection_ui.grid.get_child_count() == mini(36, AlchemyManager.items.size()),
+		"One page of individual object slots"
 	)
 	check(
 		slot("flower").text == "?" and slot("flower").picture == null,
@@ -125,6 +125,7 @@ func run() -> void:
 	)
 	MenuManager.hide_menu(true)
 	check(not InteractionHandler.is_blocked(), "Closing the sheet restores world movement")
+	await check_navigation_and_pages()
 	await persistence_and_rollback()
 	await screenshot_states()
 	world.queue_free()
@@ -132,6 +133,101 @@ func run() -> void:
 	await frames()
 	print("Compact collection checks passed: ", checks)
 	get_tree().quit()
+
+func check_navigation_and_pages() -> void:
+	MenuManager.set_menu(true, MenuTabs.Tab.INVENTORY)
+	var menu = MenuManager.menu_ui
+	var inventory = menu.content_uis.Inventory
+
+	check(
+		inventory.sort_button.text.is_empty() and inventory.sort_button.icon != null,
+		"Sorting uses only an icon"
+	)
+	check(
+		inventory.navigation.buttons.keys().size() == 4,
+		"Four compact navigation buttons are available"
+	)
+	check(
+		inventory.navigation.position.y + inventory.navigation.size.y <= inventory.panel.position.y,
+		"Navigation sits above the inventory grid"
+	)
+	inventory.navigation.buttons.Collection.pressed.emit()
+	await frames()
+	check(
+		(
+			collection_ui.page_label.text == "1 / 1"
+			and collection_ui.previous_button.disabled
+			and collection_ui.next_button.disabled
+		),
+		"Pagination remains visible with a single page"
+	)
+	collection_ui.page_size = 12
+	collection_ui.refresh()
+	var listed: Array[String] = []
+
+	for page in range(collection_ui.page_count):
+		for cell in collection_ui.grid.get_children():
+			listed.append(cell.item_id)
+
+		if page < collection_ui.page_count - 1:
+			collection_ui.next_button.pressed.emit()
+
+	check(
+		listed.size() == 36 and listed.all(func(id): return listed.count(id) == 1),
+		"Pages cover every item exactly once"
+	)
+	collection_ui.change_page(100)
+	check(
+		collection_ui.page == 2 and collection_ui.next_button.disabled,
+		"Last page cannot advance further"
+	)
+	collection_ui.change_page(-100)
+	check(
+		collection_ui.page == 0 and collection_ui.previous_button.disabled,
+		"First page cannot move backwards"
+	)
+	collection_ui.page_size = 36
+	collection_ui.refresh()
+	QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
+	collection_ui.navigation.buttons.Quests.pressed.emit()
+	await frames()
+	var quests = menu.content_uis.Journal
+
+	check(
+		(
+			quests.visible
+			and quests.content.get_children().any(
+				func(label): return label.text == "Carrots for the Kitchen"
+			)
+		),
+		"Quests sheet uses existing quest resources"
+	)
+	quests.navigation.buttons.Settings.pressed.emit()
+	await frames()
+	var settings = menu.content_uis.Options
+
+	settings.save_path = "user://compact-settings.dat"
+	settings.refresh()
+	check(
+		settings.visible and settings.buttons.keys() == ["Save", "Load", "Quit"],
+		"Settings contains exactly Save, Load and Quit"
+	)
+	check(settings.buttons.Load.disabled, "Load is disabled before a shared save exists")
+	settings.perform("Save")
+	check(
+		FileAccess.file_exists(settings.save_path) and settings.message.text == "Saved",
+		"Settings saves through the existing shared save system"
+	)
+	var seeds: int = AlchemyManager.homestead.state.seeds
+
+	AlchemyManager.homestead.state.seeds += 7
+	await settings.perform("Load")
+	await frames()
+	check(
+		AlchemyManager.homestead.state.seeds == seeds and not menu.visible,
+		"Settings load restores gameplay state and closes the menu"
+	)
+	check(not InteractionHandler.is_blocked(), "Loading releases menu input blocking")
 
 func persistence_and_rollback() -> void:
 	var before := AlchemyManager.save_collection()

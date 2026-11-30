@@ -1,7 +1,15 @@
 extends UIBase
 const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 const Slot = preload("res://Scripts/Alchemy/CollectionSlot.gd")
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")
+var page_size := 36
+var page := 0
+var page_count := 1
+var navigation: HBoxContainer
+var previous_button: Button
+var next_button: Button
+var page_label: Label
 var root: Control
 var panel: PanelContainer
 var grid: GridContainer
@@ -33,14 +41,6 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 
 	layout.add_child(header)
-	inventory_button = Button.new()
-	Appearance.button(inventory_button)
-	inventory_button.icon = load("res://Assets/UI/Compact/bag.svg")
-	inventory_button.expand_icon = true
-	inventory_button.custom_minimum_size.x = 44
-	inventory_button.tooltip_text = "Inventory"
-	inventory_button.pressed.connect(func(): MenuManager.menu_ui.open_root(MenuTabs.Tab.INVENTORY))
-	header.add_child(inventory_button)
 	var title := Label.new()
 
 	title.text = "Collection"
@@ -62,6 +62,23 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
 	scroll.add_child(grid)
+	var pages := HBoxContainer.new()
+
+	pages.alignment = BoxContainer.ALIGNMENT_CENTER
+	layout.add_child(pages)
+	previous_button = Button.new()
+	Appearance.button(previous_button)
+	previous_button.text = "‹"
+	previous_button.pressed.connect(func(): change_page(-1))
+	pages.add_child(previous_button)
+	page_label = Label.new()
+	page_label.add_theme_color_override("font_color", Color("4a3526"))
+	pages.add_child(page_label)
+	next_button = Button.new()
+	Appearance.button(next_button)
+	next_button.text = "›"
+	next_button.pressed.connect(func(): change_page(1))
+	pages.add_child(next_button)
 	feedback = Label.new()
 	feedback.add_theme_color_override("font_color", Color("7c4230"))
 	feedback.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -74,6 +91,10 @@ func _ready() -> void:
 	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	preview.hide()
 	root.add_child(preview)
+	navigation = Navigation.new()
+	navigation.selected = "Collection"
+	root.add_child(navigation)
+	inventory_button = navigation.buttons.Inventory
 	AlchemyManager.changed.connect(_queue_refresh)
 	get_viewport().size_changed.connect(_resize)
 
@@ -102,7 +123,15 @@ func refresh() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 
-	for item_id in AlchemyManager.items:
+	var ids := AlchemyManager.items.keys()
+
+	page_count = maxi(1, ceili(float(ids.size()) / page_size))
+	page = clampi(page, 0, page_count - 1)
+	page_label.text = "%d / %d" % [page + 1, page_count]
+	previous_button.disabled = page == 0
+	next_button.disabled = page == page_count - 1
+
+	for item_id in ids.slice(page * page_size, (page + 1) * page_size):
 		var card := AlchemyManager.card_for_item(item_id)
 		var slot := Slot.new()
 
@@ -123,8 +152,12 @@ func _resize() -> void:
 
 	var screen := get_viewport().get_visible_rect().size
 
-	grid.columns = 7 if screen.x >= 900 else 6 if screen.x >= 700 else 4 if screen.x >= 520 else 3
-	var cell := clampf((screen.x * 0.58 - 60) / grid.columns, 36, 54)
+	grid.columns = (
+		12
+		if screen.x >= 1000
+		else 8 if screen.x >= 800 else 6 if screen.x >= 650 else 4 if screen.x >= 480 else 3
+	)
+	var cell := clampf((screen.x * 0.63 - 60) / grid.columns, 36, 48)
 
 	for slot in grid.get_children():
 		slot.custom_minimum_size = Vector2(cell, cell)
@@ -141,6 +174,14 @@ func _resize() -> void:
 	panel.position = Vector2(
 		maxf(12, (screen.x - panel.size.x - width - 48) * 0.5), (screen.y - panel.size.y) * 0.5
 	)
+
+	navigation.position_above(panel)
+
+func change_page(delta: int) -> void:
+	page = clampi(page + delta, 0, page_count - 1)
+	hovered_item = ""
+	preview.hide()
+	refresh()
 
 func inspect(item_id: String) -> void:
 	hovered_item = item_id

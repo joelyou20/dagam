@@ -1,8 +1,11 @@
 class_name InventoryMenuUI
 extends UIBase
 const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 const Model = preload("res://Scripts/Inventory/SatchelModel.gd")
 const Cell = preload("res://Scripts/Inventory/SatchelSlot.gd")
+var navigation: HBoxContainer
+var sort_button: Button
 var collection_button: Button
 var model = Model.new()
 var root: Control
@@ -52,13 +55,6 @@ func _build() -> void:
 	var header := HBoxContainer.new()
 
 	layout.add_child(header)
-	collection_button = _button("", func(): MenuManager.menu_ui.open_root(MenuTabs.Tab.COLLECTION))
-	collection_button.icon = load("res://Assets/UI/Compact/cards.svg")
-	collection_button.expand_icon = true
-	collection_button.custom_minimum_size.x = 44
-	collection_button.tooltip_text = "Collection"
-	collection_button.visible = not AlchemyManager.legacy_catalog_enabled
-	header.add_child(collection_button)
 	title = _label("Inventory", 21)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
@@ -69,10 +65,12 @@ func _build() -> void:
 	action.custom_minimum_size.x = 76
 	action.hide()
 	header.add_child(action)
-	var tidy := _button("Organize", organize)
-
-	tidy.tooltip_text = "Arrange items by name"
-	header.add_child(tidy)
+	sort_button = _button("", organize)
+	sort_button.icon = load("res://Assets/UI/Compact/sort.svg")
+	sort_button.expand_icon = true
+	sort_button.custom_minimum_size.x = 36
+	sort_button.tooltip_text = "Sort"
+	header.add_child(sort_button)
 	var close := _button("×", func(): hide_ui())
 
 	close.tooltip_text = "Close · I / Esc"
@@ -95,6 +93,11 @@ func _build() -> void:
 	hint.clip_text = true
 	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	layout.add_child(hint)
+	navigation = Navigation.new()
+	navigation.selected = "Inventory"
+	root.add_child(navigation)
+	collection_button = navigation.buttons.Collection
+	navigation.visible = not AlchemyManager.legacy_catalog_enabled
 	_build_tooltip()
 
 func _paper() -> StyleBoxFlat:
@@ -224,6 +227,7 @@ func _resize() -> void:
 	panel.size = Vector2.ZERO
 	panel.reset_size()
 	panel.position = (screen - panel.size) * 0.5
+	navigation.position_above(panel)
 
 func select(index: int) -> void:
 	feedback = ""

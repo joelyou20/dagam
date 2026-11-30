@@ -77,9 +77,37 @@ def items():
                 (row + 4) * 64 + 61 - region.height,
             ),
         )
-    atlas.quantize(colors=128, method=Image.Quantize.FASTOCTREE).convert("RGBA").save(
-        OUTPUT / "items.png"
-    )
+    base = atlas.quantize(colors=128, method=Image.Quantize.FASTOCTREE).convert("RGBA")
+    atlas = Image.new("RGBA", (256, 640))
+    atlas.alpha_composite(base)
+    source = Image.open(ART / "town-items-source.png").convert("RGBA")
+    for index in range(15):
+        column, row = index % 4, index // 4
+        region = source.crop(
+            (
+                column * source.width // 4,
+                row * source.height // 4,
+                (column + 1) * source.width // 4,
+                (row + 1) * source.height // 4,
+            )
+        )
+        region.putalpha(
+            region.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+        )
+        region = region.crop(region.getbbox())
+        ratio = min(58 / region.width, 58 / region.height)
+        region = region.resize(
+            (max(1, round(region.width * ratio)), max(1, round(region.height * ratio))),
+            Image.Resampling.NEAREST,
+        )
+        atlas.alpha_composite(
+            region,
+            (
+                column * 64 + (64 - region.width) // 2,
+                (row + 6) * 64 + 61 - region.height,
+            ),
+        )
+    atlas.save(OUTPUT / "items.png")
 
 
 def terrain():

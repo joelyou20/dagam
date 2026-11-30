@@ -2,7 +2,7 @@
 /* Item-card rules are installed only in the active meadow table. */
 globalThis.HexAlchemy = (() => {
   const id = (n) => "IT-" + String(n).padStart(3, "0");
-  const ids = Array.from({ length: 21 }, (_, n) => id(n + 1));
+  const ids = Array.from({ length: 36 }, (_, n) => id(n + 1));
   const active = (g) => !!g.context?.alchemy;
   const job = (owner, op, extra = {}) => ({ kind: "item", owner, op, ...extra });
   const original = {
@@ -94,14 +94,20 @@ globalThis.HexAlchemy = (() => {
         subtype:
           c.card_type === "Gear" ? "Equipment" : c.card_type === "Trinket" ? "Artifact" : c.subtype,
         types: c.unit_types || [],
-        keywords:
-          c.id === id(9)
-            ? [{ id: "sprint", value: 1 }]
-            : c.id === id(21)
-              ? [{ id: "aerial", value: 1 }]
-              : [],
+        keywords: (c.id === id(9)
+          ? ["sprint"]
+          : c.id === id(21)
+            ? ["aerial"]
+            : c.id === id(24)
+              ? ["large"]
+              : c.id === id(27)
+                ? ["recycle"]
+                : c.id === id(32)
+                  ? ["recycle", "expendable"]
+                  : []
+        ).map((id) => ({ id, value: 1 })),
       }));
-    if (cards.length !== 21) throw Error("Incomplete item roster");
+    if (cards.length !== 36) throw Error("Incomplete item roster");
     for (const card of cards) HEX_CARD[card.id] = card;
     const starter = [4, 5, 6, 7, 8, 9, 13, 19, 1, 2].flatMap((n) => [id(n), id(n)]);
     const enemy = [4, 5, 6, 9, 13, 18, 19, 20, 3, 15].flatMap((n) => [id(n), id(n)]);
@@ -115,12 +121,21 @@ globalThis.HexAlchemy = (() => {
       const result = original.stats(g, c, skip);
       if (!active(g)) return result;
       const own = g.players[c.owner];
-      let bonus = c.eq?.id === id(15) ? 2 : 0;
+      // Item modifiers are summed before clamping, so debuffs also cancel Gear and auras.
+      const rawAttack =
+        hexDailyBase(g, c).attack +
+        (c.attackBonus || 0) +
+        (c.mods || [])
+          .filter((m) => m.until >= g.turn)
+          .reduce((sum, m) => sum + (m.attack || 0), 0);
+      let bonus =
+        (c.eq?.id === id(15) ? 2 : 0) +
+        (c.itemGear || []).filter((gear) => gear.id === id(15)).length * 2;
       if (c.slot >= hexColumns(g) && own.board[c.slot - hexColumns(g)]?.id === id(7)) bonus++;
       if (g.field?.id === id(16) && hexHasType(c, "Insect")) bonus++;
       if (c.id === id(20)) bonus += otherFriendlyFlowers(g, c);
       if (c.id === id(21)) bonus += own.discard.filter((a) => hexType(a, "Creature")).length;
-      return { ...result, attack: Math.max(0, result.attack + bonus) };
+      return { ...result, attack: Math.max(0, rawAttack + bonus) };
     };
     hexRefresh = function (g) {
       original.refresh(g);
@@ -446,6 +461,7 @@ globalThis.HexAlchemy = (() => {
         return result;
       },
     };
+    HexItemExpansion.install();
     return "alchemy-ready";
   }
   return { install, ids };
