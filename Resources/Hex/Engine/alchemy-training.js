@@ -28,6 +28,10 @@ globalThis.HexAlchemy = (() => {
   };
   const sleepRemaining = (g, c) =>
     Math.max(0, Math.min(2, (c.itemSleep?.until ?? -1) - g.players[c.owner].turns + 1));
+  const otherFriendlyFlowers = (g, source) =>
+    g.players[source.owner].board.filter(
+      (unit) => unit && unit.uid !== source.uid && hexHasType(unit, "Flower"),
+    ).length;
   const unitChoices = (g, owner, op, amount, source) =>
     hexAll(g)
       .filter(hexSpellTargetable)
@@ -114,7 +118,7 @@ globalThis.HexAlchemy = (() => {
       let bonus = c.eq?.id === id(15) ? 2 : 0;
       if (c.slot >= hexColumns(g) && own.board[c.slot - hexColumns(g)]?.id === id(7)) bonus++;
       if (g.field?.id === id(16) && hexHasType(c, "Insect")) bonus++;
-      if (c.id === id(20)) bonus += own.board.filter((a) => a && hexHasType(a, "Flower")).length;
+      if (c.id === id(20)) bonus += otherFriendlyFlowers(g, c);
       if (c.id === id(21)) bonus += own.discard.filter((a) => hexType(a, "Creature")).length;
       return { ...result, attack: Math.max(0, result.attack + bonus) };
     };
@@ -124,7 +128,7 @@ globalThis.HexAlchemy = (() => {
       for (const c of hexAll(g)) {
         if (c.itemSleep && !sleepRemaining(g, c)) delete c.itemSleep;
         if (c.id !== id(20)) continue;
-        const count = g.players[c.owner].board.filter((a) => a && hexHasType(a, "Flower")).length;
+        const count = otherFriendlyFlowers(g, c);
         const delta = count - (c.itemFlowerCount || 0);
         c.itemFlowerCount = count;
         if (delta > 0) hexShield(g, c, delta);
@@ -201,7 +205,8 @@ globalThis.HexAlchemy = (() => {
       original.entry(g, card);
       if (!active(g) || !hexFind(g, card.uid)) return;
       const allies = g.players[card.owner].board.filter(Boolean);
-      if (hexHasType(card, "Fish")) for (const c of allies) if (c.id === id(5)) hexShield(g, c, 1);
+      if (hexHasType(card, "Fish"))
+        for (const c of allies) if (c.id === id(5) && c.uid !== card.uid) hexShield(g, c, 1);
       if (card.id === id(6)) for (const c of allies) if (c.slot < hexColumns(g)) hexShield(g, c, 2);
       if (card.id === id(4))
         hexAsk(

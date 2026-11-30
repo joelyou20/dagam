@@ -111,16 +111,16 @@ func check_ui() -> void:
 	var ui = menu.content_uis.Collection
 
 	check(ui.visible and not menu.content_uis.has("Hex"), "Collection replaces old deck page")
-	check(ui.tabs.tab_count == 7, "Collection uses card types and a read-only archive")
-	check(not ui.item_types.visible, "Forms are not displayed")
-	check(ui.grid.get_child_count() == 21, "Collection lists all item card slots")
+	check(menu.content_uis.size() == 2, "Only compact inventory and collection exist")
+	check(not menu.has_node("VBoxContainer"), "Regular menu is not instantiated")
+	check(ui.grid.get_child_count() == 21, "Collection lists every item slot")
 	var mysteries := 0
 
-	for column in ui.grid.get_children():
-		if column.get_child(1).text == "???":
+	for slot in ui.grid.get_children():
+		if slot.text == "?":
 			mysteries += 1
 
-	check(mysteries == 20, "Unobtained cards remain hidden")
+	check(mysteries == 19, "Only the collected Rock and starting seeds are revealed")
 	check(not AlchemyManager.transform("unit/modal", "rock").ok, "Modal UI blocks collection")
 	menu.open_root(MenuTabs.Tab.HEX)
 	check(ui.visible and not HexManager.initialized, "Old Hex hotkey leads to Collection")

@@ -131,6 +131,11 @@ jobs:
           if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/farm-loop.log; then exit 1; fi
           XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script res://Tests/Alchemy/battle_profile.gd 2>&1 | tee /tmp/farm-battle.log
           if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/farm-battle.log; then exit 1; fi
+      - name: Compact collection discovery and inventory conversion
+        run: |
+          set -o pipefail
+          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Inventory/CollectionGrid.tscn 2>&1 | tee /tmp/collection-grid.log
+          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/collection-grid.log
       - name: Compact inventory grid, item actions and save migration
         run: |
           set -o pipefail
@@ -209,6 +214,8 @@ jobs:
         run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --script res://Tests/Hex/exposure_ui_test.gd
       - name: Render the Alchemy farm loop
         run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Alchemy/FarmLoop.tscn
+      - name: Render the compact collection and card preview
+        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a timeout 90s Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Inventory/CollectionGrid.tscn
       - name: Render the compact inventory and small layout
         run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a timeout 90s Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Inventory/Inventory.tscn
       - name: Render the hotbar and grid placement
