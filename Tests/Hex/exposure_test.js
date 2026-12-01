@@ -79,12 +79,12 @@ globalThis.runExposureTests = () => {
     unit(g, 1);
     end(g, 0);
     check(
-      g.players[0].exposure === 0 && g.winner === null,
-      "ending with a creature resets all Exposure",
+      g.players[0].exposure === 2 && g.winner === null,
+      "ending with a creature preserves accrued Exposure",
     );
     g.players[0].board[0] = null;
     end(g, 0);
-    check(g.players[0].exposure === 1, "next empty streak starts at one");
+    check(g.players[0].exposure === 3, "the next exposed end reaches the defeat threshold");
   }
   {
     const g = fresh();
@@ -102,7 +102,7 @@ globalThis.runExposureTests = () => {
     const c = unit(g, 0);
     c.summoned = true;
     end(g, 0);
-    check(g.players[0].exposure === 0, "a surviving Summon can hold the field");
+    check(g.players[0].exposure === 2, "a surviving Summon prevents increase but does not reset Exposure");
   }
   {
     const g = fresh();
@@ -193,7 +193,7 @@ globalThis.runExposureTests = () => {
       "AI deploys an affordable creature instead of accepting Exposure defeat",
     );
     end(g, 1);
-    check(g.players[1].exposure === 0, "AI rescue resets Exposure at turn end");
+    check(g.players[1].exposure === 2, "AI deployment avoids further Exposure without resetting it");
   }
   {
     const g = fresh();

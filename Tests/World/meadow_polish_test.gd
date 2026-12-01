@@ -69,7 +69,7 @@ func run() -> void:
 		"World uses an orthographic pixel-art view"
 	)
 	check(
-		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 640),
+		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 960),
 		"Props use the compiled pixel sprite sheet"
 	)
 

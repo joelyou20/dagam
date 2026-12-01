@@ -13,6 +13,7 @@ var modal: Window
 var card_picker: Control
 var board: Control
 var stage: Control
+var active_abilities: Node
 var inspection: TextureRect
 var enemy_summary: Label
 var player_summary: Label
@@ -254,9 +255,10 @@ func _layout() -> void:
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(overlay)
 	inspection = preload("res://Scripts/Hex/KeywordCardPreview.gd").new()
+	inspection.combat_mode = true
 	inspection.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	inspection.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	inspection.mouse_filter = Control.MOUSE_FILTER_STOP
+	inspection.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inspection.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	inspection.visible = false
 	inspection.z_index = 50
@@ -273,6 +275,9 @@ func _layout() -> void:
 			if not inspection.visible:
 				status_display.tooltip.hide()
 	)
+	active_abilities = preload("res://Scripts/Hex/HexActiveAbilities.gd").new()
+	add_child(active_abilities)
+	active_abilities.configure(self)
 	preview = inspection
 	opening = preload("res://Scripts/Hex/HexOpeningUI.gd").new()
 	opening.z_index = 100
@@ -303,6 +308,7 @@ func _inspect(c: Dictionary) -> void:
 
 	inspection.show_card(c.id)
 	var effects: Array = c.get("statuses", []).duplicate()
+	var keywords := _card_keywords(c.id)
 
 	if not targeting.is_empty() and c.get("uid", "") == targeting.source.get("uid", ""):
 		effects.append(
@@ -316,7 +322,7 @@ func _inspect(c: Dictionary) -> void:
 
 	var height = clampf(size.y * 0.76, 300, 760)
 
-	if not effects.is_empty():
+	if not effects.is_empty() or not keywords.is_empty():
 		height = minf(height, maxf(120, (size.x - minf(235, size.x * 0.3) - 68) * 1.5))
 
 	inspection.size = Vector2(height * 2.0 / 3.0, height)
@@ -333,7 +339,7 @@ func _inspect(c: Dictionary) -> void:
 		clampf(point.y - height * 0.5, 12, size.y - height - 12)
 	)
 
-	if not effects.is_empty():
+	if not effects.is_empty() or not keywords.is_empty():
 		inspection.position.x = clampf(
 			inspection.position.x,
 			12,
@@ -341,7 +347,9 @@ func _inspect(c: Dictionary) -> void:
 		)
 
 	inspection.visible = true
-	status_display.show_effects(effects, Rect2(inspection.position, inspection.size), size)
+	status_display.show_effects(
+		effects, Rect2(inspection.position, inspection.size), size, keywords
+	)
 
 func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := false):
 	var button = Card.new()
@@ -355,7 +363,11 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 	button.configure(display, dest, size, glow)
 	button.inspect.connect(_inspect)
 	button.mouse_exited.connect(func(): inspection.request_hide())
-	button.picked.connect(func(value): _clicked(value, dest))
+	button.picked.connect(
+		func(value):
+			if not active_abilities.consume_click(button):
+				_clicked(value, dest)
+	)
 	button.dropped.connect(_drop)
 
 	if c != null:
@@ -365,6 +377,9 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 		button.is_attacker = dest.get("zone", "") == "board"
 		button.tooltip_text = ""
 		positions[c.uid] = button
+
+		if dest.get("zone") in ["board", "artifact"]:
+			active_abilities.bind_card(button, c)
 
 	return button
 
@@ -397,6 +412,12 @@ func _refresh() -> void:
 		display.field["display_name"] = _def(display.field.id).get("name", display.field.id)
 
 	stage.sync(display)
+	stage.activatable_uids = (
+		g
+		. activeOptions
+		. filter(func(option): return option.get("task", {}).get("kind") != "discardArtifact")
+		. map(func(option): return option.get("task", {}).get("source", ""))
+	)
 
 	for side in [1, 0]:
 		var p: Dictionary = g.players[side]
@@ -562,12 +583,6 @@ func _actions(g: Dictionary) -> void:
 			func(): _command({"op": "next"})
 		)
 
-		if not g.activeOptions.is_empty():
-			_button(
-				controls,
-				"Board abilities",
-				func(): _options("Board abilities", g.activeOptions, "active")
-			)
 	else:
 		_text(
 			controls,
@@ -697,15 +712,6 @@ func _clicked(c: Dictionary, dest: Dictionary) -> void:
 			_options("Play " + _def(c.id).get("name", c.id), options, "play", c.uid)
 	elif dest.zone in ["board", "artifact"]:
 		if c.is_empty():
-			return
-
-		var abilities: Array = engine.state.activeOptions.filter(
-			func(o): return o.get("task", {}).get("source", "") == c.get("uid", "")
-		)
-
-		if dest.side == 0 and not abilities.is_empty() and not c.get("ready", false):
-			_options("Choose ability", abilities, "active", c.uid)
-
 			return
 
 		if dest.zone != "board":
@@ -1048,7 +1054,7 @@ func _pile_control(side: int, zone: String, player: Dictionary):
 	style.shadow_size = 7
 	style.shadow_offset = Vector2(3, 5)
 	pile.add_theme_stylebox_override("normal", style)
-	pile.tooltip_text = ("Your " if side == 0 else "Opponent's ") + zone
+	pile.tooltip_text = ""
 	pile.set_meta("side", side)
 	pile.set_meta("zone", zone)
 	piles_layer.add_child(pile)
@@ -1084,7 +1090,16 @@ func _pile_control(side: int, zone: String, player: Dictionary):
 	count.add_theme_font_size_override("font_size", 24)
 	count.add_theme_constant_override("outline_size", 8)
 	pile.add_child(count)
-	pile.pressed.connect(func(): _pile(side, zone))
+	pile.pressed.connect(
+		func():
+			if not active_abilities.consume_click(pile):
+				_pile(side, zone)
+	)
+
+	if side == 0 and zone == "discard" and not active_abilities.recycle_options().is_empty():
+		style.border_color = Color("d5e89b")
+		style.shadow_color = Color(0.65, 0.9, 0.4, 0.45)
+		active_abilities.bind(pile, active_abilities.activate_discard)
 
 	if zone == "discard" and not player.discard.is_empty():
 		pile.mouse_entered.connect(func(): _inspect(player.discard.back()))
@@ -1139,3 +1154,36 @@ func _effects(events: Array, rects: Dictionary) -> void:
 
 func _damage_number(uid: String, amount, positive: bool):
 	visual_effects.damage_number(uid, amount, positive)
+
+func _card_keywords(id: String) -> Array:
+	var result: Array = []
+	var used := {}
+
+	for region in inspection.regions.get(id, []):
+		var keyword: String = region.keyword
+
+		if not used.has(keyword):
+			used[keyword] = true
+			result.append(
+				{
+					"id": "keyword-" + keyword.to_lower(),
+					"name": keyword,
+					"description": inspection.descriptions.get(keyword, ""),
+					"amount": 0
+				}
+			)
+
+	if result.is_empty():
+		for tag in _def(id).get("keywords", []):
+			for description in engine.catalog.get("keywords", []):
+				if description.id == tag.id:
+					result.append(
+						{
+							"id": tag.id,
+							"name": description.name,
+							"description": description.description,
+							"amount": tag.get("value", 0)
+						}
+					)
+
+	return result

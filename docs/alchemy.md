@@ -1,6 +1,6 @@
 # Item-card prototype
 
-The active roster is 36 cards with a one-to-one physical item mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. There are no Forms, terrain requirements, power costs, or random transformation results. Archived sets remain separate from the active roster.
+The active roster is 56 cards with a one-to-one physical item mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. There are no Forms, terrain requirements, power costs, or random transformation results. Archived sets remain separate from the active roster.
 
 ## Menus and decks
 
@@ -16,7 +16,7 @@ Right-click a collected card or press Q while hovering its slot to return a copy
 
 A Mattock is available in the meadow. Pick it up, assign it to the hotbar, and select it. Click a clear nearby ground cell to till it; the cursor stays active for another cell, and Escape puts the tool away. Mattock use does not spend transformation stamina. Occupied cells, slopes without level support, and water cannot be tilled.
 
-Select Carrot Seeds or Wheat Seeds from the hotbar or drag them from Inventory. Click an empty tilled cell to plant. Untilled ground and occupied crops reject planting without spending seeds. Crop resources in `Resources/Farming` define the seed, resulting item, growth duration, seed return, and optional inventory counter. Carrots and wheat mature after two sleeps. Tap a mature crop to harvest its physical item or hold to transform it into its card. Harvest leaves tilled soil and returns the crop's configured seed. Farm records are keyed by scene and grid cell, with no fixed plot count or coordinates.
+Select Carrot, Wheat, Turnip, or Melon Seeds from the hotbar or drag them from Inventory. Click an empty tilled cell to plant. Untilled ground and occupied crops reject planting without spending seeds. Crop resources in `Resources/Farming` define the seed, resulting item, growth duration, seed return, and optional inventory counter. These crops mature after two sleeps. Tap a mature crop to harvest its physical item or hold to transform it into its card. Harvest leaves tilled soil and returns the crop's configured seed. Farm records are keyed by scene and grid cell, with no fixed plot count or coordinates.
 
 Tap the interaction key to pick up ordinary world items. Hold it to shake the item, fill its circular indicator, and transform it for 10 stamina. Sleep restores stamina; carrots restore a little stamina within the daily food cap. Placement uses the same quarter-unit grid as terrain, blocks movement, and turns the character toward the selected cell.
 
@@ -36,6 +36,10 @@ The pressure plate is a flat, two-by-two physical item. Place an object over any
 
 ## Battles and assets
 
-The isolated `alchemy-training.js` and `item-expansion.js` profiles implement all 36 active cards using standard battles and the stronger AI. The rival encounter uses the selected collection deck and training loans. Circular Gear sprite badges appear on the left of equipped units, including multiple attachments. Status previews accept both counted and uncounted engine effects.
+The isolated `alchemy-training.js`, `item-expansion.js`, and `town-expansion.js` profiles implement all 56 active cards using standard battles and the stronger AI. The rival encounter uses the selected collection deck and training loans. Circular Gear sprite badges appear on the left of equipped units, including multiple attachments. Status previews accept both counted and uncounted engine effects.
 
 `Artwork/MeadowPixel` retains source art. `build_pixel_meadow.py` compiles the pixel atlas and terrain variations; `build_item_cards.py` renders 1024 × 1536 cards and matching keyword hit-region metadata. Both use the pinned Pillow toolchain. CI covers mappings, persistence, deck management, direct farming, dialogue, pressure plates, stamina, movement, shop interactions, every card's battle behaviour, and rendered UI input.
+
+Active battlefield abilities pulse green. Hold the source card to activate; a short click still selects an attacker. Hold the highlighted friendly discard pile to choose a Recycle card. Garbage Can activations belong to the Can, independently of Recycle. Combat previews dismiss immediately on leaving their source and list printed keyword explanations above current statuses; Collection keeps interactive keyword explanations. Exposure is cumulative and never resets when a unit is deployed.
+
+Town expansion cards include Cats, Insects, utility Gear, stack-based Trinkets, and Turnip/Melon crops. Catfish and Tomcat check other friendly units. Log shields only friendly Insects. Empty Grave affects both players. Trees keep their placement footprint but use narrow trunk colliders. The sprite compiler extracts the retained town source sheet into atlas slots 40–59, preserving earlier indices.

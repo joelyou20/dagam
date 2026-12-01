@@ -7,7 +7,7 @@ func configure(value: int) -> void:
 	tooltip_text = (
 		(
 			"Exposure %d/3. Gain one when you end your turn empty while the opponent has a creature. "
-			+ "End with a creature to reset it. Both fields empty: no increase."
+			+ "Exposure never resets. Ending with a unit, or with both fields empty, prevents an increase."
 		)
 		% count
 	)

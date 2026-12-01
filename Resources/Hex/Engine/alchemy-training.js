@@ -2,7 +2,7 @@
 /* Item-card rules are installed only in the active meadow table. */
 globalThis.HexAlchemy = (() => {
   const id = (n) => "IT-" + String(n).padStart(3, "0");
-  const ids = Array.from({ length: 36 }, (_, n) => id(n + 1));
+  const ids = Array.from({ length: 56 }, (_, n) => id(n + 1));
   const active = (g) => !!g.context?.alchemy;
   const job = (owner, op, extra = {}) => ({ kind: "item", owner, op, ...extra });
   const original = {
@@ -94,20 +94,9 @@ globalThis.HexAlchemy = (() => {
         subtype:
           c.card_type === "Gear" ? "Equipment" : c.card_type === "Trinket" ? "Artifact" : c.subtype,
         types: c.unit_types || [],
-        keywords: (c.id === id(9)
-          ? ["sprint"]
-          : c.id === id(21)
-            ? ["aerial"]
-            : c.id === id(24)
-              ? ["large"]
-              : c.id === id(27)
-                ? ["recycle"]
-                : c.id === id(32)
-                  ? ["recycle", "expendable"]
-                  : []
-        ).map((id) => ({ id, value: 1 })),
+        keywords: c.keywords || [],
       }));
-    if (cards.length !== 36) throw Error("Incomplete item roster");
+    if (cards.length !== 56) throw Error("Incomplete item roster");
     for (const card of cards) HEX_CARD[card.id] = card;
     const enemy = [4, 5, 6, 9, 13, 18, 19, 20, 3, 15].flatMap((n) => [id(n), id(n)]);
     const base = Hex;
@@ -461,6 +450,7 @@ globalThis.HexAlchemy = (() => {
       },
     };
     HexItemExpansion.install();
+    HexTownExpansion.install();
     return "alchemy-ready";
   }
   return { install, ids };

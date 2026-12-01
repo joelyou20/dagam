@@ -71,13 +71,18 @@ func _ready() -> void:
 		var trunk := BoxShape3D.new()
 		var footprint := WorldGrid.footprint(item_id)
 
-		trunk.size = Vector3(
-			footprint.x * WorldGrid.CELL_SIZE * 0.8,
-			WorldGrid.CELL_SIZE * 0.7,
-			footprint.y * WorldGrid.CELL_SIZE * 0.8
+		var dimensions: Array = definition.get(
+			"collision_size",
+			[
+				footprint.x * WorldGrid.CELL_SIZE * 0.8,
+				WorldGrid.CELL_SIZE * 0.7,
+				footprint.y * WorldGrid.CELL_SIZE * 0.8
+			]
 		)
+
+		trunk.size = Vector3(dimensions[0], dimensions[1], dimensions[2])
 		collision.shape = trunk
-		collision.position.y = WorldGrid.CELL_SIZE * 0.35
+		collision.position.y = trunk.size.y * 0.5
 		body.add_child(collision)
 		add_child(body)
 

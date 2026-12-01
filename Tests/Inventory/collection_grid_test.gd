@@ -155,11 +155,11 @@ func check_navigation_and_pages() -> void:
 	await frames()
 	check(
 		(
-			collection_ui.page_label.text == "1 / 1"
+			collection_ui.page_label.text == "1 / 2"
 			and collection_ui.previous_button.disabled
-			and collection_ui.next_button.disabled
+			and not collection_ui.next_button.disabled
 		),
-		"Pagination remains visible with a single page"
+		"Collection paginates the expanded item roster"
 	)
 	collection_ui.page_size = 12
 	collection_ui.refresh()
@@ -173,12 +173,15 @@ func check_navigation_and_pages() -> void:
 			collection_ui.next_button.pressed.emit()
 
 	check(
-		listed.size() == 36 and listed.all(func(id): return listed.count(id) == 1),
+		(
+			listed.size() == AlchemyManager.items.size()
+			and listed.all(func(id): return listed.count(id) == 1)
+		),
 		"Pages cover every item exactly once"
 	)
 	collection_ui.change_page(100)
 	check(
-		collection_ui.page == 2 and collection_ui.next_button.disabled,
+		collection_ui.page == collection_ui.page_count - 1 and collection_ui.next_button.disabled,
 		"Last page cannot advance further"
 	)
 	collection_ui.change_page(-100)

@@ -85,7 +85,7 @@ func configure(controller: Control, title: String, options: Array) -> void:
 			Vector2(128, 192)
 		)
 		image.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		image.tooltip_text = option.label
+		image.tooltip_text = ""
 		image.accessibility_name = option.label
 
 		for style in ["normal", "hover", "pressed", "focus"]:

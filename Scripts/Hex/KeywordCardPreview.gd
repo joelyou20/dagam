@@ -1,6 +1,7 @@
 extends TextureRect
 ## Hit regions come from the same renderer that draws the highlighted keywords.
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")
+var combat_mode := false
 var hide_countdown := -1.0
 var card_id := ""
 var descriptions: Dictionary = {}
@@ -14,7 +15,7 @@ func _ready() -> void:
 	regions = JSON.parse_string(
 		FileAccess.get_file_as_string("res://Resources/Hex/item_keyword_regions.json")
 	)
-	mouse_filter = Control.MOUSE_FILTER_STOP
+	mouse_filter = Control.MOUSE_FILTER_IGNORE if combat_mode else Control.MOUSE_FILTER_STOP
 	explanation = RichTextLabel.new()
 	explanation.bbcode_enabled = true
 	explanation.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -51,7 +52,7 @@ func keyword_at(point: Vector2) -> String:
 	return ""
 
 func _gui_input(event: InputEvent) -> void:
-	if not event is InputEventMouseMotion:
+	if combat_mode or not event is InputEventMouseMotion:
 		return
 
 	var keyword := keyword_at(event.position)
@@ -69,7 +70,10 @@ func _gui_input(event: InputEvent) -> void:
 		)
 
 func request_hide() -> void:
-	hide_countdown = 0.75
+	if combat_mode:
+		hide()
+	else:
+		hide_countdown = 0.25
 
 func _process(delta: float) -> void:
 	if not visible or hide_countdown < 0:
@@ -81,7 +85,7 @@ func _process(delta: float) -> void:
 		get_global_rect().has_point(mouse)
 		or (explanation.visible and explanation.get_global_rect().has_point(mouse))
 	):
-		hide_countdown = 0.75
+		hide_countdown = 0.25
 
 		return
 

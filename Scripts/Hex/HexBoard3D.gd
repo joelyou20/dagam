@@ -16,6 +16,7 @@ var selected_uid := ""
 var target_keys: Array = []
 var resolving_uid := ""
 var legal_targets: Array = []
+var activatable_uids: Array = []
 var time := 0.0
 var active := false
 var terrain_tiles: Dictionary = {}
@@ -572,6 +573,7 @@ func _process(delta):
 		var glow = (
 			focused
 			or node.get_meta("ready", false)
+			or node.get_meta("uid") in activatable_uids
 			or node.get_meta("uid") == selected_uid
 			or node.get_meta("uid") in legal_targets
 		)
@@ -583,6 +585,9 @@ func _process(delta):
 				else Color("f8bd72")
 			)
 
+		if node.get_meta("uid") in activatable_uids:
+			color = Color("cde8a1") * (0.85 + 0.15 * sin(time * 4.0))
+
 		rim.material_override.albedo_color = (
 			color if node.get_meta("uid") != "empty" else Color("344b50")
 		)
@@ -593,7 +598,7 @@ func _process(delta):
 
 		var desired = (
 			0.10 + sin(time * (5.5 if focused else 2.0) + float(node.get_meta("home").x)) * 0.035
-			if focused or node.get_meta("ready", false)
+			if focused or node.get_meta("ready", false) or node.get_meta("uid") in activatable_uids
 			else 0.0
 		)
 

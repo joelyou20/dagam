@@ -32,9 +32,15 @@ func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
 	check(not AlchemyManager.legacy_catalog_enabled, "Old catalog must default to archived")
-	check(AlchemyManager.cards.size() == 36, "Exactly 36 item cards are active")
+	check(AlchemyManager.cards.size() == 56, "Exactly 56 item cards are active")
 	check(not HexManager.initialize(), "Archived battle engine must stay inactive")
 	check(not ShopManager.buy_booster("first-light").ok, "Archived boosters must be unavailable")
+
+	for seed in ["turnip-seeds", "melon-seeds"]:
+		var crop = AlchemyManager.farming.crop_for_seed(seed)
+
+		check(crop != null and crop.growth_days == 2, "New seeds use resource-defined farming")
+
 	var reachable := {}
 
 	for item_id in AlchemyManager.items:
@@ -52,7 +58,7 @@ func run() -> void:
 		)
 		reachable[matching[0]] = true
 
-	check(reachable.size() == 36, "Every active card is obtainable")
+	check(reachable.size() == 56, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
 
 	check(first.ok and total() == 1, "Transformation must grant exactly one card")
@@ -119,7 +125,15 @@ func check_world() -> void:
 
 	var initial_count := objects.get_child_count()
 
-	check(initial_count >= 31, "All collectible placements must spawn")
+	check(initial_count >= 51, "All collectible placements must spawn")
+
+	for object in objects.get_children():
+		if object.item_id in ["birch-tree", "oak-tree"]:
+			var body = object.get_children().filter(func(child): return child is StaticBody3D)[0]
+			var collider = body.get_child(0)
+
+			check(collider.shape.size.x <= 0.2, "Trees use narrow trunk collision")
+
 	var item = objects.get_children().filter(func(node): return node.item_id == "rock")[0]
 	var item_id: String = item.instance_id
 	var player = PlayerManager.get_player_node()
