@@ -24,6 +24,15 @@ patches and concave joins are included.
 ## Painting
 
 Open `Scenes/Environments/TerrainPainting.tscn` and select the Terrain layer.
+It uses `Resources/Terrain/meadow_pixel_tileset.tres`, the current pixel-art
+meadow tileset, and includes an editable sample of all five terrains. The
+`Camera2D` frames the sample when you run the scene with **F6**.
+
+Use **Scene → Save Scene As** to make your own map, then edit the Terrain layer.
+The cells are saved in the scene; no script regenerates or overwrites your edits.
+This is a 2D painting scene: 3D elevation, collision and gameplay actors must be
+configured separately for a playable area.
+
 In Godot's TileMap editor, use Terrains / Connect with Grass, Dirt, Water, Stone
 or Sand. Start with a grass area, then paint paths and patches with the other
 brushes. The TileSet includes metadata for both grass-centred and material-centred
