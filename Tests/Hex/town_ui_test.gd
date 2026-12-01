@@ -87,6 +87,16 @@ func run() -> void:
 		not game.inspection.visible and not game.status_display.tooltip.visible,
 		"Leaving the source dismisses the card and details immediately"
 	)
+	var stale := Button.new()
+
+	game.add_child(stale)
+	game.positions["ambush-freed"] = stale
+	stale.free()
+	game.targeting = {"source": {"uid": "ambush-freed", "id": "IT-038"}, "destinations": []}
+	game.targeting_ui._update_target_overlay()
+	check(game.target_overlay.active, "Ambush targeting tolerates a freed response card")
+	game.targeting_ui._clear_targeting()
+	game.positions.erase("ambush-freed")
 	var button: Button = game.positions[can.uid]
 
 	root.warp_mouse(button.get_global_rect().get_center())

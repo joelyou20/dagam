@@ -283,7 +283,7 @@ func check_duel() -> void:
 	check(HexManager.training.start(42), "Open the new-card rival encounter")
 	await frames()
 	check(
-		HexManager.session.catalog.cards.size() == 56,
+		HexManager.session.catalog.cards.size() == 79,
 		"Practice exposes only the supported new roster"
 	)
 	check(HexManager.active_deck.size() == 20, "The practice deck has 20 cards")

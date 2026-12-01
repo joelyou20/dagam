@@ -38,8 +38,8 @@ func run() -> void:
 	var area = SceneManager.current_scene
 
 	check(
-		area.get_node("Island").mesh.size == Vector3(6, 0.25, 5),
-		"Terrain and collision use smaller layout"
+		area.get_node("Island").mesh.size == Vector3(9, 0.25, 7),
+		"Expanded terrain and collision share the quarter-unit layout"
 	)
 	var crate_aligned := false
 
@@ -49,7 +49,7 @@ func run() -> void:
 
 	check(crate_aligned, "Crate and collider use a grid anchor")
 	check(
-		area.get_node("SouthBoundary").position.z == 2.5,
+		area.get_node("SouthBoundary").position.z == 3.5,
 		"Boundary protects the map edge without consuming the last row"
 	)
 	check(area.has_node("Scenery/Pond"), "Meadow has a real water mesh")
@@ -69,7 +69,7 @@ func run() -> void:
 		"World uses an orthographic pixel-art view"
 	)
 	check(
-		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 960),
+		AlchemyManager.sprite("oak").atlas.get_size() == Vector2(256, 1344),
 		"Props use the compiled pixel sprite sheet"
 	)
 
@@ -213,7 +213,7 @@ func check_recovery() -> void:
 		"Off-map fall recovers to safe ground"
 	)
 	check(
-		absf(player.global_position.x) < 3 and absf(player.global_position.z) < 2.5,
+		absf(player.global_position.x) < 4.5 and absf(player.global_position.z) < 3.5,
 		"Recovery stays inside meadow"
 	)
 	await capture("meadow-polished")

@@ -91,8 +91,8 @@ def build():
             f"position = Vector3{position}\nmesh = {mesh}",
         )
 
-    box("Island", (0, -CELL_SIZE / 2, 0), (12, CELL_SIZE, 10), "earth", True)
-    plane("Meadow", (0, 0.004, 0), (12, 10))
+    box("Island", (0, -CELL_SIZE / 2, 0), (18, CELL_SIZE, 14), "earth", True)
+    plane("Meadow", (0, 0.004, 0), (18, 14))
     box("RaisedClearing", (0, CELL_SIZE / 2, -2.5), (5, CELL_SIZE, 3), "rock", True)
     plane("RaisedMeadow", (0, CELL_SIZE + 0.005, -2.5), (5, 3))
 
@@ -205,10 +205,10 @@ def build():
 
     # Low boundary rocks hide the static collision walls around the test island.
     for name, position, size in [
-        ("NorthBoundary", (0, 0.1, -5.0), (12, 0.5, 0.2)),
-        ("SouthBoundary", (0, 0.1, 5.0), (12, 0.5, 0.2)),
-        ("WestBoundary", (-6.0, 0.1, 0), (0.2, 0.5, 10)),
-        ("EastBoundary", (6.0, 0.1, 0), (0.2, 0.5, 10)),
+        ("NorthBoundary", (0, 0.1, -7.0), (18, 0.5, 0.2)),
+        ("SouthBoundary", (0, 0.1, 7.0), (18, 0.5, 0.2)),
+        ("WestBoundary", (-9.0, 0.1, 0), (0.2, 0.5, 14)),
+        ("EastBoundary", (9.0, 0.1, 0), (0.2, 0.5, 14)),
     ]:
         box(name, position, size, "rock", True)
 

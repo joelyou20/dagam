@@ -300,15 +300,25 @@ func sync(state: Dictionary):
 			var plates: Array = state.get("pressurePlates", [[], []])
 			var trapped: bool = slot < plates[side].size() and plates[side][slot] != null
 
+			var pad: bool = slot in state.get("lilyPads", [[], []])[side]
+
 			var reserved := _large_reserved(state, side, slot)
 
 			tile.material_override = material(
-				Color("3c4b48") if reserved else Color("a76f4c") if trapped else tint
+				(
+					Color("3c4b48")
+					if reserved
+					else Color("a76f4c") if trapped else Color("6c9860") if pad else tint
+				)
 			)
 			tile.get_child(0).text = (
 				"×"
 				if reserved
-				else "⌁" if trapped else ("◆" if terrain.get("locked", false) else "")
+				else (
+					"⌁"
+					if trapped
+					else "❧" if pad else ("◆" if terrain.get("locked", false) else "")
+				)
 			)
 
 	for side in [1, 0]:

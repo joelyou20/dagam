@@ -21,16 +21,21 @@ func run() -> void:
 
 	session.runtime.evaluate(FileAccess.get_file_as_string("res://Tests/Alchemy/town_profile.js"))
 
+	session.runtime.evaluate(FileAccess.get_file_as_string("res://Tests/Alchemy/shore_profile.js"))
+
 	for expression in [
 		"AlchemyBattleTests.regressions()",
 		"ItemExpansionTests.regressions()",
 		"TownCardTests.regressions()",
+		"ShoreCardTests.regressions()",
 		"AlchemyBattleTests.match(42)",
 		"AlchemyBattleTests.match(1337)",
 		"ItemExpansionTests.match(215)",
 		"ItemExpansionTests.match(918)",
 		"TownCardTests.match(381)",
-		"TownCardTests.match(741)"
+		"TownCardTests.match(741)",
+		"ShoreCardTests.match(901)",
+		"ShoreCardTests.match(1301)"
 	]:
 		var result = JSON.parse_string(
 			session.runtime.evaluate("JSON.stringify(" + expression + ")")

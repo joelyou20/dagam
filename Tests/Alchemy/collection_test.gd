@@ -32,7 +32,7 @@ func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
 	check(not AlchemyManager.legacy_catalog_enabled, "Old catalog must default to archived")
-	check(AlchemyManager.cards.size() == 56, "Exactly 56 item cards are active")
+	check(AlchemyManager.cards.size() == 79, "Exactly 79 item cards are active")
 	check(not HexManager.initialize(), "Archived battle engine must stay inactive")
 	check(not ShopManager.buy_booster("first-light").ok, "Archived boosters must be unavailable")
 
@@ -58,7 +58,7 @@ func run() -> void:
 		)
 		reachable[matching[0]] = true
 
-	check(reachable.size() == 56, "Every active card is obtainable")
+	check(reachable.size() == 79, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
 
 	check(first.ok and total() == 1, "Transformation must grant exactly one card")

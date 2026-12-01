@@ -2,7 +2,7 @@
 /* Item-card rules are installed only in the active meadow table. */
 globalThis.HexAlchemy = (() => {
   const id = (n) => "IT-" + String(n).padStart(3, "0");
-  const ids = Array.from({ length: 56 }, (_, n) => id(n + 1));
+  const ids = Array.from({ length: 79 }, (_, n) => id(n + 1));
   const active = (g) => !!g.context?.alchemy;
   const job = (owner, op, extra = {}) => ({ kind: "item", owner, op, ...extra });
   const original = {
@@ -39,7 +39,7 @@ globalThis.HexAlchemy = (() => {
         label: hexName(target),
         task: job(owner, op, { target: target.uid, amount, visualSource: hexVisualCard(source) }),
       }));
-  function clean(g, c) {
+  function clean(g, c, heal = true) {
     for (const key of [
       "stunUntil",
       "burn",
@@ -54,7 +54,7 @@ globalThis.HexAlchemy = (() => {
     c.mods = (c.mods || []).filter((m) => !(m.attack < 0 || m.maxHp < 0));
     c.attackBonus = Math.max(0, c.attackBonus || 0);
     hexRefresh(g);
-    hexHeal(g, c, hexStats(g, c).maxHp);
+    if (heal) hexHeal(g, c, hexStats(g, c).maxHp);
   }
   function plates(g) {
     if (!active(g) || g.itemResolvingPlate || !g.itemPlates) return;
@@ -96,7 +96,7 @@ globalThis.HexAlchemy = (() => {
         types: c.unit_types || [],
         keywords: c.keywords || [],
       }));
-    if (cards.length !== 56) throw Error("Incomplete item roster");
+    if (cards.length !== 79) throw Error("Incomplete item roster");
     for (const card of cards) HEX_CARD[card.id] = card;
     const enemy = [4, 5, 6, 9, 13, 18, 19, 20, 3, 15].flatMap((n) => [id(n), id(n)]);
     const base = Hex;
@@ -451,7 +451,8 @@ globalThis.HexAlchemy = (() => {
     };
     HexItemExpansion.install();
     HexTownExpansion.install();
+    HexShoreExpansion.install();
     return "alchemy-ready";
   }
-  return { install, ids };
+  return { install, ids, clean };
 })();

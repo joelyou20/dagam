@@ -320,7 +320,7 @@ function hexReactionCards(g, p) {
   return g.players[p].hand.filter(
     (c) =>
       !(c.blockedUntil >= g.turn) &&
-      (hexIsReaction(c) || hexKeyword(c, "ambush")) &&
+      (hexIsReaction(c) || hexRuntimeKeyword(g, c, "ambush")) &&
       hexSpecialOptions(g, p, c, top).length,
   );
 }
@@ -414,7 +414,7 @@ function hexSpecialOptions(g, p, c, f = g.stack.at(-1)) {
     mine = g.players[p],
     enemy = g.players[1 - p],
     option = (label, extra = {}) => ({ label, ...extra });
-  if (hexKeyword(c, "ambush") && e.kind === "combatStart" && e.actor !== p)
+  if (hexRuntimeKeyword(g, c, "ambush") && e.kind === "combatStart" && e.actor !== p)
     return mine.board.flatMap((t, slot) =>
       !t && hexCompatible(g, c, p, slot) ? [option("Ambush · slot " + (slot + 1), { slot })] : [],
     );
@@ -498,7 +498,7 @@ function hexPlayOptions(g, p, card) {
   if (hexDef(card).generated_only) return [];
   if (card.blockedUntil >= g.turn) return [];
   if (
-    hexKeyword(card, "ambush") &&
+    hexRuntimeKeyword(g, card, "ambush") &&
     g.stack.at(-1)?.priority === p &&
     g.stack.at(-1).event.kind === "combatStart"
   )
@@ -562,7 +562,7 @@ function hexPlay(g, p, uid, index = 0) {
     hexPump(g);
     return true;
   }
-  const ambush = hexKeyword(c, "ambush") && g.stack.at(-1)?.event.kind === "combatStart";
+  const ambush = hexRuntimeKeyword(g, c, "ambush") && g.stack.at(-1)?.event.kind === "combatStart";
   if (ambush) {
     g.stack.at(-1).passes = 0;
     g.stack.at(-1).priority = 1 - p;

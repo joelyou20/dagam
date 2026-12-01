@@ -377,6 +377,11 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 		button.is_attacker = dest.get("zone", "") == "board"
 		button.tooltip_text = ""
 		positions[c.uid] = button
+		button.tree_exiting.connect(
+			func():
+				if positions.get(c.uid) == button:
+					positions.erase(c.uid)
+		)
 
 		if dest.get("zone") in ["board", "artifact"]:
 			active_abilities.bind_card(button, c)

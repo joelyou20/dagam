@@ -272,7 +272,7 @@ func _update_target_overlay() -> void:
 
 	if is_instance_valid(piece):
 		origin = host.stage.project(host.stage.piece_position(source.uid))
-	elif host.positions.has(source.get("uid", "")):
+	elif is_instance_valid(host.positions.get(source.get("uid", ""))):
 		origin = host.positions[source.uid].get_global_rect().get_center() - host.global_position
 	elif host.resolving_card.visible:
 		origin = host.resolving_card.position + host.resolving_card.size * 0.5

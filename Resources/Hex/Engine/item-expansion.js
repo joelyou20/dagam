@@ -5,7 +5,8 @@ globalThis.HexItemExpansion = (() => {
   const active = (g) => !!g.context?.alchemy;
   const task = (owner, op, extra = {}) => ({ kind: "item", owner, op, ...extra });
   const gear = (c) => [c?.eq, ...(c?.itemGear || [])].filter(Boolean);
-  const capacity = (cards) => 1 + 2 * cards.filter((c) => c.id === id(34)).length;
+  const capacity = (cards, g) =>
+    1 + 2 * cards.filter((c) => c.id === id(34)).length + HexItemExpansion.capacityBonus(g);
   const lane = (g, slot) => slot % hexColumns(g);
   const large = (c) => c?.id === id(24);
   function fits(g, side, slot, card) {
@@ -105,11 +106,11 @@ globalThis.HexItemExpansion = (() => {
       return g.players[p].board.filter(Boolean).flatMap((unit) => {
         const current = gear(unit),
           added = [...current, card];
-        if (added.length <= capacity(added))
+        if (added.length <= capacity(added, g))
           return [{ label: "Gear " + hexName(unit), target: unit.uid }];
         return current.flatMap((replaced) => {
           const next = current.filter((c) => c.uid !== replaced.uid).concat(card);
-          return next.length <= capacity(next)
+          return next.length <= capacity(next, g)
             ? [
                 {
                   label: "Gear " + hexName(unit) + " · replace " + hexName(replaced),
@@ -296,7 +297,7 @@ globalThis.HexItemExpansion = (() => {
               visualSource: hexVisualCard(can),
             }),
           });
-      for (const card of g.players[p].discard.filter((c) => [id(27), id(32)].includes(c.id)))
+      for (const card of g.players[p].discard.filter((c) => hexKeyword(c, "recycle")))
         for (const [index, option] of hexPlayOptions(g, p, card).entries())
           result.push({
             label: "Recycle · " + hexName(card),
@@ -329,7 +330,7 @@ globalThis.HexItemExpansion = (() => {
         const current = gear(unit),
           replaced = current.find((c) => c.uid === j.option.gearReplace);
         const next = current.filter((c) => !replaced || c.uid !== replaced.uid).concat(j.card);
-        if (next.length > capacity(next)) {
+        if (next.length > capacity(next, g)) {
           pl.hand.push(j.card);
           return;
         }
@@ -412,7 +413,7 @@ globalThis.HexItemExpansion = (() => {
         }
         if (j.op === "recycle") {
           const index = pl.discard.findIndex(
-            (c) => c.uid === j.cardUid && [id(27), id(32)].includes(c.id),
+            (c) => c.uid === j.cardUid && hexKeyword(c, "recycle"),
           );
           if (index < 0) return;
           const card = pl.discard[index];
@@ -542,5 +543,5 @@ globalThis.HexItemExpansion = (() => {
       },
     };
   }
-  return { install, gear };
+  return { install, gear, capacityBonus: () => 0 };
 })();

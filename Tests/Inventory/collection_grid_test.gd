@@ -155,7 +155,7 @@ func check_navigation_and_pages() -> void:
 	await frames()
 	check(
 		(
-			collection_ui.page_label.text == "1 / 2"
+			collection_ui.page_label.text == "1 / 3"
 			and collection_ui.previous_button.disabled
 			and not collection_ui.next_button.disabled
 		),
