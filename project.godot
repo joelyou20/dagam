@@ -41,7 +41,6 @@ UnitManager="*res://Scripts/Compatibility/UnitManager.gd"
 HexManager="*res://Scripts/Managers/HexManager.gd"
 ShopManager="*res://Scripts/Managers/ShopManager.gd"
 AlchemyManager="*res://Scripts/Managers/AlchemyManager.gd"
-PlacementUI="*res://Scripts/Alchemy/PlacementUI.gd"
 HotbarUI="*res://Scripts/Inventory/HotbarUI.gd"
 
 [display]

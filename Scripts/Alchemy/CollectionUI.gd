@@ -18,7 +18,6 @@ var grid: GridContainer
 var scroll: ScrollContainer
 var preview: TextureRect
 var feedback: Label
-var inventory_button: Button
 var hovered_item := ""
 var pending := false
 
@@ -100,7 +99,6 @@ func _ready() -> void:
 	navigation = Navigation.new()
 	navigation.selected = "Collection"
 	root.add_child(navigation)
-	inventory_button = navigation.buttons.Inventory
 	AlchemyManager.changed.connect(_queue_refresh)
 	get_viewport().size_changed.connect(_resize)
 
@@ -147,7 +145,8 @@ func refresh() -> void:
 		slot.quantity = AlchemyManager.quantity(card.id)
 		slot.inspected.connect(inspect)
 		slot.pressed.connect(func(): deck_builder.add_card(card.id))
-		slot.returned.connect(return_item)
+		slot.equipped.connect(equip_item)
+		slot.collection_id = get_instance_id()
 		slot.mouse_exited.connect(_leave_slot.bind(item_id))
 		grid.add_child(slot)
 
@@ -201,7 +200,7 @@ func _leave_slot(item_id: String) -> void:
 	if hovered_item == item_id:
 		preview.request_hide()
 
-func return_item(item_id: String) -> void:
+func equip_item(item_id: String) -> void:
 	if not visible:
 		return
 
@@ -210,10 +209,7 @@ func return_item(item_id: String) -> void:
 	if card.is_empty() or AlchemyManager.quantity(card.id) <= 0:
 		return
 
-	var result := AlchemyManager.return_card_to_inventory(card.id)
-
-	feedback.text = result.get("message", "")
-	feedback.visible = not result.ok
+	HotbarUI.equip_card(card.id)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (
@@ -223,7 +219,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and not event.echo
 		and (event.physical_keycode == KEY_Q or event.keycode == KEY_Q)
 	):
-		return_item(hovered_item)
+		equip_item(hovered_item)
 		get_viewport().set_input_as_handled()
 	else:
 		super._unhandled_input(event)

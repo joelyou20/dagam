@@ -25,4 +25,4 @@ static func compact_tab(tab: Tab) -> Tab:
 	if tab == Tab.OPTIONS:
 		return Tab.OPTIONS
 
-	return Tab.INVENTORY
+	return Tab.COLLECTION

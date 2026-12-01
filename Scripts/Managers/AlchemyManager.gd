@@ -18,11 +18,12 @@ var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
 
 var legacy_catalog_enabled := false
-var save_path := "user://dagam-items-v3.json"
+var save_path := "user://dagam-cards-v4.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
 var wildlife: Dictionary = {"rolls": {}}
 var collection: Dictionary = {}
+var quick_slots: Array[String] = ["", "", "", "", "", "", "", "", "", ""]
 var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
 var seen_items: Dictionary = {}
@@ -38,6 +39,8 @@ func _ready() -> void:
 
 	for definition in data.items:
 		items[definition.id] = definition
+
+	load_collection({}, false)
 
 	if FileAccess.file_exists(save_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
@@ -62,12 +65,28 @@ func transform(instance_id: String, item_id: String) -> Dictionary:
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := transact(func(): return ledger.capture(instance_id, item_id, self), false)
+	var result := transact(_capture_and_spawn.bind(instance_id, item_id), false)
 
 	if result.ok:
 		transformed.emit(result.card, items[item_id])
 
 	return result
+
+func _capture_and_spawn(instance_id: String, item_id: String) -> Dictionary:
+	var captured: Dictionary = ledger.capture(instance_id, item_id, self)
+
+	if captured.ok:
+		Wildlife.pickup(self, ledger.objects[instance_id])
+
+	return captured
+
+func grant_resource(item: ItemResource, amount := 1) -> bool:
+	if item == null or amount < 1 or not cards.has(item.collection_card_id):
+		return false
+
+	var card: Dictionary = cards[item.collection_card_id]
+
+	return transact(func(): return {"ok": ledger.grant(card.item_id, amount, self)}).ok
 
 func quantity(card_id: String) -> int:
 	return int(collection.get(card_id, 0))
@@ -77,8 +96,9 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 3,
+		"version": 4,
 		"decks": deck.save(),
+		"quick_slots": quick_slots.duplicate(),
 		"farm": farming.plots.duplicate(true),
 		"wildlife": wildlife.duplicate(true),
 		"collection": collection.duplicate(true),
@@ -94,8 +114,9 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		var defaults = Decks.new()
 
 		data = {
-			"version": 3,
+			"version": 4,
 			"decks": defaults.save(),
+			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
 			"farm": {},
 			"progress": Progress.fresh(),
 			"wildlife": {"rolls": {}},
@@ -106,6 +127,23 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 			"objects": {}
 		}
 
+		var seed_card := card_for_item("carrot-seeds")
+
+		for index in range(6):
+			var id := "starter/seed/%d" % index
+
+			data.objects[id] = {
+				"id": id,
+				"item": "carrot-seeds",
+				"state": "card",
+				"card": seed_card.id,
+				"position": [],
+				"scene": ""
+			}
+
+		data.collection[seed_card.id] = 6
+		data.discoveries["carrot-seeds"] = [seed_card.id]
+
 	if not _valid_data(data):
 		return false
 
@@ -113,6 +151,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 
 	wildlife = data.wildlife.duplicate(true)
 	collection = data.collection.duplicate(true)
+	quick_slots.assign(data.quick_slots)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	seen_items = data.seen_items.duplicate(true)
@@ -126,6 +165,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	if persist and not _persist():
 		wildlife = previous.wildlife
 		collection = previous.collection
+		quick_slots.assign(previous.quick_slots)
 		consumed = previous.consumed
 		discoveries = previous.discoveries
 		seen_items = previous.seen_items
@@ -180,7 +220,7 @@ func _create_toast() -> void:
 	reconcile_farm_quest()
 
 func _valid_data(data: Dictionary) -> bool:
-	if data.get("version") != 3:
+	if data.get("version") != 4 or not _valid_quick_slots(data.get("quick_slots")):
 		return false
 
 	for key in ["collection", "consumed", "discoveries", "seen_items", "wildlife"]:
@@ -208,6 +248,25 @@ func _valid_data(data: Dictionary) -> bool:
 		and ledger.valid(data, self)
 		and progress.valid(data.get("progress"))
 		and farming.valid(data.get("farm"), int(data.progress.day))
+	)
+
+func _valid_quick_slots(data: Variant) -> bool:
+	return (
+		data is Array
+		and data.size() == 10
+		and data.all(func(id): return id is String and (id.is_empty() or cards.has(id)))
+	)
+
+func mark_seen(item_id: String) -> void:
+	if seen_items.has(item_id):
+		return
+
+	transact(
+		func():
+			seen_items[item_id] = true
+
+			return {"ok": true},
+		false
 	)
 
 func _valid_wildlife(data: Dictionary) -> bool:
@@ -262,36 +321,19 @@ func transact(action: Callable, refresh_world := true) -> Dictionary:
 
 	return result
 
-func materialize(id: String, point: Vector3, scene: String) -> Dictionary:
-	if not valid_placement(id, point, scene):
-		return {"ok": false, "message": "Choose clear nearby ground."}
-
-	return transact(func(): return ledger.materialize(id, point, scene, self))
-
-func valid_placement(id: String, point: Vector3, scene: String) -> bool:
-	if not ledger.objects.has(id) or not ledger.objects[id].state in ["card", "bag"]:
+func pin_quick_slot(index: int, card_id: String) -> bool:
+	if index < 0 or index >= 10 or (not card_id.is_empty() and not cards.has(card_id)):
 		return false
 
-	if (
-		not is_instance_valid(SceneManager.current_scene)
-		or scene != SceneManager.current_scene.scene_file_path
-	):
-		return false
+	return (
+		transact(
+			func():
+				quick_slots[index] = card_id
 
-	return WorldGrid.can_place(point, WorldGrid.footprint(ledger.objects[id].item), id)
-
-func take_physical(id: String, definition: String) -> Dictionary:
-	if id.is_empty() or not items.has(definition):
-		return {"ok": false, "message": "Unknown item."}
-
-	return transact(
-		func():
-			var result: Dictionary = ledger.take(id, definition, self)
-
-			if result.ok:
-				Wildlife.pickup(self, ledger.objects[id])
-
-			return result
+				return {"ok": true},
+			false
+		)
+		. ok
 	)
 
 func seed_wildlife(scene: String) -> void:
@@ -323,8 +365,8 @@ func farm_action(action: String) -> Dictionary:
 
 	return result
 
-func harvest_crop(id: String, as_card: bool) -> Dictionary:
-	var result := transact(func(): return farming.harvest(id, as_card, self), not as_card)
+func harvest_crop(id: String) -> Dictionary:
+	var result := transact(func(): return farming.harvest(id, self), false)
 
 	if result.ok and result.has("card"):
 		transformed.emit(result.card, items[result.card.item_id])
@@ -358,32 +400,6 @@ func reconcile_farm_quest() -> void:
 func eat(definition: String) -> Dictionary:
 	return transact(func(): return Stamina.new(progress.state).eat(definition, self))
 
-func place_seed(point: Vector3, scene: String) -> Dictionary:
-	if not WorldGrid.can_place(point):
-		return {"ok": false, "message": "Choose clear ground."}
-
-	return transact(
-		func():
-			if progress.state.seeds <= 0:
-				return {"ok": false, "message": "No seeds left."}
-
-			progress.state.seeds -= 1
-			progress.state.serial += 1
-			var id := "seed/carrot/" + str(int(progress.state.serial))
-
-			ledger.objects[id] = {
-				"id": id,
-				"item": "carrot-seeds",
-				"state": "physical",
-				"card": "",
-				"position": [point.x, point.y, point.z],
-				"scene": scene,
-				"placed": true
-			}
-
-			return {"ok": true, "object": id}
-	)
-
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
 
@@ -396,7 +412,7 @@ func _valid_seen(data: Variant) -> bool:
 func _record_encounters() -> void:
 	for object in ledger.objects.values():
 		if (
-			object.state in ["bag", "card"]
+			object.state == "card"
 			or (object.get("placed", false) and not object.get("farm_obstacle", false))
 		):
 			seen_items[object.item] = true
@@ -406,18 +422,3 @@ func _record_encounters() -> void:
 
 	for item_id in discoveries:
 		seen_items[item_id] = true
-
-	if progress.state.seeds > 0:
-		seen_items["carrot-seeds"] = true
-
-func return_card_to_inventory(card_id: String) -> Dictionary:
-	var menu = MenuManager.menu_ui
-	var collection_ui: Node = menu.content_uis.get("Collection") if menu != null else null
-
-	if (
-		InteractionHandler.is_blocked()
-		and (collection_ui == null or UIManager.top() != collection_ui)
-	):
-		return {"ok": false, "message": "Finish your current interaction first."}
-
-	return transact(func(): return ledger.return_to_bag(card_id, self))

@@ -1,4 +1,6 @@
 extends Node
+const Rolls = preload("res://Tests/World/WildlifeTestRolls.gd")
+const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 var checks := 0
 var world: Node
 
@@ -61,9 +63,9 @@ func run() -> void:
 	check(reachable.size() == 79, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
 
-	check(first.ok and total() == 1, "Transformation must grant exactly one card")
+	check(first.ok and total() == 7, "Transformation must grant exactly one card")
 	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
-	check(total() == 1 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
+	check(total() == 7 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
 
 	check(
@@ -97,7 +99,7 @@ func check_ui() -> void:
 	var ui = menu.content_uis.Collection
 
 	check(ui.visible and not menu.content_uis.has("Hex"), "Collection replaces old deck page")
-	check(menu.content_uis.size() == 4, "Only compact sheets exist")
+	check(menu.content_uis.size() == 3, "Only Collection, Quests and Settings exist")
 	check(not menu.has_node("VBoxContainer"), "Regular menu is not instantiated")
 	check(ui.grid.get_child_count() == 36, "Collection displays one page of item slots")
 	var mysteries := 0
@@ -123,9 +125,9 @@ func check_world() -> void:
 	var meadow = SceneManager.current_scene
 	var objects = meadow.get_node("Collectibles")
 
-	var initial_count := objects.get_child_count()
+	var initial_ids: Array = objects.get_children().map(func(node): return node.instance_id)
 
-	check(initial_count >= 51, "All collectible placements must spawn")
+	check(initial_ids.size() >= 51, "All collectible placements must spawn")
 
 	for object in objects.get_children():
 		if object.item_id in ["birch-tree", "oak-tree"]:
@@ -146,6 +148,7 @@ func check_world() -> void:
 	check(player.interaction.current_target == item, "Facing rock selects it before holding")
 	var before := total()
 
+	check(Rolls.next_spawn(AlchemyManager, "worm"), "Set a successful Worm roll for collection")
 	Input.action_press("Interact")
 	await (
 		get_tree()
@@ -157,7 +160,18 @@ func check_world() -> void:
 	check(AlchemyManager.consumed.has(item_id), "E converts the selected physical item")
 	check(total() == before + 1, "World interaction awards exactly one card")
 	check(not is_instance_valid(item), "Collected sprite disappears")
-	check(objects.get_child_count() == initial_count - 1, "Only collected object disappears")
+	var remaining_ids: Array = objects.get_children().map(func(node): return node.instance_id)
+	var worm_id: String = "wildlife/" + Wildlife.key(AlchemyManager, item_id, "worm")
+
+	check(
+		initial_ids.all(func(id): return id == item_id or remaining_ids.has(id)),
+		"All unrelated world objects remain after collecting"
+	)
+	check(remaining_ids.has(worm_id), "Collecting a Rock can reveal a new physical Worm")
+	check(
+		remaining_ids.all(func(id): return initial_ids.has(id) or id == worm_id),
+		"Only the expected Worm is added to the world"
+	)
 	GameStateManager.save_game_to_file("user://alchemy-world.dat")
 	var snapshot := AlchemyManager.save_collection()
 

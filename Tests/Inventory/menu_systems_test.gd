@@ -24,24 +24,16 @@ func run() -> void:
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.4).timeout
-	check(AlchemyManager.take_physical("menu/rock", "rock").ok, "Discover an item for preview")
-	MenuManager.set_menu(true, MenuTabs.Tab.INVENTORY)
+	check(AlchemyManager.transform("menu/rock", "rock").ok, "Discover a card for preview")
+	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await frames()
 	var menu = MenuManager.menu_ui
-	var inventory = menu.content_uis.Inventory
+	var collection_page = menu.content_uis.Collection
 
-	check(
-		AlchemyManager.take_physical("menu/carrot", "carrot").ok, "Prepare inventory item details"
-	)
-	await frames()
-	inventory._hover(inventory.model.order.find("item/carrot"))
+	check(not menu.content_uis.has("Inventory"), "Collection replaces Inventory")
 
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("user://menu-Inventory.png")
-
-	var expected: Rect2 = inventory.panel.get_global_rect()
-	var nav: Vector2 = inventory.navigation.position
+	var expected: Rect2 = collection_page.panel.get_global_rect()
+	var nav: Vector2 = collection_page.navigation.position
 
 	for tab in [MenuTabs.Tab.COLLECTION, MenuTabs.Tab.JOURNAL, MenuTabs.Tab.OPTIONS]:
 		menu.open_root(tab)
@@ -139,10 +131,6 @@ func run() -> void:
 		"Deleting a deck selects the remaining deck"
 	)
 	check(not AlchemyManager.deck.delete(), "The last deck cannot be deleted")
-	check(
-		not "Card:" in inventory.item_details.details.text,
-		"Inventory does not display battle card details"
-	)
 
 	var saved := AlchemyManager.save_collection()
 
@@ -177,10 +165,10 @@ func run() -> void:
 		window.size = dimensions
 		menu.open_root(MenuTabs.Tab.INVENTORY)
 		await frames()
-		inventory._resize()
+		collection_page._resize()
 		await frames()
-		expected = inventory.panel.get_global_rect()
-		nav = inventory.navigation.position
+		expected = collection_page.panel.get_global_rect()
+		nav = collection_page.navigation.position
 
 		for tab in [MenuTabs.Tab.COLLECTION, MenuTabs.Tab.JOURNAL, MenuTabs.Tab.OPTIONS]:
 			menu.open_root(tab)

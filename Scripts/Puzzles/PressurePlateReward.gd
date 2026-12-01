@@ -1,9 +1,9 @@
 extends Resource
-const CounterReward = preload("res://Scripts/Quests/Rewards/QuestReward.Counter.gd")
+const CardReward = preload("res://Scripts/Quests/Rewards/QuestReward.Cards.gd")
 @export var position := Vector3.ZERO
 @export var plate_item := "pressure-plate"
 @export var completion_key := "puzzle_done"
-@export var reward: CounterReward
+@export var reward: CardReward
 @export_multiline var success_message := "The puzzle is complete."
 @export_multiline var claimed_message := "There is nothing more to collect."
 @export_multiline var failure_message := "The pressure plate needs a weight."
@@ -18,7 +18,7 @@ func claim(manager: Node, progress: Dictionary) -> Dictionary:
 	progress[completion_key] = true
 
 	if reward != null:
-		reward.apply_to(progress)
+		reward.grant(manager)
 
 	return {"ok": true, "message": success_message}
 

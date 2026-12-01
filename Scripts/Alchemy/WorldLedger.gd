@@ -1,6 +1,6 @@
 extends RefCounted
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
-## An object keeps its card binding while moving between world, bag and collection.
+## An object keeps its card binding while moving between world and collection.
 var objects: Dictionary = {}
 
 func capture(id: String, definition: String, manager: Node) -> Dictionary:
@@ -48,8 +48,8 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	return {"ok": true, "card": manager.cards[object.card], "object": id}
 
 func materialize(id: String, point: Vector3, scene: String, manager: Node) -> Dictionary:
-	if not objects.has(id) or not objects[id].state in ["card", "bag"]:
-		return failure("This object is not in your collection or bag.")
+	if not objects.has(id) or not objects[id].state == "card":
+		return failure("This object is not in your collection.")
 
 	var object: Dictionary = objects[id]
 
@@ -67,41 +67,9 @@ func materialize(id: String, point: Vector3, scene: String, manager: Node) -> Di
 
 	return {"ok": true, "object": id}
 
-func take(id: String, definition: String, manager: Node) -> Dictionary:
-	var object: Dictionary = objects.get(id, {})
-
-	if object.is_empty():
-		object = {
-			"id": id,
-			"item": definition,
-			"state": "physical",
-			"card": "",
-			"position": [],
-			"scene": ""
-		}
-
-	if object.state != "physical" or object.item != definition:
-		return failure("That object is no longer here.")
-
-	object.state = "spent" if definition == "carrot-seeds" else "bag"
-
-	if definition == "carrot-seeds":
-		manager.progress.state.seeds += 1
-
-	objects[id] = object
-	manager.consumed[id] = definition
-
-	return {"ok": true, "object": id}
-
 func owned(card_id: String) -> Array:
 	return objects.values().filter(
 		func(object): return object.state == "card" and object.card == card_id
-	)
-
-func bag(definition: String = "") -> Array:
-	return objects.values().filter(
-		func(object):
-			return object.state == "bag" and (definition.is_empty() or object.item == definition)
 	)
 
 func rock_at(point: Vector3, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool:
@@ -151,7 +119,7 @@ func _valid_object(id: Variant, object: Variant, manager: Node) -> bool:
 	if object.get("id") != id or not manager.items.has(object.get("item")):
 		return false
 
-	if not object.get("state") in ["card", "physical", "bag", "spent"]:
+	if not object.get("state") in ["card", "physical", "spent"]:
 		return false
 
 	if not object.get("position") is Array or not object.get("scene") is String:
@@ -194,24 +162,38 @@ func _valid_anchor(anchor: Variant) -> bool:
 func _finite_coordinate(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
 
-func return_to_bag(card_id: String, manager: Node) -> Dictionary:
+func spend(card_id: String, manager: Node, amount := 1) -> bool:
 	var copies := owned(card_id)
 
-	if copies.is_empty() or manager.quantity(card_id) < 1:
-		return failure("You do not own this card.")
+	if amount < 1 or copies.size() < amount or manager.quantity(card_id) < amount:
+		return false
 
-	var object: Dictionary = copies[0]
+	for object in copies.slice(0, amount):
+		object.state = "spent"
 
-	manager.collection[card_id] -= 1
+	manager.collection[card_id] -= amount
 
 	if manager.collection[card_id] == 0:
 		manager.collection.erase(card_id)
 
-	# Seed packs join the existing farming stock; other objects enter the bag.
+	return true
 
-	object.state = "spent" if object.item == "carrot-seeds" else "bag"
+func grant(item_id: String, amount: int, manager: Node) -> bool:
+	var card: Dictionary = manager.card_for_item(item_id)
 
-	if object.item == "carrot-seeds":
-		manager.progress.state.seeds += 1
+	if card.is_empty() or amount < 0:
+		return false
 
-	return {"ok": true, "object": object.id, "item": object.item}
+	for index in range(amount):
+		manager.progress.state.serial += 1
+		var id := "card/grant/%d" % int(manager.progress.state.serial)
+
+		objects[id] = {
+			"id": id, "item": item_id, "state": "card", "card": card.id, "position": [], "scene": ""
+		}
+		manager.collection[card.id] = manager.quantity(card.id) + 1
+
+	manager.discoveries[item_id] = [card.id]
+	manager.seen_items[item_id] = true
+
+	return true

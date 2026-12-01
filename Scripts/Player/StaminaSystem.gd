@@ -9,10 +9,10 @@ func _init(data: Dictionary) -> void:
 
 func eat(definition: String, manager: Node) -> Dictionary:
 	var recovery: int = manager.items.get(definition, {}).get("stamina_restore", 0)
-	var food: Array = manager.ledger.bag(definition)
+	var card: Dictionary = manager.card_for_item(definition)
 
-	if recovery <= 0 or food.is_empty():
-		return failure("You do not have this food in physical definition.")
+	if recovery <= 0 or card.is_empty() or manager.quantity(card.id) <= 0:
+		return failure("You do not have this food card.")
 
 	if state.stamina >= MAX_STAMINA:
 		return failure("Your stamina is already full.")
@@ -24,7 +24,7 @@ func eat(definition: String, manager: Node) -> Dictionary:
 		recovery, mini(MAX_STAMINA - state.stamina, FOOD_DAILY_CAP - state.food_restored)
 	)
 
-	food[0].state = "spent"
+	manager.ledger.spend(card.id, manager)
 	state.stamina += restored
 	state.food_restored += restored
 

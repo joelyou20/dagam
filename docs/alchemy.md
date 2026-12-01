@@ -1,49 +1,49 @@
-# Item-card prototype
+# Card-only prototype
 
-The active roster is 79 cards with a one-to-one physical item mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. There are no Forms, terrain requirements, power costs, or random transformation results. Archived sets remain separate from the active roster.
+The active roster has 79 cards with a one-to-one world object mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. Archived sets remain separate. There are no Forms, terrain requirements, power costs, or carried physical inventories.
 
-## Menus and decks
+## Collection and quick slots
 
-Inventory, Collection, Quests, and Settings share one fixed responsive frame. Inventory shows the highlighted item's larger sprite, useful physical description, and flavour text. Battle card rules appear in Collection, not Inventory.
+Collection, Quests, and Settings share one fixed responsive frame. The former inventory shortcut opens Collection. Unknown objects show `?`; encountering an object shows its half-opacity sprite; collecting its card permanently unlocks its solid sprite. Counts are the owned card copies. Hover collection or deck sprites to preview the card, including interactive keyword explanations.
 
-Collection uses 36 object cells per page. Unknown objects show `?`; a discovered physical item shows a half-opacity sprite; discovering its card permanently unlocks the solid sprite. Counts show currently owned copies. Hover either a collection cell or a sprite in the selected deck to preview its card on the right. The preview stays accessible while the cursor moves onto it. Bold, underlined, highlighted keyword tags have hover explanations. Parenthesized reminder text is omitted from printed card rules.
+The deck controls create, rename, delete and select named decks. Click collection sprites to add copies and deck sprites to remove them. Decks use 20 cards and a two-copy limit. Training loans starter copies and fills incomplete selections from the shared starter definition.
 
-The deck dropdown selects and loads a named deck. Its action menu creates, renames, or deletes decks. New decks start empty; the final remaining deck cannot be deleted. Click a collection sprite to add a copy and a deck sprite to remove one. Decks have 20 cards and a two-copy limit. Training loans starter copies and fills incomplete or unavailable selections from `Resources/Hex/item_starter_deck.json`, which is shared with the engine. Multiple deck selections save with the collection.
+Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a collection sprite or press Q to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again or press Escape to stow it.
 
-Right-click a collected card or press Q while hovering its slot to return a copy to physical inventory. Discovery stays unlocked. Ownership changes and deck edits use the atomic collection transaction, including rollback if saving fails.
+Selecting, holding, walking with and stowing cards never changes ownership. The character displays the selected card's physical sprite. There is no intermediate conversion, bag transfer, placement overlay or movement lock. Quick-slot bindings persist with the card collection; an exhausted stack stays bound and becomes usable again when another copy is obtained.
 
-## Farming and interactions
+## Contextual world use
 
-A Mattock is available in the meadow. Pick it up, assign it to the hotbar, and select it. Click a clear nearby ground cell to till it; the cursor stays active for another cell, and Escape puts the tool away. Mattock use does not spend transformation stamina. Occupied cells, slopes without level support, and water cannot be tilled.
+Press Interact while facing the appropriate grid cell:
 
-Select Carrot, Wheat, Turnip, or Melon Seeds from the hotbar or drag them from Inventory. Click an empty tilled cell to plant. Untilled ground and occupied crops reject planting without spending seeds. Crop resources in `Resources/Farming` define the seed, resulting item, growth duration, seed return, and optional inventory counter. These crops mature after two sleeps. Tap a mature crop to harvest its physical item or hold to transform it into its card. Harvest leaves tilled soil and returns the crop's configured seed. Farm records are keyed by scene and grid cell, with no fixed plot count or coordinates.
+- Mattock tills clear, supported, farmable ground. It remains owned and reusable.
+- Carrot, Wheat, Turnip and Melon Seeds plant on empty tilled soil. Planting spends one seed card.
+- Rock becomes a physical weight on a pressure plate, spending one card. It cannot be dropped on arbitrary ground.
+- Food restores stamina within the daily cap and spends one card only when recovery succeeds.
+- A captured pressure plate can return to its original puzzle socket, spending its card. It cannot be freely placed elsewhere.
 
-Tap the interaction key to pick up ordinary world items. Hold it to shake the item, fill its circular indicator, and transform it for 10 stamina. Sleep restores stamina; carrots restore a little stamina within the daily food cap. Placement uses the same quarter-unit grid as terrain, blocks movement, and turns the character toward the selected cell.
+Cards without a matching action do nothing in the world. Unsupported terrain, blocked cells and unsuccessful actions never spend cards. Actions use the character's facing direction, not the mouse position, and open no prompts or action-selection menus.
 
-Mara, the rival, bed prompts, and chest feedback use the existing `DialogUI`, as do Captain Rowan and Liora. Mara's physical-carrot delivery uses the existing quest objective and reward infrastructure. There is no separate FarmUI action menu, and farm tiles themselves are not menu interactables.
+Hold Interact on a world object to shake it, fill its progress circle and transform it for 10 stamina. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
 
-The pressure plate is a flat, two-by-two physical item. Place an object over any part of it through ordinary grid placement to press it automatically; there is no plate-selection step. It stays visible beneath the weight and can still be picked up or transformed. Removing it removes the pressure signal. The configured chest reward is paid once.
+Crops mature after two sleeps. Holding Interact on a mature crop grants its produce card and configured returned seed cards. Tilled soil remains reusable. Mara accepts carrot cards and rewards seed cards; chest and rival rewards also grant cards. Existing NPC conversations use the shared dialogue interface.
+
+The pressure plate retains its two-by-two footprint. A Rock placed on it supplies the existing pressure signal. Both the weight and plate can be transformed back into cards. Chest rewards are once-only.
 
 ## Runtime structure
 
-- `WorldProgress` stores current day, stamina, seed stock, and one-time progress flags. The current save schema is version 3; obsolete saves are rejected, without adapters or coordinate migration.
-- `FarmingSystem` owns arbitrary tilled cells, resource-defined planting, growth, and harvesting. `FarmWorld` renders tilled soil and crop actors.
-- `StaminaSystem` owns food recovery, the daily cap, transformation spending, and sleep recovery. `TransformationRules` owns interaction timing.
-- `ItemDelivery`, `OnceReward`, and `PressurePlateReward` handle their respective interactions. Counter rewards extend the existing quest reward base.
-- `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, occupancy, and farmable surfaces. `UnfarmableArea` marks regions such as ponds.
-- `WorldConversations` supplies contextual text and choices through the existing dialogue UI and action lifecycle.
-- Wildlife uses a shared base plus distinct Worm, Butterfly, and LilySprite scripts, selected through species resources. Sources roll once per day, including failed rolls. Holding an interaction pauses fleeing wildlife.
+- `WorldLedger` tracks objects as physical, card or spent. Its counts and the collection change in one atomic transaction, with rollback if persistence fails.
+- `AlchemyManager` owns the collection, discovery, deck library, quick-slot bindings, farm and progress. Schema 4 stores card ownership without an active inventory save. Obsolete dual-inventory saves are rejected.
+- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionRegistry` resolves them; `ActionContext` derives the supported cell in front of the player. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
+- `FarmingSystem` handles arbitrary tilled cells and resource-defined seeds, growth and harvest. `FarmWorld` renders them. It has no separate seed stock.
+- `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Existing item-resource rewards use an explicit `collection_card_id`, so changing display names cannot change their mapping.
+- `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, footprints and occupancy. `UnfarmableArea` marks ponds and other unsuitable ground.
+- Wildlife shares a base with distinct Worm, Butterfly and LilySprite implementations selected by species resources. Rock transformations can reveal Worms. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets
 
-The isolated `alchemy-training.js`, `item-expansion.js`, `town-expansion.js`, and `shore-expansion.js` profiles implement all 79 active cards using standard battles and the stronger AI. The rival encounter uses the selected collection deck and training loans. Circular Gear sprite badges appear on the left of equipped units, including multiple attachments. Status previews accept both counted and uncounted engine effects.
+The four item profiles implement all 79 cards using standard battles and the stronger AI. Battle effects and selected decks retain the same rules. Circular Gear badges show equipped items. Hold highlighted cards to activate their abilities; hold the friendly discard pile for Recycle. Combat previews dismiss immediately on leaving their source and list keyword explanations above active statuses. Exposure is cumulative.
 
-`Artwork/MeadowPixel` retains source art. `build_pixel_meadow.py` compiles the pixel atlas and terrain variations; `build_item_cards.py` renders 1024 × 1536 cards and matching keyword hit-region metadata. Both use the pinned Pillow toolchain. CI covers mappings, persistence, deck management, direct farming, dialogue, pressure plates, stamina, movement, shop interactions, every card's battle behaviour, and rendered UI input.
+`Artwork/MeadowPixel` retains source artwork. The pixel compiler builds the fixed item atlas and 96 corner-matched terrain tiles across six material pairs, including dirt/stone and dirt/sand. It generates the editor TileSet metadata alongside the atlas. The card renderer creates 1024 × 1536 frames and keyword hit-region metadata. Both use the pinned Pillow toolchain.
 
-Active battlefield abilities pulse green. Hold the source card to activate; a short click still selects an attacker. Hold the highlighted friendly discard pile to choose a Recycle card. Garbage Can activations belong to the Can, independently of Recycle. Combat previews dismiss immediately on leaving their source and list printed keyword explanations above current statuses; Collection keeps interactive keyword explanations. Exposure is cumulative and never resets when a unit is deployed.
-
-Town expansion cards include Cats, Insects, utility Gear, stack-based Trinkets, and Turnip/Melon crops. Catfish and Tomcat check other friendly units. Log shields only friendly Insects. Empty Grave affects both players. Trees keep their placement footprint but use narrow trunk colliders. The sprite compiler extracts the retained town source sheet into atlas slots 40–59, preserving earlier indices.
-
-The expanded meadow keeps the original quest/puzzle coordinates and adds walkable space around them. Pixel terrain has 96 corner-matched tiles across Grass/Dirt, Grass/Water, Grass/Stone, Grass/Sand, Dirt/Stone and Dirt/Sand pairs. The compiler generates the editor TileSet metadata alongside the atlas; compatible edges remain pixel-identical. Soft, irregular transition bands replace binary material cuts.
-
-Shore cards add permanent slot Lily Pads, Berry and Inevitable stacks, marked Snail targets, Chicken summons, coin effects and resource-defined Ward grants on Gear. Simple House raises both players’ Gear capacity. Tall Grass grants Ambush dynamically to both players, including units in hand. Bramble snapshots Reflect before Shield is consumed. Sand Dollar uses the shared Recycle activation/lifetime rules, and recycled Trinkets are removed when sacrificed. Snailshell Necklace grants three nonrefreshing Ward charges.
+CI covers card ownership and persistence, actual Collection dragging, quick-slot assignment, facing-based use, farming, food, quests, pressure plates, movement, every card's battle behaviour, completed AI matches and rendered UI input.

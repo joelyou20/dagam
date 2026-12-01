@@ -6,7 +6,6 @@ static func fresh() -> Dictionary:
 	return {
 		"day": 1,
 		"serial": 0,
-		"seeds": 6,
 		"stamina": Stamina.MAX_STAMINA,
 		"food_restored": 0,
 		"request_accepted": false,
@@ -22,7 +21,7 @@ func valid(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 
-	for key in ["day", "serial", "seeds", "stamina", "food_restored"]:
+	for key in ["day", "serial", "stamina", "food_restored"]:
 		var number = data.get(key)
 
 		if (

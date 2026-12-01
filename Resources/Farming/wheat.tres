@@ -4,6 +4,5 @@
 script = ExtResource("1")
 item_id = "wheat"
 seed_item_id = "wheat-seeds"
-inventory_counter = ""
 growth_days = 2
 returned_seeds = 1

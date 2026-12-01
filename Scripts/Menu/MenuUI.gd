@@ -5,7 +5,7 @@ const TAB_TO_KEY := {
 	MenuTabs.Tab.ADVENTURE: "Adventure",
 	MenuTabs.Tab.HEX: "Hex",
 	MenuTabs.Tab.COLLECTION: "Collection",
-	MenuTabs.Tab.INVENTORY: "Inventory",
+	MenuTabs.Tab.INVENTORY: "Collection",
 	MenuTabs.Tab.JOURNAL: "Journal",
 	MenuTabs.Tab.OPTIONS: "Options",
 	# Old hotkeys and serialized tab IDs resolve to the closest current page.
@@ -25,27 +25,32 @@ func _ready():
 		"Adventure": $VBoxContainer/UIContainer/AdventureMenuUI,
 		"Hex": $VBoxContainer/UIContainer/HexDeckBuilderUI,
 		"Collection": $VBoxContainer/UIContainer/CollectionUI,
-		"Inventory": $VBoxContainer/UIContainer/InventoryMenuUI,
 		"Journal": $VBoxContainer/UIContainer/JournalMenuUI,
 		"Options": $VBoxContainer/UIContainer/OptionsMenuUI,
 	}
 
 	var legacy := AlchemyManager.legacy_catalog_enabled
 
-	content_uis.erase("Collection" if legacy else "Hex")
+	if not legacy:
+		content_uis.erase("Hex")
+
 	$VBoxContainer/MenuTopNav/HBoxContainer/HexButton.visible = legacy
-	$VBoxContainer/MenuTopNav/HBoxContainer/CollectionButton.visible = not legacy
+	$VBoxContainer/MenuTopNav/HBoxContainer/CollectionButton.visible = true
 
 	for entry in [
 		["Adventure", MenuTabs.Tab.ADVENTURE],
 		["Hex", MenuTabs.Tab.HEX] if legacy else ["Collection", MenuTabs.Tab.COLLECTION],
-		["Inventory", MenuTabs.Tab.INVENTORY],
 		["Journal", MenuTabs.Tab.JOURNAL],
 		["Options", MenuTabs.Tab.OPTIONS]
 	]:
 		var button = get_node("VBoxContainer/MenuTopNav/HBoxContainer/" + entry[0] + "Button")
 
 		button.pressed.connect(func(): open_root(entry[1]))
+
+	if legacy:
+		$VBoxContainer/MenuTopNav/HBoxContainer/CollectionButton.pressed.connect(
+			func(): open_root(MenuTabs.Tab.COLLECTION)
+		)
 
 	# Child UIs should POP, not close the whole menu
 	for key: String in content_uis.keys():

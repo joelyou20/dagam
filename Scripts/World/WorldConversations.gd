@@ -25,7 +25,7 @@ static func request() -> void:
 		show(
 			"Mara",
 			(
-				"I promised everyone carrot soup. Three real carrots would save my evening. "
+				"I promised everyone carrot soup. Three carrot cards would save my evening. "
 				+ "Could you grow some for the kitchen?"
 			),
 			[

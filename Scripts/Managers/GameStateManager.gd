@@ -10,7 +10,6 @@ func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 		"dialogs": DialogManager.save_dialogs(),
 		"flags": FlagManager.save_flags(),
 		"quests": QuestManager.save_quests(),
-		"inventory": InventoryManager.save_inventory(),
 		"player": PlayerManager.save_player(),
 		"companions": CompanionManager.save_companions(),
 		"party": PartyManager.save_party(),
@@ -22,6 +21,10 @@ func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 		),
 		"player_position": player_node.global_transform.origin  # Use .global_position for 2D
 	}
+
+	if AlchemyManager.legacy_catalog_enabled:
+		data["inventory"] = InventoryManager.save_inventory()
+
 	var file := FileAccess.open(path, FileAccess.WRITE)
 
 	if file == null:
@@ -38,7 +41,7 @@ func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 
 func load_game_from_file(path: String = "user://savegame.dat"):
 	BattleManager.abort_training()
-	PlacementUI.hide_ui()
+	HotbarUI.selected = -1
 	ShopManager.close_shop()
 	HexManager.close_battle(true)
 	MenuManager.hide_menu(true)
@@ -80,7 +83,9 @@ func load_game_from_file(path: String = "user://savegame.dat"):
 	QuestManager.load_quests(data.get("quests", {}))
 	AlchemyManager.reconcile_farm_quest()
 	PlayerManager.load_player(data.get("player", {}))
-	InventoryManager.load_inventory(data.get("inventory", {}))
+
+	if AlchemyManager.legacy_catalog_enabled:
+		InventoryManager.load_inventory(data.get("inventory", {}))
 
 	if data.has("shop"):
 		ShopManager.load_shop(data.shop)

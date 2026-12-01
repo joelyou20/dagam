@@ -96,6 +96,8 @@ func _calculate_height() -> float:
 	return display_height
 
 func show_action_bubble() -> void:
+	AlchemyManager.mark_seen(item_id)
+
 	if not has_node("Prompt"):
 		_build_prompt()
 
@@ -168,22 +170,8 @@ func cancel_charge() -> void:
 func _crop_key() -> String:
 	return AlchemyManager.farming.crop_key(instance_id)
 
-func pickup_physical() -> void:
-	if not is_interactable():
-		return
-
-	var crop := _crop_key()
-	var result: Dictionary = (
-		AlchemyManager.harvest_crop(crop, false)
-		if not crop.is_empty()
-		else AlchemyManager.take_physical(instance_id, item_id)
-	)
-
-	if not result.ok:
-		feedback = result.message
-
 func _on_interact() -> void:
-	pickup_physical()
+	transform_card()
 
 func transform_card() -> void:
 	if not is_interactable():
@@ -192,7 +180,7 @@ func transform_card() -> void:
 	cancel_charge()
 	var crop := _crop_key()
 	var result: Dictionary = (
-		AlchemyManager.harvest_crop(crop, true)
+		AlchemyManager.harvest_crop(crop)
 		if not crop.is_empty()
 		else AlchemyManager.transform(instance_id, item_id)
 	)
