@@ -38,7 +38,7 @@ func run() -> void:
 	for entry in cases:
 		await drop_and_walk(entry[0], entry[1], entry[2])
 
-	await placement_lock()
+	await carrying_movement()
 	world.queue_free()
 	await pause(0.2)
 	print("Grid ledge checks: ", checks, "; failures: ", failures)
@@ -106,27 +106,18 @@ func drop_and_walk(start: Vector3, fall_key: String, escape_key: String) -> void
 		"WASD resumes after " + fall_key + " from " + str(start)
 	)
 
-func placement_lock() -> void:
+func carrying_movement() -> void:
 	player.global_position = Vector3(0.125, 0.16, 1.625)
 	player.velocity = Vector3.ZERO
 	await pause(0.25)
-	AlchemyManager.take_physical("ledge/held-carrot", "carrot")
-	Input.action_press("move_right")
-	await pause(0.03)
-	PlacementUI.begin("ledge/held-carrot")
-	var held := player.global_position
+	AlchemyManager.ledger.grant("carrot", 1, AlchemyManager)
+	HotbarUI.pin(0, "IT-002")
+	HotbarUI.select(0)
+	var before := player.global_position
 
-	await pause(0.3)
-	Input.action_release("move_right")
-	check(
-		(
-			Vector2(player.global_position.x - held.x, player.global_position.z - held.z).length()
-			< 0.005
-		),
-		"Opening placement stops an in-progress step"
-	)
-	PlacementUI.hide_ui()
 	Input.action_press("move_left")
 	await pause(0.35)
 	Input.action_release("move_left")
-	check(player.global_position.x < held.x - 0.15, "Movement resumes after placement is cancelled")
+	check(player.global_position.x < before.x - 0.15, "Holding a card does not block WASD movement")
+	check(AlchemyManager.quantity("IT-002") == 1, "Walking while holding keeps the card")
+	HotbarUI.select(0)

@@ -53,8 +53,11 @@ func check_gestures() -> void:
 	await pause(0.07)
 	Input.action_release("Interact")
 	await pause(0.2)
-	check(AlchemyManager.ledger.objects[id].state == "bag", "Tap picks up physical item")
-	check(AlchemyManager.collection.is_empty(), "Pickup does not roll a card")
+	check(
+		AlchemyManager.ledger.objects[id].state == "physical",
+		"Tap cannot create a physical inventory item"
+	)
+	check(AlchemyManager.quantity("IT-001") == 0, "Pickup does not roll a card")
 	check(AlchemyManager.progress.state.stamina == 100, "Pickup is free")
 	# Reload the initial world to exercise the same source with a hold.
 	check(AlchemyManager.load_collection({}, false), "Reset gesture fixture")
@@ -72,7 +75,7 @@ func check_gestures() -> void:
 	Input.action_release("Interact")
 	await pause(0.15)
 	check(item.visual.position == item.resting_position, "Interrupted hold resets shake")
-	check(AlchemyManager.collection.is_empty(), "Interrupted hold does not grant a card")
+	check(AlchemyManager.quantity("IT-001") == 0, "Interrupted hold does not grant a card")
 	check(AlchemyManager.progress.state.stamina == 100, "Interrupted hold is free")
 	Input.action_press("Interact")
 	await pause(1.0)
@@ -122,24 +125,14 @@ func check_food_and_saves() -> void:
 	)
 	check(AlchemyManager.progress.state.stamina == 0, "Exhausted hold never overspends")
 
-	for index in range(5):
-		check(
-			AlchemyManager.take_physical("stamina/carrot/" + str(index), "carrot").ok,
-			"Pickup works exhausted"
-		)
-
-	MenuManager.set_menu(true, MenuTabs.Tab.INVENTORY)
-	await pause(0.15)
-	var ui = MenuManager.menu_ui.content_uis.Inventory
-
-	ui.select(ui.model.order.find("item/carrot"))
-	check(ui.food_action.visible, "Edible physical item exposes Eat action")
-	ui.food_action.pressed.emit()
-	check(AlchemyManager.progress.state.stamina == 10, "Eat button restores stamina")
-	check(ui.hint.text.contains("Restored 10"), "Inventory confirms food recovery")
+	AlchemyManager.ledger.grant("carrot", 5, AlchemyManager)
+	HotbarUI.pin(0, "IT-002")
+	HotbarUI.select(0)
+	check(HotbarUI.use_facing(player), "Held food restores stamina without an inventory menu")
+	check(AlchemyManager.progress.state.stamina == 10, "Eating a carrot card restores stamina")
+	check(AlchemyManager.quantity("IT-002") == 4, "Eating removes one card")
 	await capture("stamina-food")
-	MenuManager.hide_menu(true)
-	await pause(0.1)
+	HotbarUI.select(0)
 
 	for index in range(2):
 		check(AlchemyManager.eat("carrot").ok, "Carrot restores stamina")
@@ -193,10 +186,10 @@ func check_crops() -> void:
 	AlchemyManager.progress.state.stamina = 0
 	var before := AlchemyManager.save_collection()
 
-	check(not AlchemyManager.harvest_crop(id, true).ok, "Harvest as card needs stamina")
+	check(not AlchemyManager.harvest_crop(id).ok, "Harvest as card needs stamina")
 	check(AlchemyManager.save_collection() == before, "Failed harvest keeps crop and seeds")
 	check(AlchemyManager.eat("carrot").ok, "Food restores enough to transform")
-	check(AlchemyManager.harvest_crop(id, true).ok, "Harvest card spends recovered stamina")
+	check(AlchemyManager.harvest_crop(id).ok, "Harvest card spends recovered stamina")
 	check(AlchemyManager.progress.state.stamina == 0, "Harvest card uses same cost")
 	await capture("stamina-exhausted")
 

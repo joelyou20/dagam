@@ -141,42 +141,28 @@ func rock_pickup() -> void:
 			AlchemyManager.random.seed = seed
 			break
 
-	check(AlchemyManager.take_physical(source.id, "rock").ok, "Rock pickup succeeds")
+	check(AlchemyManager.transform(source.id, "rock").ok, "Rock pickup succeeds")
 	var key := Wildlife.key(AlchemyManager, source.id, "worm")
 
-	check(AlchemyManager.wildlife.rolls.has(key), "Only physical pickup rolls for a worm")
+	check(AlchemyManager.wildlife.rolls.has(key), "Transforming a rock rolls for a worm")
 	check(
 		AlchemyManager.ledger.objects.has("wildlife/" + key),
 		"A successful rock pickup reveals a Worm"
 	)
 	check(
-		not AlchemyManager.take_physical(source.id, "rock").ok,
+		not AlchemyManager.transform(source.id, "rock").ok,
 		"Picking the same rock twice is rejected"
 	)
 
 func seeds() -> void:
-	var count: int = AlchemyManager.progress.state.seeds
+	var count: int = AlchemyManager.quantity("IT-010")
 
-	check(AlchemyManager.take_physical("test/seeds", "carrot-seeds").ok, "Seed pickup succeeds")
 	check(
-		(
-			AlchemyManager.progress.state.seeds == count + 1
-			and AlchemyManager.ledger.bag("carrot-seeds").is_empty()
-		),
-		"Seed stock is counted once"
+		AlchemyManager.transform("test/seeds", "carrot-seeds").ok,
+		"Seed pack transforms directly into its card"
 	)
-	var point := free_point()
-
-	player.global_position = point + Vector3(0.5, 0.15, 0)
-	await pause(0.1)
-	var placed: Dictionary = AlchemyManager.place_seed(
-		point, SceneManager.current_scene.scene_file_path
+	check(
+		AlchemyManager.quantity("IT-010") == count + 1,
+		"All seed ownership is in the card collection"
 	)
-
-	check(placed.ok, "Seed stock can become a physical seed pack")
-
-	if placed.ok:
-		check(
-			AlchemyManager.transform(placed.object, "carrot-seeds").card.id == "IT-010",
-			"Seed pack becomes the matching Trinket"
-		)
+	check(not AlchemyManager.progress.state.has("seeds"), "There is no separate seed inventory")

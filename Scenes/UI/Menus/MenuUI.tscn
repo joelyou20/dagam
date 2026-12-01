@@ -1,8 +1,7 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=7 format=3]
 [ext_resource type="Script" path="res://Scripts/Menu/MenuUI.gd" id="1"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Menus/AdventureTCGMenu.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://Scenes/Hex/HexDeckBuilderUI.tscn" id="3"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Menus/InventoryTCGMenu.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Menus/JournalTCGMenu.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Menus/OptionsMenuUI.tscn" id="6"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Menus/CollectionUI.tscn" id="7"]
@@ -24,9 +23,6 @@ text = "Decks"
 [node name="CollectionButton" type="Button" parent="VBoxContainer/MenuTopNav/HBoxContainer"]
 size_flags_horizontal = 3
 text = "Collection"
-[node name="InventoryButton" type="Button" parent="VBoxContainer/MenuTopNav/HBoxContainer"]
-size_flags_horizontal = 3
-text = "Inventory"
 [node name="JournalButton" type="Button" parent="VBoxContainer/MenuTopNav/HBoxContainer"]
 size_flags_horizontal = 3
 text = "Journal"
@@ -41,8 +37,6 @@ offset = Vector2(0, 50)
 [node name="HexDeckBuilderUI" parent="VBoxContainer/UIContainer" instance=ExtResource("3")]
 visible = false
 offset = Vector2(0, 50)
-[node name="InventoryMenuUI" parent="VBoxContainer/UIContainer" instance=ExtResource("4")]
-visible = false
 [node name="JournalMenuUI" parent="VBoxContainer/UIContainer" instance=ExtResource("5")]
 visible = false
 offset = Vector2(0, 50)

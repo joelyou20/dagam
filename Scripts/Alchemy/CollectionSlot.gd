@@ -1,6 +1,7 @@
 extends Button
 signal inspected(item_id: String)
-signal returned(item_id: String)
+signal equipped(item_id: String)
+var collection_id := 0
 var item_id := ""
 var encountered := false
 var unlocked := false
@@ -67,5 +68,18 @@ func _gui_input(event: InputEvent) -> void:
 		and event.pressed
 		and event.button_index == MOUSE_BUTTON_RIGHT
 	):
-		returned.emit(item_id)
 		accept_event()
+		equipped.emit(item_id)
+
+func _get_drag_data(_point: Vector2) -> Variant:
+	if quantity <= 0:
+		return null
+
+	var image := TextureRect.new()
+
+	image.texture = AlchemyManager.sprite(item_id)
+	image.custom_minimum_size = Vector2(44, 44)
+	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	set_drag_preview(image)
+
+	return {"collection": collection_id, "card": AlchemyManager.card_for_item(item_id).id}

@@ -21,10 +21,16 @@ func check_input() -> void:
 
 		return
 
-	if not can_interact or not is_instance_valid(current_target) or InteractionHandler.is_blocked():
+	if not can_interact or InteractionHandler.is_blocked():
 		return
 
 	if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed(interact_input):
+		if not AlchemyManager.legacy_catalog_enabled and HotbarUI.use_facing(player):
+			return
+
+		if not is_instance_valid(current_target):
+			return
+
 		if current_target.has_method("set_charge"):
 			held_target = current_target
 			held_seconds = 0.0
@@ -61,13 +67,7 @@ func _update_hold() -> void:
 		return
 
 	if not Input.is_action_pressed(held_action):
-		var target := held_target
-		var tap := not held_done and held_seconds < Transformation.TAP_SECONDS
-
 		cancel_hold()
-
-		if tap and is_instance_valid(target):
-			target.pickup_physical()
 
 		return
 

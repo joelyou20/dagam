@@ -126,55 +126,18 @@ func check_movement() -> void:
 	obstacle.queue_free()
 
 func check_placement() -> void:
-	check(AlchemyManager.take_physical("polish/carrot", "carrot").ok, "Prepare placeable item")
-	MenuManager.set_menu(true, MenuTabs.Tab.INVENTORY)
-	await pause(0.1)
-	var bag = MenuManager.menu_ui.content_uis.Inventory
-	var data := {
-		"satchel": bag.get_instance_id(),
-		"source": bag.model.order.find("item/carrot"),
-		"key": "item/carrot"
-	}
-
+	AlchemyManager.ledger.grant("carrot", 1, AlchemyManager)
+	HotbarUI.pin(0, "IT-002")
+	HotbarUI.select(0)
+	await pause(.2)
+	check(not get_tree().root.has_node("PlacementUI"), "There is no free placement mode")
 	check(
-		bag._world_can_drop(Vector2.ZERO, data), "World drag is accepted without forbidden cursor"
+		player.get_node("Animation").held_item.visible,
+		"Selected card shows its physical sprite in the character's hands"
 	)
-	check(
-		not bag.model.entries["item/carrot"].description.contains("Physical item"),
-		"Inventory has no physical-item filler"
-	)
-	bag._world_drop(bag.grid.get_global_rect().get_center(), data)
-	check(
-		bag.visible and not PlacementUI.visible,
-		"Dropping back into inventory cancels world handoff"
-	)
-	bag.grid.get_child(data.source).force_drag(data, Control.new())
-	bag._update_drag_handoff(0.1, Vector2(5, 5))
-	check(bag.visible, "Brief drag remains cancellable")
-	bag._update_drag_handoff(0.09, Vector2(5, 5))
-	await pause(0.65)
-	check(not bag.visible and PlacementUI.visible, "Fast drag hands off to placement")
-	check(
-		player.get_node("Sprite").animation.begins_with("carry_"),
-		"Placement uses overhead carry pose"
-	)
-	check(player.get_node("Animation").held_item.visible, "Selected item appears in raised hands")
+	check(AlchemyManager.quantity("IT-002") == 1, "Holding does not consume the selected card")
 	await capture("meadow-carry")
-
-	for pair in [
-		[Vector3.RIGHT, "right"],
-		[Vector3.LEFT, "left"],
-		[Vector3.FORWARD, "up"],
-		[Vector3.BACK, "down"]
-	]:
-		player.get_node("Animation").face_point(player.global_position + pair[0])
-		player.get_node("Animation").update_motion(Vector3.ZERO, 0.016)
-		check(
-			player.get_node("Animation").facing == pair[1],
-			"Placement faces the target cardinal direction"
-		)
-
-	PlacementUI.hide_ui()
+	HotbarUI.select(0)
 	player.get_node("Animation").play_action("tired", 1)
 	await pause(0.4)
 	check(player.get_node("Sprite").animation.begins_with("tired_"), "Exhaustion pose is available")

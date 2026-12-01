@@ -99,13 +99,6 @@ static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
 		):
 			return true
 
-	for object in InventoryManager.world_items.values():
-		if (
-			object.scene == SceneManager.current_scene.scene_file_path
-			and overlap(point, size, position_of(object.position), ONE)
-		):
-			return true
-
 	for node in SceneManager.current_scene.get_tree().get_nodes_in_group("grid_obstacle"):
 		if (
 			node is Node3D

@@ -19,7 +19,6 @@ func _ready() -> void:
 	get_parent().set_meta("grid_region", region)
 	AlchemyManager.region = region
 	AlchemyManager.state_restored.connect(refresh)
-	InventoryManager.changed.connect(refresh)
 	refresh()
 
 func refresh() -> void:
@@ -121,12 +120,4 @@ func _blocked_natural(object: Dictionary) -> bool:
 		):
 			return true
 
-	return InventoryManager.world_items.values().any(
-		func(other):
-			return (
-				other.scene == get_parent().scene_file_path
-				and WorldGrid.overlap(
-					point, size, WorldGrid.position_of(other.position), Vector2i.ONE
-				)
-			)
-	)
+	return false

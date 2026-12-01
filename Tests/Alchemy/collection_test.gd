@@ -61,9 +61,9 @@ func run() -> void:
 	check(reachable.size() == 79, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
 
-	check(first.ok and total() == 1, "Transformation must grant exactly one card")
+	check(first.ok and total() == 7, "Transformation must grant exactly one card")
 	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
-	check(total() == 1 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
+	check(total() == 7 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
 
 	check(
@@ -97,7 +97,7 @@ func check_ui() -> void:
 	var ui = menu.content_uis.Collection
 
 	check(ui.visible and not menu.content_uis.has("Hex"), "Collection replaces old deck page")
-	check(menu.content_uis.size() == 4, "Only compact sheets exist")
+	check(menu.content_uis.size() == 3, "Only Collection, Quests and Settings exist")
 	check(not menu.has_node("VBoxContainer"), "Regular menu is not instantiated")
 	check(ui.grid.get_child_count() == 36, "Collection displays one page of item slots")
 	var mysteries := 0

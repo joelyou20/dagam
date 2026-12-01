@@ -1,17 +1,12 @@
 extends MenuUI
-## Owns only the two compact sheets; each sheet manages its own input blocking.
+## Each compact sheet manages its own input blocking.
 var switching := false
 
 func _ready() -> void:
 	participates_in_ui_stack = false
 	should_block_interaction = false
 	visible = false
-	content_uis = {
-		"Inventory": $InventoryMenuUI,
-		"Collection": $CollectionUI,
-		"Journal": $QuestsUI,
-		"Options": $SettingsUI
-	}
+	content_uis = {"Collection": $CollectionUI, "Journal": $QuestsUI, "Options": $SettingsUI}
 
 	for key in content_uis:
 		content_uis[key].ui_closed.connect(_sheet_closed.bind(key))

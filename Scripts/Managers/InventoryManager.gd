@@ -23,6 +23,9 @@ func _ready():
 # --- Item Management ---
 
 func add_item(item: ItemResource, amount: int = 1) -> bool:
+	if not AlchemyManager.legacy_catalog_enabled:
+		return AlchemyManager.grant_resource(item, amount)
+
 	var added := _inventory.add_item(item, amount)
 
 	if added:
@@ -32,6 +35,12 @@ func add_item(item: ItemResource, amount: int = 1) -> bool:
 	return added
 
 func add_item_array(items: Array[ItemResource]) -> void:
+	if not AlchemyManager.legacy_catalog_enabled:
+		for item in items:
+			AlchemyManager.grant_resource(item)
+
+		return
+
 	for item in items:
 		_inventory.add_item(item)
 

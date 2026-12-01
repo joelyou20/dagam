@@ -19,16 +19,16 @@ func crop_for_seed(seed: String) -> Resource:
 
 	return null
 
-func can_till(point: Vector3, scene: String, manager: Node) -> bool:
+func can_till(point: Vector3, scene: String, manager: Node, tool := "mattock") -> bool:
 	return (
-		not manager.ledger.bag("mattock").is_empty()
+		manager.quantity(manager.card_for_item(tool).id) > 0
 		and not plots.has(key(point, scene))
 		and WorldGrid.can_place(point)
 		and WorldGrid.farmable(point)
 	)
 
-func till(point: Vector3, scene: String, manager: Node) -> Dictionary:
-	if not can_till(point, scene, manager):
+func till(point: Vector3, scene: String, manager: Node, tool := "mattock") -> Dictionary:
+	if not can_till(point, scene, manager, tool):
 		return {"ok": false, "message": "Choose clear ground nearby."}
 
 	plots[key(point, scene)] = {"position": [point.x, point.y, point.z], "scene": scene}
@@ -42,11 +42,7 @@ func can_plant(point: Vector3, scene: String, seed: String, manager: Node) -> bo
 	if crop == null or plot.is_empty() or plot.has("planted") or not WorldGrid.can_place(point):
 		return false
 
-	return (
-		manager.progress.state.get(crop.inventory_counter, 0) > 0
-		if not crop.inventory_counter.is_empty()
-		else not manager.ledger.bag(seed).is_empty()
-	)
+	return manager.quantity(manager.card_for_item(seed).id) > 0
 
 func plant(point: Vector3, scene: String, seed: String, manager: Node) -> Dictionary:
 	if not can_plant(point, scene, seed, manager):
@@ -55,10 +51,8 @@ func plant(point: Vector3, scene: String, seed: String, manager: Node) -> Dictio
 	var crop := crop_for_seed(seed)
 	var state: Dictionary = manager.progress.state
 
-	if crop.inventory_counter.is_empty():
-		manager.ledger.bag(seed)[0].state = "spent"
-	else:
-		state[crop.inventory_counter] -= 1
+	if not manager.ledger.spend(manager.card_for_item(seed).id, manager):
+		return {"ok": false}
 
 	state.serial += 1
 	var plot: Dictionary = plots[key(point, scene)]
@@ -83,18 +77,14 @@ func crop_key(instance: String) -> String:
 
 	return ""
 
-func harvest(id: String, as_card: bool, manager: Node) -> Dictionary:
+func harvest(id: String, manager: Node) -> Dictionary:
 	if not ready(id, manager.progress.state.day):
 		return {"ok": false, "message": "This crop is still growing."}
 
 	var plot: Dictionary = plots[id]
 	var crop := crop_for_seed(plot.seed)
 	var instance: String = plot.crop
-	var result: Dictionary = (
-		manager.ledger.capture(instance, crop.item_id, manager)
-		if as_card
-		else manager.ledger.take(instance, crop.item_id, manager)
-	)
+	var result: Dictionary = manager.ledger.capture(instance, crop.item_id, manager)
 
 	if not result.ok:
 		return result
@@ -102,11 +92,7 @@ func harvest(id: String, as_card: bool, manager: Node) -> Dictionary:
 	for field in ["planted", "seed", "crop"]:
 		plot.erase(field)
 
-	if not crop.inventory_counter.is_empty():
-		manager.progress.state[crop.inventory_counter] += crop.returned_seeds
-	else:
-		for index in crop.returned_seeds:
-			manager.ledger.take(instance + "/seed/%d" % index, crop.seed_item_id, manager)
+	manager.ledger.grant(crop.seed_item_id, crop.returned_seeds, manager)
 
 	return result
 

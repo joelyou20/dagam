@@ -1,7 +1,6 @@
 extends CanvasLayer
-const Model = preload("res://Scripts/Inventory/SatchelModel.gd")
 const Slot = preload("res://Scripts/Inventory/HotbarSlot.gd")
-var model = Model.new()
+var actions = preload("res://Scripts/World/CardActions/CardActionRegistry.gd").new()
 var row: HBoxContainer
 var panel: PanelContainer
 var selected := -1
@@ -24,34 +23,32 @@ func _ready() -> void:
 	row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	panel.add_child(row)
-	InventoryManager.changed.connect(refresh)
 	AlchemyManager.changed.connect(refresh)
 	get_viewport().size_changed.connect(_resize)
 	stamina_hud = load("res://Scripts/Inventory/StaminaHUD.gd").new()
 	add_child(stamina_hud)
 	refresh()
 
-func inventory() -> InventoryMenuUI:
-	if not is_instance_valid(MenuManager.menu_ui):
-		return null
-
-	return MenuManager.menu_ui.content_uis.get("Inventory")
+func collection_ui() -> Node:
+	return (
+		MenuManager.menu_ui.content_uis.get("Collection")
+		if is_instance_valid(MenuManager.menu_ui)
+		else null
+	)
 
 func _process(_delta: float) -> void:
-	var bag := inventory()
+	var collection := collection_ui()
 
 	visible = (
 		is_instance_valid(get_tree().root.get_node_or_null("World/Player"))
 		and not AlchemyManager.legacy_catalog_enabled
 		and not HexManager.is_battle_open()
-		and (not UIManager.has_open_ui() or (bag != null and bag.visible) or PlacementUI.visible)
+		and (not UIManager.has_open_ui() or (collection != null and collection.visible))
 	)
 
 func refresh() -> void:
 	if row == null:
 		return
-
-	model.refresh()
 
 	if is_instance_valid(stamina_hud):
 		stamina_hud.refresh()
@@ -64,10 +61,7 @@ func refresh() -> void:
 		var slot := Slot.new()
 
 		slot.index = index
-		slot.entry = resolve(InventoryManager.hotbar[index])
-		slot.tooltip_text = (
-			"%d · %s\nRight-click to unassign" % [(index + 1) % 10, slot.entry.get("name", "Empty")]
-		)
+		slot.entry = resolve(AlchemyManager.quick_slots[index])
 		slot.chosen.connect(select)
 		slot.pinned.connect(pin)
 		slot.cleared.connect(func(i): pin(i, ""))
@@ -91,162 +85,98 @@ func _resize() -> void:
 	panel.position = Vector2((screen.x - panel.size.x) * 0.5, screen.y - panel.size.y - 10)
 
 func accepts(data: Variant) -> bool:
-	var bag := inventory()
+	var collection := collection_ui()
 
 	return (
-		bag != null
-		and bag.visible
+		collection != null
+		and collection.visible
 		and data is Dictionary
-		and data.get("satchel") == bag.get_instance_id()
-		and data.get("source") is int
-		and data.source >= 0
-		and data.source < bag.model.order.size()
-		and bag.model.order[data.source] == data.get("key")
-		and not str(data.get("key", "")).is_empty()
+		and data.get("collection") == collection.get_instance_id()
+		and data.get("card") is String
+		and AlchemyManager.quantity(data.card) > 0
 	)
 
-func binding(key: String) -> String:
-	model.refresh()
-	var entry: Dictionary = model.entries.get(key, {})
+func pin(index: int, card_id: String) -> void:
+	AlchemyManager.pin_quick_slot(index, card_id)
 
-	return "resource/" + entry.item.resource_path if entry.get("item") is ItemResource else key
+func resolve(card_id: String) -> Dictionary:
+	var card: Dictionary = AlchemyManager.cards.get(card_id, {})
 
-func pin(index: int, key: String) -> void:
-	if InventoryManager.pin_hotbar(index, binding(key)):
-		refresh()
-
-func resolve(key: String) -> Dictionary:
-	if key.is_empty():
+	if card.is_empty():
 		return {}
-
-	if not key.begins_with("resource/"):
-		if model.entries.has(key):
-			return model.entries[key]
-
-		return _empty_binding(key)
-
-	var path := key.trim_prefix("resource/")
-
-	if path.is_empty() or not ResourceLoader.exists(path):
-		return {}
-
-	var item = load(path)
-
-	if not item is ItemResource:
-		return {}
-
-	var quantity := 0
-
-	for slot in InventoryManager.get_items():
-		if slot.item.resource_path == path:
-			quantity += slot.quantity
 
 	return {
-		"key": key,
-		"kind": "resource",
-		"name": item.name,
-		"quantity": quantity,
-		"texture": item.icon,
-		"item": item
+		"card": card_id,
+		"name": card.name,
+		"quantity": AlchemyManager.quantity(card_id),
+		"texture": AlchemyManager.sprite(card.item_id)
 	}
 
-func _empty_binding(key: String) -> Dictionary:
-	if key == "seed/carrot":
-		return {
-			"key": key,
-			"kind": "seed",
-			"name": "Carrot seeds",
-			"quantity": 0,
-			"texture": AlchemyManager.sprite("carrot-seeds")
-		}
-
-	if key.begins_with("item/") and AlchemyManager.items.has(key.trim_prefix("item/")):
-		var definition: String = key.trim_prefix("item/")
-
-		return {
-			"key": key,
-			"kind": "item",
-			"name": AlchemyManager.items[definition].name,
-			"quantity": 0,
-			"texture": AlchemyManager.sprite(definition),
-			"objects": []
-		}
-
-	return {}
-
 func select(index: int) -> void:
-	selected = index
+	if index < 0 or index >= 10 or UIManager.has_open_ui():
+		return
+
+	selected = -1 if selected == index else index
 	refresh()
-	var bag := inventory()
 
-	if bag != null and bag.visible:
-		return
+func held_card() -> Dictionary:
+	if selected < 0 or HexManager.is_battle_open() or UIManager.has_open_ui():
+		return {}
 
-	if UIManager.has_open_ui() and not PlacementUI.visible:
-		return
+	var id: String = AlchemyManager.quick_slots[selected]
 
-	if PlacementUI.visible:
-		PlacementUI.hide_ui()
+	return AlchemyManager.cards.get(id, {}) if AlchemyManager.quantity(id) > 0 else {}
 
-	var entry := resolve(InventoryManager.hotbar[index])
+func use_facing(player: CharacterBody3D) -> bool:
+	var card := held_card()
 
-	if entry.get("quantity", 0) > 0 and entry.get("kind") in ["item", "seed"]:
-		start_placement(InventoryManager.hotbar[index])
+	return not card.is_empty() and actions.use_card(card.id, player)
 
-func start_placement(key: String) -> bool:
-	model.refresh()
-	var entry := resolve(binding(key))
+func equip_card(card_id: String) -> void:
+	var index := AlchemyManager.quick_slots.find(card_id)
 
-	if entry.get("quantity", 0) <= 0:
-		return false
+	if index < 0:
+		index = AlchemyManager.quick_slots.find("")
 
-	PlacementUI.begin_entry(entry)
+	if index < 0:
+		index = maxi(0, selected)
 
-	return true
+	if AlchemyManager.pin_quick_slot(index, card_id):
+		MenuManager.hide_menu(true)
+		selected = index
+		refresh()
 
 func _input(event: InputEvent) -> void:
+	if not visible or not event is InputEventKey or not event.pressed or event.echo:
+		return
+
 	if (
-		not visible
-		or HexManager.is_battle_open()
-		or not event is InputEventKey
-		or not event.pressed
-		or event.echo
+		get_viewport().gui_get_focus_owner() is LineEdit
+		or get_viewport().gui_get_focus_owner() is TextEdit
 	):
 		return
 
 	var code: int = event.physical_keycode if event.physical_keycode else event.keycode
+	var collection := collection_ui()
+
+	if code == KEY_ESCAPE and not UIManager.has_open_ui() and selected >= 0:
+		selected = -1
+		refresh()
+		get_viewport().set_input_as_handled()
+
+		return
+
 	var index := 9 if code == KEY_0 else int(code - KEY_1)
 
 	if index < 0 or index >= 10:
 		return
 
-	var bag := inventory()
+	if collection != null and collection.visible:
+		var card: Dictionary = AlchemyManager.card_for_item(collection.hovered_item)
 
-	if bag != null and bag.visible:
-		var key: String = bag.hotbar_key()
-
-		if not key.is_empty():
-			pin(index, key)
+		if not card.is_empty() and AlchemyManager.quantity(card.id) > 0:
+			pin(index, card.id)
 	else:
 		select(index)
 
 	get_viewport().set_input_as_handled()
-
-func _unhandled_input(event: InputEvent) -> void:
-	if (
-		visible
-		and selected >= 0
-		and not UIManager.has_open_ui()
-		and event is InputEventMouseButton
-		and event.pressed
-		and event.button_index == MOUSE_BUTTON_LEFT
-	):
-		var entry := resolve(InventoryManager.hotbar[selected])
-
-		if entry.get("quantity", 0) > 0:
-			if entry.get("item") is ConsumableResource:
-				InventoryManager.use_item(entry.item)
-			else:
-				start_placement(InventoryManager.hotbar[selected])
-
-		get_viewport().set_input_as_handled()

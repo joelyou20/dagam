@@ -1,13 +1,12 @@
 extends HBoxContainer
 const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
 var buttons: Dictionary = {}
-var selected := "Inventory"
+var selected := "Collection"
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 5)
 
 	for entry in [
-		["Inventory", "bag", MenuTabs.Tab.INVENTORY],
 		["Collection", "cards", MenuTabs.Tab.COLLECTION],
 		["Quests", "quests", MenuTabs.Tab.JOURNAL],
 		["Settings", "settings", MenuTabs.Tab.OPTIONS]
