@@ -12,7 +12,8 @@
       "rules": "Deal 1 damage to an enemy unit.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "rock"
+      "item_id": "rock",
+      "keywords": []
     },
     {
       "id": "IT-002",
@@ -25,7 +26,8 @@
       "rules": "Heal target unit 1 HP.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "carrot"
+      "item_id": "carrot",
+      "keywords": []
     },
     {
       "id": "IT-003",
@@ -38,7 +40,8 @@
       "rules": "At the start of your turn, look at the top card in your deck. You may put it on the bottom.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "flower"
+      "item_id": "flower",
+      "keywords": []
     },
     {
       "id": "IT-004",
@@ -51,12 +54,18 @@
         "Flower",
         "Plant"
       ],
-      "rules": "When played, heal one unit fully and remove all its negative statuses.",
+      "rules": "Inanimate. When played, heal one unit fully and remove all its negative statuses.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "lily",
       "attack": 0,
-      "hp": 2
+      "hp": 2,
+      "keywords": [
+        {
+          "id": "inanimate",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-005",
@@ -73,7 +82,8 @@
       "set_name": "Meadow",
       "item_id": "carp",
       "attack": 1,
-      "hp": 3
+      "hp": 3,
+      "keywords": []
     },
     {
       "id": "IT-006",
@@ -90,7 +100,8 @@
       "set_name": "Meadow",
       "item_id": "sturgeon",
       "attack": 3,
-      "hp": 3
+      "hp": 3,
+      "keywords": []
     },
     {
       "id": "IT-007",
@@ -102,12 +113,18 @@
       "unit_types": [
         "Tree"
       ],
-      "rules": "Units in the slot behind this unit gain +1 Attack.",
+      "rules": "Inanimate. Units in the slot behind this unit gain +1 Attack.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "birch",
       "attack": 0,
-      "hp": 4
+      "hp": 4,
+      "keywords": [
+        {
+          "id": "inanimate",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-008",
@@ -119,12 +136,18 @@
       "unit_types": [
         "Tree"
       ],
-      "rules": "",
+      "rules": "Inanimate.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "oak",
       "attack": 0,
-      "hp": 6
+      "hp": 6,
+      "keywords": [
+        {
+          "id": "inanimate",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-009",
@@ -141,7 +164,13 @@
       "set_name": "Meadow",
       "item_id": "squirrel",
       "attack": 3,
-      "hp": 2
+      "hp": 2,
+      "keywords": [
+        {
+          "id": "sprint",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-010",
@@ -154,7 +183,8 @@
       "rules": "Whenever you draw a card, target unit heals 1 HP.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "carrot-seeds"
+      "item_id": "carrot-seeds",
+      "keywords": []
     },
     {
       "id": "IT-011",
@@ -167,7 +197,8 @@
       "rules": "Target unit gains +1 Attack until end of turn.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "wheat"
+      "item_id": "wheat",
+      "keywords": []
     },
     {
       "id": "IT-012",
@@ -180,7 +211,8 @@
       "rules": "Whenever you draw a card, target unit gains +1 Attack until end of turn.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "wheat-seeds"
+      "item_id": "wheat-seeds",
+      "keywords": []
     },
     {
       "id": "IT-013",
@@ -192,12 +224,22 @@
       "unit_types": [
         "Object"
       ],
-      "rules": "When this unit is destroyed, draw 2 cards.",
+      "rules": "Expendable, Inanimate. When this unit is destroyed, draw 2 cards.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "crate",
       "attack": 0,
-      "hp": 1
+      "hp": 1,
+      "keywords": [
+        {
+          "id": "expendable",
+          "value": 1
+        },
+        {
+          "id": "inanimate",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-014",
@@ -210,7 +252,8 @@
       "rules": "Target unit gains Sleep 2.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "bed"
+      "item_id": "bed",
+      "keywords": []
     },
     {
       "id": "IT-015",
@@ -223,7 +266,8 @@
       "rules": "Geared unit gains +2 Attack.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "mattock"
+      "item_id": "mattock",
+      "keywords": []
     },
     {
       "id": "IT-016",
@@ -236,7 +280,8 @@
       "rules": "Insects gain +1 Attack.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "soil"
+      "item_id": "soil",
+      "keywords": []
     },
     {
       "id": "IT-017",
@@ -249,7 +294,8 @@
       "rules": "Target empty slot becomes a Pressure Plate. When a unit is played on or moved to this slot, deal 10 damage to it.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "pressure-plate"
+      "item_id": "pressure-plate",
+      "keywords": []
     },
     {
       "id": "IT-018",
@@ -266,7 +312,8 @@
       "set_name": "Meadow",
       "item_id": "worm",
       "attack": 1,
-      "hp": 1
+      "hp": 1,
+      "keywords": []
     },
     {
       "id": "IT-019",
@@ -283,7 +330,8 @@
       "set_name": "Meadow",
       "item_id": "butterfly",
       "attack": 2,
-      "hp": 2
+      "hp": 2,
+      "keywords": []
     },
     {
       "id": "IT-020",
@@ -301,7 +349,8 @@
       "set_name": "Meadow",
       "item_id": "lily-sprite",
       "attack": 1,
-      "hp": 4
+      "hp": 4,
+      "keywords": []
     },
     {
       "id": "IT-021",
@@ -318,7 +367,13 @@
       "set_name": "Meadow",
       "item_id": "crow",
       "attack": 1,
-      "hp": 1
+      "hp": 1,
+      "keywords": [
+        {
+          "id": "aerial",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-022",
@@ -328,10 +383,11 @@
       "card_type": "Trinket",
       "subtype": "Trinket",
       "unit_types": [],
-      "rules": "Insect units gain Shield 1 when played.",
+      "rules": "Friendly Insect units gain Shield 1 when played.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "log"
+      "item_id": "log",
+      "keywords": []
     },
     {
       "id": "IT-023",
@@ -348,7 +404,8 @@
       "set_name": "Meadow",
       "item_id": "wolf-spider",
       "attack": 3,
-      "hp": 3
+      "hp": 3,
+      "keywords": []
     },
     {
       "id": "IT-024",
@@ -365,7 +422,13 @@
       "set_name": "Meadow",
       "item_id": "tarantula",
       "attack": 6,
-      "hp": 6
+      "hp": 6,
+      "keywords": [
+        {
+          "id": "large",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-025",
@@ -382,7 +445,8 @@
       "set_name": "Meadow",
       "item_id": "orb-weaver",
       "attack": 2,
-      "hp": 5
+      "hp": 5,
+      "keywords": []
     },
     {
       "id": "IT-026",
@@ -399,7 +463,8 @@
       "set_name": "Meadow",
       "item_id": "spiderling",
       "attack": 3,
-      "hp": 1
+      "hp": 1,
+      "keywords": []
     },
     {
       "id": "IT-027",
@@ -412,7 +477,13 @@
       "rules": "Recycle\nTarget unit gains -3 Attack until end of turn.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "maggot"
+      "item_id": "maggot",
+      "keywords": [
+        {
+          "id": "recycle",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-028",
@@ -430,7 +501,8 @@
       "set_name": "Meadow",
       "item_id": "ladybug",
       "attack": 1,
-      "hp": 3
+      "hp": 3,
+      "keywords": []
     },
     {
       "id": "IT-029",
@@ -447,7 +519,8 @@
       "set_name": "Meadow",
       "item_id": "seagull",
       "attack": 1,
-      "hp": 3
+      "hp": 3,
+      "keywords": []
     },
     {
       "id": "IT-030",
@@ -460,7 +533,8 @@
       "rules": "At each player's draw phase, put the top card of their deck into their discard pile before they draw.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "trash"
+      "item_id": "trash",
+      "keywords": []
     },
     {
       "id": "IT-031",
@@ -473,7 +547,8 @@
       "rules": "Once per turn during your pre-combat or post-combat phase, you may sacrifice a unit to return a card from your discard pile to your hand.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "garbage-can"
+      "item_id": "garbage-can",
+      "keywords": []
     },
     {
       "id": "IT-032",
@@ -490,7 +565,17 @@
       "set_name": "Meadow",
       "item_id": "black-fly",
       "attack": 1,
-      "hp": 1
+      "hp": 1,
+      "keywords": [
+        {
+          "id": "recycle",
+          "value": 1
+        },
+        {
+          "id": "expendable",
+          "value": 1
+        }
+      ]
     },
     {
       "id": "IT-033",
@@ -503,7 +588,8 @@
       "rules": "Draw 2 cards.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "book"
+      "item_id": "book",
+      "keywords": []
     },
     {
       "id": "IT-034",
@@ -516,7 +602,8 @@
       "rules": "The geared unit may be geared two more times.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "backpack"
+      "item_id": "backpack",
+      "keywords": []
     },
     {
       "id": "IT-035",
@@ -529,7 +616,8 @@
       "rules": "Target unit gains +2 Attack and -1 HP until end of turn.",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "ale"
+      "item_id": "ale",
+      "keywords": []
     },
     {
       "id": "IT-036",
@@ -541,12 +629,332 @@
       "unit_types": [
         "Cat"
       ],
-      "rules": "When played, gain Sprint if you control another Cat unit.",
+      "rules": "Gain +1 Attack whenever a card is recycled from your discard pile.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "alley-cat",
       "attack": 3,
-      "hp": 2
+      "hp": 2,
+      "keywords": []
+    },
+    {
+      "id": "IT-037",
+      "number": 37,
+      "name": "Tomcat",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Cat",
+      "unit_types": [
+        "Cat"
+      ],
+      "rules": "When played, gain Sprint if you control another Cat unit.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "tomcat",
+      "keywords": [],
+      "attack": 2,
+      "hp": 3
+    },
+    {
+      "id": "IT-038",
+      "number": 38,
+      "name": "Lynx",
+      "rarity": "Rare",
+      "card_type": "Unit",
+      "subtype": "Cat",
+      "unit_types": [
+        "Cat"
+      ],
+      "rules": "Ambush.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "lynx",
+      "keywords": [
+        {
+          "id": "ambush",
+          "value": 1
+        }
+      ],
+      "attack": 5,
+      "hp": 3
+    },
+    {
+      "id": "IT-039",
+      "number": 39,
+      "name": "Ocelot",
+      "rarity": "Epic",
+      "card_type": "Unit",
+      "subtype": "Cat",
+      "unit_types": [
+        "Cat"
+      ],
+      "rules": "When played, search your deck for another Cat unit and put it into an empty friendly slot.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "ocelot",
+      "keywords": [],
+      "attack": 4,
+      "hp": 4
+    },
+    {
+      "id": "IT-040",
+      "number": 40,
+      "name": "Cat Tree",
+      "rarity": "Epic",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Enters with 3 Scratch stacks. Whenever a friendly Cat unit is targeted by an enemy Spell, you may consume 1 Scratch to ignore that Spell.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "cat-tree",
+      "keywords": []
+    },
+    {
+      "id": "IT-041",
+      "number": 41,
+      "name": "Catnip",
+      "rarity": "Uncommon",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Double target Cat’s Attack until end of turn. Afterwards, it gains Stun 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "catnip",
+      "keywords": []
+    },
+    {
+      "id": "IT-042",
+      "number": 42,
+      "name": "Mosquito",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Insect",
+      "unit_types": [
+        "Insect"
+      ],
+      "rules": "Whenever Mosquito deals combat damage, heal target unit for the damage dealt.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "mosquito",
+      "keywords": [],
+      "attack": 2,
+      "hp": 1
+    },
+    {
+      "id": "IT-043",
+      "number": 43,
+      "name": "Dragonfly",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Insect",
+      "unit_types": [
+        "Insect"
+      ],
+      "rules": "Sprint, Doomed.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "dragonfly",
+      "keywords": [
+        {
+          "id": "sprint",
+          "value": 1
+        },
+        {
+          "id": "doomed",
+          "value": 1
+        }
+      ],
+      "attack": 5,
+      "hp": 1
+    },
+    {
+      "id": "IT-044",
+      "number": 44,
+      "name": "Tombstone",
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Whenever a friendly unit dies, gain 1 RIP stack. You may consume 3 RIP to draw a card.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "tombstone",
+      "keywords": []
+    },
+    {
+      "id": "IT-045",
+      "number": 45,
+      "name": "Empty Grave",
+      "rarity": "Epic",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "Whenever a card would be placed in a discard pile, remove it from the game instead.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "empty-grave",
+      "keywords": []
+    },
+    {
+      "id": "IT-046",
+      "number": 46,
+      "name": "Shovel",
+      "rarity": "Common",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "When the geared unit destroys an enemy unit, return an Insect unit from your discard pile to your hand. Then remove this Gear from the game.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "shovel",
+      "keywords": []
+    },
+    {
+      "id": "IT-047",
+      "number": 47,
+      "name": "Catfish",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Cat · Fish",
+      "unit_types": [
+        "Cat",
+        "Fish"
+      ],
+      "rules": "When played, gain +2 Attack if you control another Cat. Gain Shield 2 if you control another Fish.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "catfish",
+      "keywords": [],
+      "attack": 1,
+      "hp": 4
+    },
+    {
+      "id": "IT-048",
+      "number": 48,
+      "name": "Fishing Pole",
+      "rarity": "Uncommon",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "When the geared unit attacks, you may return target Fish to its owner’s hand.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "fishing-pole",
+      "keywords": []
+    },
+    {
+      "id": "IT-049",
+      "number": 49,
+      "name": "Wooden Stool",
+      "rarity": "Common",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "Geared unit gains Ward 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "wooden-stool",
+      "keywords": []
+    },
+    {
+      "id": "IT-050",
+      "number": 50,
+      "name": "Wagon Wheel",
+      "rarity": "Rare",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Both players discard their hands and draw 5 cards.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "wagon-wheel",
+      "keywords": []
+    },
+    {
+      "id": "IT-051",
+      "number": 51,
+      "name": "Saddle",
+      "rarity": "Uncommon",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "Split damage between the geared unit and the friendly unit directly behind it, evenly and rounded down.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "saddle",
+      "keywords": []
+    },
+    {
+      "id": "IT-052",
+      "number": 52,
+      "name": "Brick",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Target unit gains Shield 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "brick",
+      "keywords": []
+    },
+    {
+      "id": "IT-053",
+      "number": 53,
+      "name": "Turnip",
+      "rarity": "Uncommon",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Target unit gains 1 Hearty stack, then gains Shield equal to its Hearty stacks.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "turnip",
+      "keywords": []
+    },
+    {
+      "id": "IT-054",
+      "number": 54,
+      "name": "Turnip Seeds",
+      "rarity": "Uncommon",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Whenever a friendly unit gains a Hearty stack, heal it X HP, where X is its number of Hearty stacks.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "turnip-seeds",
+      "keywords": []
+    },
+    {
+      "id": "IT-055",
+      "number": 55,
+      "name": "Melon",
+      "rarity": "Rare",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Target unit gains Stalwart X until end of turn, where X is the number of Spell cards played this turn.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "melon",
+      "keywords": []
+    },
+    {
+      "id": "IT-056",
+      "number": 56,
+      "name": "Melon Seeds",
+      "rarity": "Rare",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Whenever you play a Spell card, you may increase a stack on a unit by 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "melon-seeds",
+      "keywords": []
     }
   ],
   "items": [
@@ -658,7 +1066,12 @@
         "Tree"
       ],
       "flavour_text": "Pale bark catches the last of the daylight.",
-      "solid": true
+      "solid": true,
+      "collision_size": [
+        0.18,
+        0.32,
+        0.18
+      ]
     },
     {
       "id": "oak",
@@ -674,7 +1087,12 @@
         "Tree"
       ],
       "flavour_text": "A hundred seasons held in a single trunk.",
-      "solid": true
+      "solid": true,
+      "collision_size": [
+        0.18,
+        0.32,
+        0.18
+      ]
     },
     {
       "id": "squirrel",
@@ -1104,6 +1522,251 @@
         "Cat"
       ],
       "flavour_text": "Every alley is part of its kingdom."
+    },
+    {
+      "id": "tomcat",
+      "name": "Tomcat",
+      "card_id": "IT-037",
+      "sprite": 40,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A proud patrol of every fence and doorstep."
+    },
+    {
+      "id": "lynx",
+      "name": "Lynx",
+      "card_id": "IT-038",
+      "sprite": 41,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Quiet paws and ears that miss nothing."
+    },
+    {
+      "id": "ocelot",
+      "name": "Ocelot",
+      "card_id": "IT-039",
+      "sprite": 42,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A spotted flash among the green."
+    },
+    {
+      "id": "cat-tree",
+      "name": "Cat Tree",
+      "card_id": "IT-040",
+      "sprite": 43,
+      "height": 0.44,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A small kingdom built for curious paws.",
+      "solid": true
+    },
+    {
+      "id": "catnip",
+      "name": "Catnip",
+      "card_id": "IT-041",
+      "sprite": 44,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "One leaf can ruin a cat’s composure."
+    },
+    {
+      "id": "mosquito",
+      "name": "Mosquito",
+      "card_id": "IT-042",
+      "sprite": 45,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "The smallest guest at the evening picnic."
+    },
+    {
+      "id": "dragonfly",
+      "name": "Dragonfly",
+      "card_id": "IT-043",
+      "sprite": 46,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A jewel that refuses to sit still."
+    },
+    {
+      "id": "tombstone",
+      "name": "Tombstone",
+      "card_id": "IT-044",
+      "sprite": 47,
+      "height": 0.44,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A marker for someone the town remembers.",
+      "solid": true
+    },
+    {
+      "id": "empty-grave",
+      "name": "Empty Grave",
+      "card_id": "IT-045",
+      "sprite": 48,
+      "height": 0.44,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "An opening in the earth, waiting for a story.",
+      "solid": true
+    },
+    {
+      "id": "shovel",
+      "name": "Shovel",
+      "card_id": "IT-046",
+      "sprite": 49,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Good soil sometimes hides old secrets."
+    },
+    {
+      "id": "catfish",
+      "name": "Catfish",
+      "card_id": "IT-047",
+      "sprite": 50,
+      "height": 0.24,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Whiskers feel a path through cloudy water."
+    },
+    {
+      "id": "fishing-pole",
+      "name": "Fishing Pole",
+      "card_id": "IT-048",
+      "sprite": 51,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "An afternoon can disappear at the end of a line."
+    },
+    {
+      "id": "wooden-stool",
+      "name": "Wooden Stool",
+      "card_id": "IT-049",
+      "sprite": 52,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A humble seat for a well-earned rest."
+    },
+    {
+      "id": "wagon-wheel",
+      "name": "Wagon Wheel",
+      "card_id": "IT-050",
+      "sprite": 53,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Even a broken wheel has another journey."
+    },
+    {
+      "id": "saddle",
+      "name": "Saddle",
+      "card_id": "IT-051",
+      "sprite": 54,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Leather worn soft by the roads behind it."
+    },
+    {
+      "id": "brick",
+      "name": "Brick",
+      "card_id": "IT-052",
+      "sprite": 55,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "The smallest piece of a future home."
+    },
+    {
+      "id": "turnip",
+      "name": "Turnip",
+      "card_id": "IT-053",
+      "sprite": 56,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A crisp reward pulled from patient soil.",
+      "stamina_restore": 10
+    },
+    {
+      "id": "turnip-seeds",
+      "name": "Turnip Seeds",
+      "card_id": "IT-054",
+      "sprite": 57,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A little packet of tomorrow’s roots."
+    },
+    {
+      "id": "melon",
+      "name": "Melon",
+      "card_id": "IT-055",
+      "sprite": 58,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Summer sweetness beneath a striped shell.",
+      "stamina_restore": 20
+    },
+    {
+      "id": "melon-seeds",
+      "name": "Melon Seeds",
+      "card_id": "IT-056",
+      "sprite": 59,
+      "height": 0.2,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A promise of warm days and patient tending."
     }
   ]
 }

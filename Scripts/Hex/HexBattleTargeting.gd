@@ -107,6 +107,7 @@ func _begin_targeting(label: String, options: Array, op: String, uid: String) ->
 			host.engine.state.players[0].hand
 			+ host.engine.state.players[0].board
 			+ host.engine.state.players[0].artifacts
+			+ host.engine.state.players[0].discard
 		):
 			if card != null and card.uid == uid:
 				source = card

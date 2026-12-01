@@ -6,5 +6,12 @@
   "Recycle": "You may play this card from the discard pile. If you do, remove it from the game after it is played.",
   "Expendable": "When this unit is destroyed, it does not count as a Loss.",
   "Aerial": "Can attack the back rank. Only Aerial or Ranged units can attack this unit.",
-  "Sleep": "Cannot attack for X owner turns. Taking HP damage wakes this unit."
+  "Sleep": "Cannot attack for X owner turns. Taking HP damage wakes this unit.",
+  "Ambush": "May be played during the opponent’s Combat phase before attacks are declared.",
+  "Doomed": "Sacrifice this unit at the end of the turn.",
+  "Inanimate": "This unit cannot attack. It can still deal combat damage when attacked.",
+  "Ward": "Blocks this many harmful effects. Blocking an effect consumes one charge; Ward does not refresh each turn.",
+  "Stun": "The unit cannot attack during its next eligible turn.",
+  "Stalwart": "Gain this much Attack while no other friendly unit occupies the same lane.",
+  "Hearty": "A persistent stack used by Turnip and Turnip Seeds. Each new stack increases their Shield and healing benefits."
 }

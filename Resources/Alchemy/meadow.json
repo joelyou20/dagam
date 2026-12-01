@@ -412,5 +412,185 @@
       0.27,
       -1.375
     ]
+  },
+  {
+    "id": "meadow/town-tomcat",
+    "item": "tomcat",
+    "position": [
+      -0.875,
+      0.02,
+      1.875
+    ]
+  },
+  {
+    "id": "meadow/town-lynx",
+    "item": "lynx",
+    "position": [
+      -0.875,
+      0.02,
+      0.625
+    ]
+  },
+  {
+    "id": "meadow/town-ocelot",
+    "item": "ocelot",
+    "position": [
+      -0.375,
+      0.02,
+      0.625
+    ]
+  },
+  {
+    "id": "meadow/town-cat-tree",
+    "item": "cat-tree",
+    "position": [
+      -2.5,
+      0.02,
+      1.25
+    ]
+  },
+  {
+    "id": "meadow/town-catnip",
+    "item": "catnip",
+    "position": [
+      -0.375,
+      0.02,
+      1.875
+    ]
+  },
+  {
+    "id": "meadow/town-mosquito",
+    "item": "mosquito",
+    "position": [
+      0.625,
+      0.02,
+      0.625
+    ]
+  },
+  {
+    "id": "meadow/town-dragonfly",
+    "item": "dragonfly",
+    "position": [
+      0.875,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/town-tombstone",
+    "item": "tombstone",
+    "position": [
+      -2.5,
+      0.02,
+      0.75
+    ]
+  },
+  {
+    "id": "meadow/town-empty-grave",
+    "item": "empty-grave",
+    "position": [
+      -1.5,
+      0.02,
+      1.0
+    ]
+  },
+  {
+    "id": "meadow/town-shovel",
+    "item": "shovel",
+    "position": [
+      -1.375,
+      0.02,
+      1.875
+    ]
+  },
+  {
+    "id": "meadow/town-catfish",
+    "item": "catfish",
+    "position": [
+      1.375,
+      0.02,
+      0.625
+    ]
+  },
+  {
+    "id": "meadow/town-fishing-pole",
+    "item": "fishing-pole",
+    "position": [
+      1.625,
+      0.02,
+      1.875
+    ]
+  },
+  {
+    "id": "meadow/town-wooden-stool",
+    "item": "wooden-stool",
+    "position": [
+      0.375,
+      0.02,
+      1.375
+    ]
+  },
+  {
+    "id": "meadow/town-wagon-wheel",
+    "item": "wagon-wheel",
+    "position": [
+      1.375,
+      0.02,
+      1.375
+    ]
+  },
+  {
+    "id": "meadow/town-saddle",
+    "item": "saddle",
+    "position": [
+      0.375,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/town-brick",
+    "item": "brick",
+    "position": [
+      0.625,
+      0.02,
+      1.375
+    ]
+  },
+  {
+    "id": "meadow/town-turnip",
+    "item": "turnip",
+    "position": [
+      1.875,
+      0.02,
+      1.625
+    ]
+  },
+  {
+    "id": "meadow/town-turnip-seeds",
+    "item": "turnip-seeds",
+    "position": [
+      2.375,
+      0.02,
+      2.125
+    ]
+  },
+  {
+    "id": "meadow/town-melon",
+    "item": "melon",
+    "position": [
+      2.625,
+      0.02,
+      1.125
+    ]
+  },
+  {
+    "id": "meadow/town-melon-seeds",
+    "item": "melon-seeds",
+    "position": [
+      2.875,
+      0.02,
+      1.875
+    ]
   }
 ]

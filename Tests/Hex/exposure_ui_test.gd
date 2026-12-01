@@ -66,7 +66,7 @@ func run() -> void:
 		return
 
 	if not check(
-		ui.markers[0].tooltip_text.contains("Both fields empty"),
+		ui.markers[0].tooltip_text.contains("both fields empty"),
 		"Tooltip must explain empty-field pause"
 	):
 		return
@@ -117,8 +117,8 @@ func run() -> void:
 	game.ai_timer.stop()
 
 	if not check(
-		ui.markers[0].count == 0 and game.engine.state.winner == null,
-		"Ending with a creature must clear markers and survive"
+		ui.markers[0].count == 2 and game.engine.state.winner == null,
+		"Ending with a creature must preserve markers and survive"
 	):
 		return
 

@@ -91,8 +91,8 @@ globalThis.ItemExpansionTests = (() => {
   }
   function regressions() {
     assert(
-      Hex.dispatch({ op: "catalog" }).cards.length === 36,
-      "Expanded catalog contains 36 cards",
+      Hex.dispatch({ op: "catalog" }).cards.length === 56,
+      "Expanded catalog contains 56 cards",
     );
     {
       const g = fresh();
@@ -102,13 +102,13 @@ globalThis.ItemExpansionTests = (() => {
       assert(insect.shield === 1, "Log shields a newly played Insect");
       const enemy = unit(g, 28, 1);
       hexEntry(g, enemy);
-      assert(enemy.shield === 1, "Log's unqualified Insect benefit is global");
-      g.players[1].artifacts[0] = card(g, 22, 1);
+      assert(enemy.shield === 0, "Log does not shield opposing Insects");
+      g.players[0].artifacts[1] = card(g, 22);
       const another = unit(g, 19, 0, 1);
       g.players[0].deck = [card(g, 1)];
       hexEntry(g, another);
       settle(g);
-      assert(another.shield === 2, "Multiple Logs each grant one Shield");
+      assert(another.shield === 2, "Multiple friendly Logs each grant one Shield");
       assert(insect.shield === 1, "A new Log does not refresh existing Shield");
     }
     {
@@ -412,16 +412,21 @@ globalThis.ItemExpansionTests = (() => {
     }
     {
       const g = fresh(),
-        first = unit(g, 36);
+        first = unit(g, 37);
       first.playedTurn = g.turn;
       unit(g, 36, 1);
       hexEntry(g, first);
       assert(!hexReady(g, first), "An opposing Cat does not grant Sprint");
-      const second = unit(g, 36, 0, 1);
+      const second = unit(g, 37, 0, 1);
       second.playedTurn = g.turn;
       hexEntry(g, second);
       assert(hexReady(g, second), "Another friendly Cat grants Sprint on play");
       assert(!hexReady(g, first), "Cat entry does not retroactively grant Sprint to existing Cats");
+    }
+    {
+      const g = fresh();
+      const cat = unit(g, 36);
+      assert(hexStats(g, cat).attack === 3, "Alley Cat starts with its printed Attack");
     }
     assert(
       Array.from({ length: 15 }, (_, i) => i + 22).every((n) => seen.has(n)),

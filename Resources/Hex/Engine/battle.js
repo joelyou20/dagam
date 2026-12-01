@@ -13023,10 +13023,7 @@ function hexExecuteTask(g, j) {
     case "finishTurn":
       {
         const player = g.players[g.active];
-        if (player.board.some(Boolean)) {
-          if (player.exposure) hexLog(g, hexOwnerLabel(g.active) + " recovered · Exposure reset.");
-          player.exposure = 0;
-        } else if (g.players[1 - g.active].board.some(Boolean)) {
+        if (!player.board.some(Boolean) && g.players[1 - g.active].board.some(Boolean)) {
           player.exposure = (player.exposure || 0) + 1;
           hexLog(g, hexOwnerLabel(g.active) + " ended empty · Exposure " + player.exposure + "/3.");
           hexVisualEvent(g, "announcement", {

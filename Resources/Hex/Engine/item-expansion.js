@@ -171,7 +171,7 @@ globalThis.HexItemExpansion = (() => {
       if (!active(g) || !hexFind(g, card.uid)) return;
       const p = card.owner;
       if (hexHasType(card, "Insect")) {
-        const logs = g.players.flatMap((p) => p.artifacts).filter((c) => c?.id === id(22)).length;
+        const logs = g.players[p].artifacts.filter((c) => c?.id === id(22)).length;
         if (logs) hexShield(g, card, logs);
       }
       if (card.id === id(23)) hexAsk(g, p, "Destroy 1", choices(g, p, "destroyOne", card));
@@ -192,11 +192,6 @@ globalThis.HexItemExpansion = (() => {
             })),
           true,
         );
-      if (
-        card.id === id(36) &&
-        g.players[p].board.some((c) => c && c.uid !== card.uid && hexHasType(c, "Cat"))
-      )
-        hexElderGrant(g, card, "sprint", 1, 1000000000);
     };
     hexDeathTriggers = function (g, card) {
       old.death(g, card);
@@ -219,7 +214,7 @@ globalThis.HexItemExpansion = (() => {
       if (!active(g)) return old.deaths(g, noLoss);
       const extras = new Map(hexAll(g).map((c) => [c.uid, gear(c)]));
       const expendable = hexAll(g)
-        .filter((c) => c.id === id(32) && c.hp <= 0)
+        .filter((c) => hexKeyword(c, "expendable") && c.hp <= 0)
         .map((c) => c.uid);
       const result = old.deaths(g, [...noLoss, ...expendable]);
       for (const c of result) {
@@ -295,7 +290,11 @@ globalThis.HexItemExpansion = (() => {
         for (const unit of g.players[p].board.filter(Boolean))
           result.push({
             label: "Garbage Can · sacrifice " + hexName(unit),
-            task: task(p, "garbageStart", { source: can.uid, target: unit.uid }),
+            task: task(p, "garbageStart", {
+              source: can.uid,
+              target: unit.uid,
+              visualSource: hexVisualCard(can),
+            }),
           });
       for (const card of g.players[p].discard.filter((c) => [id(27), id(32)].includes(c.id)))
         for (const [index, option] of hexPlayOptions(g, p, card).entries())

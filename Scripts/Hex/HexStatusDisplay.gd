@@ -39,14 +39,14 @@ func add_symbols(parent: Control, effects: Array, width: float) -> void:
 		)
 		parent.add_child(icon)
 
-func show_effects(effects: Array, card_rect: Rect2, screen: Vector2) -> void:
+func show_effects(effects: Array, card_rect: Rect2, screen: Vector2, keywords: Array = []) -> void:
 	for child in entries.get_children():
 		entries.remove_child(child)
 		child.queue_free()
 
 	tooltip.hide()
 
-	if effects.is_empty():
+	if effects.is_empty() and keywords.is_empty():
 		return
 
 	var width = minf(235, screen.x * 0.3)
@@ -64,7 +64,26 @@ func show_effects(effects: Array, card_rect: Rect2, screen: Vector2) -> void:
 	scroll.add_child(list)
 	var content_height = 0.0
 
-	for effect in effects:
+	var displayed: Array = []
+
+	if not keywords.is_empty():
+		displayed.append({"section": "Card effects"})
+		displayed.append_array(keywords)
+
+	if not effects.is_empty():
+		displayed.append({"section": "Status effects"})
+		displayed.append_array(effects)
+
+	for effect in displayed:
+		if effect.has("section"):
+			var heading := Label.new()
+
+			heading.text = effect.section
+			heading.add_theme_color_override("font_color", Color("dfd4a8"))
+			list.add_child(heading)
+			content_height += 28
+			continue
+
 		var row = HBoxContainer.new()
 		var icon = Icon.new()
 		var label = Label.new()

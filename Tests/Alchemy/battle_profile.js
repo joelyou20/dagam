@@ -68,7 +68,7 @@ globalThis.AlchemyBattleTests = (() => {
     return c;
   }
   function regressions() {
-    assert(Hex.dispatch({ op: "catalog" }).cards.length === 36, "All 36 item cards are active");
+    assert(Hex.dispatch({ op: "catalog" }).cards.length === 56, "All 56 item cards are active");
     {
       const g = fresh(),
         a = unit(g, 5),
@@ -191,7 +191,7 @@ globalThis.AlchemyBattleTests = (() => {
       hexDamage(g, [{ target: crate.uid, amount: 1 }]);
       settle(g);
       assert(g.players[0].hand.length === 2, "Destroyed Crate draws two cards");
-      assert(g.players[0].losses === 1, "Crate still counts toward defeat");
+      assert(g.players[0].losses === 0, "Expendable Crate does not count toward defeat");
     }
     {
       const g = fresh(),

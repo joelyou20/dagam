@@ -1,6 +1,7 @@
 """Compile generated pixel artwork into fixed sprite cells and matching terrain edges."""
 
 from pathlib import Path
+from collections import deque
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -45,6 +46,32 @@ def props():
             )
     atlas = atlas.quantize(colors=96, method=Image.Quantize.FASTOCTREE).convert("RGBA")
     atlas.save(OUTPUT / "forms.png")
+
+
+def cutout(image):
+    """Remove the generated sheet's neutral backdrop without erasing enclosed pale details."""
+    pixels = image.load()
+    width, height = image.size
+    visited = set()
+    pending = deque(
+        [(x, y) for x in range(width) for y in (0, height - 1)]
+        + [(x, y) for y in range(height) for x in (0, width - 1)]
+    )
+    while pending:
+        x, y = pending.popleft()
+        if (x, y) in visited or not (0 <= x < width and 0 <= y < height):
+            continue
+        visited.add((x, y))
+        r, g, b, alpha = pixels[x, y]
+        if alpha < 30 or (min(r, g, b) > 210 and max(r, g, b) - min(r, g, b) < 30):
+            pixels[x, y] = (0, 0, 0, 0)
+            pending.extend(((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)))
+    for y in range(height):
+        for x in range(width):
+            r, g, b, alpha = pixels[x, y]
+            if alpha:
+                pixels[x, y] = (r, g, b, 255)
+    return image
 
 
 def items():
@@ -107,7 +134,34 @@ def items():
                 (row + 6) * 64 + 61 - region.height,
             ),
         )
-    atlas.save(OUTPUT / "items.png")
+    expanded = Image.new("RGBA", (256, 960))
+    expanded.alpha_composite(atlas)
+    source = Image.open(ART / "town-expansion-source.png").convert("RGBA")
+    for index in range(20):
+        column, row = index % 4, index // 4
+        region = source.crop(
+            (
+                column * source.width // 4,
+                row * source.height // 5,
+                (column + 1) * source.width // 4,
+                (row + 1) * source.height // 5,
+            )
+        )
+        region = cutout(region)
+        region = region.crop(region.getbbox())
+        ratio = min(58 / region.width, 58 / region.height)
+        region = region.resize(
+            (max(1, round(region.width * ratio)), max(1, round(region.height * ratio))),
+            Image.Resampling.NEAREST,
+        )
+        expanded.alpha_composite(
+            region,
+            (
+                column * 64 + (64 - region.width) // 2,
+                (row + 10) * 64 + 61 - region.height,
+            ),
+        )
+    expanded.save(OUTPUT / "items.png")
 
 
 def terrain():
