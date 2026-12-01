@@ -1,4 +1,5 @@
 extends "res://Tests/World/CardWorldFixture.gd"
+const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 
 func run() -> void:
 	AlchemyManager.save_path = "user://card-farm.json"
@@ -119,13 +120,32 @@ func run() -> void:
 			weight = object
 			break
 
+	force_worm_roll()
 	check(
 		AlchemyManager.transform(weight.id, "rock").ok,
 		"The weight can be collected again as a card"
 	)
+	var worm_id: String = "wildlife/" + Wildlife.key(AlchemyManager, weight.id, "worm")
+
+	check(
+		AlchemyManager.ledger.objects.has(worm_id),
+		"The restoration fixture deliberately reveals a Worm"
+	)
 	AlchemyManager.state_restored.emit()
 	HotbarUI.pin(3, "IT-017")
 	HotbarUI.select(3)
+	await pause()
+	await press_interact()
+	check(
+		AlchemyManager.ledger.objects[plate.id].state == "card",
+		"A Worm occupying the socket prevents restoration"
+	)
+	check(AlchemyManager.quantity("IT-017") == 1, "Blocked restoration keeps the plate card")
+	check(
+		AlchemyManager.transform(worm_id, "worm").ok,
+		"Collect the blocking Worm through the normal card conversion"
+	)
+	AlchemyManager.state_restored.emit()
 	await pause()
 	await press_interact()
 	check(
@@ -156,3 +176,16 @@ func run() -> void:
 	await pause()
 	print("Card farming, quests and pressure-plate checks passed: ", checks)
 	get_tree().quit()
+
+func force_worm_roll() -> void:
+	var random := RandomNumberGenerator.new()
+
+	for candidate in range(100):
+		random.seed = candidate
+
+		if random.randf() < Wildlife.WORM_CHANCE:
+			AlchemyManager.random.seed = candidate
+
+			return
+
+	check(false, "A deterministic seed must produce the Worm fixture")
