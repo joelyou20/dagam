@@ -1,4 +1,5 @@
 extends "res://Tests/World/CardWorldFixture.gd"
+const Rolls = preload("res://Tests/World/WildlifeTestRolls.gd")
 const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 
 func run() -> void:
@@ -120,7 +121,7 @@ func run() -> void:
 			weight = object
 			break
 
-	force_worm_roll()
+	check(Rolls.next_spawn(AlchemyManager, "worm"), "Set a successful Worm roll for the fixture")
 	check(
 		AlchemyManager.transform(weight.id, "rock").ok,
 		"The weight can be collected again as a card"
@@ -176,16 +177,3 @@ func run() -> void:
 	await pause()
 	print("Card farming, quests and pressure-plate checks passed: ", checks)
 	get_tree().quit()
-
-func force_worm_roll() -> void:
-	var random := RandomNumberGenerator.new()
-
-	for candidate in range(100):
-		random.seed = candidate
-
-		if random.randf() < Wildlife.WORM_CHANCE:
-			AlchemyManager.random.seed = candidate
-
-			return
-
-	check(false, "A deterministic seed must produce the Worm fixture")
