@@ -136,7 +136,9 @@ func run() -> void:
 	await frames()
 	mouse_button(false)
 	await frames()
-	check(game.card_picker.cards.size() == 4, "The next short pile click opens its ordinary gallery")
+	check(
+		game.card_picker.cards.size() == 4, "The next short pile click opens its ordinary gallery"
+	)
 	game._close()
 
 	if DisplayServer.get_name() != "headless":
