@@ -91,20 +91,24 @@ func run() -> void:
 
 	root.warp_mouse(button.get_global_rect().get_center())
 	await frames()
-	button.button_down.emit()
+	mouse_button(true)
+	await frames()
 	game.active_abilities._process(0.1)
-	button.button_up.emit()
+	mouse_button(false)
+	await frames()
 	check(game.targeting.is_empty(), "A short click does not activate a board ability")
-	button.button_down.emit()
+	mouse_button(true)
+	await frames()
 	game.active_abilities._process(0.5)
-	button.button_up.emit()
+	mouse_button(false)
+	await frames()
 	check(
 		not game.targeting.is_empty() and game.targeting.source.uid == can.uid,
 		"Holding the highlighted card opens its own direct targets"
 	)
 	check(
-		game.active_abilities.consume_click(button),
-		"Hold activation consumes the following ordinary click"
+		not game.active_abilities.consume_click(button),
+		"Real hold release consumes its click and clears the suppression flag"
 	)
 	game.targeting_ui._clear_targeting()
 	var pile: Button = game.pile_controls["0-discard"]
@@ -113,7 +117,13 @@ func run() -> void:
 		pile.get_theme_stylebox("normal").border_color == Color("d5e89b"),
 		"The discard pile highlights available Recycle cards"
 	)
-	game.active_abilities.activate_discard()
+	root.warp_mouse(pile.get_global_rect().get_center())
+	await frames()
+	mouse_button(true)
+	await frames()
+	game.active_abilities._process(0.5)
+	mouse_button(false)
+	await frames()
 	check(
 		is_instance_valid(game.card_picker), "Multiple Recycle cards first use one card choice each"
 	)
@@ -121,6 +131,12 @@ func run() -> void:
 		game.card_picker.cards.size() == 2,
 		"Recycle does not list one duplicate card per destination slot"
 	)
+	game._close()
+	mouse_button(true)
+	await frames()
+	mouse_button(false)
+	await frames()
+	check(game.card_picker.cards.size() == 4, "The next short pile click opens its ordinary gallery")
 	game._close()
 
 	if DisplayServer.get_name() != "headless":
@@ -133,3 +149,11 @@ func run() -> void:
 	manager.training_mode = false
 	print("Town battle interaction checks passed: ", checks)
 	quit()
+
+func mouse_button(pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = pressed
+	event.position = root.get_mouse_position()
+	Input.parse_input_event(event)

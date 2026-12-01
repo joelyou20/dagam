@@ -58,10 +58,14 @@ func bind(button: Button, action: Callable) -> void:
 			if complete:
 				button.set_meta("ability_consumed", true)
 				callback.call()
+				button.call_deferred("set_meta", "ability_consumed", false)
 	)
 
 func consume_click(button: Button) -> bool:
-	var consumed: bool = button.get_meta("ability_consumed", false)
+	# Godot can emit pressed before button_up; support either signal order.
+	var consumed: bool = (
+		button.get_meta("ability_consumed", false) or (held == button and elapsed >= HOLD_SECONDS)
+	)
 
 	button.set_meta("ability_consumed", false)
 
