@@ -49,7 +49,7 @@
       "name": "Lily",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Flower · Plant",
+      "subtype": "Flower \u00b7 Plant",
       "unit_types": [
         "Flower",
         "Plant"
@@ -339,7 +339,7 @@
       "name": "Lily Sprite",
       "rarity": "Rare",
       "card_type": "Unit",
-      "subtype": "Fairy · Flower",
+      "subtype": "Fairy \u00b7 Flower",
       "unit_types": [
         "Fairy",
         "Flower"
@@ -491,7 +491,7 @@
       "name": "Ladybug",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Insect · Beetle",
+      "subtype": "Insect \u00b7 Beetle",
       "unit_types": [
         "Insect",
         "Beetle"
@@ -718,7 +718,7 @@
       "card_type": "Spell",
       "subtype": "Spell",
       "unit_types": [],
-      "rules": "Double target Cat’s Attack until end of turn. Afterwards, it gains Stun 1.",
+      "rules": "Double target Cat\u2019s Attack until end of turn. Afterwards, it gains Stun 1.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "catnip",
@@ -817,7 +817,7 @@
       "name": "Catfish",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Cat · Fish",
+      "subtype": "Cat \u00b7 Fish",
       "unit_types": [
         "Cat",
         "Fish"
@@ -838,7 +838,7 @@
       "card_type": "Gear",
       "subtype": "Gear",
       "unit_types": [],
-      "rules": "When the geared unit attacks, you may return target Fish to its owner’s hand.",
+      "rules": "When the geared unit attacks, you may return target Fish to its owner\u2019s hand.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "fishing-pole",
@@ -856,7 +856,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wooden-stool",
-      "keywords": []
+      "keywords": [],
+      "ward_grant": 1
     },
     {
       "id": "IT-050",
@@ -954,6 +955,382 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "melon-seeds",
+      "keywords": []
+    },
+    {
+      "id": "IT-057",
+      "number": 57,
+      "name": "Wooden Fence",
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Once per turn during your pre-combat or post-combat phase, you may discard a card to grant Shield 2 to target unit.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "wooden-fence",
+      "keywords": []
+    },
+    {
+      "id": "IT-058",
+      "number": 58,
+      "name": "Brown Mushroom",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Flip a coin for target friendly active unit. Heads: heal it 3 HP. Tails: it gains -3 Attack.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "brown-mushroom",
+      "keywords": []
+    },
+    {
+      "id": "IT-059",
+      "number": 59,
+      "name": "Redberry",
+      "rarity": "Common",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Remove all negative statuses from target unit.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "redberry",
+      "keywords": []
+    },
+    {
+      "id": "IT-060",
+      "number": 60,
+      "name": "Redberry Bush",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Plant"
+      ],
+      "rules": "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "redberry-bush",
+      "keywords": [],
+      "attack": 0,
+      "hp": 3
+    },
+    {
+      "id": "IT-061",
+      "number": 61,
+      "name": "Tall Grass",
+      "rarity": "Uncommon",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "All units gain Ambush.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "tall-grass",
+      "keywords": []
+    },
+    {
+      "id": "IT-062",
+      "number": 62,
+      "name": "Thicket",
+      "rarity": "Common",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "Combat damage of less than 2 is ignored.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "thicket",
+      "keywords": []
+    },
+    {
+      "id": "IT-063",
+      "number": 63,
+      "name": "Bramble",
+      "rarity": "Rare",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "All units with Shield gain Reflect.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "bramble",
+      "keywords": []
+    },
+    {
+      "id": "IT-064",
+      "number": 64,
+      "name": "Lobster",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Crustacean"
+      ],
+      "rules": "Shield 2.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "lobster",
+      "keywords": [
+        {
+          "id": "shield",
+          "value": 2
+        }
+      ],
+      "attack": 2,
+      "hp": 5
+    },
+    {
+      "id": "IT-065",
+      "number": 65,
+      "name": "Blue Lobster",
+      "rarity": "Rare",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Crustacean"
+      ],
+      "rules": "Shield 2. Ward 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "blue-lobster",
+      "keywords": [
+        {
+          "id": "shield",
+          "value": 2
+        },
+        {
+          "id": "ward",
+          "value": 1
+        }
+      ],
+      "attack": 2,
+      "hp": 5
+    },
+    {
+      "id": "IT-066",
+      "number": 66,
+      "name": "Lily Pad",
+      "rarity": "Uncommon",
+      "card_type": "Spell",
+      "subtype": "Spell",
+      "unit_types": [],
+      "rules": "Target friendly slot becomes a Lily Pad. Amphibeans on this slot gain +1 Attack.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "lily-pad",
+      "keywords": []
+    },
+    {
+      "id": "IT-067",
+      "number": 67,
+      "name": "Frog",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Amphibean"
+      ],
+      "rules": "When played, you may sacrifice another active friendly Insect unit to gain +2 Attack.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "frog",
+      "keywords": [],
+      "attack": 3,
+      "hp": 2
+    },
+    {
+      "id": "IT-068",
+      "number": 68,
+      "name": "Snail",
+      "rarity": "Epic",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Crawler"
+      ],
+      "rules": "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "snail",
+      "keywords": [],
+      "attack": 0,
+      "hp": 8
+    },
+    {
+      "id": "IT-069",
+      "number": 69,
+      "name": "Snailshell Necklace",
+      "rarity": "Rare",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "unit_types": [],
+      "rules": "Geared unit gains Ward 3.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "snailshell-necklace",
+      "keywords": [],
+      "ward_grant": 3
+    },
+    {
+      "id": "IT-070",
+      "number": 70,
+      "name": "Oyster",
+      "rarity": "Rare",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Friendly Crustacean units gain Resilient.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "oyster",
+      "keywords": []
+    },
+    {
+      "id": "IT-071",
+      "number": 71,
+      "name": "Seashell",
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Whenever you gear a friendly Crustacean unit, draw a card.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "seashell",
+      "keywords": []
+    },
+    {
+      "id": "IT-072",
+      "number": 72,
+      "name": "Sand Dollar",
+      "rarity": "Uncommon",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Recycle. Sacrifice this card to return an active unit to its owner\u2019s hand.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "sand-dollar",
+      "keywords": [
+        {
+          "id": "recycle",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "IT-073",
+      "number": 73,
+      "name": "Wooden Sign",
+      "rarity": "Uncommon",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "At the beginning of your Pre-Combat phase, draw a card, then discard a card.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "wooden-sign",
+      "keywords": []
+    },
+    {
+      "id": "IT-074",
+      "number": 74,
+      "name": "Simple House",
+      "rarity": "Uncommon",
+      "card_type": "Battlefield",
+      "subtype": "Battlefield",
+      "unit_types": [],
+      "rules": "All units may gear 1 additional time.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "simple-house",
+      "keywords": []
+    },
+    {
+      "id": "IT-075",
+      "number": 75,
+      "name": "Chicken Coop",
+      "rarity": "Rare",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "At each of your Pre-Combat phases, summon a Chicken to an empty friendly slot.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "chicken-coop",
+      "keywords": []
+    },
+    {
+      "id": "IT-076",
+      "number": 76,
+      "name": "Chicken",
+      "rarity": "Common",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Bird",
+        "Farmling"
+      ],
+      "rules": "At the beginning of your Combat phase, flip a coin. Heads: this unit gains Stun 1.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "chicken",
+      "keywords": [],
+      "attack": 2,
+      "hp": 1
+    },
+    {
+      "id": "IT-077",
+      "number": 77,
+      "name": "Rooster",
+      "rarity": "Rare",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Bird",
+        "Farmling"
+      ],
+      "rules": "While active, friendly Chicken units cannot gain Stun.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "rooster",
+      "keywords": [],
+      "attack": 4,
+      "hp": 2
+    },
+    {
+      "id": "IT-078",
+      "number": 78,
+      "name": "Firefly",
+      "rarity": "Uncommon",
+      "card_type": "Unit",
+      "subtype": "Unit",
+      "unit_types": [
+        "Insect"
+      ],
+      "rules": "When played, give all other friendly back rank units +1 Attack.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "firefly",
+      "keywords": [],
+      "attack": 3,
+      "hp": 1
+    },
+    {
+      "id": "IT-079",
+      "number": 79,
+      "name": "Well",
+      "rarity": "Epic",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "unit_types": [],
+      "rules": "Whenever the opponent draws the second card of their turn, draw a card.",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "item_id": "well",
       "keywords": []
     }
   ],
@@ -1122,7 +1499,7 @@
       "types": [
         "Carrot Seeds"
       ],
-      "flavour_text": "Tomorrow’s supper, waiting to happen."
+      "flavour_text": "Tomorrow\u2019s supper, waiting to happen."
     },
     {
       "id": "wheat",
@@ -1183,7 +1560,7 @@
       "types": [
         "Bed"
       ],
-      "flavour_text": "The best adventures pause for a good night’s rest.",
+      "flavour_text": "The best adventures pause for a good night\u2019s rest.",
       "solid": true
     },
     {
@@ -1295,7 +1672,7 @@
       "types": [
         "Bird"
       ],
-      "flavour_text": "The meadow’s sharp-eyed observer."
+      "flavour_text": "The meadow\u2019s sharp-eyed observer."
     },
     {
       "id": "log",
@@ -1416,7 +1793,7 @@
       "types": [
         "Bird"
       ],
-      "flavour_text": "The riverbank’s loudest critic."
+      "flavour_text": "The riverbank\u2019s loudest critic."
     },
     {
       "id": "trash",
@@ -1446,7 +1823,7 @@
       "types": [
         "Garbage Can"
       ],
-      "flavour_text": "A place for yesterday’s leftovers."
+      "flavour_text": "A place for yesterday\u2019s leftovers."
     },
     {
       "id": "black-fly",
@@ -1476,7 +1853,7 @@
       "types": [
         "Book"
       ],
-      "flavour_text": "Someone’s thoughts, kept safe between covers."
+      "flavour_text": "Someone\u2019s thoughts, kept safe between covers."
     },
     {
       "id": "backpack",
@@ -1582,7 +1959,7 @@
         1,
         1
       ],
-      "flavour_text": "One leaf can ruin a cat’s composure."
+      "flavour_text": "One leaf can ruin a cat\u2019s composure."
     },
     {
       "id": "mosquito",
@@ -1741,7 +2118,7 @@
         1,
         1
       ],
-      "flavour_text": "A little packet of tomorrow’s roots."
+      "flavour_text": "A little packet of tomorrow\u2019s roots."
     },
     {
       "id": "melon",
@@ -1767,6 +2144,319 @@
         1
       ],
       "flavour_text": "A promise of warm days and patient tending."
+    },
+    {
+      "id": "wooden-fence",
+      "name": "Wooden Fence",
+      "card_id": "IT-057",
+      "sprite": 60,
+      "height": 0.4,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A familiar piece of life around the meadow.",
+      "solid": true,
+      "collision_size": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "id": "brown-mushroom",
+      "name": "Brown Mushroom",
+      "card_id": "IT-058",
+      "sprite": 61,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "Quiet company beneath the shade."
+    },
+    {
+      "id": "redberry",
+      "name": "Redberry",
+      "card_id": "IT-059",
+      "sprite": 62,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A bright little taste of the hedgerow.",
+      "stamina_restore": 5
+    },
+    {
+      "id": "redberry-bush",
+      "name": "Redberry Bush",
+      "card_id": "IT-060",
+      "sprite": 63,
+      "height": 0.4,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A familiar piece of life around the meadow.",
+      "solid": true,
+      "collision_size": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "id": "tall-grass",
+      "name": "Tall Grass",
+      "card_id": "IT-061",
+      "sprite": 64,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "thicket",
+      "name": "Thicket",
+      "card_id": "IT-062",
+      "sprite": 65,
+      "height": 0.4,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A familiar piece of life around the meadow.",
+      "solid": true,
+      "collision_size": [
+        0.3,
+        0.3,
+        0.3
+      ]
+    },
+    {
+      "id": "bramble",
+      "name": "Bramble",
+      "card_id": "IT-063",
+      "sprite": 66,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "lobster",
+      "name": "Lobster",
+      "card_id": "IT-064",
+      "sprite": 67,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "blue-lobster",
+      "name": "Blue Lobster",
+      "card_id": "IT-065",
+      "sprite": 68,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "lily-pad",
+      "name": "Lily Pad",
+      "card_id": "IT-066",
+      "sprite": 69,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "frog",
+      "name": "Frog",
+      "card_id": "IT-067",
+      "sprite": 70,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "snail",
+      "name": "Snail",
+      "card_id": "IT-068",
+      "sprite": 71,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A patient traveller who never forgets the destination."
+    },
+    {
+      "id": "snailshell-necklace",
+      "name": "Snailshell Necklace",
+      "card_id": "IT-069",
+      "sprite": 72,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "oyster",
+      "name": "Oyster",
+      "card_id": "IT-070",
+      "sprite": 73,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "seashell",
+      "name": "Seashell",
+      "card_id": "IT-071",
+      "sprite": 74,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "sand-dollar",
+      "name": "Sand Dollar",
+      "card_id": "IT-072",
+      "sprite": 75,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "wooden-sign",
+      "name": "Wooden Sign",
+      "card_id": "IT-073",
+      "sprite": 76,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "simple-house",
+      "name": "Simple House",
+      "card_id": "IT-074",
+      "sprite": 77,
+      "height": 0.7,
+      "footprint": [
+        3,
+        3
+      ],
+      "flavour_text": "A familiar piece of life around the meadow.",
+      "solid": true,
+      "collision_size": [
+        0.5,
+        0.45,
+        0.5
+      ]
+    },
+    {
+      "id": "chicken-coop",
+      "name": "Chicken Coop",
+      "card_id": "IT-075",
+      "sprite": 78,
+      "height": 0.7,
+      "footprint": [
+        3,
+        3
+      ],
+      "flavour_text": "A familiar piece of life around the meadow.",
+      "solid": true,
+      "collision_size": [
+        0.5,
+        0.45,
+        0.5
+      ]
+    },
+    {
+      "id": "chicken",
+      "name": "Chicken",
+      "card_id": "IT-076",
+      "sprite": 79,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "rooster",
+      "name": "Rooster",
+      "card_id": "IT-077",
+      "sprite": 80,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "firefly",
+      "name": "Firefly",
+      "card_id": "IT-078",
+      "sprite": 81,
+      "height": 0.25,
+      "footprint": [
+        1,
+        1
+      ],
+      "flavour_text": "A familiar piece of life around the meadow."
+    },
+    {
+      "id": "well",
+      "name": "Well",
+      "card_id": "IT-079",
+      "sprite": 82,
+      "height": 0.4,
+      "footprint": [
+        2,
+        2
+      ],
+      "flavour_text": "A cool promise drawn from deep below.",
+      "solid": true,
+      "collision_size": [
+        0.3,
+        0.3,
+        0.3
+      ]
     }
   ]
 }

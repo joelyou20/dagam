@@ -592,5 +592,212 @@
       0.02,
       1.875
     ]
+  },
+  {
+    "id": "meadow/shore-wooden-fence",
+    "item": "wooden-fence",
+    "position": [
+      -4.0,
+      0.02,
+      -2.75
+    ]
+  },
+  {
+    "id": "meadow/shore-brown-mushroom",
+    "item": "brown-mushroom",
+    "position": [
+      -3.375,
+      0.02,
+      -2.875
+    ]
+  },
+  {
+    "id": "meadow/shore-redberry",
+    "item": "redberry",
+    "position": [
+      -2.875,
+      0.02,
+      -2.875
+    ]
+  },
+  {
+    "id": "meadow/shore-redberry-bush",
+    "item": "redberry-bush",
+    "position": [
+      -4.0,
+      0.02,
+      -2.0
+    ]
+  },
+  {
+    "id": "meadow/shore-tall-grass",
+    "item": "tall-grass",
+    "position": [
+      -3.375,
+      0.02,
+      -1.875
+    ]
+  },
+  {
+    "id": "meadow/shore-thicket",
+    "item": "thicket",
+    "position": [
+      -3.0,
+      0.02,
+      -2.25
+    ]
+  },
+  {
+    "id": "meadow/shore-bramble",
+    "item": "bramble",
+    "position": [
+      -3.875,
+      0.02,
+      -1.375
+    ]
+  },
+  {
+    "id": "meadow/shore-lobster",
+    "item": "lobster",
+    "position": [
+      -3.375,
+      0.02,
+      -1.375
+    ]
+  },
+  {
+    "id": "meadow/shore-blue-lobster",
+    "item": "blue-lobster",
+    "position": [
+      -2.875,
+      0.02,
+      -1.375
+    ]
+  },
+  {
+    "id": "meadow/shore-lily-pad",
+    "item": "lily-pad",
+    "position": [
+      -3.875,
+      0.02,
+      -0.375
+    ]
+  },
+  {
+    "id": "meadow/shore-frog",
+    "item": "frog",
+    "position": [
+      -3.375,
+      0.02,
+      -0.375
+    ]
+  },
+  {
+    "id": "meadow/shore-snail",
+    "item": "snail",
+    "position": [
+      -2.875,
+      0.02,
+      -0.625
+    ]
+  },
+  {
+    "id": "meadow/shore-snailshell-necklace",
+    "item": "snailshell-necklace",
+    "position": [
+      3.125,
+      0.02,
+      -2.875
+    ]
+  },
+  {
+    "id": "meadow/shore-oyster",
+    "item": "oyster",
+    "position": [
+      4.125,
+      0.02,
+      -2.875
+    ]
+  },
+  {
+    "id": "meadow/shore-seashell",
+    "item": "seashell",
+    "position": [
+      3.125,
+      0.02,
+      -1.875
+    ]
+  },
+  {
+    "id": "meadow/shore-sand-dollar",
+    "item": "sand-dollar",
+    "position": [
+      4.125,
+      0.02,
+      -1.875
+    ]
+  },
+  {
+    "id": "meadow/shore-wooden-sign",
+    "item": "wooden-sign",
+    "position": [
+      3.125,
+      0.02,
+      -0.875
+    ]
+  },
+  {
+    "id": "meadow/shore-simple-house",
+    "item": "simple-house",
+    "position": [
+      3.875,
+      0.02,
+      -0.875
+    ]
+  },
+  {
+    "id": "meadow/shore-chicken-coop",
+    "item": "chicken-coop",
+    "position": [
+      3.375,
+      0.02,
+      -0.125
+    ]
+  },
+  {
+    "id": "meadow/shore-chicken",
+    "item": "chicken",
+    "position": [
+      4.125,
+      0.02,
+      -0.125
+    ]
+  },
+  {
+    "id": "meadow/shore-rooster",
+    "item": "rooster",
+    "position": [
+      3.125,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/shore-firefly",
+    "item": "firefly",
+    "position": [
+      4.125,
+      0.02,
+      0.875
+    ]
+  },
+  {
+    "id": "meadow/shore-well",
+    "item": "well",
+    "position": [
+      3.25,
+      0.02,
+      1.75
+    ]
   }
 ]

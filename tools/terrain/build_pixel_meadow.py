@@ -161,7 +161,41 @@ def items():
                 (row + 10) * 64 + 61 - region.height,
             ),
         )
-    expanded.save(OUTPUT / "items.png")
+    shore = Image.new("RGBA", (256, 1344))
+    shore.alpha_composite(expanded)
+    source = Image.open(ART / "shore-items-source.png").convert("RGBA")
+    for index in range(23):
+        if index == 14:
+            region = Image.open(ART / "seashell-source.png").convert("RGBA")
+        else:
+            cell = index if index < 14 else index - 1
+            x, y = cell % 6, cell // 6
+            region = source.crop(
+                (
+                    x * source.width // 6,
+                    y * source.height // 4,
+                    (x + 1) * source.width // 6,
+                    (y + 1) * source.height // 4,
+                )
+            )
+        region.putalpha(
+            region.getchannel("A").point(lambda value: 255 if value >= 180 else 0)
+        )
+        region = region.crop(region.getbbox())
+        ratio = min(58 / region.width, 58 / region.height)
+        region = region.resize(
+            (max(1, round(region.width * ratio)), max(1, round(region.height * ratio))),
+            Image.Resampling.NEAREST,
+        )
+        cell = 60 + index
+        shore.alpha_composite(
+            region,
+            (
+                cell % 4 * 64 + (64 - region.width) // 2,
+                cell // 4 * 64 + 61 - region.height,
+            ),
+        )
+    shore.save(OUTPUT / "items.png")
 
 
 def terrain():
@@ -207,29 +241,116 @@ def terrain():
     water = ImageOps.colorize(ImageOps.grayscale(grass), "#295e75", "#6fabb0")
     stone = ImageOps.colorize(ImageOps.grayscale(cliff), "#64685e", "#b7b49a")
     sand = ImageOps.colorize(ImageOps.grayscale(dirt), "#c19354", "#e3ca8c")
-    atlas = Image.new("RGB", (1024, 1024))
-    for index in range(64):
+    atlas = Image.new("RGB", (1024, 1536))
+    pairs = [
+        (grass, dirt),
+        (grass, water),
+        (grass, stone),
+        (grass, sand),
+        (dirt, stone),
+        (dirt, sand),
+    ]
+    for index in range(96):
         mask, family = index % 16, index // 16
-        other = [dirt, water, stone, sand][family]
+        base, other = pairs[family]
         tile = Image.new("RGB", (32, 32))
         for y in range(32):
             for x in range(32):
                 u, v = x / 31, y / 31
                 top = (mask & 1) * (1 - u) + ((mask >> 1) & 1) * u
                 bottom = ((mask >> 2) & 1) * (1 - u) + ((mask >> 3) & 1) * u
-                choose_other = top * (1 - v) + bottom * v >= 0.5
+                weight = top * (1 - v) + bottom * v
+                edge_distance = min(x, y, 31 - x, 31 - y)
+                # Small clustered variation breaks ruler-straight borders without opening seams.
+                jitter = (
+                    (((x // 2 * 17 + y // 2 * 31) % 11) - 5)
+                    * min(1, edge_distance / 4)
+                    * 0.008
+                )
+                weight = max(0, min(1, (weight + jitter - 0.30) / 0.40))
+                weight = weight * weight * (3 - 2 * weight)
                 # Mirrored periodic samples make every compatible edge identical.
                 sx, sy = round((1 - abs(u * 2 - 1)) * 31), round(
                     (1 - abs(v * 2 - 1)) * 31
                 )
                 tile.putpixel(
-                    (x, y), (other if choose_other else grass).getpixel((sx, sy))
+                    (x, y),
+                    tuple(
+                        round(a * (1 - weight) + b * weight)
+                        for a, b in zip(
+                            base.getpixel((sx, sy)), other.getpixel((sx, sy))
+                        )
+                    ),
                 )
         atlas.paste(
             tile.resize((128, 128), Image.Resampling.NEAREST),
             ((index % 8) * 128, (index // 8) * 128),
         )
     atlas.save(OUTPUT / "autotiles.png")
+    terrain_metadata()
+
+
+def terrain_metadata():
+    """Keep editor corner metadata in step with the six rendered material pairs."""
+    pairs = [(0, 1), (0, 2), (0, 3), (0, 4), (1, 3), (1, 4)]
+    corners = [
+        "top_left_corner",
+        "top_right_corner",
+        "bottom_left_corner",
+        "bottom_right_corner",
+    ]
+    records = {}
+
+    def add(index, center, edges):
+        records.setdefault(index, []).append((center, edges))
+
+    for index in range(96):
+        a, b = pairs[index // 16]
+        mask = index % 16
+        edges = [b if mask & (1 << bit) else a for bit in range(4)]
+        add(index, b if mask else a, edges)
+        if mask not in (0, 15):
+            add(index, a, edges)
+    for terrain, index in [(0, 0), (1, 15), (2, 31), (3, 47), (4, 63)]:
+        for mask in range(15):
+            add(
+                index,
+                terrain,
+                [terrain if mask & (1 << bit) else -1 for bit in range(4)],
+            )
+    lines = [
+        '[gd_resource type="TileSet" format=3]',
+        "",
+        '[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/autotiles.png" id="1_atlas"]',
+        "",
+        '[sub_resource type="TileSetAtlasSource" id="TerrainAtlas"]',
+        'texture = ExtResource("1_atlas")',
+        "texture_region_size = Vector2i(128, 128)",
+    ]
+    for index, alternatives in records.items():
+        cell = f"{index % 8}:{index // 8}"
+        lines.append(f"{cell}/next_alternative_id = {len(alternatives)}")
+        for alt, (center, edges) in enumerate(alternatives):
+            key = f"{cell}/{alt}"
+            lines += [
+                f"{key} = {alt}",
+                f"{key}/terrain_set = 0",
+                f"{key}/terrain = {center}",
+            ]
+            for corner, value in zip(corners, edges):
+                lines.append(f"{key}/terrains_peering_bit/{corner} = {value}")
+    lines += [
+        "",
+        "[resource]",
+        "tile_size = Vector2i(128, 128)",
+        "terrain_set_0/mode = 1",
+    ]
+    for index, name in enumerate(["Grass", "Dirt", "Water", "Stone", "Sand"]):
+        lines.append(f'terrain_set_0/terrain_{index}/name = "{name}"')
+    lines.append('sources/0 = SubResource("TerrainAtlas")')
+    (ROOT / "Resources/Terrain/meadow_pixel_tileset.tres").write_text(
+        "\n".join(lines) + "\n"
+    )
 
 
 def build():

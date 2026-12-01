@@ -1,6 +1,6 @@
 # Item-card prototype
 
-The active roster is 56 cards with a one-to-one physical item mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. There are no Forms, terrain requirements, power costs, or random transformation results. Archived sets remain separate from the active roster.
+The active roster is 79 cards with a one-to-one physical item mapping. Rock becomes Rock; Oak Tree becomes Oak Tree. There are no Forms, terrain requirements, power costs, or random transformation results. Archived sets remain separate from the active roster.
 
 ## Menus and decks
 
@@ -36,10 +36,14 @@ The pressure plate is a flat, two-by-two physical item. Place an object over any
 
 ## Battles and assets
 
-The isolated `alchemy-training.js`, `item-expansion.js`, and `town-expansion.js` profiles implement all 56 active cards using standard battles and the stronger AI. The rival encounter uses the selected collection deck and training loans. Circular Gear sprite badges appear on the left of equipped units, including multiple attachments. Status previews accept both counted and uncounted engine effects.
+The isolated `alchemy-training.js`, `item-expansion.js`, `town-expansion.js`, and `shore-expansion.js` profiles implement all 79 active cards using standard battles and the stronger AI. The rival encounter uses the selected collection deck and training loans. Circular Gear sprite badges appear on the left of equipped units, including multiple attachments. Status previews accept both counted and uncounted engine effects.
 
 `Artwork/MeadowPixel` retains source art. `build_pixel_meadow.py` compiles the pixel atlas and terrain variations; `build_item_cards.py` renders 1024 × 1536 cards and matching keyword hit-region metadata. Both use the pinned Pillow toolchain. CI covers mappings, persistence, deck management, direct farming, dialogue, pressure plates, stamina, movement, shop interactions, every card's battle behaviour, and rendered UI input.
 
 Active battlefield abilities pulse green. Hold the source card to activate; a short click still selects an attacker. Hold the highlighted friendly discard pile to choose a Recycle card. Garbage Can activations belong to the Can, independently of Recycle. Combat previews dismiss immediately on leaving their source and list printed keyword explanations above current statuses; Collection keeps interactive keyword explanations. Exposure is cumulative and never resets when a unit is deployed.
 
 Town expansion cards include Cats, Insects, utility Gear, stack-based Trinkets, and Turnip/Melon crops. Catfish and Tomcat check other friendly units. Log shields only friendly Insects. Empty Grave affects both players. Trees keep their placement footprint but use narrow trunk colliders. The sprite compiler extracts the retained town source sheet into atlas slots 40–59, preserving earlier indices.
+
+The expanded meadow keeps the original quest/puzzle coordinates and adds walkable space around them. Pixel terrain has 96 corner-matched tiles across Grass/Dirt, Grass/Water, Grass/Stone, Grass/Sand, Dirt/Stone and Dirt/Sand pairs. The compiler generates the editor TileSet metadata alongside the atlas; compatible edges remain pixel-identical. Soft, irregular transition bands replace binary material cuts.
+
+Shore cards add permanent slot Lily Pads, Berry and Inevitable stacks, marked Snail targets, Chicken summons, coin effects and resource-defined Ward grants on Gear. Simple House raises both players’ Gear capacity. Tall Grass grants Ambush dynamically to both players, including units in hand. Bramble snapshots Reflect before Shield is consumed. Sand Dollar uses the shared Recycle activation/lifetime rules, and recycled Trinkets are removed when sacrificed. Snailshell Necklace grants three nonrefreshing Ward charges.

@@ -87,16 +87,12 @@ function hexDamageBatch(g, hits) {
       n--;
     }
     n = Math.max(0, n);
+    const canReflect = target.reflectUntil >= g.turn || hexRuntimeKeyword(g, target, "reflect");
     const absorbed = hit.ignoreShield ? 0 : Math.min(n, target.shield || 0);
     target.shield = Math.max(0, (target.shield || 0) - absorbed);
     target.winterShield = Math.max(0, (target.winterShield || 0) - absorbed);
     n -= absorbed;
-    if (
-      absorbed &&
-      (target.reflectUntil >= g.turn || hexRuntimeKeyword(g, target, "reflect")) &&
-      hit.source?.uid &&
-      !hit.reflected
-    )
+    if (absorbed && canReflect && hit.source?.uid && !hit.reflected)
       reflections.push({
         target: hit.source.uid,
         amount: absorbed,

@@ -139,7 +139,7 @@ globalThis.HexTownExpansion = (() => {
       if (active(g))
         for (const c of hexAll(g)) {
           const present = gear(c)
-            .filter((equipment) => equipment.id === id(49))
+            .filter((equipment) => hexDef(equipment).ward_grant > 0)
             .map((equipment) => equipment.uid);
           c.townWardGear ||= {};
           for (const [uid, remaining] of Object.entries(c.townWardGear))
@@ -149,8 +149,9 @@ globalThis.HexTownExpansion = (() => {
             }
           for (const uid of present)
             if (!(uid in c.townWardGear)) {
-              c.wardRemaining = hexWardRemaining(c) + 1;
-              c.townWardGear[uid] = 1;
+              const amount = hexDef(gear(c).find((equipment) => equipment.uid === uid)).ward_grant;
+              c.wardRemaining = hexWardRemaining(c) + amount;
+              c.townWardGear[uid] = amount;
             }
         }
       return old.refresh(g);

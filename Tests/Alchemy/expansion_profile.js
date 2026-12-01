@@ -91,8 +91,8 @@ globalThis.ItemExpansionTests = (() => {
   }
   function regressions() {
     assert(
-      Hex.dispatch({ op: "catalog" }).cards.length === 56,
-      "Expanded catalog contains 56 cards",
+      Hex.dispatch({ op: "catalog" }).cards.length === 79,
+      "Expanded catalog contains 79 cards",
     );
     {
       const g = fresh();

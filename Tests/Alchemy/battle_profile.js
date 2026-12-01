@@ -68,7 +68,7 @@ globalThis.AlchemyBattleTests = (() => {
     return c;
   }
   function regressions() {
-    assert(Hex.dispatch({ op: "catalog" }).cards.length === 56, "All 56 item cards are active");
+    assert(Hex.dispatch({ op: "catalog" }).cards.length === 79, "All 79 item cards are active");
     {
       const g = fresh(),
         a = unit(g, 5),

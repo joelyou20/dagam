@@ -84,8 +84,8 @@ globalThis.TownCardTests = (() => {
   }
   function regressions() {
     assert(
-      Hex.dispatch({ op: "catalog" }).cards.length === 56,
-      "All fifty-six cards are installed",
+      Hex.dispatch({ op: "catalog" }).cards.length === 79,
+      "All seventy-nine cards are installed",
     );
     {
       const g = fresh(),

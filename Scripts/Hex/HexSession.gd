@@ -36,6 +36,9 @@ func initialize(alchemy := false) -> bool:
 		runtime.evaluate(
 			FileAccess.get_file_as_string("res://Resources/Hex/Engine/town-expansion.js")
 		)
+		runtime.evaluate(
+			FileAccess.get_file_as_string("res://Resources/Hex/Engine/shore-expansion.js")
+		)
 		var cards: Array = (
 			JSON
 			. parse_string(FileAccess.get_file_as_string("res://Resources/Alchemy/catalog.json"))

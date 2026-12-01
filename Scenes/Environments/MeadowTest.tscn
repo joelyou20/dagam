@@ -47,14 +47,14 @@ albedo_color = Color(0.7019607843137254, 0.7137254901960784, 0.6274509803921569,
 roughness = 1.0
 
 [sub_resource type="BoxMesh" id="BoxMesh_10"]
-size = Vector3(6.0, 0.25, 5.0)
+size = Vector3(9.0, 0.25, 7.0)
 material = SubResource("StandardMaterial3D_1")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_11"]
-size = Vector3(6.0, 0.25, 5.0)
+size = Vector3(9.0, 0.25, 7.0)
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_12"]
-size = Vector2(6.0, 5.0)
+size = Vector2(9.0, 7.0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_13"]
 size = Vector3(2.5, 0.25, 1.5)
@@ -666,32 +666,32 @@ size = Vector3(0.13, 0.15, 0.0125)
 material = SubResource("StandardMaterial3D_8")
 
 [sub_resource type="BoxMesh" id="BoxMesh_125"]
-size = Vector3(6.0, 0.25, 0.1)
+size = Vector3(9.0, 0.25, 0.1)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_126"]
-size = Vector3(6.0, 0.25, 0.1)
+size = Vector3(9.0, 0.25, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_127"]
-size = Vector3(6.0, 0.25, 0.1)
+size = Vector3(9.0, 0.25, 0.1)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_128"]
-size = Vector3(6.0, 0.25, 0.1)
+size = Vector3(9.0, 0.25, 0.1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_129"]
-size = Vector3(0.1, 0.25, 5.0)
+size = Vector3(0.1, 0.25, 7.0)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_130"]
-size = Vector3(0.1, 0.25, 5.0)
+size = Vector3(0.1, 0.25, 7.0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_131"]
-size = Vector3(0.1, 0.25, 5.0)
+size = Vector3(0.1, 0.25, 7.0)
 material = SubResource("StandardMaterial3D_2")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_132"]
-size = Vector3(0.1, 0.25, 5.0)
+size = Vector3(0.1, 0.25, 7.0)
 
 [sub_resource type="Environment" id="Environment_133"]
 background_mode = 1
@@ -1247,7 +1247,7 @@ position = Vector3(1.115, 0.625, -1.7)
 mesh = SubResource("BoxMesh_124")
 
 [node name="NorthBoundary" type="MeshInstance3D" parent="."]
-position = Vector3(0.0, 0.05, -2.5)
+position = Vector3(0.0, 0.05, -3.5)
 mesh = SubResource("BoxMesh_125")
 
 [node name="Body" type="StaticBody3D" parent="NorthBoundary"]
@@ -1257,7 +1257,7 @@ mesh = SubResource("BoxMesh_125")
 shape = SubResource("BoxShape3D_126")
 
 [node name="SouthBoundary" type="MeshInstance3D" parent="."]
-position = Vector3(0.0, 0.05, 2.5)
+position = Vector3(0.0, 0.05, 3.5)
 mesh = SubResource("BoxMesh_127")
 
 [node name="Body" type="StaticBody3D" parent="SouthBoundary"]
@@ -1267,7 +1267,7 @@ mesh = SubResource("BoxMesh_127")
 shape = SubResource("BoxShape3D_128")
 
 [node name="WestBoundary" type="MeshInstance3D" parent="."]
-position = Vector3(-3.0, 0.05, 0.0)
+position = Vector3(-4.5, 0.05, 0.0)
 mesh = SubResource("BoxMesh_129")
 
 [node name="Body" type="StaticBody3D" parent="WestBoundary"]
@@ -1277,7 +1277,7 @@ mesh = SubResource("BoxMesh_129")
 shape = SubResource("BoxShape3D_130")
 
 [node name="EastBoundary" type="MeshInstance3D" parent="."]
-position = Vector3(3.0, 0.05, 0.0)
+position = Vector3(4.5, 0.05, 0.0)
 mesh = SubResource("BoxMesh_131")
 
 [node name="Body" type="StaticBody3D" parent="EastBoundary"]

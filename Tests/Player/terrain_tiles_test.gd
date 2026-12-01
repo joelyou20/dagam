@@ -13,10 +13,11 @@ func _initialize() -> void:
 func corners(index: int) -> Array:
 	var result = []
 	var mask = index % 16
-	var terrain = index / 16 + 1
+	var pair = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [1, 4]][index / 16]
+	var terrain = pair[1]
 
 	for bit in range(4):
-		result.append(terrain if mask & (1 << bit) else 0)
+		result.append(terrain if mask & (1 << bit) else pair[0])
 
 	return result
 
@@ -35,12 +36,12 @@ func run() -> void:
 	)
 	var tileset = load(path) as TileSet
 
-	assert(image.get_size() == Vector2i(1024, 1024))
+	assert(image.get_size() == Vector2i(1024, 1536 if pixel else 1024))
 	assert(tileset.get_terrains_count(0) == 5)
 	assert(tileset.get_terrain_set_mode(0) == TileSet.TERRAIN_MODE_MATCH_CORNERS)
 	var matched_edges = 0
 
-	for first in range(64):
+	for first in range(96 if pixel else 64):
 		var a = Vector2i(first % 8, first / 8) * TILE_SIZE
 		var first_corners = corners(first)
 		var tile = tileset.get_source(0).get_tile_data(Vector2i(first % 8, first / 8), 0)
@@ -48,7 +49,7 @@ func run() -> void:
 		for corner in range(4):
 			assert(tile.get_terrain_peering_bit(CORNERS[corner]) == first_corners[corner])
 
-		for second in range(64):
+		for second in range(96 if pixel else 64):
 			var b = Vector2i(second % 8, second / 8) * TILE_SIZE
 			var second_corners = corners(second)
 

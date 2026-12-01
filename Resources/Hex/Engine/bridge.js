@@ -142,6 +142,7 @@ globalThis.Hex = (() => {
         mulligan: p.mulligan,
       })),
       field: enrich(g.field),
+      lilyPads: g.shoreLilyPads || [[], []],
       choice: g.choice
         ? {
             ...g.choice,
