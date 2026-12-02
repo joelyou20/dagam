@@ -300,7 +300,7 @@ func _valid_item_options(source: Dictionary) -> bool:
 		["solid", "ground_sprite", "blocks_placement"].all(
 			func(key): return source.get(key, false) is bool
 		)
-		and source.get("tool", "") in ["", "till"]
+		and source.get("tool", "") is String
 		and _integer(source.get("interaction_priority", 3), 0)
 		and _number(source.get("interaction_bias", 0.1))
 		and _integer(source.get("stamina_restore", 0), 0)
