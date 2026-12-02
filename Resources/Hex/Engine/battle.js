@@ -17524,40 +17524,106 @@ globalThis.Hex = (() => {
       g.turn < 0
     )
       throw Error("Unsupported match save");
-    for (const p of g.players) {
-      // Saves from before Exposure start safely at zero; never infer past turns.
+    const seen = new Set();
+    const side = (value) => value === 0 || value === 1;
+    const object = (value) => value != null && typeof value === "object" && !Array.isArray(value);
+    function assert(ok, message) {
+      if (!ok) throw Error("Invalid match: " + message);
+    }
+    function finiteTree(value, depth = 0) {
+      assert(depth < 100, "state nesting");
+      if (typeof value === "number") assert(Number.isFinite(value), "non-finite number");
+      else if (value && typeof value === "object")
+        for (const child of Object.values(value)) finiteTree(child, depth + 1);
+    }
+    function card(c, unique = false, owner = null, slot = null) {
+      assert(
+        object(c) && HEX_CARD[c.id] && typeof c.uid === "string" && c.uid.length > 0,
+        "card identity",
+      );
+      assert(side(c.owner) && (c.originalOwner == null || side(c.originalOwner)), "card owner");
+      if (owner != null) assert(c.owner === owner, "board owner");
+      if (slot != null) assert(c.slot === slot, "board slot");
+      if (unique) {
+        assert(!seen.has(c.uid), "duplicate instance UID");
+        seen.add(c.uid);
+      }
+      if (c.control != null) assert(object(c.control) && side(c.control.owner), "control owner");
+      for (const key of ["mods", "grants", "itemGear"])
+        if (c[key] != null) assert(Array.isArray(c[key]), "card " + key);
+      if (c.spent != null) assert(object(c.spent), "spent flags");
+      if (c.eq != null) card(c.eq, unique);
+      for (const gear of c.itemGear || []) card(gear, unique);
+    }
+    function task(t) {
+      assert(object(t) && typeof t.kind === "string" && t.kind.length > 0, "pending task");
+      if (t.owner != null) assert(side(t.owner), "task owner");
+      if (t.card != null) card(t.card);
+      if (t.original != null) task(t.original);
+      // A target may legitimately have left play while a response was pending.
+      // Validate reference shapes, not continued presence in a live zone.
+      for (const key of ["target", "uid", "take", "discard", "attacker"])
+        if (t[key] != null) assert(typeof t[key] === "string", "task reference " + key);
+      if (t.options != null) options(t.options);
+    }
+    function options(entries) {
+      assert(Array.isArray(entries), "choice options");
+      for (const entry of entries) {
+        assert(object(entry) && typeof entry.label === "string", "choice option");
+        task(entry.task || entry);
+      }
+    }
+    finiteTree(g);
+    assert(Array.isArray(g.log) && g.log.every((line) => typeof line === "string"), "log");
+    assert(Array.isArray(g.fx) && Array.isArray(g.attacks), "event arrays");
+    for (const [owner, p] of g.players.entries()) {
+      assert(object(p), "player");
       if (p.exposure == null) p.exposure = 0;
-      if (!Number.isInteger(p.exposure) || p.exposure < 0 || p.exposure > 3)
-        throw Error("Invalid Exposure count");
-      if (
-        p.planes?.length !== 6 ||
-        p.board?.length !== 6 ||
-        p.artifacts?.length !== 2 ||
-        !Array.isArray(p.hand) ||
-        !Array.isArray(p.deck) ||
-        !Array.isArray(p.discard)
-      )
-        throw Error("Invalid match zones");
-      if (
-        p.planes.some(
-          (h) =>
-            !h ||
-            !Array.isArray(h.types) ||
-            h.types.some((t) => !HEX_TERRAINS.includes(t)) ||
-            !Number.isInteger(h.level) ||
-            h.level < 0,
-        )
-      )
-        throw Error("Invalid Plane state");
-      for (const c of [
-        ...p.hand,
-        ...p.deck,
-        ...p.board,
-        ...p.artifacts,
-        ...p.discard,
-        ...(p.exile || []),
-      ].filter(Boolean))
-        if (!HEX_CARD[c.id] || !c.uid) throw Error("Unknown saved card");
+      assert(Number.isInteger(p.exposure) && p.exposure >= 0 && p.exposure <= 3, "Exposure count");
+      for (const key of ["losses", "turns"])
+        assert(Number.isInteger(p[key]) && p[key] >= 0, "player " + key);
+      assert(
+        Array.isArray(p.planes) &&
+          p.planes.length === 6 &&
+          Array.isArray(p.board) &&
+          p.board.length === 6 &&
+          Array.isArray(p.artifacts) &&
+          p.artifacts.length === 2,
+        "fixed zones",
+      );
+      for (const h of p.planes)
+        assert(
+          object(h) &&
+            Array.isArray(h.types) &&
+            h.types.every((t) => HEX_TERRAINS.includes(t)) &&
+            Number.isInteger(h.level) &&
+            h.level >= 0,
+          "Plane state",
+        );
+      for (const zone of ["hand", "deck", "discard", "exile"]) {
+        if (zone === "exile" && p[zone] == null) continue;
+        assert(Array.isArray(p[zone]), "zone " + zone);
+        for (const c of p[zone]) card(c, true);
+      }
+      for (const [slot, c] of p.board.entries()) {
+        if (c == null) continue;
+        card(c, true, owner, slot);
+        assert(typeof c.hp === "number" && typeof c.maxHp === "number", "active unit health");
+      }
+      for (const c of p.artifacts) if (c != null) card(c, true, owner);
+    }
+    if (g.field != null) card(g.field, true);
+    for (const t of g.tasks) task(t);
+    for (const frame of g.stack) {
+      assert(object(frame) && side(frame.priority), "response priority");
+      task(frame.job);
+    }
+    if (g.choice != null) {
+      assert(
+        object(g.choice) && side(g.choice.player) && typeof g.choice.label === "string",
+        "choice",
+      );
+      options(g.choice.options);
     }
     return g;
   }
@@ -17607,13 +17673,21 @@ globalThis.Hex = (() => {
           },
         );
         break;
-      case "load":
-        game = validate(hexMigrateMatch(c.game));
-        game.context = { ...(game.context || {}), opponentAI: "ascended" };
-        game.fx = [];
-        game.fxAck = game.fxSerial;
-        if (game.phase === "opening" && game.players[0].mulligan) hexKeep(game);
-        break;
+      case "load": {
+        const candidate = validate(hexMigrateMatch(c.game));
+        const previous = game;
+        try {
+          game = candidate;
+          game.context = { ...(game.context || {}), opponentAI: "ascended" };
+          game.fx = [];
+          game.fxAck = game.fxSerial;
+          if (game.phase === "opening" && game.players[0].mulligan) hexKeep(game);
+          return { ok: true, state: view() };
+        } catch (error) {
+          game = previous;
+          throw error;
+        }
+      }
       case "save":
         return { version: 1, game };
       case "catalog":
@@ -17681,6 +17755,150 @@ globalThis.Hex = (() => {
     return { ok, state: view() };
   }
   return { dispatch, starter };
+})();
+
+
+// rule-hooks
+"use strict";
+/* Stable extension boundary. Packs register named middleware; only this module
+ * binds the core entry points. Priority, not import order, determines composition. */
+const HexRuleHooks = (() => {
+  const core = {
+    hexActiveOptions,
+    hexAffect,
+    hexArcanaBotScore,
+    hexArcanaCast,
+    hexArcanaOptions,
+    hexArcanaSpell,
+    hexAscendedView,
+    hexBotChoiceScore,
+    hexDamageBatch,
+    hexDeathTriggers,
+    hexDeaths,
+    hexDraw,
+    hexElderCanHit,
+    hexElderKeyword,
+    hexElderPre,
+    hexEntry,
+    hexExecuteTask,
+    hexLegalTargets,
+    hexPlaneCombat,
+    hexPlayOptions,
+    hexReady,
+    hexRefresh,
+    hexResetInstance,
+    hexReturn,
+    hexStartEffect,
+    hexStats,
+    hexStun,
+    hexSwap,
+    hexTypeLabel,
+    dispatch: Hex.dispatch,
+    gearCapacity: () => 0,
+  };
+  const handlers = new Map();
+  const pipelines = new Map();
+  function register(pack, hook, priority, handler) {
+    if (!Object.hasOwn(core, hook) || typeof handler !== "function" || !Number.isFinite(priority))
+      throw Error("Invalid rule hook: " + pack + "/" + hook);
+    const entries = handlers.get(hook) || [];
+    if (entries.some((entry) => entry.pack === pack))
+      throw Error("Duplicate rule hook: " + pack + "/" + hook);
+    entries.push({ pack, priority, handler });
+    entries.sort((a, b) => a.priority - b.priority || a.pack.localeCompare(b.pack));
+    handlers.set(hook, entries);
+    pipelines.delete(hook);
+  }
+  function invoke(hook, args) {
+    if (!Object.hasOwn(core, hook)) throw Error("Unknown rule hook: " + hook);
+    if (!pipelines.has(hook)) {
+      let pipeline = core[hook];
+      for (const entry of handlers.get(hook) || []) {
+        const next = pipeline;
+        pipeline = (...values) => entry.handler(next, ...values);
+      }
+      pipelines.set(hook, pipeline);
+    }
+    return pipelines.get(hook)(...args);
+  }
+  function describe(hook) {
+    return (handlers.get(hook) || []).map(({ pack, priority }) => ({ pack, priority }));
+  }
+  return { register, invoke, describe };
+})();
+
+hexActiveOptions = (...args) => HexRuleHooks.invoke("hexActiveOptions", args);
+hexAffect = (...args) => HexRuleHooks.invoke("hexAffect", args);
+hexArcanaBotScore = (...args) => HexRuleHooks.invoke("hexArcanaBotScore", args);
+hexArcanaCast = (...args) => HexRuleHooks.invoke("hexArcanaCast", args);
+hexArcanaOptions = (...args) => HexRuleHooks.invoke("hexArcanaOptions", args);
+hexArcanaSpell = (...args) => HexRuleHooks.invoke("hexArcanaSpell", args);
+hexAscendedView = (...args) => HexRuleHooks.invoke("hexAscendedView", args);
+hexBotChoiceScore = (...args) => HexRuleHooks.invoke("hexBotChoiceScore", args);
+hexDamageBatch = (...args) => HexRuleHooks.invoke("hexDamageBatch", args);
+hexDeathTriggers = (...args) => HexRuleHooks.invoke("hexDeathTriggers", args);
+hexDeaths = (...args) => HexRuleHooks.invoke("hexDeaths", args);
+hexDraw = (...args) => HexRuleHooks.invoke("hexDraw", args);
+hexElderCanHit = (...args) => HexRuleHooks.invoke("hexElderCanHit", args);
+hexElderKeyword = (...args) => HexRuleHooks.invoke("hexElderKeyword", args);
+hexElderPre = (...args) => HexRuleHooks.invoke("hexElderPre", args);
+hexEntry = (...args) => HexRuleHooks.invoke("hexEntry", args);
+hexExecuteTask = (...args) => HexRuleHooks.invoke("hexExecuteTask", args);
+hexLegalTargets = (...args) => HexRuleHooks.invoke("hexLegalTargets", args);
+hexPlaneCombat = (...args) => HexRuleHooks.invoke("hexPlaneCombat", args);
+hexPlayOptions = (...args) => HexRuleHooks.invoke("hexPlayOptions", args);
+hexReady = (...args) => HexRuleHooks.invoke("hexReady", args);
+hexRefresh = (...args) => HexRuleHooks.invoke("hexRefresh", args);
+hexResetInstance = (...args) => HexRuleHooks.invoke("hexResetInstance", args);
+hexReturn = (...args) => HexRuleHooks.invoke("hexReturn", args);
+hexStartEffect = (...args) => HexRuleHooks.invoke("hexStartEffect", args);
+hexStats = (...args) => HexRuleHooks.invoke("hexStats", args);
+hexStun = (...args) => HexRuleHooks.invoke("hexStun", args);
+hexSwap = (...args) => HexRuleHooks.invoke("hexSwap", args);
+hexTypeLabel = (...args) => HexRuleHooks.invoke("hexTypeLabel", args);
+Hex.dispatch = (...args) => HexRuleHooks.invoke("dispatch", args);
+
+
+// item-content
+"use strict";
+/* Definition-backed identity and supported behavior boundary for the active roster. */
+const HexItemContent = (() => {
+  const behaviors = new Map([["vanilla", "core"]]);
+  let byBehavior = new Map();
+  let installed = false;
+  function declare(pack, keys) {
+    for (const key of keys) {
+      if (typeof key !== "string" || !key || behaviors.has(key))
+        throw Error("Duplicate or invalid battle behavior: " + key);
+      behaviors.set(key, pack);
+    }
+  }
+  function install(definitions) {
+    if (installed) throw Error("Item content is already installed");
+    if (!Array.isArray(definitions) || !definitions.length) throw Error("Empty item catalog");
+    const ids = new Set();
+    const candidate = new Map();
+    for (const card of definitions) {
+      if (!card || typeof card.id !== "string" || ids.has(card.id))
+        throw Error("Duplicate or invalid card ID");
+      if (!behaviors.has(card.battle_behavior))
+        throw Error("Unsupported battle behavior: " + card.battle_behavior + " (" + card.id + ")");
+      ids.add(card.id);
+      if (!candidate.has(card.battle_behavior)) candidate.set(card.battle_behavior, card.id);
+    }
+    byBehavior = candidate;
+    installed = true;
+  }
+  function cardId(key) {
+    return byBehavior.get(key);
+  }
+  function behavior(card) {
+    return card ? hexDef(card)?.battle_behavior : undefined;
+  }
+  function has(card, key) {
+    return card != null && behavior(card) === key;
+  }
+  return { declare, install, cardId, behavior, has };
 })();
 
 

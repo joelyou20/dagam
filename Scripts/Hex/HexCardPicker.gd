@@ -1,16 +1,16 @@
 extends Control
 signal selected(index: int)
 signal dismissed
+signal inspect_requested(card: Dictionary)
+signal inspection_dismissed
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")
-var host: Control
 var entries: Array = []
 var grid: GridContainer
 var footer: HFlowContainer
 var cards: Array = []
 var choices: Array = []
 
-func configure(controller: Control, title: String, options: Array) -> void:
-	host = controller
+func configure(title: String, options: Array) -> void:
 	entries = options
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -96,12 +96,10 @@ func configure(controller: Control, title: String, options: Array) -> void:
 			func(_value):
 				var inspected: Dictionary = card.duplicate()
 
-				inspected["picker_point"] = (
-					image.get_global_rect().get_center() - host.global_position
-				)
-				host._inspect(inspected)
+				inspected["picker_point"] = (image.get_global_rect().get_center() - global_position)
+				inspect_requested.emit(inspected)
 		)
-		image.mouse_exited.connect(func(): host.inspection.request_hide())
+		image.mouse_exited.connect(func(): inspection_dismissed.emit())
 		cards.append(image)
 		choices.append(image)
 

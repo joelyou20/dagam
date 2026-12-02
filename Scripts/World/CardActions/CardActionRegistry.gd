@@ -1,10 +1,39 @@
 extends RefCounted
 var actions: Array[WorldCardAction] = []
 
-func _init() -> void:
-	for file in ResourceLoader.list_directory("res://Resources/WorldActions/"):
-		if file.ends_with(".tres"):
-			actions.append(load("res://Resources/WorldActions/" + file))
+var validation_errors: Array[String] = []
+
+func _init(definitions: Array = []) -> void:
+	if definitions.is_empty():
+		var files := ResourceLoader.list_directory("res://Resources/WorldActions/")
+
+		files.sort()
+
+		for file in files:
+			if file.ends_with(".tres"):
+				definitions.append(load("res://Resources/WorldActions/" + file))
+
+	var ids := {}
+
+	for definition in definitions:
+		if not definition is WorldCardAction:
+			validation_errors.append("World action definitions must extend WorldCardAction.")
+		elif definition.action_id.is_empty() or ids.has(definition.action_id):
+			validation_errors.append("World actions require unique nonempty IDs.")
+		else:
+			ids[definition.action_id] = true
+			actions.append(definition)
+
+	if not validation_errors.is_empty():
+		actions.clear()
+		push_error("Invalid world action registry: " + "; ".join(validation_errors))
+
+	actions.sort_custom(
+		func(a, b):
+			return (
+				a.priority > b.priority if a.priority != b.priority else a.action_id < b.action_id
+			)
+	)
 
 func resolve(context: RefCounted) -> WorldCardAction:
 	for action in actions:

@@ -3,6 +3,16 @@ extends Node
 var checks := 0
 var world: Node
 
+var menu
+var inventory_before
+var entry
+var player
+var farmer
+var companion_xp
+var original_attack
+var potion
+var expected_bag
+
 func _ready():
 	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
@@ -27,7 +37,12 @@ func farmer_nodes() -> Array:
 		func(n): return n is NPC and n.id == "farmer"
 	)
 
-func run():
+func run() -> void:
+	for phase in [verify_menu, verify_collection, verify_recruitment, verify_save, verify_reload]:
+		if not await phase.call():
+			return
+
+func verify_menu() -> bool:
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -37,19 +52,19 @@ func run():
 
 	MenuManager.set_menu(true, MenuTabs.Tab.ADVENTURE)
 	await frames()
-	var menu = MenuManager.menu_ui
+	menu = MenuManager.menu_ui
 
 	if not check(
 		menu.content_uis.keys().size() == 5 and menu.content_uis.has("Journal"),
 		"Exploration navigation was not migrated"
 	):
-		return
+		return false
 
 	if not check(
 		not menu.has_node("VBoxContainer/MenuTopNav/HBoxContainer/EquipmentButton"),
 		"Equipment navigation remains active"
 	):
-		return
+		return false
 
 	menu.open_root(MenuTabs.Tab.JOURNAL)
 	menu.open_root(MenuTabs.Tab.INVENTORY)
@@ -59,27 +74,31 @@ func run():
 	if not check(
 		not InteractionHandler.is_blocked(), "Exploration pages did not release world input"
 	):
-		return
+		return false
 
 	GameStateManager.save_game_to_file("user://before-farmer.dat")
 
 	if not check(farmer_nodes().size() == 1, "Farmer NPC missing before recruitment"):
-		return
+		return false
 
-	var inventory_before = InventoryManager.save_inventory()
+	inventory_before = InventoryManager.save_inventory()
 	var dialog = load("res://Resources/Dialog/npc_farmer.tres")
-	var entry = dialog.entries.filter(func(item): return item.id == "kick_again")[0]
+
+	entry = dialog.entries.filter(func(item): return item.id == "kick_again")[0]
 
 	for action in entry.actions:
 		action.execute()
 
 	await frames()
 
+	return true
+
+func verify_collection() -> bool:
 	if not check(
 		CompanionManager.has_companion("farmer") and farmer_nodes().is_empty(),
 		"Actual Farmer dialogue action no longer recruits/removes NPC"
 	):
-		return
+		return false
 
 	for action in entry.actions:
 		action.execute()
@@ -87,18 +106,18 @@ func run():
 	await frames()
 
 	if not check(CompanionManager.members.size() == 1, "Repeated recruitment duplicated Farmer"):
-		return
+		return false
 
 	if not check(
 		InventoryManager.save_inventory() == inventory_before,
 		"Recruitment silently awarded old starting equipment"
 	):
-		return
+		return false
 
 	if not check(
 		PartyManager.get_member_by_id("farmer") != null, "Legacy recruitment adapter broke"
 	):
-		return
+		return false
 
 	QuestManager.accept_quest(QuestData.QuestName.INTRO_QUEST)
 	FlagManager.set_flag(FlagData.FlagName.KICKED_GREGS_DOG)
@@ -107,12 +126,12 @@ func run():
 	if not check(
 		"INTRO_QUEST" in QuestManager.completed_quests, "Existing test quest cannot complete"
 	):
-		return
+		return false
 
-	var player = PlayerManager.player
-	var farmer = PartyManager.get_member_by_id("farmer")
-	var companion_xp = farmer.experience
-	var original_attack = player.physical_attack
+	player = PlayerManager.player
+	farmer = PartyManager.get_member_by_id("farmer")
+	companion_xp = farmer.experience
+	original_attack = player.physical_attack
 
 	player.experience = 90
 	player.xp_to_next_level = 100
@@ -120,17 +139,20 @@ func run():
 	player.xp_growth_rate = 1.2
 	PlayerManager.add_xp(20)
 
+	return true
+
+func verify_recruitment() -> bool:
 	if not check(
 		player.level == 2 and player.experience == 10 and player.xp_to_next_level == 120,
 		"Solo duelist level progression failed"
 	):
-		return
+		return false
 
 	if not check(
 		farmer.experience == companion_xp and player.physical_attack == original_attack,
 		"Companions or RPG stats changed from duelist XP"
 	):
-		return
+		return false
 
 	var enemy = Enemy.new()
 
@@ -161,19 +183,22 @@ func run():
 		player.experience == 19 and farmer.experience == companion_xp,
 		"Encounter XP was split with Farmer"
 	):
-		return
+		return false
 
 	if not check(
 		UnitManager.get_all_units().is_empty() and TurnOrderManager.turn_order_queue.is_empty(),
 		"Old RPG combat activated"
 	):
-		return
+		return false
 
-	var potion = load("res://Resources/Items/potion.tres")
+	potion = load("res://Resources/Items/potion.tres")
 
 	InventoryManager.add_item(potion, 2)
 	player.current_hp = 1
 
+	return true
+
+func verify_save() -> bool:
 	if not check(
 		(
 			InventoryManager.use_item(potion)
@@ -189,7 +214,7 @@ func run():
 		),
 		"Exploration inventory use failed"
 	):
-		return
+		return false
 
 	var sword = load("res://Resources/Items/Equipment/sword.tres")
 	var equipment_before = player.main_weapon_equipment
@@ -203,10 +228,10 @@ func run():
 		),
 		"Retired equipment effects are still active"
 	):
-		return
+		return false
 
 	GameStateManager.save_game_to_file("user://with-farmer.dat")
-	var expected_bag = InventoryManager.save_inventory()
+	expected_bag = InventoryManager.save_inventory()
 
 	await GameStateManager.load_game_from_file("user://before-farmer.dat")
 	await frames()
@@ -215,7 +240,7 @@ func run():
 		not CompanionManager.has_companion("farmer") and farmer_nodes().size() == 1,
 		"Loading an earlier checkpoint did not restore Farmer"
 	):
-		return
+		return false
 
 	await GameStateManager.load_game_from_file("user://with-farmer.dat")
 	await frames()
@@ -224,13 +249,16 @@ func run():
 		CompanionManager.has_companion("farmer") and farmer_nodes().is_empty(),
 		"Recruitment was lost on save/load"
 	):
-		return
+		return false
 
+	return true
+
+func verify_reload() -> bool:
 	if not check(
 		InventoryManager.save_inventory() == expected_bag,
 		"Inventory changed across migration save/load"
 	):
-		return
+		return false
 
 	var file = FileAccess.open("user://with-farmer.dat", FileAccess.READ)
 	var old_save = file.get_var()
@@ -240,12 +268,13 @@ func run():
 	file = FileAccess.open("user://legacy-party.dat", FileAccess.WRITE)
 	file.store_var(old_save)
 	file.close()
-	await GameStateManager.load_game_from_file("user://legacy-party.dat")
+	var rejected: bool = not await GameStateManager.load_game_from_file("user://legacy-party.dat")
 
 	if not check(
-		CompanionManager.has_companion("farmer"), "Legacy party-key saves did not migrate"
+		rejected and CompanionManager.has_companion("farmer"),
+		"Incomplete legacy saves are rejected without losing the current Farmer recruitment"
 	):
-		return
+		return false
 
 	menu.open_root(MenuTabs.Tab.JOURNAL)
 	await frames()
@@ -257,7 +286,7 @@ func run():
 		await frames()
 		get_tree().root.get_texture().get_image().save_png("user://tcg-adventure.png")
 
-	print("RPG-TCG navigation, Farmer and save compatibility checks passed: ", checks)
+	print("RPG-TCG navigation, Farmer and save integrity checks passed: ", checks)
 	MenuManager.hide_menu(true)
 
 	if is_instance_valid(HexManager.battle_ui):
@@ -267,3 +296,5 @@ func run():
 	world.queue_free()
 	await get_tree().create_timer(0.4).timeout
 	get_tree().quit()
+
+	return true

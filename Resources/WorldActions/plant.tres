@@ -2,3 +2,5 @@
 [ext_resource type="Script" path="res://Scripts/World/CardActions/PlantAction.gd" id="1"]
 [resource]
 script = ExtResource("1")
+action_id = "plant"
+priority = 0

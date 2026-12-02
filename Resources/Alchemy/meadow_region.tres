@@ -1,13 +1,19 @@
-[gd_resource type="Resource" load_steps=5 format=3]
+[gd_resource type="Resource" load_steps=6 format=3]
 [ext_resource type="Script" path="res://Scripts/World/WorldRegion.gd" id="1"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_delivery.tres" id="2"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_puzzle.tres" id="3"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_rival_reward.tres" id="4"]
+[ext_resource type="Resource" path="res://Resources/Quests/farm_carrots.tres" id="5"]
 [resource]
 script = ExtResource("1")
+delivery_quest = ExtResource("5")
 delivery = ExtResource("2")
 puzzle = ExtResource("3")
 rival_reward = ExtResource("4")
+fall_recovery_enabled = true
+fall_limit = -2.0
+safe_floor_minimum = -0.1
+recovery_position = Vector3(0.125, 0.2, 1.625)
 placement_bounds = Rect2(-4.5, -3.5, 9, 7)
 puzzle_plate = Vector3(-2, 0.02, -0.25)
 bed_position = Vector3(0.375, 0.02, 2)

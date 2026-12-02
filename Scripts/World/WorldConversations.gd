@@ -17,11 +17,11 @@ static func show(speaker: String, text: String, choices: Array = []) -> void:
 	DialogManager.dialog_ui.show_dialog("world-conversation", [text], speaker, options)
 
 static func request() -> void:
-	var state: Dictionary = AlchemyManager.progress.state
+	var state: Dictionary = AlchemyManager.progress.state.flags
 
-	if state.request_done:
+	if state.get(AlchemyManager.region.delivery.completion_key, false):
 		show("Mara", "That soup was a triumph. Thank you, farmer.")
-	elif not state.request_accepted:
+	elif not state.get(AlchemyManager.region.delivery.accepted_key, false):
 		show(
 			"Mara",
 			(

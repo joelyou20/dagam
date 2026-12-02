@@ -6,6 +6,7 @@ var facing := "down"
 var action := ""
 var action_time := 0.0
 var held_item: Sprite3D
+var held_item_id := ""
 @onready var player: CharacterBody3D = get_parent()
 @onready var sprite: AnimatedSprite3D = player.get_node("Sprite")
 
@@ -65,16 +66,11 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 
 	held_item.visible = carrying
 
-	if carrying:
-		held_item.texture = AlchemyManager.sprite(held.item_id)
+	var item_id: String = held.get("item_id", "")
 
-		if held_item.texture != null:
-			var used := held_item.texture.get_image().get_used_rect()
-
-			held_item.pixel_size = 0.17 / maxi(1, used.size.x)
-			held_item.position.y = (
-				0.16 + (used.end.y - held_item.texture.get_height() * 0.5) * held_item.pixel_size
-			)
+	if item_id != held_item_id:
+		held_item_id = item_id
+		_update_held_visual(item_id)
 
 	if sprite.animation != pose:
 		sprite.play(pose)
@@ -86,6 +82,23 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 		if moving and pose.begins_with("walk_")
 		else 1.0
 	)
+
+func _update_held_visual(item_id: String) -> void:
+	if item_id.is_empty():
+		held_item.texture = null
+
+		return
+
+	var appearance: ItemSpriteDefinition = AlchemyManager.catalog.sprite_definition(item_id)
+
+	if appearance == null:
+		held_item.texture = null
+
+		return
+
+	held_item.texture = appearance.texture()
+	held_item.pixel_size = 0.17 / maxi(1, appearance.used_rect.size.x)
+	held_item.position.y = 0.16 + appearance.baseline(held_item.pixel_size)
 
 func face_point(point: Vector3) -> void:
 	var direction := Vector2(point.x - player.global_position.x, point.z - player.global_position.z)

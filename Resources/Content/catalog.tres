@@ -1,0 +1,2922 @@
+[gd_resource type="Resource" script_class="AlchemyCatalogDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/CardDefinition.gd" id="External_00"]
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_01"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_02"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_03"]
+[ext_resource type="Script" path="res://Scripts/Content/CatalogDefinition.gd" id="External_04"]
+
+[sub_resource type="Resource" id="Card_IT_001"]
+script = ExtResource("External_00")
+id = "IT-001"
+display_name = "Rock"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Deal 1 damage to an enemy unit."
+item_id = "rock"
+battle_behavior = "rock"
+properties = {
+"number": 1.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_002"]
+script = ExtResource("External_00")
+id = "IT-002"
+display_name = "Carrot"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Heal target unit 1 HP."
+item_id = "carrot"
+battle_behavior = "carrot"
+properties = {
+"number": 2.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_003"]
+script = ExtResource("External_00")
+id = "IT-003"
+display_name = "Flower"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "At the start of your turn, look at the top card in your deck. You may put it on the bottom."
+item_id = "flower"
+battle_behavior = "flower"
+properties = {
+"number": 3.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_004"]
+script = ExtResource("External_00")
+id = "IT-004"
+display_name = "Lily"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Flower · Plant"
+rules_text = "Inanimate. When played, heal one unit fully and remove all its negative statuses."
+item_id = "lily"
+battle_behavior = "lily"
+health = 2
+unit_types = Array[String](["Flower", "Plant"])
+keywords = Array[Dictionary]([{
+"id": "inanimate",
+"value": 1.0
+}])
+properties = {
+"number": 4.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_005"]
+script = ExtResource("External_00")
+id = "IT-005"
+display_name = "Carp"
+card_type = "Unit"
+subtype = "Fish"
+rules_text = "Gain Shield 1 whenever another friendly Fish unit is played."
+item_id = "carp"
+battle_behavior = "carp"
+attack = 1
+health = 3
+unit_types = Array[String](["Fish"])
+properties = {
+"number": 5.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_006"]
+script = ExtResource("External_00")
+id = "IT-006"
+display_name = "Sturgeon"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Fish"
+rules_text = "When played, grant all front rank friendly active units Shield 2."
+item_id = "sturgeon"
+battle_behavior = "sturgeon"
+attack = 3
+health = 3
+unit_types = Array[String](["Fish"])
+properties = {
+"number": 6.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_007"]
+script = ExtResource("External_00")
+id = "IT-007"
+display_name = "Birch Tree"
+card_type = "Unit"
+subtype = "Tree"
+rules_text = "Inanimate. Units in the slot behind this unit gain +1 Attack."
+item_id = "birch"
+battle_behavior = "birch"
+health = 4
+unit_types = Array[String](["Tree"])
+keywords = Array[Dictionary]([{
+"id": "inanimate",
+"value": 1.0
+}])
+properties = {
+"number": 7.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_008"]
+script = ExtResource("External_00")
+id = "IT-008"
+display_name = "Oak Tree"
+card_type = "Unit"
+subtype = "Tree"
+rules_text = "Inanimate."
+item_id = "oak"
+battle_behavior = "oak"
+health = 6
+unit_types = Array[String](["Tree"])
+keywords = Array[Dictionary]([{
+"id": "inanimate",
+"value": 1.0
+}])
+properties = {
+"number": 8.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_009"]
+script = ExtResource("External_00")
+id = "IT-009"
+display_name = "Squirrel"
+card_type = "Unit"
+subtype = "Animal"
+rules_text = "Sprint"
+item_id = "squirrel"
+battle_behavior = "squirrel"
+attack = 3
+health = 2
+unit_types = Array[String](["Animal"])
+keywords = Array[Dictionary]([{
+"id": "sprint",
+"value": 1.0
+}])
+properties = {
+"number": 9.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_010"]
+script = ExtResource("External_00")
+id = "IT-010"
+display_name = "Carrot Seeds"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever you draw a card, target unit heals 1 HP."
+item_id = "carrot-seeds"
+battle_behavior = "carrot-seeds"
+properties = {
+"number": 10.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_011"]
+script = ExtResource("External_00")
+id = "IT-011"
+display_name = "Wheat"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains +1 Attack until end of turn."
+item_id = "wheat"
+battle_behavior = "wheat"
+properties = {
+"number": 11.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_012"]
+script = ExtResource("External_00")
+id = "IT-012"
+display_name = "Wheat Seeds"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever you draw a card, target unit gains +1 Attack until end of turn."
+item_id = "wheat-seeds"
+battle_behavior = "wheat-seeds"
+properties = {
+"number": 12.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_013"]
+script = ExtResource("External_00")
+id = "IT-013"
+display_name = "Crate"
+card_type = "Unit"
+subtype = "Object"
+rules_text = "Expendable, Inanimate. When this unit is destroyed, draw 2 cards."
+item_id = "crate"
+battle_behavior = "crate"
+health = 1
+unit_types = Array[String](["Object"])
+keywords = Array[Dictionary]([{
+"id": "expendable",
+"value": 1.0
+}, {
+"id": "inanimate",
+"value": 1.0
+}])
+properties = {
+"number": 13.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_014"]
+script = ExtResource("External_00")
+id = "IT-014"
+display_name = "Bed"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains Sleep 2."
+item_id = "bed"
+battle_behavior = "bed"
+properties = {
+"number": 14.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_015"]
+script = ExtResource("External_00")
+id = "IT-015"
+display_name = "Mattock"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "Geared unit gains +2 Attack."
+item_id = "mattock"
+battle_behavior = "mattock"
+properties = {
+"number": 15.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_016"]
+script = ExtResource("External_00")
+id = "IT-016"
+display_name = "Soil"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "Insects gain +1 Attack."
+item_id = "soil"
+battle_behavior = "soil"
+properties = {
+"number": 16.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_017"]
+script = ExtResource("External_00")
+id = "IT-017"
+display_name = "Pressure Plate"
+rarity = "Uncommon"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target empty slot becomes a Pressure Plate. When a unit is played on or moved to this slot, deal 10 damage to it."
+item_id = "pressure-plate"
+battle_behavior = "pressure-plate"
+properties = {
+"number": 17.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_018"]
+script = ExtResource("External_00")
+id = "IT-018"
+display_name = "Worm"
+card_type = "Unit"
+subtype = "Crawler"
+rules_text = "Sacrifice this unit and return target Fish card from the discard pile."
+item_id = "worm"
+battle_behavior = "worm"
+attack = 1
+health = 1
+unit_types = Array[String](["Crawler"])
+properties = {
+"number": 18.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_019"]
+script = ExtResource("External_00")
+id = "IT-019"
+display_name = "Butterfly"
+card_type = "Unit"
+subtype = "Insect"
+rules_text = "When played, draw a card."
+item_id = "butterfly"
+battle_behavior = "butterfly"
+attack = 2
+health = 2
+unit_types = Array[String](["Insect"])
+properties = {
+"number": 19.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_020"]
+script = ExtResource("External_00")
+id = "IT-020"
+display_name = "Lily Sprite"
+rarity = "Rare"
+card_type = "Unit"
+subtype = "Fairy · Flower"
+rules_text = "Gain +1 Attack and Shield 1 for each other active friendly Flower unit."
+item_id = "lily-sprite"
+battle_behavior = "lily-sprite"
+attack = 1
+health = 4
+unit_types = Array[String](["Fairy", "Flower"])
+properties = {
+"number": 20.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_021"]
+script = ExtResource("External_00")
+id = "IT-021"
+display_name = "Crow"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Bird"
+rules_text = "Aerial
+Gain +1 Attack for each Unit card in your discard pile."
+item_id = "crow"
+battle_behavior = "crow"
+attack = 1
+health = 1
+unit_types = Array[String](["Bird"])
+keywords = Array[Dictionary]([{
+"id": "aerial",
+"value": 1.0
+}])
+properties = {
+"number": 21.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_022"]
+script = ExtResource("External_00")
+id = "IT-022"
+display_name = "Log"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Friendly Insect units gain Shield 1 when played."
+item_id = "log"
+battle_behavior = "log"
+properties = {
+"number": 22.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_023"]
+script = ExtResource("External_00")
+id = "IT-023"
+display_name = "Wolf Spider"
+rarity = "Epic"
+card_type = "Unit"
+subtype = "Arachnid"
+rules_text = "When played, Destroy 1."
+item_id = "wolf-spider"
+battle_behavior = "wolf-spider"
+attack = 3
+health = 3
+unit_types = Array[String](["Arachnid"])
+properties = {
+"number": 23.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_024"]
+script = ExtResource("External_00")
+id = "IT-024"
+display_name = "Tarantula"
+rarity = "Rare"
+card_type = "Unit"
+subtype = "Arachnid"
+rules_text = "Large"
+item_id = "tarantula"
+battle_behavior = "tarantula"
+attack = 6
+health = 6
+unit_types = Array[String](["Arachnid"])
+keywords = Array[Dictionary]([{
+"id": "large",
+"value": 1.0
+}])
+properties = {
+"number": 24.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_025"]
+script = ExtResource("External_00")
+id = "IT-025"
+display_name = "Orb Weaver"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Arachnid"
+rules_text = "Enemy units in this lane can only attack units in the lane in front of them."
+item_id = "orb-weaver"
+battle_behavior = "orb-weaver"
+attack = 2
+health = 5
+unit_types = Array[String](["Arachnid"])
+properties = {
+"number": 25.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_026"]
+script = ExtResource("External_00")
+id = "IT-026"
+display_name = "Spiderling"
+card_type = "Unit"
+subtype = "Arachnid"
+item_id = "spiderling"
+battle_behavior = "spiderling"
+attack = 3
+health = 1
+unit_types = Array[String](["Arachnid"])
+properties = {
+"number": 26.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_027"]
+script = ExtResource("External_00")
+id = "IT-027"
+display_name = "Maggot"
+rarity = "Uncommon"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Recycle
+Target unit gains -3 Attack until end of turn."
+item_id = "maggot"
+battle_behavior = "maggot"
+keywords = Array[Dictionary]([{
+"id": "recycle",
+"value": 1.0
+}])
+properties = {
+"number": 27.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_028"]
+script = ExtResource("External_00")
+id = "IT-028"
+display_name = "Ladybug"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Insect · Beetle"
+rules_text = "When this unit is destroyed, destroy target Trinket."
+item_id = "ladybug"
+battle_behavior = "ladybug"
+attack = 1
+health = 3
+unit_types = Array[String](["Insect", "Beetle"])
+properties = {
+"number": 28.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_029"]
+script = ExtResource("External_00")
+id = "IT-029"
+display_name = "Seagull"
+card_type = "Unit"
+subtype = "Bird"
+rules_text = "When played, you may remove a Fish unit from your discard pile from the game. If you do, this unit gains +2 Attack."
+item_id = "seagull"
+battle_behavior = "seagull"
+attack = 1
+health = 3
+unit_types = Array[String](["Bird"])
+properties = {
+"number": 29.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_030"]
+script = ExtResource("External_00")
+id = "IT-030"
+display_name = "Trash"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "At each player's draw phase, put the top card of their deck into their discard pile before they draw."
+item_id = "trash"
+battle_behavior = "trash"
+properties = {
+"number": 30.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_031"]
+script = ExtResource("External_00")
+id = "IT-031"
+display_name = "Garbage Can"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Once per turn during your pre-combat or post-combat phase, you may sacrifice a unit to return a card from your discard pile to your hand."
+item_id = "garbage-can"
+battle_behavior = "garbage-can"
+properties = {
+"number": 31.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_032"]
+script = ExtResource("External_00")
+id = "IT-032"
+display_name = "Black Fly"
+card_type = "Unit"
+subtype = "Insect"
+rules_text = "Recycle
+Expendable"
+item_id = "black-fly"
+battle_behavior = "black-fly"
+attack = 1
+health = 1
+unit_types = Array[String](["Insect"])
+keywords = Array[Dictionary]([{
+"id": "recycle",
+"value": 1.0
+}, {
+"id": "expendable",
+"value": 1.0
+}])
+properties = {
+"number": 32.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_033"]
+script = ExtResource("External_00")
+id = "IT-033"
+display_name = "Book"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Draw 2 cards."
+item_id = "book"
+battle_behavior = "book"
+properties = {
+"number": 33.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_034"]
+script = ExtResource("External_00")
+id = "IT-034"
+display_name = "Backpack"
+rarity = "Uncommon"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "The geared unit may be geared two more times."
+item_id = "backpack"
+battle_behavior = "backpack"
+properties = {
+"number": 34.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_035"]
+script = ExtResource("External_00")
+id = "IT-035"
+display_name = "Ale"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains +2 Attack and -1 HP until end of turn."
+item_id = "ale"
+battle_behavior = "ale"
+properties = {
+"number": 35.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_036"]
+script = ExtResource("External_00")
+id = "IT-036"
+display_name = "Alley Cat"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Cat"
+rules_text = "Gain +1 Attack whenever a card is recycled from your discard pile."
+item_id = "alley-cat"
+battle_behavior = "alley-cat"
+attack = 3
+health = 2
+unit_types = Array[String](["Cat"])
+properties = {
+"number": 36.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_037"]
+script = ExtResource("External_00")
+id = "IT-037"
+display_name = "Tomcat"
+card_type = "Unit"
+subtype = "Cat"
+rules_text = "When played, gain Sprint if you control another Cat unit."
+item_id = "tomcat"
+battle_behavior = "tomcat"
+attack = 2
+health = 3
+unit_types = Array[String](["Cat"])
+properties = {
+"number": 37.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_038"]
+script = ExtResource("External_00")
+id = "IT-038"
+display_name = "Lynx"
+rarity = "Rare"
+card_type = "Unit"
+subtype = "Cat"
+rules_text = "Ambush."
+item_id = "lynx"
+battle_behavior = "lynx"
+attack = 5
+health = 3
+unit_types = Array[String](["Cat"])
+keywords = Array[Dictionary]([{
+"id": "ambush",
+"value": 1.0
+}])
+properties = {
+"number": 38.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_039"]
+script = ExtResource("External_00")
+id = "IT-039"
+display_name = "Ocelot"
+rarity = "Epic"
+card_type = "Unit"
+subtype = "Cat"
+rules_text = "When played, search your deck for another Cat unit and put it into an empty friendly slot."
+item_id = "ocelot"
+battle_behavior = "ocelot"
+attack = 4
+health = 4
+unit_types = Array[String](["Cat"])
+properties = {
+"number": 39.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_040"]
+script = ExtResource("External_00")
+id = "IT-040"
+display_name = "Cat Tree"
+rarity = "Epic"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Enters with 3 Scratch stacks. Whenever a friendly Cat unit is targeted by an enemy Spell, you may consume 1 Scratch to ignore that Spell."
+item_id = "cat-tree"
+battle_behavior = "cat-tree"
+properties = {
+"number": 40.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_041"]
+script = ExtResource("External_00")
+id = "IT-041"
+display_name = "Catnip"
+rarity = "Uncommon"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Double target Cat’s Attack until end of turn. Afterwards, it gains Stun 1."
+item_id = "catnip"
+battle_behavior = "catnip"
+properties = {
+"number": 41.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_042"]
+script = ExtResource("External_00")
+id = "IT-042"
+display_name = "Mosquito"
+card_type = "Unit"
+subtype = "Insect"
+rules_text = "Whenever Mosquito deals combat damage, heal target unit for the damage dealt."
+item_id = "mosquito"
+battle_behavior = "mosquito"
+attack = 2
+health = 1
+unit_types = Array[String](["Insect"])
+properties = {
+"number": 42.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_043"]
+script = ExtResource("External_00")
+id = "IT-043"
+display_name = "Dragonfly"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Insect"
+rules_text = "Sprint, Doomed."
+item_id = "dragonfly"
+battle_behavior = "dragonfly"
+attack = 5
+health = 1
+unit_types = Array[String](["Insect"])
+keywords = Array[Dictionary]([{
+"id": "sprint",
+"value": 1.0
+}, {
+"id": "doomed",
+"value": 1.0
+}])
+properties = {
+"number": 43.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_044"]
+script = ExtResource("External_00")
+id = "IT-044"
+display_name = "Tombstone"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever a friendly unit dies, gain 1 RIP stack. You may consume 3 RIP to draw a card."
+item_id = "tombstone"
+battle_behavior = "tombstone"
+properties = {
+"number": 44.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_045"]
+script = ExtResource("External_00")
+id = "IT-045"
+display_name = "Empty Grave"
+rarity = "Epic"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "Whenever a card would be placed in a discard pile, remove it from the game instead."
+item_id = "empty-grave"
+battle_behavior = "empty-grave"
+properties = {
+"number": 45.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_046"]
+script = ExtResource("External_00")
+id = "IT-046"
+display_name = "Shovel"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "When the geared unit destroys an enemy unit, return an Insect unit from your discard pile to your hand. Then remove this Gear from the game."
+item_id = "shovel"
+battle_behavior = "shovel"
+properties = {
+"number": 46.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_047"]
+script = ExtResource("External_00")
+id = "IT-047"
+display_name = "Catfish"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Cat · Fish"
+rules_text = "When played, gain +2 Attack if you control another Cat. Gain Shield 2 if you control another Fish."
+item_id = "catfish"
+battle_behavior = "catfish"
+attack = 1
+health = 4
+unit_types = Array[String](["Cat", "Fish"])
+properties = {
+"number": 47.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_048"]
+script = ExtResource("External_00")
+id = "IT-048"
+display_name = "Fishing Pole"
+rarity = "Uncommon"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "When the geared unit attacks, you may return target Fish to its owner’s hand."
+item_id = "fishing-pole"
+battle_behavior = "fishing-pole"
+properties = {
+"number": 48.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_049"]
+script = ExtResource("External_00")
+id = "IT-049"
+display_name = "Wooden Stool"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "Geared unit gains Ward 1."
+item_id = "wooden-stool"
+battle_behavior = "wooden-stool"
+properties = {
+"number": 49.0,
+"set": "meadow-items",
+"set_name": "Meadow",
+"ward_grant": 1.0
+}
+
+[sub_resource type="Resource" id="Card_IT_050"]
+script = ExtResource("External_00")
+id = "IT-050"
+display_name = "Wagon Wheel"
+rarity = "Rare"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Both players discard their hands and draw 5 cards."
+item_id = "wagon-wheel"
+battle_behavior = "wagon-wheel"
+properties = {
+"number": 50.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_051"]
+script = ExtResource("External_00")
+id = "IT-051"
+display_name = "Saddle"
+rarity = "Uncommon"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "Split damage between the geared unit and the friendly unit directly behind it, evenly and rounded down."
+item_id = "saddle"
+battle_behavior = "saddle"
+properties = {
+"number": 51.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_052"]
+script = ExtResource("External_00")
+id = "IT-052"
+display_name = "Brick"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains Shield 1."
+item_id = "brick"
+battle_behavior = "brick"
+properties = {
+"number": 52.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_053"]
+script = ExtResource("External_00")
+id = "IT-053"
+display_name = "Turnip"
+rarity = "Uncommon"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains 1 Hearty stack, then gains Shield equal to its Hearty stacks."
+item_id = "turnip"
+battle_behavior = "turnip"
+properties = {
+"number": 53.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_054"]
+script = ExtResource("External_00")
+id = "IT-054"
+display_name = "Turnip Seeds"
+rarity = "Uncommon"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever a friendly unit gains a Hearty stack, heal it X HP, where X is its number of Hearty stacks."
+item_id = "turnip-seeds"
+battle_behavior = "turnip-seeds"
+properties = {
+"number": 54.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_055"]
+script = ExtResource("External_00")
+id = "IT-055"
+display_name = "Melon"
+rarity = "Rare"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target unit gains Stalwart X until end of turn, where X is the number of Spell cards played this turn."
+item_id = "melon"
+battle_behavior = "melon"
+properties = {
+"number": 55.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_056"]
+script = ExtResource("External_00")
+id = "IT-056"
+display_name = "Melon Seeds"
+rarity = "Rare"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever you play a Spell card, you may increase a stack on a unit by 1."
+item_id = "melon-seeds"
+battle_behavior = "melon-seeds"
+properties = {
+"number": 56.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_057"]
+script = ExtResource("External_00")
+id = "IT-057"
+display_name = "Wooden Fence"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Once per turn during your pre-combat or post-combat phase, you may discard a card to grant Shield 2 to target unit."
+item_id = "wooden-fence"
+battle_behavior = "wooden-fence"
+properties = {
+"number": 57.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_058"]
+script = ExtResource("External_00")
+id = "IT-058"
+display_name = "Brown Mushroom"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Flip a coin for target friendly active unit. Heads: heal it 3 HP. Tails: it gains -3 Attack."
+item_id = "brown-mushroom"
+battle_behavior = "brown-mushroom"
+properties = {
+"number": 58.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_059"]
+script = ExtResource("External_00")
+id = "IT-059"
+display_name = "Redberry"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Remove all negative statuses from target unit."
+item_id = "redberry"
+battle_behavior = "redberry"
+properties = {
+"number": 59.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_060"]
+script = ExtResource("External_00")
+id = "IT-060"
+display_name = "Redberry Bush"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks."
+item_id = "redberry-bush"
+battle_behavior = "redberry-bush"
+health = 3
+unit_types = Array[String](["Plant"])
+properties = {
+"number": 60.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_061"]
+script = ExtResource("External_00")
+id = "IT-061"
+display_name = "Tall Grass"
+rarity = "Uncommon"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "All units gain Ambush."
+item_id = "tall-grass"
+battle_behavior = "tall-grass"
+properties = {
+"number": 61.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_062"]
+script = ExtResource("External_00")
+id = "IT-062"
+display_name = "Thicket"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "Combat damage of less than 2 is ignored."
+item_id = "thicket"
+battle_behavior = "thicket"
+properties = {
+"number": 62.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_063"]
+script = ExtResource("External_00")
+id = "IT-063"
+display_name = "Bramble"
+rarity = "Rare"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "All units with Shield gain Reflect."
+item_id = "bramble"
+battle_behavior = "bramble"
+properties = {
+"number": 63.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_064"]
+script = ExtResource("External_00")
+id = "IT-064"
+display_name = "Lobster"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "Shield 2."
+item_id = "lobster"
+battle_behavior = "lobster"
+attack = 2
+health = 5
+unit_types = Array[String](["Crustacean"])
+keywords = Array[Dictionary]([{
+"id": "shield",
+"value": 2.0
+}])
+properties = {
+"number": 64.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_065"]
+script = ExtResource("External_00")
+id = "IT-065"
+display_name = "Blue Lobster"
+rarity = "Rare"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "Shield 2. Ward 1."
+item_id = "blue-lobster"
+battle_behavior = "blue-lobster"
+attack = 2
+health = 5
+unit_types = Array[String](["Crustacean"])
+keywords = Array[Dictionary]([{
+"id": "shield",
+"value": 2.0
+}, {
+"id": "ward",
+"value": 1.0
+}])
+properties = {
+"number": 65.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_066"]
+script = ExtResource("External_00")
+id = "IT-066"
+display_name = "Lily Pad"
+rarity = "Uncommon"
+card_type = "Spell"
+subtype = "Spell"
+rules_text = "Target friendly slot becomes a Lily Pad. Amphibeans on this slot gain +1 Attack."
+item_id = "lily-pad"
+battle_behavior = "lily-pad"
+properties = {
+"number": 66.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_067"]
+script = ExtResource("External_00")
+id = "IT-067"
+display_name = "Frog"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "When played, you may sacrifice another active friendly Insect unit to gain +2 Attack."
+item_id = "frog"
+battle_behavior = "frog"
+attack = 3
+health = 2
+unit_types = Array[String](["Amphibean"])
+properties = {
+"number": 67.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_068"]
+script = ExtResource("External_00")
+id = "IT-068"
+display_name = "Snail"
+rarity = "Epic"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit."
+item_id = "snail"
+battle_behavior = "snail"
+health = 8
+unit_types = Array[String](["Crawler"])
+properties = {
+"number": 68.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_069"]
+script = ExtResource("External_00")
+id = "IT-069"
+display_name = "Snailshell Necklace"
+rarity = "Rare"
+card_type = "Gear"
+subtype = "Gear"
+rules_text = "Geared unit gains Ward 3."
+item_id = "snailshell-necklace"
+battle_behavior = "snailshell-necklace"
+properties = {
+"number": 69.0,
+"set": "meadow-items",
+"set_name": "Meadow",
+"ward_grant": 3.0
+}
+
+[sub_resource type="Resource" id="Card_IT_070"]
+script = ExtResource("External_00")
+id = "IT-070"
+display_name = "Oyster"
+rarity = "Rare"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Friendly Crustacean units gain Resilient."
+item_id = "oyster"
+battle_behavior = "oyster"
+properties = {
+"number": 70.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_071"]
+script = ExtResource("External_00")
+id = "IT-071"
+display_name = "Seashell"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever you gear a friendly Crustacean unit, draw a card."
+item_id = "seashell"
+battle_behavior = "seashell"
+properties = {
+"number": 71.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_072"]
+script = ExtResource("External_00")
+id = "IT-072"
+display_name = "Sand Dollar"
+rarity = "Uncommon"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Recycle. Sacrifice this card to return an active unit to its owner’s hand."
+item_id = "sand-dollar"
+battle_behavior = "sand-dollar"
+keywords = Array[Dictionary]([{
+"id": "recycle",
+"value": 1.0
+}])
+properties = {
+"number": 72.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_073"]
+script = ExtResource("External_00")
+id = "IT-073"
+display_name = "Wooden Sign"
+rarity = "Uncommon"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "At the beginning of your Pre-Combat phase, draw a card, then discard a card."
+item_id = "wooden-sign"
+battle_behavior = "wooden-sign"
+properties = {
+"number": 73.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_074"]
+script = ExtResource("External_00")
+id = "IT-074"
+display_name = "Simple House"
+rarity = "Uncommon"
+card_type = "Battlefield"
+subtype = "Battlefield"
+rules_text = "All units may gear 1 additional time."
+item_id = "simple-house"
+battle_behavior = "simple-house"
+properties = {
+"number": 74.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_075"]
+script = ExtResource("External_00")
+id = "IT-075"
+display_name = "Chicken Coop"
+rarity = "Rare"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "At each of your Pre-Combat phases, summon a Chicken to an empty friendly slot."
+item_id = "chicken-coop"
+battle_behavior = "chicken-coop"
+properties = {
+"number": 75.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_076"]
+script = ExtResource("External_00")
+id = "IT-076"
+display_name = "Chicken"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "At the beginning of your Combat phase, flip a coin. Heads: this unit gains Stun 1."
+item_id = "chicken"
+battle_behavior = "chicken"
+attack = 2
+health = 1
+unit_types = Array[String](["Bird", "Farmling"])
+properties = {
+"number": 76.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_077"]
+script = ExtResource("External_00")
+id = "IT-077"
+display_name = "Rooster"
+rarity = "Rare"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "While active, friendly Chicken units cannot gain Stun."
+item_id = "rooster"
+battle_behavior = "rooster"
+attack = 4
+health = 2
+unit_types = Array[String](["Bird", "Farmling"])
+properties = {
+"number": 77.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_078"]
+script = ExtResource("External_00")
+id = "IT-078"
+display_name = "Firefly"
+rarity = "Uncommon"
+card_type = "Unit"
+subtype = "Unit"
+rules_text = "When played, give all other friendly back rank units +1 Attack."
+item_id = "firefly"
+battle_behavior = "firefly"
+attack = 3
+health = 1
+unit_types = Array[String](["Insect"])
+properties = {
+"number": 78.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Card_IT_079"]
+script = ExtResource("External_00")
+id = "IT-079"
+display_name = "Well"
+rarity = "Epic"
+card_type = "Trinket"
+subtype = "Trinket"
+rules_text = "Whenever the opponent draws the second card of their turn, draw a card."
+item_id = "well"
+battle_behavior = "well"
+properties = {
+"number": 79.0,
+"set": "meadow-items",
+"set_name": "Meadow"
+}
+
+[sub_resource type="Resource" id="Sprite_000"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 0, 64, 64)
+used_rect = Rect2i(3, 21, 58, 40)
+
+[sub_resource type="Resource" id="Item_rock"]
+script = ExtResource("External_01")
+id = "rock"
+display_name = "Rock"
+card_id = "IT-001"
+visual = SubResource("Sprite_000")
+height = 0.16
+solid = true
+properties = {
+"flavour_text": "A pocket-sized piece of a much older world.",
+"types": ["Rock"]
+}
+
+[sub_resource type="Resource" id="Sprite_006"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 64, 64, 64)
+used_rect = Rect2i(12, 3, 40, 58)
+
+[sub_resource type="Resource" id="Item_carrot"]
+script = ExtResource("External_01")
+id = "carrot"
+display_name = "Carrot"
+card_id = "IT-002"
+sprite_index = 6
+visual = SubResource("Sprite_006")
+height = 0.13
+properties = {
+"flavour_text": "Sweet enough to make a long afternoon shorter.",
+"stamina_restore": 10.0,
+"types": ["Carrot"]
+}
+
+[sub_resource type="Resource" id="Sprite_001"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 0, 64, 64)
+used_rect = Rect2i(3, 18, 58, 43)
+
+[sub_resource type="Resource" id="Item_flower"]
+script = ExtResource("External_01")
+id = "flower"
+display_name = "Flower"
+card_id = "IT-003"
+sprite_index = 1
+visual = SubResource("Sprite_001")
+height = 0.14
+properties = {
+"flavour_text": "A little colour that insists on growing.",
+"types": ["Flower", "Plant"]
+}
+
+[sub_resource type="Resource" id="Sprite_002"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 0, 64, 64)
+used_rect = Rect2i(3, 4, 58, 57)
+
+[sub_resource type="Resource" id="Item_lily"]
+script = ExtResource("External_01")
+id = "lily"
+display_name = "Lily"
+card_id = "IT-004"
+sprite_index = 2
+visual = SubResource("Sprite_002")
+height = 0.16
+properties = {
+"flavour_text": "Still water makes room for quiet beauty.",
+"types": ["Flower", "Plant"]
+}
+
+[sub_resource type="Resource" id="Sprite_008"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 128, 64, 64)
+used_rect = Rect2i(3, 33, 58, 28)
+
+[sub_resource type="Resource" id="Item_carp"]
+script = ExtResource("External_01")
+id = "carp"
+display_name = "Carp"
+card_id = "IT-005"
+sprite_index = 8
+visual = SubResource("Sprite_008")
+height = 0.12
+properties = {
+"flavour_text": "An unhurried flash of gold beneath the ripples.",
+"types": ["Fish"]
+}
+
+[sub_resource type="Resource" id="Sprite_009"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 128, 64, 64)
+used_rect = Rect2i(3, 41, 58, 20)
+
+[sub_resource type="Resource" id="Item_sturgeon"]
+script = ExtResource("External_01")
+id = "sturgeon"
+display_name = "Sturgeon"
+card_id = "IT-006"
+sprite_index = 9
+visual = SubResource("Sprite_009")
+height = 0.16
+properties = {
+"flavour_text": "An ancient traveller of the riverbed.",
+"types": ["Fish"]
+}
+
+[sub_resource type="Resource" id="Sprite_003"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 0, 64, 64)
+used_rect = Rect2i(10, 3, 44, 58)
+
+[sub_resource type="Resource" id="Item_birch"]
+script = ExtResource("External_01")
+id = "birch"
+display_name = "Birch Tree"
+card_id = "IT-007"
+sprite_index = 3
+visual = SubResource("Sprite_003")
+height = 0.75
+footprint = Vector2i(3, 3)
+solid = true
+collision_size = Vector3(0.18, 0.32, 0.18)
+properties = {
+"flavour_text": "Pale bark catches the last of the daylight.",
+"types": ["Tree"]
+}
+
+[sub_resource type="Resource" id="Sprite_004"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 64, 64, 64)
+used_rect = Rect2i(3, 5, 58, 56)
+
+[sub_resource type="Resource" id="Item_oak"]
+script = ExtResource("External_01")
+id = "oak"
+display_name = "Oak Tree"
+card_id = "IT-008"
+sprite_index = 4
+visual = SubResource("Sprite_004")
+height = 0.75
+footprint = Vector2i(3, 3)
+solid = true
+collision_size = Vector3(0.18, 0.32, 0.18)
+properties = {
+"flavour_text": "A hundred seasons held in a single trunk.",
+"types": ["Tree"]
+}
+
+[sub_resource type="Resource" id="Sprite_010"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 128, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="Resource" id="Item_squirrel"]
+script = ExtResource("External_01")
+id = "squirrel"
+display_name = "Squirrel"
+card_id = "IT-009"
+sprite_index = 10
+visual = SubResource("Sprite_010")
+height = 0.16
+properties = {
+"flavour_text": "Always watching for the next hidden acorn.",
+"types": ["Animal"]
+}
+
+[sub_resource type="Resource" id="Sprite_016"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 256, 64, 64)
+used_rect = Rect2i(5, 3, 53, 58)
+
+[sub_resource type="Resource" id="Item_carrot_seeds"]
+script = ExtResource("External_01")
+id = "carrot-seeds"
+display_name = "Carrot Seeds"
+card_id = "IT-010"
+sprite_index = 16
+visual = SubResource("Sprite_016")
+height = 0.14
+properties = {
+"flavour_text": "Tomorrow’s supper, waiting to happen.",
+"types": ["Carrot Seeds"]
+}
+
+[sub_resource type="Resource" id="Sprite_005"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 64, 64, 64)
+used_rect = Rect2i(9, 3, 45, 58)
+
+[sub_resource type="Resource" id="Item_wheat"]
+script = ExtResource("External_01")
+id = "wheat"
+display_name = "Wheat"
+card_id = "IT-011"
+sprite_index = 5
+visual = SubResource("Sprite_005")
+height = 0.18
+properties = {
+"flavour_text": "Every stalk bends, and the field keeps standing.",
+"types": ["Wheat"]
+}
+
+[sub_resource type="Resource" id="Sprite_017"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 256, 64, 64)
+used_rect = Rect2i(5, 3, 53, 58)
+
+[sub_resource type="Resource" id="Item_wheat_seeds"]
+script = ExtResource("External_01")
+id = "wheat-seeds"
+display_name = "Wheat Seeds"
+card_id = "IT-012"
+sprite_index = 17
+visual = SubResource("Sprite_017")
+height = 0.14
+properties = {
+"flavour_text": "A whole harvest fits in the palm of a hand.",
+"types": ["Wheat Seeds"]
+}
+
+[sub_resource type="Resource" id="Sprite_014"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 192, 64, 64)
+used_rect = Rect2i(3, 5, 58, 56)
+
+[sub_resource type="Resource" id="Item_crate"]
+script = ExtResource("External_01")
+id = "crate"
+display_name = "Crate"
+card_id = "IT-013"
+sprite_index = 14
+visual = SubResource("Sprite_014")
+solid = true
+properties = {
+"flavour_text": "Someone has packed and unpacked a life in this.",
+"types": ["Object"]
+}
+
+[sub_resource type="Resource" id="Sprite_015"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 192, 64, 64)
+used_rect = Rect2i(9, 3, 45, 58)
+
+[sub_resource type="Resource" id="Item_bed"]
+script = ExtResource("External_01")
+id = "bed"
+display_name = "Bed"
+card_id = "IT-014"
+sprite_index = 15
+visual = SubResource("Sprite_015")
+height = 0.4
+footprint = Vector2i(1, 2)
+solid = true
+properties = {
+"flavour_text": "The best adventures pause for a good night’s rest.",
+"types": ["Bed"]
+}
+
+[sub_resource type="Resource" id="Sprite_011"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 128, 64, 64)
+used_rect = Rect2i(3, 5, 58, 56)
+
+[sub_resource type="Resource" id="Item_mattock"]
+script = ExtResource("External_01")
+id = "mattock"
+display_name = "Mattock"
+card_id = "IT-015"
+sprite_index = 11
+visual = SubResource("Sprite_011")
+height = 0.21
+properties = {
+"flavour_text": "Worn smooth by patient hands.",
+"tool": "till",
+"types": ["Mattock"]
+}
+
+[sub_resource type="Resource" id="Sprite_007"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 64, 64, 64)
+used_rect = Rect2i(3, 34, 58, 27)
+
+[sub_resource type="Resource" id="Item_soil"]
+script = ExtResource("External_01")
+id = "soil"
+display_name = "Soil"
+card_id = "IT-016"
+sprite_index = 7
+visual = SubResource("Sprite_007")
+height = 0.1
+properties = {
+"flavour_text": "Small beginnings thrive in good soil.",
+"types": ["Soil"]
+}
+
+[sub_resource type="Resource" id="Sprite_018"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 256, 64, 64)
+used_rect = Rect2i(3, 18, 58, 43)
+
+[sub_resource type="Resource" id="Item_pressure_plate"]
+script = ExtResource("External_01")
+id = "pressure-plate"
+display_name = "Pressure Plate"
+card_id = "IT-017"
+sprite_index = 18
+visual = SubResource("Sprite_018")
+height = 0.26
+footprint = Vector2i(2, 2)
+ground_sprite = true
+interaction_bias = -0.1
+properties = {
+"blocks_placement": false,
+"flavour_text": "An old mechanism waits for a little weight.",
+"types": ["Pressure Plate"]
+}
+
+[sub_resource type="Resource" id="Sprite_019"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 256, 64, 64)
+used_rect = Rect2i(3, 21, 58, 40)
+
+[sub_resource type="Resource" id="Item_worm"]
+script = ExtResource("External_01")
+id = "worm"
+display_name = "Worm"
+card_id = "IT-018"
+sprite_index = 19
+visual = SubResource("Sprite_019")
+height = 0.1
+properties = {
+"flavour_text": "A quiet gardener working out of sight.",
+"types": ["Crawler"]
+}
+
+[sub_resource type="Resource" id="Sprite_020"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 320, 64, 64)
+used_rect = Rect2i(3, 22, 58, 39)
+
+[sub_resource type="Resource" id="Item_butterfly"]
+script = ExtResource("External_01")
+id = "butterfly"
+display_name = "Butterfly"
+card_id = "IT-019"
+sprite_index = 20
+visual = SubResource("Sprite_020")
+height = 0.14
+properties = {
+"flavour_text": "A moment of colour on the breeze.",
+"types": ["Insect"]
+}
+
+[sub_resource type="Resource" id="Sprite_021"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 320, 64, 64)
+used_rect = Rect2i(5, 3, 54, 58)
+
+[sub_resource type="Resource" id="Item_lily_sprite"]
+script = ExtResource("External_01")
+id = "lily-sprite"
+display_name = "Lily Sprite"
+card_id = "IT-020"
+sprite_index = 21
+visual = SubResource("Sprite_021")
+height = 0.14
+properties = {
+"flavour_text": "Rarely seen far from the lilies.",
+"types": ["Fairy", "Flower"]
+}
+
+[sub_resource type="Resource" id="Sprite_022"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 320, 64, 64)
+used_rect = Rect2i(3, 14, 58, 47)
+
+[sub_resource type="Resource" id="Item_crow"]
+script = ExtResource("External_01")
+id = "crow"
+display_name = "Crow"
+card_id = "IT-021"
+sprite_index = 22
+visual = SubResource("Sprite_022")
+height = 0.14
+properties = {
+"flavour_text": "The meadow’s sharp-eyed observer.",
+"types": ["Bird"]
+}
+
+[sub_resource type="Resource" id="Sprite_024"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 384, 64, 64)
+used_rect = Rect2i(3, 17, 58, 44)
+
+[sub_resource type="Resource" id="Item_log"]
+script = ExtResource("External_01")
+id = "log"
+display_name = "Log"
+card_id = "IT-022"
+sprite_index = 24
+visual = SubResource("Sprite_024")
+height = 0.24
+footprint = Vector2i(2, 1)
+properties = {
+"flavour_text": "A fallen branch becomes a small world of its own.",
+"types": ["Log"]
+}
+
+[sub_resource type="Resource" id="Sprite_025"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 384, 64, 64)
+used_rect = Rect2i(3, 21, 58, 40)
+
+[sub_resource type="Resource" id="Item_wolf_spider"]
+script = ExtResource("External_01")
+id = "wolf-spider"
+display_name = "Wolf Spider"
+card_id = "IT-023"
+sprite_index = 25
+visual = SubResource("Sprite_025")
+height = 0.24
+properties = {
+"flavour_text": "Eight patient feet and excellent timing.",
+"types": ["Arachnid"]
+}
+
+[sub_resource type="Resource" id="Sprite_026"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 384, 64, 64)
+used_rect = Rect2i(3, 14, 58, 47)
+
+[sub_resource type="Resource" id="Item_tarantula"]
+script = ExtResource("External_01")
+id = "tarantula"
+display_name = "Tarantula"
+card_id = "IT-024"
+sprite_index = 26
+visual = SubResource("Sprite_026")
+height = 0.3
+properties = {
+"flavour_text": "A gentle giant, best admired at a distance.",
+"types": ["Arachnid"]
+}
+
+[sub_resource type="Resource" id="Sprite_027"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 384, 64, 64)
+used_rect = Rect2i(11, 3, 42, 58)
+
+[sub_resource type="Resource" id="Item_orb_weaver"]
+script = ExtResource("External_01")
+id = "orb-weaver"
+display_name = "Orb Weaver"
+card_id = "IT-025"
+sprite_index = 27
+visual = SubResource("Sprite_027")
+height = 0.24
+properties = {
+"flavour_text": "Morning dew gives away the finest threads.",
+"types": ["Arachnid"]
+}
+
+[sub_resource type="Resource" id="Sprite_028"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 448, 64, 64)
+used_rect = Rect2i(3, 19, 58, 42)
+
+[sub_resource type="Resource" id="Item_spiderling"]
+script = ExtResource("External_01")
+id = "spiderling"
+display_name = "Spiderling"
+card_id = "IT-026"
+sprite_index = 28
+visual = SubResource("Sprite_028")
+height = 0.24
+properties = {
+"flavour_text": "Small enough to disappear into a leaf.",
+"types": ["Arachnid"]
+}
+
+[sub_resource type="Resource" id="Sprite_029"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 448, 64, 64)
+used_rect = Rect2i(3, 13, 58, 48)
+
+[sub_resource type="Resource" id="Item_maggot"]
+script = ExtResource("External_01")
+id = "maggot"
+display_name = "Maggot"
+card_id = "IT-027"
+sprite_index = 29
+visual = SubResource("Sprite_029")
+height = 0.24
+properties = {
+"flavour_text": "Nothing in nature stays wasted for long.",
+"types": ["Maggot"]
+}
+
+[sub_resource type="Resource" id="Sprite_030"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 448, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[sub_resource type="Resource" id="Item_ladybug"]
+script = ExtResource("External_01")
+id = "ladybug"
+display_name = "Ladybug"
+card_id = "IT-028"
+sprite_index = 30
+visual = SubResource("Sprite_030")
+height = 0.24
+properties = {
+"flavour_text": "A bright visitor with a useful appetite.",
+"types": ["Insect", "Beetle"]
+}
+
+[sub_resource type="Resource" id="Sprite_031"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 448, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="Resource" id="Item_seagull"]
+script = ExtResource("External_01")
+id = "seagull"
+display_name = "Seagull"
+card_id = "IT-029"
+sprite_index = 31
+visual = SubResource("Sprite_031")
+height = 0.24
+properties = {
+"flavour_text": "The riverbank’s loudest critic.",
+"types": ["Bird"]
+}
+
+[sub_resource type="Resource" id="Sprite_032"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 512, 64, 64)
+used_rect = Rect2i(3, 19, 58, 42)
+
+[sub_resource type="Resource" id="Item_trash"]
+script = ExtResource("External_01")
+id = "trash"
+display_name = "Trash"
+card_id = "IT-030"
+sprite_index = 32
+visual = SubResource("Sprite_032")
+height = 0.24
+properties = {
+"flavour_text": "Even discarded things have another story.",
+"types": ["Trash"]
+}
+
+[sub_resource type="Resource" id="Sprite_033"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 512, 64, 64)
+used_rect = Rect2i(7, 3, 50, 58)
+
+[sub_resource type="Resource" id="Item_garbage_can"]
+script = ExtResource("External_01")
+id = "garbage-can"
+display_name = "Garbage Can"
+card_id = "IT-031"
+sprite_index = 33
+visual = SubResource("Sprite_033")
+height = 0.24
+properties = {
+"flavour_text": "A place for yesterday’s leftovers.",
+"types": ["Garbage Can"]
+}
+
+[sub_resource type="Resource" id="Sprite_034"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 512, 64, 64)
+used_rect = Rect2i(4, 12, 57, 49)
+
+[sub_resource type="Resource" id="Item_black_fly"]
+script = ExtResource("External_01")
+id = "black-fly"
+display_name = "Black Fly"
+card_id = "IT-032"
+sprite_index = 34
+visual = SubResource("Sprite_034")
+height = 0.24
+properties = {
+"flavour_text": "A tiny traveller with very few standards.",
+"types": ["Insect"]
+}
+
+[sub_resource type="Resource" id="Sprite_035"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 512, 64, 64)
+used_rect = Rect2i(3, 9, 58, 52)
+
+[sub_resource type="Resource" id="Item_book"]
+script = ExtResource("External_01")
+id = "book"
+display_name = "Book"
+card_id = "IT-033"
+sprite_index = 35
+visual = SubResource("Sprite_035")
+height = 0.24
+properties = {
+"flavour_text": "Someone’s thoughts, kept safe between covers.",
+"types": ["Book"]
+}
+
+[sub_resource type="Resource" id="Sprite_036"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 576, 64, 64)
+used_rect = Rect2i(3, 4, 58, 57)
+
+[sub_resource type="Resource" id="Item_backpack"]
+script = ExtResource("External_01")
+id = "backpack"
+display_name = "Backpack"
+card_id = "IT-034"
+sprite_index = 36
+visual = SubResource("Sprite_036")
+height = 0.24
+properties = {
+"flavour_text": "Room for one more thing. Always.",
+"types": ["Backpack"]
+}
+
+[sub_resource type="Resource" id="Sprite_037"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 576, 64, 64)
+used_rect = Rect2i(5, 3, 54, 58)
+
+[sub_resource type="Resource" id="Item_ale"]
+script = ExtResource("External_01")
+id = "ale"
+display_name = "Ale"
+card_id = "IT-035"
+sprite_index = 37
+visual = SubResource("Sprite_037")
+height = 0.24
+properties = {
+"flavour_text": "A little warmth after a long day.",
+"types": ["Ale"]
+}
+
+[sub_resource type="Resource" id="Sprite_038"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 576, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[sub_resource type="Resource" id="Item_alley_cat"]
+script = ExtResource("External_01")
+id = "alley-cat"
+display_name = "Alley Cat"
+card_id = "IT-036"
+sprite_index = 38
+visual = SubResource("Sprite_038")
+height = 0.24
+properties = {
+"flavour_text": "Every alley is part of its kingdom.",
+"types": ["Cat"]
+}
+
+[sub_resource type="Resource" id="Sprite_040"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 640, 64, 64)
+used_rect = Rect2i(3, 3, 57, 58)
+
+[sub_resource type="Resource" id="Item_tomcat"]
+script = ExtResource("External_01")
+id = "tomcat"
+display_name = "Tomcat"
+card_id = "IT-037"
+sprite_index = 40
+visual = SubResource("Sprite_040")
+height = 0.24
+properties = {
+"flavour_text": "A proud patrol of every fence and doorstep."
+}
+
+[sub_resource type="Resource" id="Sprite_041"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 640, 64, 64)
+used_rect = Rect2i(3, 19, 58, 42)
+
+[sub_resource type="Resource" id="Item_lynx"]
+script = ExtResource("External_01")
+id = "lynx"
+display_name = "Lynx"
+card_id = "IT-038"
+sprite_index = 41
+visual = SubResource("Sprite_041")
+height = 0.24
+properties = {
+"flavour_text": "Quiet paws and ears that miss nothing."
+}
+
+[sub_resource type="Resource" id="Sprite_042"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 640, 64, 64)
+used_rect = Rect2i(3, 9, 58, 52)
+
+[sub_resource type="Resource" id="Item_ocelot"]
+script = ExtResource("External_01")
+id = "ocelot"
+display_name = "Ocelot"
+card_id = "IT-039"
+sprite_index = 42
+visual = SubResource("Sprite_042")
+height = 0.24
+properties = {
+"flavour_text": "A spotted flash among the green."
+}
+
+[sub_resource type="Resource" id="Sprite_043"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 640, 64, 64)
+used_rect = Rect2i(10, 4, 51, 57)
+
+[sub_resource type="Resource" id="Item_cat_tree"]
+script = ExtResource("External_01")
+id = "cat-tree"
+display_name = "Cat Tree"
+card_id = "IT-040"
+sprite_index = 43
+visual = SubResource("Sprite_043")
+height = 0.44
+footprint = Vector2i(2, 2)
+solid = true
+properties = {
+"flavour_text": "A small kingdom built for curious paws."
+}
+
+[sub_resource type="Resource" id="Sprite_044"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 704, 64, 64)
+used_rect = Rect2i(5, 3, 54, 58)
+
+[sub_resource type="Resource" id="Item_catnip"]
+script = ExtResource("External_01")
+id = "catnip"
+display_name = "Catnip"
+card_id = "IT-041"
+sprite_index = 44
+visual = SubResource("Sprite_044")
+properties = {
+"flavour_text": "One leaf can ruin a cat’s composure."
+}
+
+[sub_resource type="Resource" id="Sprite_045"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 704, 64, 64)
+used_rect = Rect2i(3, 17, 53, 44)
+
+[sub_resource type="Resource" id="Item_mosquito"]
+script = ExtResource("External_01")
+id = "mosquito"
+display_name = "Mosquito"
+card_id = "IT-042"
+sprite_index = 45
+visual = SubResource("Sprite_045")
+height = 0.24
+properties = {
+"flavour_text": "The smallest guest at the evening picnic."
+}
+
+[sub_resource type="Resource" id="Sprite_046"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 704, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[sub_resource type="Resource" id="Item_dragonfly"]
+script = ExtResource("External_01")
+id = "dragonfly"
+display_name = "Dragonfly"
+card_id = "IT-043"
+sprite_index = 46
+visual = SubResource("Sprite_046")
+height = 0.24
+properties = {
+"flavour_text": "A jewel that refuses to sit still."
+}
+
+[sub_resource type="Resource" id="Sprite_047"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 704, 64, 64)
+used_rect = Rect2i(3, 7, 58, 54)
+
+[sub_resource type="Resource" id="Item_tombstone"]
+script = ExtResource("External_01")
+id = "tombstone"
+display_name = "Tombstone"
+card_id = "IT-044"
+sprite_index = 47
+visual = SubResource("Sprite_047")
+height = 0.44
+footprint = Vector2i(2, 2)
+solid = true
+properties = {
+"flavour_text": "A marker for someone the town remembers."
+}
+
+[sub_resource type="Resource" id="Sprite_048"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 768, 64, 64)
+used_rect = Rect2i(3, 10, 58, 51)
+
+[sub_resource type="Resource" id="Item_empty_grave"]
+script = ExtResource("External_01")
+id = "empty-grave"
+display_name = "Empty Grave"
+card_id = "IT-045"
+sprite_index = 48
+visual = SubResource("Sprite_048")
+height = 0.44
+footprint = Vector2i(2, 2)
+solid = true
+properties = {
+"flavour_text": "An opening in the earth, waiting for a story."
+}
+
+[sub_resource type="Resource" id="Sprite_049"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 768, 64, 64)
+used_rect = Rect2i(3, 7, 58, 54)
+
+[sub_resource type="Resource" id="Item_shovel"]
+script = ExtResource("External_01")
+id = "shovel"
+display_name = "Shovel"
+card_id = "IT-046"
+sprite_index = 49
+visual = SubResource("Sprite_049")
+properties = {
+"flavour_text": "Good soil sometimes hides old secrets."
+}
+
+[sub_resource type="Resource" id="Sprite_050"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 768, 64, 64)
+used_rect = Rect2i(3, 7, 58, 54)
+
+[sub_resource type="Resource" id="Item_catfish"]
+script = ExtResource("External_01")
+id = "catfish"
+display_name = "Catfish"
+card_id = "IT-047"
+sprite_index = 50
+visual = SubResource("Sprite_050")
+height = 0.24
+properties = {
+"flavour_text": "Whiskers feel a path through cloudy water."
+}
+
+[sub_resource type="Resource" id="Sprite_051"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 768, 64, 64)
+used_rect = Rect2i(3, 3, 57, 58)
+
+[sub_resource type="Resource" id="Item_fishing_pole"]
+script = ExtResource("External_01")
+id = "fishing-pole"
+display_name = "Fishing Pole"
+card_id = "IT-048"
+sprite_index = 51
+visual = SubResource("Sprite_051")
+properties = {
+"flavour_text": "An afternoon can disappear at the end of a line."
+}
+
+[sub_resource type="Resource" id="Sprite_052"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 832, 64, 64)
+used_rect = Rect2i(3, 3, 57, 58)
+
+[sub_resource type="Resource" id="Item_wooden_stool"]
+script = ExtResource("External_01")
+id = "wooden-stool"
+display_name = "Wooden Stool"
+card_id = "IT-049"
+sprite_index = 52
+visual = SubResource("Sprite_052")
+properties = {
+"flavour_text": "A humble seat for a well-earned rest."
+}
+
+[sub_resource type="Resource" id="Sprite_053"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 832, 64, 64)
+used_rect = Rect2i(3, 3, 58, 58)
+
+[sub_resource type="Resource" id="Item_wagon_wheel"]
+script = ExtResource("External_01")
+id = "wagon-wheel"
+display_name = "Wagon Wheel"
+card_id = "IT-050"
+sprite_index = 53
+visual = SubResource("Sprite_053")
+properties = {
+"flavour_text": "Even a broken wheel has another journey."
+}
+
+[sub_resource type="Resource" id="Sprite_054"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 832, 64, 64)
+used_rect = Rect2i(3, 3, 58, 58)
+
+[sub_resource type="Resource" id="Item_saddle"]
+script = ExtResource("External_01")
+id = "saddle"
+display_name = "Saddle"
+card_id = "IT-051"
+sprite_index = 54
+visual = SubResource("Sprite_054")
+properties = {
+"flavour_text": "Leather worn soft by the roads behind it."
+}
+
+[sub_resource type="Resource" id="Sprite_055"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 832, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[sub_resource type="Resource" id="Item_brick"]
+script = ExtResource("External_01")
+id = "brick"
+display_name = "Brick"
+card_id = "IT-052"
+sprite_index = 55
+visual = SubResource("Sprite_055")
+properties = {
+"flavour_text": "The smallest piece of a future home."
+}
+
+[sub_resource type="Resource" id="Sprite_056"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 896, 64, 64)
+used_rect = Rect2i(6, 3, 52, 58)
+
+[sub_resource type="Resource" id="Item_turnip"]
+script = ExtResource("External_01")
+id = "turnip"
+display_name = "Turnip"
+card_id = "IT-053"
+sprite_index = 56
+visual = SubResource("Sprite_056")
+properties = {
+"flavour_text": "A crisp reward pulled from patient soil.",
+"stamina_restore": 10.0
+}
+
+[sub_resource type="Resource" id="Sprite_057"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 896, 64, 64)
+used_rect = Rect2i(4, 3, 55, 58)
+
+[sub_resource type="Resource" id="Item_turnip_seeds"]
+script = ExtResource("External_01")
+id = "turnip-seeds"
+display_name = "Turnip Seeds"
+card_id = "IT-054"
+sprite_index = 57
+visual = SubResource("Sprite_057")
+properties = {
+"flavour_text": "A little packet of tomorrow’s roots."
+}
+
+[sub_resource type="Resource" id="Sprite_058"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 896, 64, 64)
+used_rect = Rect2i(3, 10, 58, 51)
+
+[sub_resource type="Resource" id="Item_melon"]
+script = ExtResource("External_01")
+id = "melon"
+display_name = "Melon"
+card_id = "IT-055"
+sprite_index = 58
+visual = SubResource("Sprite_058")
+properties = {
+"flavour_text": "Summer sweetness beneath a striped shell.",
+"stamina_restore": 20.0
+}
+
+[sub_resource type="Resource" id="Sprite_059"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 896, 64, 64)
+used_rect = Rect2i(4, 3, 55, 58)
+
+[sub_resource type="Resource" id="Item_melon_seeds"]
+script = ExtResource("External_01")
+id = "melon-seeds"
+display_name = "Melon Seeds"
+card_id = "IT-056"
+sprite_index = 59
+visual = SubResource("Sprite_059")
+properties = {
+"flavour_text": "A promise of warm days and patient tending."
+}
+
+[sub_resource type="Resource" id="Sprite_060"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 960, 64, 64)
+used_rect = Rect2i(3, 17, 58, 44)
+
+[sub_resource type="Resource" id="Item_wooden_fence"]
+script = ExtResource("External_01")
+id = "wooden-fence"
+display_name = "Wooden Fence"
+card_id = "IT-057"
+sprite_index = 60
+visual = SubResource("Sprite_060")
+height = 0.4
+footprint = Vector2i(2, 2)
+solid = true
+collision_size = Vector3(0.3, 0.3, 0.3)
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_061"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 960, 64, 64)
+used_rect = Rect2i(3, 3, 58, 58)
+
+[sub_resource type="Resource" id="Item_brown_mushroom"]
+script = ExtResource("External_01")
+id = "brown-mushroom"
+display_name = "Brown Mushroom"
+card_id = "IT-058"
+sprite_index = 61
+visual = SubResource("Sprite_061")
+height = 0.25
+properties = {
+"flavour_text": "Quiet company beneath the shade."
+}
+
+[sub_resource type="Resource" id="Sprite_062"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 960, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[sub_resource type="Resource" id="Item_redberry"]
+script = ExtResource("External_01")
+id = "redberry"
+display_name = "Redberry"
+card_id = "IT-059"
+sprite_index = 62
+visual = SubResource("Sprite_062")
+height = 0.25
+properties = {
+"flavour_text": "A bright little taste of the hedgerow.",
+"stamina_restore": 5.0
+}
+
+[sub_resource type="Resource" id="Sprite_063"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 960, 64, 64)
+used_rect = Rect2i(3, 9, 58, 52)
+
+[sub_resource type="Resource" id="Item_redberry_bush"]
+script = ExtResource("External_01")
+id = "redberry-bush"
+display_name = "Redberry Bush"
+card_id = "IT-060"
+sprite_index = 63
+visual = SubResource("Sprite_063")
+height = 0.4
+footprint = Vector2i(2, 2)
+solid = true
+collision_size = Vector3(0.3, 0.3, 0.3)
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_064"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 1024, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[sub_resource type="Resource" id="Item_tall_grass"]
+script = ExtResource("External_01")
+id = "tall-grass"
+display_name = "Tall Grass"
+card_id = "IT-061"
+sprite_index = 64
+visual = SubResource("Sprite_064")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_065"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 1024, 64, 64)
+used_rect = Rect2i(3, 8, 58, 53)
+
+[sub_resource type="Resource" id="Item_thicket"]
+script = ExtResource("External_01")
+id = "thicket"
+display_name = "Thicket"
+card_id = "IT-062"
+sprite_index = 65
+visual = SubResource("Sprite_065")
+height = 0.4
+footprint = Vector2i(2, 2)
+solid = true
+collision_size = Vector3(0.3, 0.3, 0.3)
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_066"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 1024, 64, 64)
+used_rect = Rect2i(3, 9, 58, 52)
+
+[sub_resource type="Resource" id="Item_bramble"]
+script = ExtResource("External_01")
+id = "bramble"
+display_name = "Bramble"
+card_id = "IT-063"
+sprite_index = 66
+visual = SubResource("Sprite_066")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_067"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 1024, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="Resource" id="Item_lobster"]
+script = ExtResource("External_01")
+id = "lobster"
+display_name = "Lobster"
+card_id = "IT-064"
+sprite_index = 67
+visual = SubResource("Sprite_067")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_068"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 1088, 64, 64)
+used_rect = Rect2i(3, 12, 58, 49)
+
+[sub_resource type="Resource" id="Item_blue_lobster"]
+script = ExtResource("External_01")
+id = "blue-lobster"
+display_name = "Blue Lobster"
+card_id = "IT-065"
+sprite_index = 68
+visual = SubResource("Sprite_068")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_069"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 1088, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="Resource" id="Item_lily_pad"]
+script = ExtResource("External_01")
+id = "lily-pad"
+display_name = "Lily Pad"
+card_id = "IT-066"
+sprite_index = 69
+visual = SubResource("Sprite_069")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_070"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 1088, 64, 64)
+used_rect = Rect2i(3, 15, 58, 46)
+
+[sub_resource type="Resource" id="Item_frog"]
+script = ExtResource("External_01")
+id = "frog"
+display_name = "Frog"
+card_id = "IT-067"
+sprite_index = 70
+visual = SubResource("Sprite_070")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_071"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 1088, 64, 64)
+used_rect = Rect2i(3, 21, 58, 40)
+
+[sub_resource type="Resource" id="Item_snail"]
+script = ExtResource("External_01")
+id = "snail"
+display_name = "Snail"
+card_id = "IT-068"
+sprite_index = 71
+visual = SubResource("Sprite_071")
+height = 0.25
+properties = {
+"flavour_text": "A patient traveller who never forgets the destination."
+}
+
+[sub_resource type="Resource" id="Sprite_072"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 1152, 64, 64)
+used_rect = Rect2i(9, 3, 46, 58)
+
+[sub_resource type="Resource" id="Item_snailshell_necklace"]
+script = ExtResource("External_01")
+id = "snailshell-necklace"
+display_name = "Snailshell Necklace"
+card_id = "IT-069"
+sprite_index = 72
+visual = SubResource("Sprite_072")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_073"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 1152, 64, 64)
+used_rect = Rect2i(3, 10, 58, 51)
+
+[sub_resource type="Resource" id="Item_oyster"]
+script = ExtResource("External_01")
+id = "oyster"
+display_name = "Oyster"
+card_id = "IT-070"
+sprite_index = 73
+visual = SubResource("Sprite_073")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_074"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 1152, 64, 64)
+used_rect = Rect2i(3, 10, 58, 51)
+
+[sub_resource type="Resource" id="Item_seashell"]
+script = ExtResource("External_01")
+id = "seashell"
+display_name = "Seashell"
+card_id = "IT-071"
+sprite_index = 74
+visual = SubResource("Sprite_074")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_075"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 1152, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[sub_resource type="Resource" id="Item_sand_dollar"]
+script = ExtResource("External_01")
+id = "sand-dollar"
+display_name = "Sand Dollar"
+card_id = "IT-072"
+sprite_index = 75
+visual = SubResource("Sprite_075")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_076"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 1216, 64, 64)
+used_rect = Rect2i(7, 3, 50, 58)
+
+[sub_resource type="Resource" id="Item_wooden_sign"]
+script = ExtResource("External_01")
+id = "wooden-sign"
+display_name = "Wooden Sign"
+card_id = "IT-073"
+sprite_index = 76
+visual = SubResource("Sprite_076")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_077"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 1216, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="Resource" id="Item_simple_house"]
+script = ExtResource("External_01")
+id = "simple-house"
+display_name = "Simple House"
+card_id = "IT-074"
+sprite_index = 77
+visual = SubResource("Sprite_077")
+height = 0.7
+footprint = Vector2i(3, 3)
+solid = true
+collision_size = Vector3(0.5, 0.45, 0.5)
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_078"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 1216, 64, 64)
+used_rect = Rect2i(3, 5, 58, 56)
+
+[sub_resource type="Resource" id="Item_chicken_coop"]
+script = ExtResource("External_01")
+id = "chicken-coop"
+display_name = "Chicken Coop"
+card_id = "IT-075"
+sprite_index = 78
+visual = SubResource("Sprite_078")
+height = 0.7
+footprint = Vector2i(3, 3)
+solid = true
+collision_size = Vector3(0.5, 0.45, 0.5)
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_079"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 1216, 64, 64)
+used_rect = Rect2i(6, 3, 52, 58)
+
+[sub_resource type="Resource" id="Item_chicken"]
+script = ExtResource("External_01")
+id = "chicken"
+display_name = "Chicken"
+card_id = "IT-076"
+sprite_index = 79
+visual = SubResource("Sprite_079")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_080"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 1280, 64, 64)
+used_rect = Rect2i(4, 3, 55, 58)
+
+[sub_resource type="Resource" id="Item_rooster"]
+script = ExtResource("External_01")
+id = "rooster"
+display_name = "Rooster"
+card_id = "IT-077"
+sprite_index = 80
+visual = SubResource("Sprite_080")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_081"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 1280, 64, 64)
+used_rect = Rect2i(3, 8, 58, 53)
+
+[sub_resource type="Resource" id="Item_firefly"]
+script = ExtResource("External_01")
+id = "firefly"
+display_name = "Firefly"
+card_id = "IT-078"
+sprite_index = 81
+visual = SubResource("Sprite_081")
+height = 0.25
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}
+
+[sub_resource type="Resource" id="Sprite_082"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(128, 1280, 64, 64)
+used_rect = Rect2i(5, 3, 54, 58)
+
+[sub_resource type="Resource" id="Item_well"]
+script = ExtResource("External_01")
+id = "well"
+display_name = "Well"
+card_id = "IT-079"
+sprite_index = 82
+visual = SubResource("Sprite_082")
+height = 0.4
+footprint = Vector2i(2, 2)
+solid = true
+collision_size = Vector3(0.3, 0.3, 0.3)
+properties = {
+"flavour_text": "A cool promise drawn from deep below."
+}
+
+[sub_resource type="Resource" id="Sprite_012"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(0, 192, 64, 64)
+used_rect = Rect2i(4, 3, 55, 58)
+
+[sub_resource type="Resource" id="Sprite_013"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(64, 192, 64, 64)
+used_rect = Rect2i(6, 3, 51, 58)
+
+[sub_resource type="Resource" id="Sprite_023"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 320, 64, 64)
+used_rect = Rect2i(6, 3, 51, 58)
+
+[sub_resource type="Resource" id="Sprite_039"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 576, 64, 64)
+
+[sub_resource type="Resource" id="Sprite_083"]
+script = ExtResource("External_03")
+atlas = ExtResource("External_02")
+region = Rect2(192, 1280, 64, 64)
+
+[resource]
+script = ExtResource("External_04")
+cards = Array[ExtResource("External_00")]([SubResource("Card_IT_001"), SubResource("Card_IT_002"), SubResource("Card_IT_003"), SubResource("Card_IT_004"), SubResource("Card_IT_005"), SubResource("Card_IT_006"), SubResource("Card_IT_007"), SubResource("Card_IT_008"), SubResource("Card_IT_009"), SubResource("Card_IT_010"), SubResource("Card_IT_011"), SubResource("Card_IT_012"), SubResource("Card_IT_013"), SubResource("Card_IT_014"), SubResource("Card_IT_015"), SubResource("Card_IT_016"), SubResource("Card_IT_017"), SubResource("Card_IT_018"), SubResource("Card_IT_019"), SubResource("Card_IT_020"), SubResource("Card_IT_021"), SubResource("Card_IT_022"), SubResource("Card_IT_023"), SubResource("Card_IT_024"), SubResource("Card_IT_025"), SubResource("Card_IT_026"), SubResource("Card_IT_027"), SubResource("Card_IT_028"), SubResource("Card_IT_029"), SubResource("Card_IT_030"), SubResource("Card_IT_031"), SubResource("Card_IT_032"), SubResource("Card_IT_033"), SubResource("Card_IT_034"), SubResource("Card_IT_035"), SubResource("Card_IT_036"), SubResource("Card_IT_037"), SubResource("Card_IT_038"), SubResource("Card_IT_039"), SubResource("Card_IT_040"), SubResource("Card_IT_041"), SubResource("Card_IT_042"), SubResource("Card_IT_043"), SubResource("Card_IT_044"), SubResource("Card_IT_045"), SubResource("Card_IT_046"), SubResource("Card_IT_047"), SubResource("Card_IT_048"), SubResource("Card_IT_049"), SubResource("Card_IT_050"), SubResource("Card_IT_051"), SubResource("Card_IT_052"), SubResource("Card_IT_053"), SubResource("Card_IT_054"), SubResource("Card_IT_055"), SubResource("Card_IT_056"), SubResource("Card_IT_057"), SubResource("Card_IT_058"), SubResource("Card_IT_059"), SubResource("Card_IT_060"), SubResource("Card_IT_061"), SubResource("Card_IT_062"), SubResource("Card_IT_063"), SubResource("Card_IT_064"), SubResource("Card_IT_065"), SubResource("Card_IT_066"), SubResource("Card_IT_067"), SubResource("Card_IT_068"), SubResource("Card_IT_069"), SubResource("Card_IT_070"), SubResource("Card_IT_071"), SubResource("Card_IT_072"), SubResource("Card_IT_073"), SubResource("Card_IT_074"), SubResource("Card_IT_075"), SubResource("Card_IT_076"), SubResource("Card_IT_077"), SubResource("Card_IT_078"), SubResource("Card_IT_079")])
+items = Array[ExtResource("External_01")]([SubResource("Item_rock"), SubResource("Item_carrot"), SubResource("Item_flower"), SubResource("Item_lily"), SubResource("Item_carp"), SubResource("Item_sturgeon"), SubResource("Item_birch"), SubResource("Item_oak"), SubResource("Item_squirrel"), SubResource("Item_carrot_seeds"), SubResource("Item_wheat"), SubResource("Item_wheat_seeds"), SubResource("Item_crate"), SubResource("Item_bed"), SubResource("Item_mattock"), SubResource("Item_soil"), SubResource("Item_pressure_plate"), SubResource("Item_worm"), SubResource("Item_butterfly"), SubResource("Item_lily_sprite"), SubResource("Item_crow"), SubResource("Item_log"), SubResource("Item_wolf_spider"), SubResource("Item_tarantula"), SubResource("Item_orb_weaver"), SubResource("Item_spiderling"), SubResource("Item_maggot"), SubResource("Item_ladybug"), SubResource("Item_seagull"), SubResource("Item_trash"), SubResource("Item_garbage_can"), SubResource("Item_black_fly"), SubResource("Item_book"), SubResource("Item_backpack"), SubResource("Item_ale"), SubResource("Item_alley_cat"), SubResource("Item_tomcat"), SubResource("Item_lynx"), SubResource("Item_ocelot"), SubResource("Item_cat_tree"), SubResource("Item_catnip"), SubResource("Item_mosquito"), SubResource("Item_dragonfly"), SubResource("Item_tombstone"), SubResource("Item_empty_grave"), SubResource("Item_shovel"), SubResource("Item_catfish"), SubResource("Item_fishing_pole"), SubResource("Item_wooden_stool"), SubResource("Item_wagon_wheel"), SubResource("Item_saddle"), SubResource("Item_brick"), SubResource("Item_turnip"), SubResource("Item_turnip_seeds"), SubResource("Item_melon"), SubResource("Item_melon_seeds"), SubResource("Item_wooden_fence"), SubResource("Item_brown_mushroom"), SubResource("Item_redberry"), SubResource("Item_redberry_bush"), SubResource("Item_tall_grass"), SubResource("Item_thicket"), SubResource("Item_bramble"), SubResource("Item_lobster"), SubResource("Item_blue_lobster"), SubResource("Item_lily_pad"), SubResource("Item_frog"), SubResource("Item_snail"), SubResource("Item_snailshell_necklace"), SubResource("Item_oyster"), SubResource("Item_seashell"), SubResource("Item_sand_dollar"), SubResource("Item_wooden_sign"), SubResource("Item_simple_house"), SubResource("Item_chicken_coop"), SubResource("Item_chicken"), SubResource("Item_rooster"), SubResource("Item_firefly"), SubResource("Item_well")])
+sprites = Array[ExtResource("External_03")]([SubResource("Sprite_000"), SubResource("Sprite_001"), SubResource("Sprite_002"), SubResource("Sprite_003"), SubResource("Sprite_004"), SubResource("Sprite_005"), SubResource("Sprite_006"), SubResource("Sprite_007"), SubResource("Sprite_008"), SubResource("Sprite_009"), SubResource("Sprite_010"), SubResource("Sprite_011"), SubResource("Sprite_012"), SubResource("Sprite_013"), SubResource("Sprite_014"), SubResource("Sprite_015"), SubResource("Sprite_016"), SubResource("Sprite_017"), SubResource("Sprite_018"), SubResource("Sprite_019"), SubResource("Sprite_020"), SubResource("Sprite_021"), SubResource("Sprite_022"), SubResource("Sprite_023"), SubResource("Sprite_024"), SubResource("Sprite_025"), SubResource("Sprite_026"), SubResource("Sprite_027"), SubResource("Sprite_028"), SubResource("Sprite_029"), SubResource("Sprite_030"), SubResource("Sprite_031"), SubResource("Sprite_032"), SubResource("Sprite_033"), SubResource("Sprite_034"), SubResource("Sprite_035"), SubResource("Sprite_036"), SubResource("Sprite_037"), SubResource("Sprite_038"), SubResource("Sprite_039"), SubResource("Sprite_040"), SubResource("Sprite_041"), SubResource("Sprite_042"), SubResource("Sprite_043"), SubResource("Sprite_044"), SubResource("Sprite_045"), SubResource("Sprite_046"), SubResource("Sprite_047"), SubResource("Sprite_048"), SubResource("Sprite_049"), SubResource("Sprite_050"), SubResource("Sprite_051"), SubResource("Sprite_052"), SubResource("Sprite_053"), SubResource("Sprite_054"), SubResource("Sprite_055"), SubResource("Sprite_056"), SubResource("Sprite_057"), SubResource("Sprite_058"), SubResource("Sprite_059"), SubResource("Sprite_060"), SubResource("Sprite_061"), SubResource("Sprite_062"), SubResource("Sprite_063"), SubResource("Sprite_064"), SubResource("Sprite_065"), SubResource("Sprite_066"), SubResource("Sprite_067"), SubResource("Sprite_068"), SubResource("Sprite_069"), SubResource("Sprite_070"), SubResource("Sprite_071"), SubResource("Sprite_072"), SubResource("Sprite_073"), SubResource("Sprite_074"), SubResource("Sprite_075"), SubResource("Sprite_076"), SubResource("Sprite_077"), SubResource("Sprite_078"), SubResource("Sprite_079"), SubResource("Sprite_080"), SubResource("Sprite_081"), SubResource("Sprite_082"), SubResource("Sprite_083")])

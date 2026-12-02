@@ -2,8 +2,7 @@ extends Button
 signal inspect(card: Dictionary)
 signal picked(card: Dictionary)
 signal dropped(data: Dictionary, destination: Dictionary)
-const TEXTURE_CACHE_LIMIT := 32
-static var textures: Dictionary = {}
+const CardAssets = preload("res://Scripts/Content/CardAssets.gd")
 var card: Dictionary = {}
 var destination: Dictionary = {}
 var draggable := false
@@ -11,32 +10,7 @@ var is_attacker := false
 var texture: Texture2D
 
 static func art(id: String) -> Texture2D:
-	if textures.has(id):
-		var cached: Texture2D = textures[id]
-
-		textures.erase(id)
-		textures[id] = cached
-
-		return cached
-
-	var path: String = "res://Assets/Hex/cards/" + id + ".hextex"
-
-	if not FileAccess.file_exists(path):
-		return null
-
-	var image := Image.new()
-
-	if image.load_webp_from_buffer(FileAccess.get_file_as_bytes(path)) != OK:
-		return null
-
-	image.generate_mipmaps()
-
-	if textures.size() >= TEXTURE_CACHE_LIMIT:
-		textures.erase(textures.keys()[0])
-
-	textures[id] = ImageTexture.create_from_image(image)
-
-	return textures[id]
+	return CardAssets.texture(id)
 
 func configure(
 	value: Dictionary, dest: Dictionary, size := Vector2(112, 148), glow := false

@@ -3,6 +3,7 @@ signal return_requested
 const Bridge = preload("res://Scripts/Hex/HexSession.gd")
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")
 var status_display: RefCounted
+var inspector: RefCounted
 var visual_effects: RefCounted
 var engine: RefCounted
 var definitions: Dictionary = {}
@@ -18,7 +19,6 @@ var inspection: TextureRect
 var enemy_summary: Label
 var player_summary: Label
 var exposure_ui: Control
-var hand_snapshot: Dictionary = {}
 var hand: HBoxContainer
 var controls: VBoxContainer
 var subtitle: Label
@@ -39,17 +39,25 @@ var pile_controls: Dictionary = {}
 var piles_layer: Control
 var opening: Control
 var hint_tween: Tween
-var targeting: Dictionary = {}
+var targeting: Dictionary:
+	get:
+		return targeting_ui.selection if targeting_ui != null else {}
 var targeting_ui: RefCounted
 var target_overlay: Control
-var resolving_card: TextureRect
+var targeting_view: RefCounted
+var reaction_view: RefCounted
+var resolving_card: TextureRect:
+	get:
+		return targeting_view.resolving_card if targeting_view != null else null
 
 func _ready() -> void:
-	visual_effects = preload("res://Scripts/Hex/HexBattleEffects.gd").new(self)
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	engine = HexManager.session
 	paused = true
 	_layout()
+	visual_effects = preload("res://Scripts/Hex/HexBattleEffects.gd").new(
+		overlay, stage, effect_sound, inspection
+	)
 
 	engine.fault.connect(_error)
 	resized.connect(_resize_battle)
@@ -58,6 +66,9 @@ func _ready() -> void:
 func set_battle_active(active: bool) -> void:
 	if not active:
 		paused = true
+		targeting_ui._clear_targeting()
+		reaction_view.close()
+		visual_effects.cancel()
 		ai_timer.stop()
 		_close()
 		HexManager.save_match()
@@ -268,8 +279,30 @@ func _layout() -> void:
 	target_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	target_overlay.z_index = 40
 	overlay.add_child(target_overlay)
-	targeting_ui = preload("res://Scripts/Hex/HexBattleTargeting.gd").new(self)
+	targeting_view = preload("res://Scripts/Hex/HexTargetingView.gd").new(
+		stage, controls, target_overlay
+	)
+	targeting_ui = preload("res://Scripts/Hex/HexBattleTargeting.gd").new(
+		targeting_view, _open_card_picker
+	)
+	targeting_ui.command_requested.connect(_command)
+	targeting_ui.close_requested.connect(_close)
+	targeting_ui.actions_restored.connect(func(): _restore_actions())
+	targeting_ui.hint_requested.connect(_hint)
+	targeting_view.inspect_requested.connect(_inspect)
+	targeting_view.inspection_dismissed.connect(func(): inspection.request_hide())
+	reaction_view = preload("res://Scripts/Hex/HexReactionView.gd").new(self)
+	targeting_ui.reaction_requested.connect(
+		func(response): reaction_view.show_response(response, definitions)
+	)
+	reaction_view.response_selected.connect(
+		func(uid): _options("Choose response", engine.state.handOptions.get(uid, []), "play", uid)
+	)
+	reaction_view.pass_requested.connect(func(): _command({"op": "pass"}))
+	reaction_view.inspect_requested.connect(_inspect)
+	reaction_view.inspection_dismissed.connect(func(): inspection.request_hide())
 	status_display = preload("res://Scripts/Hex/HexStatusDisplay.gd").new(overlay)
+	inspector = preload("res://Scripts/Hex/HexBattleInspection.gd").new(inspection, status_display)
 	inspection.visibility_changed.connect(
 		func():
 			if not inspection.visible:
@@ -277,7 +310,10 @@ func _layout() -> void:
 	)
 	active_abilities = preload("res://Scripts/Hex/HexActiveAbilities.gd").new()
 	add_child(active_abilities)
-	active_abilities.configure(self)
+	active_abilities.configure(overlay, _open_card_picker, targeting_ui.destination_for)
+	active_abilities.command_requested.connect(_command)
+	active_abilities.options_requested.connect(_options)
+	active_abilities.close_requested.connect(_close)
 	preview = inspection
 	opening = preload("res://Scripts/Hex/HexOpeningUI.gd").new()
 	opening.z_index = 100
@@ -303,53 +339,12 @@ func _def(id: String) -> Dictionary:
 	return definitions.get(id.replace("-FA", "").replace("-IR", ""), {})
 
 func _inspect(c: Dictionary) -> void:
-	if c.is_empty():
-		return
+	var rects := _card_rects()
 
-	inspection.show_card(c.id)
-	var effects: Array = c.get("statuses", []).duplicate()
-	var keywords := _card_keywords(c.id)
+	for uid in rects:
+		rects[uid].position -= global_position
 
-	if not targeting.is_empty() and c.get("uid", "") == targeting.source.get("uid", ""):
-		effects.append(
-			{
-				"id": "resolving",
-				"name": "Resolving ability",
-				"amount": 0,
-				"description": targeting.label
-			}
-		)
-
-	var height = clampf(size.y * 0.76, 300, 760)
-
-	if not effects.is_empty() or not keywords.is_empty():
-		height = minf(height, maxf(120, (size.x - minf(235, size.x * 0.3) - 68) * 1.5))
-
-	inspection.size = Vector2(height * 2.0 / 3.0, height)
-	var source = positions.get(c.get("uid", ""))
-	var point = c.get("picker_point", get_local_mouse_position())
-
-	if is_instance_valid(source) and not c.has("picker_point"):
-		point = source.get_global_rect().get_center() - global_position
-
-	var x = point.x + 65 if point.x < size.x * 0.58 else point.x - inspection.size.x - 65
-
-	inspection.position = Vector2(
-		clampf(x, 12, size.x - inspection.size.x - 12),
-		clampf(point.y - height * 0.5, 12, size.y - height - 12)
-	)
-
-	if not effects.is_empty() or not keywords.is_empty():
-		inspection.position.x = clampf(
-			inspection.position.x,
-			12,
-			maxf(12, size.x - inspection.size.x - minf(235, size.x * 0.3) - 44)
-		)
-
-	inspection.visible = true
-	status_display.show_effects(
-		effects, Rect2(inspection.position, inspection.size), size, keywords
-	)
+	inspector.show_card(c, targeting, rects, size, get_local_mouse_position())
 
 func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := false):
 	var button = Card.new()
@@ -389,7 +384,9 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 	return button
 
 func _refresh() -> void:
-	targeting_ui._clear_targeting()
+	inspector.synchronize(definitions, engine.catalog.get("keywords", []))
+	targeting_ui.synchronize(engine.state, definitions)
+	active_abilities.synchronize(engine.state, definitions)
 	var g: Dictionary = engine.state
 
 	if g.is_empty():
@@ -710,7 +707,7 @@ func _clicked(c: Dictionary, dest: Dictionary) -> void:
 
 		if (
 			options.size() == 1
-			and targeting_ui._target_destination(options[0], "play", c.uid).is_empty()
+			and targeting_ui.destination_for(options[0], "play", c.uid).is_empty()
 		):
 			_command({"op": "play", "uid": c.uid, "index": options[0].index})
 		else:
@@ -823,6 +820,9 @@ func _window(title_text: String, size := Vector2i(780, 620)) -> VBoxContainer:
 	return box
 
 func _close() -> void:
+	if reaction_view != null:
+		reaction_view.close()
+
 	if is_instance_valid(card_picker):
 		card_picker.hide()
 		card_picker.queue_free()
@@ -848,7 +848,9 @@ func _open_card_picker(title_text: String, options: Array) -> Control:
 	_close()
 	card_picker = preload("res://Scripts/Hex/HexCardPicker.gd").new()
 	overlay.add_child(card_picker)
-	card_picker.configure(self, title_text, options)
+	card_picker.configure(title_text, options)
+	card_picker.inspect_requested.connect(_inspect)
+	card_picker.inspection_dismissed.connect(func(): inspection.request_hide())
 	card_picker.dismissed.connect(_close)
 
 	return card_picker
@@ -951,6 +953,15 @@ func _error(message: String) -> void:
 func _exit_tree() -> void:
 	paused = true
 
+	if targeting_ui != null:
+		targeting_ui.dispose()
+
+	if reaction_view != null:
+		reaction_view.close()
+
+	if visual_effects != null:
+		visual_effects.cancel()
+
 	if is_instance_valid(music):
 		music.stop()
 		music.stream = null
@@ -976,7 +987,8 @@ func _resize_battle() -> void:
 		_refresh.call_deferred()
 
 func _animate_hand():
-	visual_effects.animate_hand()
+	visual_effects.update_card_views(positions)
+	visual_effects.animate_hand(hand, _pile_rect(0, "deck").position)
 
 func confirm_leave_encounter() -> void:
 	var box := _window("Leave this encounter?", Vector2i(520, 320))
@@ -1127,7 +1139,9 @@ func _utility_action(id: int):
 			return_requested.emit()
 
 func _process(_delta: float):
-	targeting_ui._update_target_overlay()
+	if targeting_view != null:
+		targeting_view.card_rects = _card_rects()
+		targeting_ui._update_target_overlay()
 
 	if paused or not is_instance_valid(stage):
 		return
@@ -1138,6 +1152,20 @@ func _process(_delta: float):
 
 		if is_instance_valid(piece) and is_instance_valid(badge):
 			badge.position = stage.project(stage.piece_position(uid)) + badge.get_meta("offset")
+
+func _card_rects() -> Dictionary:
+	var rects := {}
+
+	for uid in positions:
+		if is_instance_valid(positions[uid]):
+			rects[uid] = positions[uid].get_global_rect()
+
+	return rects
+
+func _restore_actions() -> void:
+	if is_instance_valid(controls) and engine != null and not engine.state.is_empty():
+		_clear(controls)
+		_actions(engine.state)
 
 func _hint(message: String):
 	if hint_tween != null:
@@ -1159,36 +1187,3 @@ func _effects(events: Array, rects: Dictionary) -> void:
 
 func _damage_number(uid: String, amount, positive: bool):
 	visual_effects.damage_number(uid, amount, positive)
-
-func _card_keywords(id: String) -> Array:
-	var result: Array = []
-	var used := {}
-
-	for region in inspection.regions.get(id, []):
-		var keyword: String = region.keyword
-
-		if not used.has(keyword):
-			used[keyword] = true
-			result.append(
-				{
-					"id": "keyword-" + keyword.to_lower(),
-					"name": keyword,
-					"description": inspection.descriptions.get(keyword, ""),
-					"amount": 0
-				}
-			)
-
-	if result.is_empty():
-		for tag in _def(id).get("keywords", []):
-			for description in engine.catalog.get("keywords", []):
-				if description.id == tag.id:
-					result.append(
-						{
-							"id": tag.id,
-							"name": description.name,
-							"description": description.description,
-							"amount": tag.get("value", 0)
-						}
-					)
-
-	return result

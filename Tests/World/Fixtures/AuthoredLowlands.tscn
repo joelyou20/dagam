@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyMeadow.gd" id="1"]
+[ext_resource type="Resource" path="res://Tests/World/Fixtures/authored-region.tres" id="2"]
+[node name="AuthoredLowlands" type="Node3D"]
+[node name="TreeKeeps" type="Node3D" parent="."]
+[node name="RockKeeps" type="Node3D" parent="."]
+[node name="SupplyCrate" type="Node3D" parent="."]
+[node name="Collectibles" type="Node3D" parent="."]
+script = ExtResource("1")
+region = ExtResource("2")

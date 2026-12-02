@@ -6,7 +6,9 @@ var player: PlayerResource
 
 func _ready():
 	# Load default player template on startup
-	player = load(player_resource_path) as PlayerResource
+	var definition = load(player_resource_path) as PlayerResource
+
+	player = definition.duplicate(true) if definition != null else null
 
 	if player == null:
 		push_error("Failed to load player resource at: " + player_resource_path)
@@ -22,7 +24,7 @@ func _reset_runtime_stats():
 	# Reset other runtime values if needed
 
 func get_player_node() -> Node:
-	return $"/root/World/Player"
+	return get_tree().get_first_node_in_group("Player")
 
 func add_xp(amount: int) -> void:
 	if amount <= 0:

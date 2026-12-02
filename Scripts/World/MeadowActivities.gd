@@ -29,7 +29,9 @@ func _process(_delta: float) -> void:
 	)
 	var open: bool = (
 		AlchemyManager.region.puzzle.pressed(AlchemyManager)
-		or AlchemyManager.progress.state.puzzle_done
+		or AlchemyManager.progress.state.flags.get(
+			AlchemyManager.region.puzzle.completion_key, false
+		)
 		or inside
 	)
 

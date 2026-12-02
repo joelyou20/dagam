@@ -1,31 +1,21 @@
 extends Node3D
 ## Placements are data, so reloads can reconcile consumed objects without respawning loot.
-const ITEM = preload("res://Scripts/Alchemy/AlchemyItem.gd")
+const ITEM = preload("res://Scenes/World/AlchemyItem.tscn")
 const WILDLIFE = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
-@export var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
+@export var region: WorldRegion = preload("res://Resources/Alchemy/meadow_region.tres")
 
 func _ready() -> void:
 	if AlchemyManager.legacy_catalog_enabled:
 		return
 
-	for child in get_parent().get_children():
-		if (
-			child.name.begins_with("Tree")
-			or child.name.begins_with("Rock")
-			or child.name == "SupplyCrate"
-		):
-			child.queue_free()
-
 	get_parent().set_meta("grid_region", region)
 	AlchemyManager.region = region
 	AlchemyManager.state_restored.connect(refresh)
+	AlchemyManager.world_changed.connect(refresh)
 	refresh()
 
 func refresh() -> void:
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
-
+	var desired: Dictionary = {}
 	var data = JSON.parse_string(FileAccess.get_file_as_string(region.placements))
 
 	for entry in data:
@@ -37,7 +27,7 @@ func refresh() -> void:
 			continue
 
 		var id: String = AlchemyManager.progress.natural_id(
-			entry, AlchemyManager.region.renewable_items
+			entry, region.renewable_items, get_parent().scene_file_path
 		)
 
 		if not AlchemyManager.ledger.objects.has(id):
@@ -47,7 +37,9 @@ func refresh() -> void:
 				"state": "physical",
 				"card": "",
 				"position": entry.position,
-				"scene": get_parent().scene_file_path
+				"scene": get_parent().scene_file_path,
+				"generation_day":
+				AlchemyManager.progress.state.day if entry.item in region.renewable_items else 0
 			}
 
 		var object: Dictionary = AlchemyManager.ledger.objects[id]
@@ -63,7 +55,7 @@ func refresh() -> void:
 			and not object.get("placed", false)
 			and not _blocked_natural(object)
 		):
-			spawn(object)
+			desired[object.id] = object
 
 	for object in AlchemyManager.ledger.objects.values():
 		if (
@@ -73,8 +65,9 @@ func refresh() -> void:
 			and object.scene == get_parent().scene_file_path
 		):
 			_align(object)
-			spawn(object)
+			desired[object.id] = object
 
+	_reconcile(desired)
 	call_deferred("_seed_wildlife")
 
 func _seed_wildlife() -> void:
@@ -92,7 +85,7 @@ func _align(object: Dictionary) -> void:
 	object.position = [position.x, position.y, position.z]
 
 func spawn(object: Dictionary) -> void:
-	var item = WILDLIFE.create(object.item) if object.get("wildlife", false) else ITEM.new()
+	var item = WILDLIFE.create(object.item) if object.get("wildlife", false) else ITEM.instantiate()
 
 	item.name = object.id.replace("/", "_")
 	item.item_id = object.item
@@ -121,3 +114,26 @@ func _blocked_natural(object: Dictionary) -> bool:
 			return true
 
 	return false
+
+func _reconcile(desired: Dictionary) -> void:
+	var existing := {}
+
+	for child in get_children():
+		if child is AlchemyItem:
+			existing[child.instance_id] = child
+
+	for id in existing:
+		if not desired.has(id) or existing[id].item_id != desired[id].item:
+			remove_child(existing[id])
+			existing[id].queue_free()
+			existing.erase(id)
+
+	for id in desired:
+		var object: Dictionary = desired[id]
+
+		if not existing.has(id):
+			spawn(object)
+		else:
+			var actor: AlchemyItem = existing[id]
+
+			actor.position = WorldGrid.position_of(object.position)

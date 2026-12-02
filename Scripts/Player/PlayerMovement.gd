@@ -9,6 +9,7 @@ var _preferred_axis := 0
 var _cell_target: Variant = null
 var _last_position := Vector3.ZERO
 var _safe_position: Variant = null
+var _recovery_scene_id := 0
 @onready var player = get_parent()
 
 func move(delta):
@@ -62,6 +63,7 @@ func move(delta):
 		player.velocity.y -= gravity * delta
 
 	player.move_and_slide()
+	_remember_safe_floor()
 
 	if not player.is_on_floor():
 		player.velocity.x = 0
@@ -143,8 +145,7 @@ func _move_cells(delta: float, direction: Vector2) -> void:
 
 	_last_position = player.global_position
 
-	if player.is_on_floor() and player.global_position.y > -0.1:
-		_safe_position = player.global_position
+	_remember_safe_floor()
 
 func _distance_to(target: Vector3) -> Vector2:
 	return Vector2(target.x - player.global_position.x, target.z - player.global_position.z)
@@ -175,14 +176,45 @@ func _next_cell(direction: Vector2) -> Vector3:
 	return next
 
 func _recover_fall() -> void:
-	if player.global_position.y > -2.0:
+	var scene = SceneManager.current_scene
+	var id: int = scene.get_instance_id() if is_instance_valid(scene) else 0
+
+	if id != _recovery_scene_id:
+		_safe_position = null
+		_recovery_scene_id = id
+
+	var region = _region()
+
+	if (
+		region == null
+		or not region.fall_recovery_enabled
+		or player.global_position.y > region.fall_limit
+	):
 		return
 
 	var destination: Vector3 = (
-		_safe_position if _safe_position != null else Vector3(0.125, 0.2, 1.625)
+		_safe_position if _safe_position != null else region.recovery_position
 	)
 
 	player.global_position = destination + Vector3.UP * 0.08
 	player.velocity = Vector3.ZERO
 	_cell_target = null
 	_last_position = player.global_position
+
+func _region() -> WorldRegion:
+	var scene = SceneManager.current_scene
+
+	return (
+		scene.get_meta("grid_region")
+		if is_instance_valid(scene) and scene.has_meta("grid_region")
+		else null
+	)
+
+func _remember_safe_floor() -> void:
+	var region = _region()
+
+	if (
+		player.is_on_floor()
+		and (region == null or player.global_position.y > region.safe_floor_minimum)
+	):
+		_safe_position = player.global_position

@@ -18,14 +18,26 @@ func claim(manager: Node, progress: Dictionary) -> Dictionary:
 	progress[completion_key] = true
 
 	if reward != null:
-		reward.grant(manager)
+		var granted: Dictionary = reward.grant(manager)
+
+		if not granted.ok:
+			return granted
 
 	return {"ok": true, "message": success_message}
 
-func pressed(manager: Node) -> bool:
+func pressed(manager: Node, scene_path := "") -> bool:
+	if scene_path.is_empty():
+		var scene = SceneManager.current_scene
+
+		if not is_instance_valid(scene):
+			return false
+
+		scene_path = scene.scene_file_path
+
 	for plate in manager.ledger.objects.values():
 		if (
-			plate.state != "physical"
+			plate.scene != scene_path
+			or plate.state != "physical"
 			or plate.item != plate_item
 			or plate.position.size() != 3
 			or WorldGrid.position_of(plate.position).distance_to(position) > WorldGrid.CELL_SIZE

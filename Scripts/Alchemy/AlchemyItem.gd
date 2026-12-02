@@ -15,6 +15,8 @@ var charge_icon: Sprite3D
 var charge_view: SubViewport
 var progress_ring: Control
 var feedback := ""
+var charge_feedback: Node3D
+var definition: AlchemyWorldItemDefinition
 
 func _ready() -> void:
 	if AlchemyManager.consumed.has(instance_id):
@@ -23,70 +25,24 @@ func _ready() -> void:
 		return
 
 	add_to_group("alchemy_item")
-	var definition: Dictionary = AlchemyManager.items[item_id]
-	var area := Area3D.new()
+	definition = AlchemyManager.catalog.item_definition(item_id)
 
-	area.name = "Area3D"
-	area.collision_layer = 0
-	area.collision_mask = 1
-	var shape := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
+	if definition == null:
+		push_error("Missing world-item definition: " + item_id)
+		queue_free()
 
-	sphere.radius = 0.38
-	shape.shape = sphere
-	area.add_child(shape)
-	add_child(area)
-	visual = Sprite3D.new()
-	visual.texture = AlchemyManager.sprite(item_id)
-	visual.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	visual.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	visual.pixel_size = float(definition.height) / visual.texture.get_height()
-	var used := visual.texture.get_image().get_used_rect()
+		return
 
-	visual.pixel_size = minf(
-		visual.pixel_size,
-		WorldGrid.footprint(item_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
-	)
-	display_height = used.size.y * visual.pixel_size
+	_ensure_component("Area3D", "res://Scenes/World/InteractionSensor.tscn")
+	visual = _ensure_component("Visual", "res://Scenes/World/WorldItemVisual.tscn")
+	var body := _ensure_component("Body", "res://Scenes/World/WorldItemCollision.tscn")
 
-	visual.position.y = (used.end.y - visual.texture.get_height() * 0.5) * visual.pixel_size
-	add_child(visual)
-
-	if definition.get("ground_sprite", false):
-		visual.billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		visual.rotation.x = -PI / 2
-		visual.pixel_size = (
-			WorldGrid.footprint(item_id).x * WorldGrid.CELL_SIZE * 0.92 / maxi(1, used.size.x)
-		)
-		visual.offset = Vector2(32, 32) - Vector2(used.get_center())
-		visual.position = Vector3.UP * 0.006
-		display_height = 0.02
-
+	display_height = visual.configure(definition, WorldGrid.CELL_SIZE)
+	body.configure(definition, WorldGrid.CELL_SIZE)
 	resting_position = visual.position
 	resting_rotation = visual.rotation
+	interaction_priority = definition.interaction_priority
 
-	if definition.get("solid", false):
-		var body := StaticBody3D.new()
-		var collision := CollisionShape3D.new()
-		var trunk := BoxShape3D.new()
-		var footprint := WorldGrid.footprint(item_id)
-
-		var dimensions: Array = definition.get(
-			"collision_size",
-			[
-				footprint.x * WorldGrid.CELL_SIZE * 0.8,
-				WorldGrid.CELL_SIZE * 0.7,
-				footprint.y * WorldGrid.CELL_SIZE * 0.8
-			]
-		)
-
-		trunk.size = Vector3(dimensions[0], dimensions[1], dimensions[2])
-		collision.shape = trunk
-		collision.position.y = trunk.size.y * 0.5
-		body.add_child(collision)
-		add_child(body)
-
-	interaction_priority = definition.get("interaction_priority", 3)
 	super._ready()
 
 func is_interactable() -> bool:
@@ -99,57 +55,43 @@ func is_interactable() -> bool:
 func _calculate_height() -> float:
 	return display_height
 
+func _ensure_component(title: String, scene: String) -> Node:
+	var component := get_node_or_null(title)
+
+	if component == null:
+		component = load(scene).instantiate()
+		component.name = title
+		add_child(component)
+
+	return component
+
 func show_action_bubble() -> void:
 	AlchemyManager.mark_seen(item_id)
 
-	if not has_node("Prompt"):
+	if not is_instance_valid(charge_feedback):
 		_build_prompt()
 
-	$Prompt.text = feedback
-	$Prompt.visible = (
-		not feedback.is_empty() and AlchemyManager.progress.state.stamina >= Stamina.TRANSFORM_COST
+	charge_feedback.show_feedback(
+		feedback, AlchemyManager.progress.state.stamina >= Stamina.TRANSFORM_COST
 	)
-	charge_icon.visible = progress_ring.progress > 0
-	charge_view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
 func _build_prompt() -> void:
-	var prompt := Label3D.new()
-
-	prompt.name = "Prompt"
-	prompt.font_size = 28
-	prompt.pixel_size = 0.0015
-	prompt.outline_size = 4
-	prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	prompt.no_depth_test = true
-	prompt.position.y = display_height + 0.3
-	add_child(prompt)
-	charge_view = SubViewport.new()
-	charge_view.size = Vector2i(64, 64)
-	charge_view.transparent_bg = true
-	charge_view.disable_3d = true
-	progress_ring = load("res://Scripts/Alchemy/InteractionRing.gd").new()
-	charge_view.add_child(progress_ring)
-	add_child(charge_view)
-	charge_icon = Sprite3D.new()
-	charge_icon.texture = charge_view.get_texture()
-	charge_icon.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	charge_icon.pixel_size = 0.003
-	charge_icon.no_depth_test = true
-	charge_icon.position.y = display_height + 0.14
-	add_child(charge_icon)
+	charge_feedback = load("res://Scenes/World/InteractionCharge.tscn").instantiate()
+	add_child(charge_feedback)
+	charge_feedback.configure(display_height)
+	charge_icon = charge_feedback.icon
+	charge_view = charge_feedback.view
+	progress_ring = charge_feedback.ring
 
 func hide_action_bubble() -> void:
 	super.hide_action_bubble()
 
-	if has_node("Prompt"):
-		$Prompt.hide()
-		charge_icon.hide()
-		charge_view.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	if is_instance_valid(charge_feedback):
+		charge_feedback.hide_feedback()
 
 func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
 	return (
-		super.get_interaction_score(player_position, player_direction)
-		+ float(AlchemyManager.items[item_id].get("interaction_bias", 0.1))
+		super.get_interaction_score(player_position, player_direction) + definition.interaction_bias
 	)
 
 func set_charge(progress: float, elapsed: float) -> void:

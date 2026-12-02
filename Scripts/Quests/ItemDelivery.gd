@@ -19,6 +19,9 @@ func complete(manager: Node, progress: Dictionary) -> Dictionary:
 	progress[completion_key] = true
 
 	if reward != null:
-		reward.grant(manager)
+		var granted: Dictionary = reward.grant(manager)
+
+		if not granted.ok:
+			return granted
 
 	return {"ok": true, "message": success_message}

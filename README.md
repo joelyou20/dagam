@@ -8,3 +8,5 @@ Open the root `project.godot` and run the configured main scene, `Scenes/Terrain
 ## Contributing code
 
 Read [AGENTS.md](AGENTS.md) before making changes. The [code and architecture audit](docs/code-audit.md) records known defects, design debt and the recommended refactoring order.
+
+The [refactor implementation guide](docs/refactor-status.md) describes current ownership and the [content guide](docs/content-authoring.md) explains reusable card/item/sprite Resources.

@@ -1,13 +1,7 @@
-extends Resource
 class_name QuestResource
+extends Resource
 
-enum QuestState {
-	OPEN, # Has not yet been accepted, but is available to acquire
-	ACTIVE, # Is ongoing
-	COMPLETED, # Completed successfully
-	LOCKED, # Requirements cannot be met any longer
-	FAILED # Completed unsuccessfully
-}
+enum QuestState { OPEN, ACTIVE, COMPLETED, LOCKED, FAILED }
 
 @export var id: String
 @export var title: String

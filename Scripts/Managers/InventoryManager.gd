@@ -123,7 +123,7 @@ func save_inventory() -> Dictionary:
 		"world_items": world_items.duplicate(true)
 	}
 
-func load_inventory(data: Dictionary) -> void:
+func load_inventory(data: Dictionary, persist := true) -> void:
 	var restored := Inventory.new()
 
 	restored.initialize(maxi(36, PlayerManager.player.inventory_slots))
@@ -188,7 +188,8 @@ func load_inventory(data: Dictionary) -> void:
 
 		record.position = [point.x, point.y, point.z]
 
-	_persist_inventory()
+	if persist:
+		_persist_inventory()
 
 	changed.emit()
 

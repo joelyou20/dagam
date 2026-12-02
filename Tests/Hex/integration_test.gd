@@ -2,6 +2,9 @@ extends Node
 var world: Node
 var checks := 0
 
+var hex: HexBattleUI
+var original: Dictionary
+
 func _ready():
 	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("_run")
@@ -21,7 +24,14 @@ func frames():
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-func _run():
+func _run() -> void:
+	for phase in [
+		open_battle, verify_viewport, restore_saved_session, close_battle, verify_world_entry
+	]:
+		if not await phase.call():
+			return
+
+func open_battle() -> bool:
 	world = load(ProjectSettings.get_setting("application/run/main_scene")).instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -30,51 +40,54 @@ func _run():
 		await get_tree().process_frame
 
 	if not check(not HexManager.initialized, "Hex must stay lazy until opened"):
-		return
+		return false
 
 	HexManager.open_battle()
 	await frames()
-	var hex: HexBattleUI = HexManager.battle_ui
+	hex = HexManager.battle_ui
 
 	if not check(
 		hex.visible and UIManager.top() == hex and hex.get_parent() == get_tree().root,
 		"Battle must be a dedicated root UI"
 	):
-		return
+		return false
 
 	if not check(InteractionHandler.is_blocked(), "Hex must block world interaction"):
-		return
+		return false
 
 	if not check(
 		HexManager.initialized and hex.battle.engine == HexManager.session,
 		"Manager does not own match"
 	):
-		return
+		return false
 
 	if not check(HexManager.session.catalog.starter.size() == 20, "Starter must contain 20 cards"):
-		return
+		return false
 
 	hex.battle._command({"op": "new", "seed": 42})
-	var original: Dictionary = HexManager.save_hex()
+	original = HexManager.save_hex()
 
+	return true
+
+func verify_viewport() -> bool:
 	if not check(MenuManager.menu_ui == null, "Opening battle instantiated the RPG menu"):
-		return
+		return false
 
 	if not check(
 		hex.battle.size == get_viewport().get_visible_rect().size, "Battle does not fill the window"
 	):
-		return
+		return false
 
 	if not check(
 		get_window().disable_3d and not hex.battle.stage.viewport.disable_3d,
 		"Battle must render only its own 3D world"
 	):
-		return
+		return false
 
 	HexManager.close_battle(true)
 
 	if not check(not get_window().disable_3d, "Closing battle must restore world rendering"):
-		return
+		return false
 
 	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
 	await frames()
@@ -82,18 +95,21 @@ func _run():
 	if not check(
 		hex.battle.paused and hex.battle.ai_timer.is_stopped(), "Hidden Hex kept AI running"
 	):
-		return
+		return false
 
 	HexManager.open_battle()
 	await frames()
 
+	return true
+
+func restore_saved_session() -> bool:
 	if not check(
 		HexManager.save_hex().game.serial == original.game.serial, "Reopening replaced the game"
 	):
-		return
+		return false
 
 	GameStateManager.save_game_to_file("user://hex-integration-game.dat")
-	var file := FileAccess.open("user://hex-integration-game.dat", FileAccess.READ)
+	var file = FileAccess.open("user://hex-integration-game.dat", FileAccess.READ)
 	var saved: Dictionary = file.get_var()
 
 	file.close()
@@ -102,7 +118,7 @@ func _run():
 		saved.has("hex") and saved.has("inventory") and saved.has("party"),
 		"Shared save is incomplete"
 	):
-		return
+		return false
 
 	HexManager.request({"op": "coin", "call": "heads"})
 	await GameStateManager.load_game_from_file("user://hex-integration-game.dat")
@@ -110,21 +126,24 @@ func _run():
 	if not check(
 		HexManager.session.state.phase == original.game.phase, "Shared load did not restore Hex"
 	):
-		return
+		return false
 
 	if not check(
 		SceneManager.current_scene.scene_file_path == saved.player_scene,
 		"World scene was not restored"
 	):
-		return
+		return false
 
 	if not check(
 		InventoryManager.save_inventory() == saved.inventory, "RPG inventory changed during load"
 	):
-		return
+		return false
 
+	return true
+
+func close_battle() -> bool:
 	if not check(HexManager.load_hex({}), "Legacy RPG save without Hex rejected"):
-		return
+		return false
 
 	HexManager.open_battle()
 	await frames()
@@ -139,17 +158,20 @@ func _run():
 		),
 		"Escape must dismiss the dialog first"
 	):
-		return
+		return false
 
 	if not check(UIManager.handle_cancel(), "Escape did not close Hex"):
-		return
+		return false
 
 	if not check(not hex.visible and hex.battle.paused, "Hex did not pause on Escape"):
-		return
+		return false
 
 	if not check(not InteractionHandler.is_blocked(), "World input stayed blocked"):
-		return
+		return false
 
+	return true
+
+func verify_world_entry() -> bool:
 	if not check(
 		(
 			world.scene_file_path == "res://Scenes/TerrainTest.tscn"
@@ -162,9 +184,9 @@ func _run():
 		),
 		"Configured entry must load the meadow within the shared World/Player/SceneRoot architecture"
 	):
-		return
+		return false
 
-	var hotkey := InputEventAction.new()
+	var hotkey = InputEventAction.new()
 
 	hotkey.action = "toggle_hex_menu"
 	hotkey.pressed = true
@@ -175,7 +197,7 @@ func _run():
 		not hex.visible and MenuManager.menu_ui.content_uis.Hex.visible,
 		"H must open the deck builder, not battle"
 	):
-		return
+		return false
 
 	world._unhandled_input(hotkey)
 
@@ -183,7 +205,7 @@ func _run():
 		not MenuManager.menu_ui.visible and not InteractionHandler.is_blocked(),
 		"H did not close deck builder and restore world control"
 	):
-		return
+		return false
 
 	print("Root-project Hex integration checks passed: ", checks)
 
@@ -235,3 +257,5 @@ func _run():
 	world.queue_free()
 	await get_tree().create_timer(0.4).timeout
 	get_tree().quit()
+
+	return true

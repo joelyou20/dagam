@@ -10,57 +10,87 @@ var alchemy_mode := false
 
 func initialize(alchemy := false) -> bool:
 	alchemy_mode = alchemy
+	state = {}
+	catalog = {}
+	last_error = ""
 
 	if not ClassDB.class_exists("HexRuntime"):
-		last_error = "Build native/hex_runtime first; see Hex/README.md."
-
-		return false
+		return _initialization_failed("Build addons/hex_runtime first; see docs/hex.md.")
 
 	runtime = ClassDB.instantiate("HexRuntime")
-	var result: String = runtime.evaluate(
-		FileAccess.get_file_as_string("res://Resources/Hex/Engine/battle.js")
-	)
 
-	if result != "ready":
-		last_error = result
-
+	if not _evaluate_script("res://Resources/Hex/Engine/battle.js", "ready"):
 		return false
 
-	if alchemy_mode:
-		runtime.evaluate(
-			FileAccess.get_file_as_string("res://Resources/Hex/Engine/alchemy-training.js")
-		)
-		runtime.evaluate(
-			FileAccess.get_file_as_string("res://Resources/Hex/Engine/item-expansion.js")
-		)
-		runtime.evaluate(
-			FileAccess.get_file_as_string("res://Resources/Hex/Engine/town-expansion.js")
-		)
-		runtime.evaluate(
-			FileAccess.get_file_as_string("res://Resources/Hex/Engine/shore-expansion.js")
-		)
-		var cards: Array = (
-			JSON
-			. parse_string(FileAccess.get_file_as_string("res://Resources/Alchemy/catalog.json"))
-			. cards
-		)
-
-		var starter := FileAccess.get_file_as_string("res://Resources/Hex/item_starter_deck.json")
-
-		result = runtime.evaluate(
-			"HexAlchemy.install(" + JSON.stringify(cards) + "," + starter + ")"
-		)
-
-		if result != "alchemy-ready":
-			last_error = result
-
-			return false
+	if alchemy_mode and not _initialize_item_content():
+		return false
 
 	catalog = request({"op": "catalog"})
 
-	return not catalog.is_empty()
+	if catalog.is_empty():
+		return _initialization_failed("Catalog request: " + last_error)
+
+	return true
+
+func _initialize_item_content() -> bool:
+	for module in ["alchemy-training", "item-expansion", "town-expansion", "shore-expansion"]:
+		if not _evaluate_script("res://Resources/Hex/Engine/" + module + ".js"):
+			return false
+
+	var path := "res://Resources/Alchemy/catalog.json"
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var starter_path := "res://Resources/Hex/item_starter_deck.json"
+	var starter = JSON.parse_string(FileAccess.get_file_as_string(starter_path))
+
+	if not data is Dictionary or not data.get("cards") is Array:
+		return _initialization_failed(path + ": expected a card catalog")
+
+	if not starter is Array:
+		return _initialization_failed(starter_path + ": expected a deck array")
+
+	var result: String = runtime.evaluate(
+		"HexAlchemy.install(" + JSON.stringify(data.cards) + "," + JSON.stringify(starter) + ")"
+	)
+
+	if result != "alchemy-ready":
+		return _initialization_failed("Item rule installation: " + result)
+
+	return true
+
+func _evaluate_script(path: String, expected := "module-ready") -> bool:
+	if not FileAccess.file_exists(path):
+		return _initialization_failed(path + ": module is missing")
+
+	var source := FileAccess.get_file_as_string(path)
+
+	if source.is_empty():
+		return _initialization_failed(path + ": module is empty or unreadable")
+
+	if expected == "module-ready":
+		source += '\n;"module-ready";'
+
+	var result: String = runtime.evaluate(source)
+
+	if result != expected:
+		return _initialization_failed(path + ": " + result)
+
+	return true
+
+func _initialization_failed(message: String) -> bool:
+	last_error = message
+	runtime = null
+	state = {}
+	catalog = {}
+
+	return false
 
 func request(command: Dictionary) -> Dictionary:
+	if runtime == null:
+		last_error = "Battle runtime is not initialized."
+		fault.emit(last_error)
+
+		return {}
+
 	var result = JSON.parse_string(
 		runtime.evaluate("JSON.stringify(Hex.dispatch(" + JSON.stringify(command) + "))")
 	)

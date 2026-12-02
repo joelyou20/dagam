@@ -1,82 +1,129 @@
 extends Node
-
-@onready var fade_scene := preload("res://Scenes/FadeScene.tscn")
-@onready var scene_root: Node = get_tree().get_root().get_node_or_null("World/SceneRoot")
-
 signal scene_loaded
+signal transition_finished
 
-var current_scene: Node = null
+const FADE_SCENE = preload("res://Scenes/FadeScene.tscn")
+var scene_root: Node
+var current_scene: Node
 var fade_layer: FadeLayer
+var is_loading := false
 
-func load_scene(path: String, should_fade_out: bool = true, should_fade_in: bool = true, spawn_point_name: String = "", fade_speed: float = 1.0) -> void:
-	if not is_instance_valid(scene_root):
-		scene_root = get_tree().get_root().get_node_or_null("World/SceneRoot")
-	if scene_root == null:
-		push_error("SceneManager needs World/SceneRoot before loading a world scene.")
-		return
-	# Initialize fade layer if it doesn't exist or color_rect is null
-	if not fade_layer or not fade_layer.color_rect:
-		await initialize_fade_layer()
-	
+func can_load_scene(path: String) -> bool:
+	return (
+		not is_loading
+		and path.begins_with("res://")
+		and ResourceLoader.exists(path, "PackedScene")
+		and is_instance_valid(_scene_root())
+	)
+
+func load_scene(
+	path: String,
+	should_fade_out := true,
+	should_fade_in := true,
+	spawn_point_name := "",
+	fade_speed := 1.0,
+	before_enter: Callable = Callable()
+) -> bool:
+	while is_loading:
+		await transition_finished
+
+	if not can_load_scene(path):
+		return false
+
+	var resource := load(path) as PackedScene
+
+	if resource == null:
+		return false
+
+	var candidate: Node = resource.instantiate()
+
+	if candidate == null:
+		return false
+
+	is_loading = true
+	initialize_fade_layer()
+
 	if should_fade_out:
-		# Now we can safely use the fade layer
 		fade_layer.fade_out(fade_speed)
 		await fade_layer.fade_completed
-	
-	if current_scene:
-		current_scene.queue_free()
-	
-	# Load the new scene
-	var new_scene = load(path).instantiate()
-	scene_root.add_child.call_deferred(new_scene)
-	current_scene = new_scene
-	
-	call_deferred("_position_player", new_scene, spawn_point_name)
-	
-	# Wait for scene to be added and positioned, then emit signal BEFORE fade-in
-	await get_tree().process_frame
-	await get_tree().process_frame
+
+	if not is_instance_valid(scene_root):
+		candidate.free()
+		is_loading = false
+		transition_finished.emit()
+
+		return false
+
+	var previous := current_scene
+
+	# Detach the old scene before ready callbacks query the newly committed region.
+
+	if is_instance_valid(previous) and previous.get_parent() == scene_root:
+		scene_root.remove_child(previous)
+
+	if before_enter.is_valid() and not before_enter.call():
+		if is_instance_valid(previous):
+			scene_root.add_child(previous)
+
+		candidate.free()
+		fade_layer.instant_fade_in()
+		is_loading = false
+		transition_finished.emit()
+
+		return false
+
+	current_scene = candidate
+	scene_root.add_child(candidate)
+	_position_player(candidate, spawn_point_name)
+
+	if is_instance_valid(previous):
+		previous.queue_free()
+
+	# The tree owns the committed actors; do not retain the packed asset across a fade.
+
+	resource = null
 	scene_loaded.emit()
-	
+
 	if should_fade_in:
-		# Optional: Wait a bit then fade back in
 		fade_layer.fade_in(fade_speed)
 		await fade_layer.fade_completed
 
-func initialize_fade_layer():
-	fade_layer = fade_scene.instantiate() as FadeLayer
-	get_tree().get_root().add_child.call_deferred(fade_layer)
-	
-	# Wait for the fade layer to be ready
-	await get_tree().process_frame
-	
-	# Double check that it's properly initialized
-	if not fade_layer.color_rect:
-		await get_tree().process_frame
+	is_loading = false
+	transition_finished.emit()
 
-func _position_player(new_scene: Node, spawn_point_name: String):
-	var player = get_tree().get_nodes_in_group("Player")[0]
-	var spawn_point = new_scene.get_node_or_null(spawn_point_name)
-	if player and spawn_point:
-		# Check both the spawn point and player transforms
-		if spawn_point.global_transform.basis.determinant() == 0:
-			push_error("Spawn point has a zero-scale basis! Cannot apply transform.")
-			return
-		
-		if player.global_transform.basis.determinant() == 0:
-			push_error("Player has a zero-scale basis! Resetting to identity.")
-			# Reset player's basis to identity before positioning
-			player.global_transform = Transform3D(Basis(), spawn_point.global_transform.origin)
-			return
-		
-		# Only update the position, preserve the player's rotation and scale
-		var new_transform = player.global_transform
-		new_transform.origin = spawn_point.global_transform.origin
-		player.global_transform = new_transform
+	return true
 
-func set_black_screen():
-	# Initialize fade layer if it doesn't exist or color_rect is null
-	if not fade_layer or not fade_layer.color_rect:
-		await initialize_fade_layer()
-	
+func initialize_fade_layer() -> void:
+	if is_instance_valid(fade_layer) and is_instance_valid(fade_layer.color_rect):
+		return
+
+	fade_layer = FADE_SCENE.instantiate()
+	get_tree().root.add_child(fade_layer)
+
+func _scene_root() -> Node:
+	if not is_instance_valid(scene_root):
+		var player = PlayerManager.get_player_node()
+
+		if is_instance_valid(player):
+			scene_root = player.get_parent().get_node_or_null("SceneRoot")
+
+	return scene_root
+
+func _position_player(new_scene: Node, spawn_point_name: String) -> void:
+	var player = PlayerManager.get_player_node()
+	var spawn_point := new_scene.get_node_or_null(spawn_point_name)
+
+	if not is_instance_valid(player) or not spawn_point is Node3D:
+		return
+
+	if spawn_point.global_basis.determinant() == 0:
+		return
+
+	if player.global_basis.determinant() == 0:
+		player.global_transform = Transform3D(Basis(), spawn_point.global_position)
+	else:
+		player.global_position = spawn_point.global_position
+
+func set_black_screen() -> void:
+	initialize_fade_layer()
 	fade_layer.instant_fade_out()

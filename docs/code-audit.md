@@ -1,5 +1,8 @@
 # Code and architecture audit
 
+> Implementation follow-up: [refactor status and ownership](refactor-status.md).
+> The findings below describe the audited baseline, not the refactored branch.
+
 Reviewed 2 December 2026. Final baseline: `40223c2320e8f5b9e0be06a839b6db5d301ea530`
 (`develop`, including PR44). Initial parallel inspection used `954adac`; the
 non-destructive Alchemy changes were then incorporated and affected references

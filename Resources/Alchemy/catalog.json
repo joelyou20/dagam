@@ -13,7 +13,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "rock",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "rock"
     },
     {
       "id": "IT-002",
@@ -27,7 +28,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "carrot",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "carrot"
     },
     {
       "id": "IT-003",
@@ -41,7 +43,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "flower",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "flower"
     },
     {
       "id": "IT-004",
@@ -49,7 +52,7 @@
       "name": "Lily",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Flower \u00b7 Plant",
+      "subtype": "Flower · Plant",
       "unit_types": [
         "Flower",
         "Plant"
@@ -65,7 +68,8 @@
           "id": "inanimate",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "lily"
     },
     {
       "id": "IT-005",
@@ -83,7 +87,8 @@
       "item_id": "carp",
       "attack": 1,
       "hp": 3,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "carp"
     },
     {
       "id": "IT-006",
@@ -101,7 +106,8 @@
       "item_id": "sturgeon",
       "attack": 3,
       "hp": 3,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "sturgeon"
     },
     {
       "id": "IT-007",
@@ -124,7 +130,8 @@
           "id": "inanimate",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "birch"
     },
     {
       "id": "IT-008",
@@ -147,7 +154,8 @@
           "id": "inanimate",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "oak"
     },
     {
       "id": "IT-009",
@@ -170,7 +178,8 @@
           "id": "sprint",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "squirrel"
     },
     {
       "id": "IT-010",
@@ -184,7 +193,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "carrot-seeds",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "carrot-seeds"
     },
     {
       "id": "IT-011",
@@ -198,7 +208,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wheat",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wheat"
     },
     {
       "id": "IT-012",
@@ -212,7 +223,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wheat-seeds",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wheat-seeds"
     },
     {
       "id": "IT-013",
@@ -239,7 +251,8 @@
           "id": "inanimate",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "crate"
     },
     {
       "id": "IT-014",
@@ -253,7 +266,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "bed",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "bed"
     },
     {
       "id": "IT-015",
@@ -267,7 +281,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "mattock",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "mattock"
     },
     {
       "id": "IT-016",
@@ -281,7 +296,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "soil",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "soil"
     },
     {
       "id": "IT-017",
@@ -295,7 +311,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "pressure-plate",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "pressure-plate"
     },
     {
       "id": "IT-018",
@@ -313,7 +330,8 @@
       "item_id": "worm",
       "attack": 1,
       "hp": 1,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "worm"
     },
     {
       "id": "IT-019",
@@ -331,7 +349,8 @@
       "item_id": "butterfly",
       "attack": 2,
       "hp": 2,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "butterfly"
     },
     {
       "id": "IT-020",
@@ -339,7 +358,7 @@
       "name": "Lily Sprite",
       "rarity": "Rare",
       "card_type": "Unit",
-      "subtype": "Fairy \u00b7 Flower",
+      "subtype": "Fairy · Flower",
       "unit_types": [
         "Fairy",
         "Flower"
@@ -350,7 +369,8 @@
       "item_id": "lily-sprite",
       "attack": 1,
       "hp": 4,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "lily-sprite"
     },
     {
       "id": "IT-021",
@@ -373,7 +393,8 @@
           "id": "aerial",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "crow"
     },
     {
       "id": "IT-022",
@@ -387,7 +408,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "log",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "log"
     },
     {
       "id": "IT-023",
@@ -405,7 +427,8 @@
       "item_id": "wolf-spider",
       "attack": 3,
       "hp": 3,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wolf-spider"
     },
     {
       "id": "IT-024",
@@ -428,7 +451,8 @@
           "id": "large",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "tarantula"
     },
     {
       "id": "IT-025",
@@ -446,7 +470,8 @@
       "item_id": "orb-weaver",
       "attack": 2,
       "hp": 5,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "orb-weaver"
     },
     {
       "id": "IT-026",
@@ -464,7 +489,8 @@
       "item_id": "spiderling",
       "attack": 3,
       "hp": 1,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "spiderling"
     },
     {
       "id": "IT-027",
@@ -483,7 +509,8 @@
           "id": "recycle",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "maggot"
     },
     {
       "id": "IT-028",
@@ -491,7 +518,7 @@
       "name": "Ladybug",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Insect \u00b7 Beetle",
+      "subtype": "Insect · Beetle",
       "unit_types": [
         "Insect",
         "Beetle"
@@ -502,7 +529,8 @@
       "item_id": "ladybug",
       "attack": 1,
       "hp": 3,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "ladybug"
     },
     {
       "id": "IT-029",
@@ -520,7 +548,8 @@
       "item_id": "seagull",
       "attack": 1,
       "hp": 3,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "seagull"
     },
     {
       "id": "IT-030",
@@ -534,7 +563,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "trash",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "trash"
     },
     {
       "id": "IT-031",
@@ -548,7 +578,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "garbage-can",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "garbage-can"
     },
     {
       "id": "IT-032",
@@ -575,7 +606,8 @@
           "id": "expendable",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "black-fly"
     },
     {
       "id": "IT-033",
@@ -589,7 +621,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "book",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "book"
     },
     {
       "id": "IT-034",
@@ -603,7 +636,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "backpack",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "backpack"
     },
     {
       "id": "IT-035",
@@ -617,7 +651,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "ale",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "ale"
     },
     {
       "id": "IT-036",
@@ -635,7 +670,8 @@
       "item_id": "alley-cat",
       "attack": 3,
       "hp": 2,
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "alley-cat"
     },
     {
       "id": "IT-037",
@@ -653,7 +689,8 @@
       "item_id": "tomcat",
       "keywords": [],
       "attack": 2,
-      "hp": 3
+      "hp": 3,
+      "battle_behavior": "tomcat"
     },
     {
       "id": "IT-038",
@@ -676,7 +713,8 @@
         }
       ],
       "attack": 5,
-      "hp": 3
+      "hp": 3,
+      "battle_behavior": "lynx"
     },
     {
       "id": "IT-039",
@@ -694,7 +732,8 @@
       "item_id": "ocelot",
       "keywords": [],
       "attack": 4,
-      "hp": 4
+      "hp": 4,
+      "battle_behavior": "ocelot"
     },
     {
       "id": "IT-040",
@@ -708,7 +747,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "cat-tree",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "cat-tree"
     },
     {
       "id": "IT-041",
@@ -718,11 +758,12 @@
       "card_type": "Spell",
       "subtype": "Spell",
       "unit_types": [],
-      "rules": "Double target Cat\u2019s Attack until end of turn. Afterwards, it gains Stun 1.",
+      "rules": "Double target Cat’s Attack until end of turn. Afterwards, it gains Stun 1.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "catnip",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "catnip"
     },
     {
       "id": "IT-042",
@@ -740,7 +781,8 @@
       "item_id": "mosquito",
       "keywords": [],
       "attack": 2,
-      "hp": 1
+      "hp": 1,
+      "battle_behavior": "mosquito"
     },
     {
       "id": "IT-043",
@@ -767,7 +809,8 @@
         }
       ],
       "attack": 5,
-      "hp": 1
+      "hp": 1,
+      "battle_behavior": "dragonfly"
     },
     {
       "id": "IT-044",
@@ -781,7 +824,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "tombstone",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "tombstone"
     },
     {
       "id": "IT-045",
@@ -795,7 +839,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "empty-grave",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "empty-grave"
     },
     {
       "id": "IT-046",
@@ -809,7 +854,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "shovel",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "shovel"
     },
     {
       "id": "IT-047",
@@ -817,7 +863,7 @@
       "name": "Catfish",
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Cat \u00b7 Fish",
+      "subtype": "Cat · Fish",
       "unit_types": [
         "Cat",
         "Fish"
@@ -828,7 +874,8 @@
       "item_id": "catfish",
       "keywords": [],
       "attack": 1,
-      "hp": 4
+      "hp": 4,
+      "battle_behavior": "catfish"
     },
     {
       "id": "IT-048",
@@ -838,11 +885,12 @@
       "card_type": "Gear",
       "subtype": "Gear",
       "unit_types": [],
-      "rules": "When the geared unit attacks, you may return target Fish to its owner\u2019s hand.",
+      "rules": "When the geared unit attacks, you may return target Fish to its owner’s hand.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "fishing-pole",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "fishing-pole"
     },
     {
       "id": "IT-049",
@@ -857,7 +905,8 @@
       "set_name": "Meadow",
       "item_id": "wooden-stool",
       "keywords": [],
-      "ward_grant": 1
+      "ward_grant": 1,
+      "battle_behavior": "wooden-stool"
     },
     {
       "id": "IT-050",
@@ -871,7 +920,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wagon-wheel",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wagon-wheel"
     },
     {
       "id": "IT-051",
@@ -885,7 +935,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "saddle",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "saddle"
     },
     {
       "id": "IT-052",
@@ -899,7 +950,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "brick",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "brick"
     },
     {
       "id": "IT-053",
@@ -913,7 +965,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "turnip",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "turnip"
     },
     {
       "id": "IT-054",
@@ -927,7 +980,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "turnip-seeds",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "turnip-seeds"
     },
     {
       "id": "IT-055",
@@ -941,7 +995,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "melon",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "melon"
     },
     {
       "id": "IT-056",
@@ -955,7 +1010,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "melon-seeds",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "melon-seeds"
     },
     {
       "id": "IT-057",
@@ -969,7 +1025,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wooden-fence",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wooden-fence"
     },
     {
       "id": "IT-058",
@@ -983,7 +1040,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "brown-mushroom",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "brown-mushroom"
     },
     {
       "id": "IT-059",
@@ -997,7 +1055,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "redberry",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "redberry"
     },
     {
       "id": "IT-060",
@@ -1015,7 +1074,8 @@
       "item_id": "redberry-bush",
       "keywords": [],
       "attack": 0,
-      "hp": 3
+      "hp": 3,
+      "battle_behavior": "redberry-bush"
     },
     {
       "id": "IT-061",
@@ -1029,7 +1089,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "tall-grass",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "tall-grass"
     },
     {
       "id": "IT-062",
@@ -1043,7 +1104,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "thicket",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "thicket"
     },
     {
       "id": "IT-063",
@@ -1057,7 +1119,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "bramble",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "bramble"
     },
     {
       "id": "IT-064",
@@ -1080,7 +1143,8 @@
         }
       ],
       "attack": 2,
-      "hp": 5
+      "hp": 5,
+      "battle_behavior": "lobster"
     },
     {
       "id": "IT-065",
@@ -1107,7 +1171,8 @@
         }
       ],
       "attack": 2,
-      "hp": 5
+      "hp": 5,
+      "battle_behavior": "blue-lobster"
     },
     {
       "id": "IT-066",
@@ -1121,7 +1186,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "lily-pad",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "lily-pad"
     },
     {
       "id": "IT-067",
@@ -1139,7 +1205,8 @@
       "item_id": "frog",
       "keywords": [],
       "attack": 3,
-      "hp": 2
+      "hp": 2,
+      "battle_behavior": "frog"
     },
     {
       "id": "IT-068",
@@ -1157,7 +1224,8 @@
       "item_id": "snail",
       "keywords": [],
       "attack": 0,
-      "hp": 8
+      "hp": 8,
+      "battle_behavior": "snail"
     },
     {
       "id": "IT-069",
@@ -1172,7 +1240,8 @@
       "set_name": "Meadow",
       "item_id": "snailshell-necklace",
       "keywords": [],
-      "ward_grant": 3
+      "ward_grant": 3,
+      "battle_behavior": "snailshell-necklace"
     },
     {
       "id": "IT-070",
@@ -1186,7 +1255,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "oyster",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "oyster"
     },
     {
       "id": "IT-071",
@@ -1200,7 +1270,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "seashell",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "seashell"
     },
     {
       "id": "IT-072",
@@ -1210,7 +1281,7 @@
       "card_type": "Trinket",
       "subtype": "Trinket",
       "unit_types": [],
-      "rules": "Recycle. Sacrifice this card to return an active unit to its owner\u2019s hand.",
+      "rules": "Recycle. Sacrifice this card to return an active unit to its owner’s hand.",
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "sand-dollar",
@@ -1219,7 +1290,8 @@
           "id": "recycle",
           "value": 1
         }
-      ]
+      ],
+      "battle_behavior": "sand-dollar"
     },
     {
       "id": "IT-073",
@@ -1233,7 +1305,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "wooden-sign",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "wooden-sign"
     },
     {
       "id": "IT-074",
@@ -1247,7 +1320,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "simple-house",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "simple-house"
     },
     {
       "id": "IT-075",
@@ -1261,7 +1335,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "chicken-coop",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "chicken-coop"
     },
     {
       "id": "IT-076",
@@ -1280,7 +1355,8 @@
       "item_id": "chicken",
       "keywords": [],
       "attack": 2,
-      "hp": 1
+      "hp": 1,
+      "battle_behavior": "chicken"
     },
     {
       "id": "IT-077",
@@ -1299,7 +1375,8 @@
       "item_id": "rooster",
       "keywords": [],
       "attack": 4,
-      "hp": 2
+      "hp": 2,
+      "battle_behavior": "rooster"
     },
     {
       "id": "IT-078",
@@ -1317,7 +1394,8 @@
       "item_id": "firefly",
       "keywords": [],
       "attack": 3,
-      "hp": 1
+      "hp": 1,
+      "battle_behavior": "firefly"
     },
     {
       "id": "IT-079",
@@ -1331,7 +1409,8 @@
       "set": "meadow-items",
       "set_name": "Meadow",
       "item_id": "well",
-      "keywords": []
+      "keywords": [],
+      "battle_behavior": "well"
     }
   ],
   "items": [
@@ -1499,7 +1578,7 @@
       "types": [
         "Carrot Seeds"
       ],
-      "flavour_text": "Tomorrow\u2019s supper, waiting to happen."
+      "flavour_text": "Tomorrow’s supper, waiting to happen."
     },
     {
       "id": "wheat",
@@ -1560,7 +1639,7 @@
       "types": [
         "Bed"
       ],
-      "flavour_text": "The best adventures pause for a good night\u2019s rest.",
+      "flavour_text": "The best adventures pause for a good night’s rest.",
       "solid": true
     },
     {
@@ -1672,7 +1751,7 @@
       "types": [
         "Bird"
       ],
-      "flavour_text": "The meadow\u2019s sharp-eyed observer."
+      "flavour_text": "The meadow’s sharp-eyed observer."
     },
     {
       "id": "log",
@@ -1793,7 +1872,7 @@
       "types": [
         "Bird"
       ],
-      "flavour_text": "The riverbank\u2019s loudest critic."
+      "flavour_text": "The riverbank’s loudest critic."
     },
     {
       "id": "trash",
@@ -1823,7 +1902,7 @@
       "types": [
         "Garbage Can"
       ],
-      "flavour_text": "A place for yesterday\u2019s leftovers."
+      "flavour_text": "A place for yesterday’s leftovers."
     },
     {
       "id": "black-fly",
@@ -1853,7 +1932,7 @@
       "types": [
         "Book"
       ],
-      "flavour_text": "Someone\u2019s thoughts, kept safe between covers."
+      "flavour_text": "Someone’s thoughts, kept safe between covers."
     },
     {
       "id": "backpack",
@@ -1959,7 +2038,7 @@
         1,
         1
       ],
-      "flavour_text": "One leaf can ruin a cat\u2019s composure."
+      "flavour_text": "One leaf can ruin a cat’s composure."
     },
     {
       "id": "mosquito",
@@ -2118,7 +2197,7 @@
         1,
         1
       ],
-      "flavour_text": "A little packet of tomorrow\u2019s roots."
+      "flavour_text": "A little packet of tomorrow’s roots."
     },
     {
       "id": "melon",

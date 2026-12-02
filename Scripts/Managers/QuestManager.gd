@@ -1,46 +1,108 @@
 extends Node
+const Progress = preload("res://Scripts/Progression/QuestProgress.gd")
 var active_quests: Dictionary = {}
 var completed_quests: Array[String] = []
-var initial_states: Dictionary = {}
+var progress := Progress.new()
+var _definitions: Dictionary = {}
+var _instances: Dictionary = {}
+var _completing := false
+var _transaction: Callable
+var _grant_reward: Callable
+
+func configure_transactions(transaction: Callable, grant_reward: Callable) -> void:
+	_transaction = transaction
+	_grant_reward = grant_reward
 
 func accept_quest(quest_name: QuestData.QuestName) -> void:
-	var quest := get_quest(quest_name)
+	if quest_name > QuestData.QuestName.UNSET and quest_name < QuestData.QuestName.size():
+		accept_quest_id(QuestData.QuestName.keys()[quest_name])
+
+func accept_quest_id(id: String) -> void:
+	var quest := get_quest_by_id(id)
 
 	if quest == null or active_quests.has(quest.id) or completed_quests.has(quest.id):
 		return
 
 	active_quests[quest.id] = quest
-	quest.state = QuestResource.QuestState.ACTIVE
+	progress.set_state(quest.id, QuestResource.QuestState.ACTIVE)
+	_sync_views()
 	validate_active_quest_requirements()
 
-func complete_quest(quest_id: String) -> void:
-	if not active_quests.has(quest_id) or completed_quests.has(quest_id):
-		return
+func complete_quest(quest_id: String) -> bool:
+	if (
+		_completing
+		or not active_quests.has(quest_id)
+		or completed_quests.has(quest_id)
+		or not _transaction.is_valid()
+		or not _grant_reward.is_valid()
+	):
+		return false
 
 	var quest: QuestResource = active_quests[quest_id]
 
-	quest.state = QuestResource.QuestState.COMPLETED
-	completed_quests.append(quest_id)
+	if not quest.rewards.all(func(reward): return reward != null and reward.valid_reward()):
+		return false
 
-	# Record completion first so reward flags cannot grant the rewards again.
+	_completing = true
+	var result: Dictionary = _transaction.call(_complete.bind(quest), false)
 
+	_completing = false
+	_sync_views()
+
+	return result.ok
+
+func _complete(quest: QuestResource) -> Dictionary:
 	for reward in quest.rewards:
-		if reward != null:
-			reward.apply_reward()
+		var result: Dictionary = _grant_reward.call(reward)
+
+		if not result.ok:
+			return result
+
+	progress.set_state(quest.id, QuestResource.QuestState.COMPLETED)
+	completed_quests.append(quest.id)
+
+	return {"ok": true}
 
 func get_quest(quest_enum: QuestData.QuestName) -> QuestResource:
-	var quest_name: String = QuestData.QuestName.keys()[quest_enum]
-	var filename := quest_name.to_lower()
+	if quest_enum <= QuestData.QuestName.UNSET or quest_enum >= QuestData.QuestName.size():
+		return null
 
-	if quest_enum == QuestData.QuestName.ANOTHER_DOG_TO_KICK:
-		filename += "_quest"
+	return get_quest_by_id(QuestData.QuestName.keys()[quest_enum])
 
-	var quest := load("res://Resources/Quests/%s.tres" % filename) as QuestResource
+func get_quest_by_id(id: String) -> QuestResource:
+	_register_definitions()
 
-	if quest != null and not initial_states.has(quest.id):
-		initial_states[quest.id] = quest.state
+	if not _definitions.has(id):
+		return null
 
-	return quest
+	if not _instances.has(id):
+		_instances[id] = _definitions[id].duplicate(true)
+
+	var instance: QuestResource = _instances[id]
+
+	instance.state = progress.state_of(id, _definitions[id].state)
+
+	return instance
+
+func _register_definitions() -> void:
+	if not _definitions.is_empty():
+		return
+
+	var files := ResourceLoader.list_directory("res://Resources/Quests/")
+
+	files.sort()
+
+	for file in files:
+		if not file.ends_with(".tres"):
+			continue
+
+		var definition := load("res://Resources/Quests/" + file) as QuestResource
+
+		if definition == null or definition.id.is_empty() or _definitions.has(definition.id):
+			push_error("Invalid or duplicate quest definition: " + file)
+			continue
+
+		_definitions[definition.id] = definition
 
 func is_quest_active(quest: QuestData.QuestName) -> bool:
 	var id: String = QuestData.QuestName.keys()[quest]
@@ -54,7 +116,7 @@ func validate_locked_quest_requirements() -> void:
 	validate_active_quest_requirements()
 
 func validate_active_quest_requirements() -> void:
-	for id in active_quests:
+	for id in active_quests.keys():
 		if completed_quests.has(id):
 			continue
 
@@ -72,36 +134,46 @@ func validate_active_quest_requirements() -> void:
 func save_quests() -> Dictionary:
 	return {"active": active_quests.keys(), "completed": completed_quests.duplicate()}
 
-func load_quests(data: Dictionary) -> void:
+func valid_quests(data: Variant) -> bool:
+	_register_definitions()
+
+	if not data is Dictionary:
+		return false
+
+	for key in ["active", "completed"]:
+		var entries = data.get(key, [])
+
+		if not entries is Array:
+			return false
+
+		var seen := {}
+
+		for id in entries:
+			if not id is String or not _definitions.has(id) or seen.has(id):
+				return false
+
+			seen[id] = true
+
+	return true
+
+func load_quests(data: Dictionary) -> bool:
+	if not valid_quests(data):
+		return false
+
 	active_quests.clear()
-	completed_quests.clear()
-
-	# Resource instances are cached; clear states absent from the incoming save too.
-
-	for index in range(1, QuestData.QuestName.size()):
-		var quest := get_quest(index)
-
-		if quest != null:
-			quest.state = initial_states[quest.id]
+	completed_quests.assign(data.get("completed", []))
+	progress.restore(data.get("active", []), completed_quests)
 
 	for id in data.get("active", []):
-		var index = QuestData.QuestName.get(id)
-
-		if index == null:
-			push_warning("Unknown quest ID in save data: " + str(id))
-			continue
-
-		var quest := get_quest(index)
+		var quest := get_quest_by_id(id)
 
 		if quest != null:
-			quest.state = QuestResource.QuestState.ACTIVE
 			active_quests[id] = quest
 
-	for id in data.get("completed", []):
-		if not completed_quests.has(id):
-			completed_quests.append(id)
+	_sync_views()
 
-		var index = QuestData.QuestName.get(id)
+	return true
 
-		if index != null:
-			get_quest(index).state = QuestResource.QuestState.COMPLETED
+func _sync_views() -> void:
+	for id in _instances:
+		_instances[id].state = progress.state_of(id, _definitions[id].state)

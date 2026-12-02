@@ -110,8 +110,7 @@ func refresh() -> void:
 			_text("Completed", true)
 
 			for id in QuestManager.completed_quests:
-				var index = QuestData.QuestName.get(id)
-				var quest = QuestManager.get_quest(index) if index != null else null
+				var quest = QuestManager.get_quest_by_id(id)
 
 				_text("✓ " + (quest.title if quest != null else str(id).capitalize()))
 
