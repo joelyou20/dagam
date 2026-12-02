@@ -127,6 +127,11 @@ jobs:
         run: python tools/ci/check_generated.py runtime
       - name: Import project
         run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Native GDScript migration parity
+        run: |
+          for test in seed_parity read_rules opening_flow damage_lifecycle; do
+            python tools/ci/run_godot.py -- --script "res://Tests/Hex/Native/${test}_test.gd"
+          done
       - name: Validated native session boundaries
         run: python tools/ci/run_godot.py -- --script res://Tests/Hex/session_boundary_test.gd
       - name: Targeting lifetime and isolation

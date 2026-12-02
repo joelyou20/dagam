@@ -1,0 +1,107 @@
+extends SceneTree
+const Catalog = preload("res://Scripts/Hex/Rules/BattleCardCatalog.gd")
+const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
+const Queries = preload("res://Scripts/Hex/Rules/BattleQueries.gd")
+const Stats = preload("res://Scripts/Hex/Rules/BattleStatService.gd")
+const Modifiers = preload("res://Scripts/Hex/Rules/ItemStatModifiers.gd")
+const Legality = preload("res://Scripts/Hex/Rules/BattleLegality.gd")
+var _failures: Array[String] = []
+var _checks := 0
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	for name in DirAccess.get_files_at("res://Scripts/Hex/Rules"):
+		if name.ends_with(".gd"):
+			var script = load("res://Scripts/Hex/Rules/" + name)
+
+			_check(script != null and script.can_instantiate(), "Native script loads: " + name)
+
+	var catalog := Catalog.new()
+
+	_check(catalog.load_catalog(), "Resource catalog loads")
+	_check(_normalized(catalog.cards()) == _read("catalog.json"), "All 79 definitions match")
+
+	var rules = load("res://Resources/Hex/Rules/standard.tres")
+
+	for fixture in _read("read_rules.json"):
+		var match_state := MatchState.new()
+
+		match_state.data = fixture.game.duplicate(true)
+
+		var queries := Queries.new(match_state, catalog, rules)
+		var stats := Stats.new(match_state, catalog, queries)
+		var modifiers := Modifiers.new(match_state, catalog, queries, rules)
+		var legality := Legality.new(match_state, catalog, queries, rules)
+
+		_check(modifiers.install(stats), fixture.label + " modifiers register")
+		_check(not modifiers.install(stats), fixture.label + " duplicate modifiers rejected")
+
+		for expected in fixture.units:
+			var card: Dictionary = queries.unit(expected.uid)
+			var label: String = fixture.label + "/" + expected.uid
+
+			_check(_normalized(stats.stats(card)) == expected.stats, label + " stats")
+			_check(legality.ready(card) == expected.ready, label + " ready")
+			_check(
+				legality.targets(card).map(func(target): return target.uid) == expected.targets,
+				label + " attack targets"
+			)
+			_check(queries.ward_remaining(card) == expected.ward, label + " Ward")
+			_check(queries.sleep_remaining(card) == expected.sleep, label + " Sleep")
+			_check(catalog.types(card) == expected.types, label + " types")
+
+			for key in expected.keywords:
+				_check(queries.keyword(card, key) == expected.keywords[key], label + " " + key)
+
+	_check_catalog_isolation(catalog)
+	_check_decks(catalog)
+
+	for failure in _failures:
+		push_error(failure)
+
+	print("Native read rules: %d checks; %d failures" % [_checks, _failures.size()])
+	quit(0 if _failures.is_empty() else 1)
+
+func _check_catalog_isolation(catalog: HexBattleCardCatalog) -> void:
+	var card := catalog.definition("IT-004")
+
+	card.name = "Changed"
+	card.types.clear()
+	_check(catalog.definition("IT-004").name == "Lily", "Definition names are isolated")
+	_check(catalog.has_type({"id": "IT-004"}, "Flower"), "Definition arrays are isolated")
+
+	var broken := catalog.cards()
+
+	broken[0].battle_behavior = ""
+	_check(not catalog.install(broken), "Invalid catalog rejected")
+	_check(catalog.definition("IT-004").name == "Lily", "Rejected catalog preserves current data")
+
+func _check_decks(catalog: HexBattleCardCatalog) -> void:
+	var starter: Array = JSON.parse_string(
+		FileAccess.get_file_as_string("res://Resources/Hex/item_starter_deck.json")
+	)
+
+	_check(catalog.check_deck(starter).valid, "Starter is valid")
+	_check(catalog.check_deck([], true).valid, "Empty draft is valid")
+	_check(not catalog.check_deck([]).valid, "Empty complete deck is invalid")
+	_check(not catalog.check_deck("wrong").valid, "Malformed deck rejected")
+	starter[0] = "missing"
+	_check(not catalog.check_deck(starter).valid, "Unknown card rejected")
+	starter.fill("IT-001")
+	_check(not catalog.check_deck(starter).valid, "Copy limit enforced")
+
+func _read(name: String) -> Variant:
+	return JSON.parse_string(
+		FileAccess.get_file_as_string("res://Tests/Hex/Native/fixtures/" + name)
+	)
+
+func _normalized(value: Variant) -> Variant:
+	return JSON.parse_string(JSON.stringify(value))
+
+func _check(condition: bool, message: String) -> void:
+	_checks += 1
+
+	if not condition:
+		_failures.append(message)
