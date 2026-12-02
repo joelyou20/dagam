@@ -144,7 +144,9 @@ func rock_pickup() -> void:
 	check(AlchemyManager.transform(source.id, "rock").ok, "Rock pickup succeeds")
 	var key := Wildlife.key(AlchemyManager, source.id, "worm")
 
-	check(AlchemyManager.wildlife.rolls.has(key), "Transforming a rock rolls for a worm")
+	check(not AlchemyManager.wildlife.rolls.has(key), "Studying is not a rock pickup")
+	check(source.state == "physical", "Studying leaves the rock physical")
+	Wildlife.pickup(AlchemyManager, source)
 	check(
 		AlchemyManager.ledger.objects.has("wildlife/" + key),
 		"A successful rock pickup reveals a Worm"

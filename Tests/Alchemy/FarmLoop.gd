@@ -1,6 +1,4 @@
 extends "res://Tests/World/CardWorldFixture.gd"
-const Rolls = preload("res://Tests/World/WildlifeTestRolls.gd")
-const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 
 func run() -> void:
 	AlchemyManager.save_path = "user://card-farm.json"
@@ -67,9 +65,9 @@ func run() -> void:
 		check(
 			(
 				AlchemyManager.quantity(AlchemyManager.card_for_item(entry.crop.seed_item_id).id)
-				== entry.seeds
+				== entry.seeds - 1
 			),
-			"Returned seeds are cards too"
+			"Studying a crop does not harvest it or return seeds"
 		)
 		check(not AlchemyManager.harvest_crop(entry.key).ok, "A crop cannot be harvested twice")
 
@@ -111,9 +109,11 @@ func run() -> void:
 		"Pressure plate can still become its own card"
 	)
 	check(
-		not AlchemyManager.region.puzzle.pressed(AlchemyManager),
-		"Removing the plate removes the pressure signal"
+		AlchemyManager.region.puzzle.pressed(AlchemyManager),
+		"Studying the pressure plate keeps the puzzle active"
 	)
+	plate = AlchemyManager.ledger.objects[plate.id]
+	check(plate.state == "physical" and plate.studied, "Plate stays physical after study")
 	var weight: Dictionary = {}
 
 	for object in AlchemyManager.ledger.objects.values():
@@ -121,39 +121,12 @@ func run() -> void:
 			weight = object
 			break
 
-	check(Rolls.next_spawn(AlchemyManager, "worm"), "Set a successful Worm roll for the fixture")
+	check(AlchemyManager.transform(weight.id, "rock").ok, "Study the placed weight")
+	check(weight.state == "physical", "Studying keeps the weight on the plate")
 	check(
-		AlchemyManager.transform(weight.id, "rock").ok,
-		"The weight can be collected again as a card"
+		AlchemyManager.region.puzzle.pressed(AlchemyManager), "The weight still presses the plate"
 	)
-	var worm_id: String = "wildlife/" + Wildlife.key(AlchemyManager, weight.id, "worm")
-
-	check(
-		AlchemyManager.ledger.objects.has(worm_id),
-		"The restoration fixture deliberately reveals a Worm"
-	)
-	AlchemyManager.state_restored.emit()
-	HotbarUI.pin(3, "IT-017")
-	HotbarUI.select(3)
-	await pause()
-	await press_interact()
-	check(
-		AlchemyManager.ledger.objects[plate.id].state == "card",
-		"A Worm occupying the socket prevents restoration"
-	)
-	check(AlchemyManager.quantity("IT-017") == 1, "Blocked restoration keeps the plate card")
-	check(
-		AlchemyManager.transform(worm_id, "worm").ok,
-		"Collect the blocking Worm through the normal card conversion"
-	)
-	AlchemyManager.state_restored.emit()
-	await pause()
-	await press_interact()
-	check(
-		AlchemyManager.ledger.objects[plate.id].state == "physical",
-		"A pressure plate card can return to its original puzzle socket"
-	)
-	check(AlchemyManager.quantity("IT-017") == 0, "Restoring a world fixture spends its card")
+	check(AlchemyManager.quantity("IT-017") == 1, "Studying grants an independent plate card")
 	var saved := AlchemyManager.save_collection()
 
 	check(GameStateManager.save_game_to_file("user://card-farm.dat"), "Shared game saves the farm")

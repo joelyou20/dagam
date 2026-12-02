@@ -84,17 +84,8 @@ func harvest(id: String, manager: Node) -> Dictionary:
 	var plot: Dictionary = plots[id]
 	var crop := crop_for_seed(plot.seed)
 	var instance: String = plot.crop
-	var result: Dictionary = manager.ledger.capture(instance, crop.item_id, manager)
 
-	if not result.ok:
-		return result
-
-	for field in ["planted", "seed", "crop"]:
-		plot.erase(field)
-
-	manager.ledger.grant(crop.seed_item_id, crop.returned_seeds, manager)
-
-	return result
+	return manager.ledger.capture(instance, crop.item_id, manager)
 
 func valid(data: Variant, day: int) -> bool:
 	if not data is Dictionary:

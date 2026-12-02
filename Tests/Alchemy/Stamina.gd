@@ -81,7 +81,9 @@ func check_gestures() -> void:
 	await pause(1.0)
 	Input.action_release("Interact")
 	await pause(0.45)
-	check(AlchemyManager.ledger.objects[id].state == "card", "Full hold grants card")
+	check(AlchemyManager.ledger.objects[id].state == "physical", "Full hold keeps source physical")
+	check(AlchemyManager.ledger.objects[id].studied, "Full hold records successful study")
+	check(AlchemyManager.quantity("IT-001") == 1, "Full hold grants one independent card")
 	check(AlchemyManager.progress.state.stamina == 90, "Full hold spends exactly ten")
 
 func check_food_and_saves() -> void:
