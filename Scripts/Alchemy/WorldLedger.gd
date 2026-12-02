@@ -1,13 +1,13 @@
 extends RefCounted
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
-## An object keeps its card binding while moving between world and collection.
+## World sources stay physical; collected cards have independent ledger entries.
 var objects: Dictionary = {}
 
 func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	var object: Dictionary = objects.get(id, {})
 
-	if not object.is_empty() and object.state != "physical":
-		return failure("That object is no longer here.")
+	if not object.is_empty() and (object.state != "physical" or object.get("studied", false)):
+		return failure("That object has already been studied or is unavailable.")
 
 	if object.is_empty():
 		object = {
@@ -25,27 +25,18 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	if manager.progress.state.stamina < Stamina.TRANSFORM_COST:
 		return failure("Not enough stamina to transform. Sleep or eat to recover.")
 
-	if object.card.is_empty():
-		var card: Dictionary = manager.card_for_item(definition)
+	var card: Dictionary = manager.card_for_item(definition)
 
-		if card.is_empty():
-			return failure("This object has no card definition yet.")
-
-		object.card = card.id
+	if card.is_empty():
+		return failure("This object has no card definition yet.")
 
 	Stamina.new(manager.progress.state).spend_transform()
-	object.state = "card"
+	object.studied = true
 	objects[id] = object
-	manager.collection[object.card] = manager.quantity(object.card) + 1
-	manager.consumed[id] = definition
+	# A copy belongs to the collection; the source keeps its position and collision.
+	grant(definition, 1, manager)
 
-	if not manager.discoveries.has(definition):
-		manager.discoveries[definition] = []
-
-	if not object.card in manager.discoveries[definition]:
-		manager.discoveries[definition].append(object.card)
-
-	return {"ok": true, "card": manager.cards[object.card], "object": id}
+	return {"ok": true, "card": card, "object": id}
 
 func materialize(id: String, point: Vector3, scene: String, manager: Node) -> Dictionary:
 	if not objects.has(id) or not objects[id].state == "card":
@@ -132,6 +123,7 @@ func _valid_object(id: Variant, object: Variant, manager: Node) -> bool:
 
 	return (
 		(object.state != "card" or card != "")
+		and object.get("studied", false) is bool
 		and (not object.get("wildlife", false) or _valid_anchor(object.get("anchor")))
 		and object.position.size() in [0, 3]
 		and object.position.all(

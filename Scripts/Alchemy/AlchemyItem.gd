@@ -90,7 +90,11 @@ func _ready() -> void:
 	super._ready()
 
 func is_interactable() -> bool:
-	return super.is_interactable() and not converting
+	return (
+		super.is_interactable()
+		and not converting
+		and not AlchemyManager.ledger.objects.get(instance_id, {}).get("studied", false)
+	)
 
 func _calculate_height() -> float:
 	return display_height
@@ -195,15 +199,13 @@ func transform_card() -> void:
 		return
 
 	converting = true
-	is_enabled = false
 	hide_action_bubble()
-	var tween := create_tween().set_parallel(true)
+	var tween := create_tween()
 
-	tween.tween_property(visual, "position:y", visual.position.y + 0.25, 0.3)
-	tween.tween_property(visual, "scale", Vector3.ONE * 0.1, 0.3)
-	tween.tween_property(visual, "modulate:a", 0.0, 0.3)
+	tween.tween_property(visual, "modulate", Color(1.6, 1.6, 1.6, 1), 0.15)
+	tween.tween_property(visual, "modulate", Color.WHITE, 0.2)
 	tween.finished.connect(_finish_transform)
 
 func _finish_transform() -> void:
-	queue_free()
-	AlchemyManager.state_restored.emit()
+	converting = false
+	cancel_charge()

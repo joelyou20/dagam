@@ -1,5 +1,5 @@
 extends Node
-## Active collection and once-only world conversions share one atomic save.
+## Card impressions and their physical sources share one atomic save.
 signal changed
 signal state_restored
 signal transformed(card: Dictionary, definition: Dictionary)
@@ -65,20 +65,12 @@ func transform(instance_id: String, item_id: String) -> Dictionary:
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := transact(_capture_and_spawn.bind(instance_id, item_id), false)
+	var result := transact(ledger.capture.bind(instance_id, item_id, self), false)
 
 	if result.ok:
 		transformed.emit(result.card, items[item_id])
 
 	return result
-
-func _capture_and_spawn(instance_id: String, item_id: String) -> Dictionary:
-	var captured: Dictionary = ledger.capture(instance_id, item_id, self)
-
-	if captured.ok:
-		Wildlife.pickup(self, ledger.objects[instance_id])
-
-	return captured
 
 func grant_resource(item: ItemResource, amount := 1) -> bool:
 	if item == null or amount < 1 or not cards.has(item.collection_card_id):

@@ -1,6 +1,4 @@
 extends Node
-const Rolls = preload("res://Tests/World/WildlifeTestRolls.gd")
-const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 var checks := 0
 var world: Node
 
@@ -67,6 +65,17 @@ func run() -> void:
 	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
 	check(total() == 7 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
+
+	check(AlchemyManager.ledger.objects["unit/rock"].state == "physical", "Source remains physical")
+	check(
+		AlchemyManager.ledger.owned(first.card.id)[0].id != "unit/rock", "Card has its own identity"
+	)
+	check(AlchemyManager.ledger.spend(first.card.id, AlchemyManager), "The impression can be spent")
+	check(
+		AlchemyManager.ledger.objects["unit/rock"].state == "physical",
+		"Spending does not remove source"
+	)
+	check(AlchemyManager.load_collection(saved, false), "Restore the independent-copy fixture")
 
 	check(
 		not AlchemyManager.load_collection({"version": 2}, false),
@@ -148,7 +157,6 @@ func check_world() -> void:
 	check(player.interaction.current_target == item, "Facing rock selects it before holding")
 	var before := total()
 
-	check(Rolls.next_spawn(AlchemyManager, "worm"), "Set a successful Worm roll for collection")
 	Input.action_press("Interact")
 	await (
 		get_tree()
@@ -157,20 +165,22 @@ func check_world() -> void:
 	)
 	Input.action_release("Interact")
 	await get_tree().create_timer(0.5).timeout
-	check(AlchemyManager.consumed.has(item_id), "E converts the selected physical item")
+	check(not AlchemyManager.consumed.has(item_id), "Studying does not consume the source")
 	check(total() == before + 1, "World interaction awards exactly one card")
-	check(not is_instance_valid(item), "Collected sprite disappears")
+	check(is_instance_valid(item), "Studied sprite stays in the world")
+	check(not item.is_interactable(), "Studied object cannot grant another card")
+	check(
+		(
+			item.global_position
+			== WorldGrid.position_of(AlchemyManager.ledger.objects[item_id].position)
+		),
+		"Source keeps its position"
+	)
 	var remaining_ids: Array = objects.get_children().map(func(node): return node.instance_id)
-	var worm_id: String = "wildlife/" + Wildlife.key(AlchemyManager, item_id, "worm")
 
 	check(
-		initial_ids.all(func(id): return id == item_id or remaining_ids.has(id)),
-		"All unrelated world objects remain after collecting"
-	)
-	check(remaining_ids.has(worm_id), "Collecting a Rock can reveal a new physical Worm")
-	check(
-		remaining_ids.all(func(id): return initial_ids.has(id) or id == worm_id),
-		"Only the expected Worm is added to the world"
+		remaining_ids == initial_ids,
+		"Studying preserves every world object and spawns no pickup wildlife"
 	)
 	GameStateManager.save_game_to_file("user://alchemy-world.dat")
 	var snapshot := AlchemyManager.save_collection()
@@ -190,9 +200,16 @@ func check_world() -> void:
 		"Shared save restores collection and discoveries"
 	)
 	check(
-		not AlchemyManager.ledger.objects[item_id].state == "physical",
-		"Scene reload must not respawn consumed objects"
+		AlchemyManager.ledger.objects[item_id].state == "physical",
+		"Scene reload preserves the studied physical source"
 	)
+	check(AlchemyManager.ledger.objects[item_id].studied, "Study completion survives save/load")
+	var before_repeat := AlchemyManager.save_collection()
+
+	check(
+		not AlchemyManager.transform(item_id, "rock").ok, "Reload cannot duplicate a study reward"
+	)
+	check(AlchemyManager.save_collection() == before_repeat, "Repeated study spends nothing")
 	var archived := {"version": 1, "decks": [{"id": "old"}], "active": ["legacy"]}
 
 	check(HexManager.load_decks(archived), "Old decks must be preserved as archival data")

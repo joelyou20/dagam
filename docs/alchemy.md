@@ -20,25 +20,25 @@ Press Interact while facing the appropriate grid cell:
 - Carrot, Wheat, Turnip and Melon Seeds plant on empty tilled soil. Planting spends one seed card.
 - Rock becomes a physical weight on a pressure plate, spending one card. It cannot be dropped on arbitrary ground.
 - Food restores stamina within the daily cap and spends one card only when recovery succeeds.
-- A captured pressure plate can return to its original puzzle socket, spending its card. It cannot be freely placed elsewhere.
+- Studying a pressure plate leaves it installed; its card does not remove or relocate the original fixture.
 
 Cards without a matching action do nothing in the world. Unsupported terrain, blocked cells and unsuccessful actions never spend cards. Actions use the character's facing direction, not the mouse position, and open no prompts or action-selection menus.
 
-Hold Interact on a world object to shake it, fill its progress circle and transform it for 10 stamina. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
+Hold Interact on a world object to shake it, fill its progress circle and create its card impression for 10 stamina. The source stays in the world with its sprite, collision and puzzle role intact. Each object grants one impression; this study state persists across scene changes and saves. The card copy has its own ledger entry and can be spent or placed without changing the source. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
 
-Crops mature after two sleeps. Holding Interact on a mature crop grants its produce card and configured returned seed cards. Tilled soil remains reusable. Mara accepts carrot cards and rewards seed cards; chest and rival rewards also grant cards. Existing NPC conversations use the shared dialogue interface.
+Crops mature after two sleeps. Holding Interact on a mature crop grants one produce card while leaving the crop planted. Studying does not harvest it or return seeds. Mara accepts carrot cards and rewards seed cards; chest and rival rewards also grant cards. Existing NPC conversations use the shared dialogue interface.
 
-The pressure plate retains its two-by-two footprint. A Rock placed on it supplies the existing pressure signal. Both the weight and plate can be transformed back into cards. Chest rewards are once-only.
+The pressure plate retains its two-by-two footprint. A Rock placed on it supplies the existing pressure signal. Studying either the weight or the plate grants a card without removing it or interrupting the pressure signal. Chest rewards are once-only.
 
 ## Runtime structure
 
 - `WorldLedger` tracks objects as physical, card or spent. Its counts and the collection change in one atomic transaction, with rollback if persistence fails.
 - `AlchemyManager` owns the collection, discovery, deck library, quick-slot bindings, farm and progress. Schema 4 stores card ownership without an active inventory save. Obsolete dual-inventory saves are rejected.
 - `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionRegistry` resolves them; `ActionContext` derives the supported cell in front of the player. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
-- `FarmingSystem` handles arbitrary tilled cells and resource-defined seeds, growth and harvest. `FarmWorld` renders them. It has no separate seed stock.
+- `FarmingSystem` handles arbitrary tilled cells and resource-defined seeds, growth and crop study. Studying a mature crop leaves it planted and does not return seeds. `FarmWorld` renders them. It has no separate seed stock.
 - `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Existing item-resource rewards use an explicit `collection_card_id`, so changing display names cannot change their mapping.
 - `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, footprints and occupancy. `UnfarmableArea` marks ponds and other unsuitable ground.
-- Wildlife shares a base with distinct Worm, Butterfly and LilySprite implementations selected by species resources. Rock transformations can reveal Worms. Source rolls persist, including unsuccessful rolls.
+- Wildlife shares a base with distinct Worm, Butterfly and LilySprite implementations selected by species resources. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered wildlife remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets
 
