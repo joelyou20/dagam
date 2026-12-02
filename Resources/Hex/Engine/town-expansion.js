@@ -1,11 +1,32 @@
 "use strict";
 /* Town cards use serializable tasks and the standard battle event/choice lifecycle. */
 globalThis.HexTownExpansion = (() => {
-  const id = (n) => "IT-" + String(n).padStart(3, "0");
+  const id = (key) => HexItemContent.cardId(key);
+  HexItemContent.declare("town-expansion", [
+    "lynx",
+    "ocelot",
+    "cat-tree",
+    "catnip",
+    "mosquito",
+    "dragonfly",
+    "tombstone",
+    "empty-grave",
+    "shovel",
+    "catfish",
+    "fishing-pole",
+    "wooden-stool",
+    "wagon-wheel",
+    "saddle",
+    "brick",
+    "turnip",
+    "turnip-seeds",
+    "melon",
+    "melon-seeds",
+  ]);
   const active = (g) => !!g.context?.alchemy;
   const task = (owner, op, extra = {}) => ({ kind: "town", owner, op, ...extra });
   const gear = (c) => HexItemExpansion.gear(c);
-  const trinkets = (g, p, n) => g.players[p].artifacts.filter((c) => c?.id === id(n));
+  const trinkets = (g, p, n) => g.players[p].artifacts.filter((c) => HexItemContent.has(c, n));
   const units = (g, test = () => true) => hexAll(g).filter((c) => hexSpellTargetable(c) && test(c));
   function chooseUnit(g, p, source, op, extra = {}, test = () => true, optional = false) {
     hexAsk(
@@ -31,7 +52,7 @@ globalThis.HexTownExpansion = (() => {
     hexRemoveFromGame(g, c);
   }
   function emptyGrave(g, wasActive = false) {
-    if (!wasActive && g.field?.id !== id(45)) return;
+    if (!wasActive && !HexItemContent.has(g.field, "empty-grave")) return;
     for (const player of g.players) for (const card of [...player.discard]) exile(g, card);
   }
   function addStack(g, c, name, amount = 1) {
@@ -39,7 +60,7 @@ globalThis.HexTownExpansion = (() => {
     for (let i = 0; i < amount; i++) {
       c.itemStacks[name] = (c.itemStacks[name] || 0) + 1;
       if (name === "hearty")
-        for (const seed of trinkets(g, c.owner, 54)) hexHeal(g, c, c.itemStacks.hearty);
+        for (const seed of trinkets(g, c.owner, "turnip-seeds")) hexHeal(g, c, c.itemStacks.hearty);
     }
     hexVisualEvent(g, "status", {
       ...hexVisualCard(c),
@@ -65,7 +86,7 @@ globalThis.HexTownExpansion = (() => {
     if (g.townSpells?.turn !== g.turn) g.townSpells = { turn: g.turn, count: 0 };
     g.townSpells.count++;
     c.townCountedTurn = g.turn;
-    for (const seed of trinkets(g, p, 56))
+    for (const seed of trinkets(g, p, "melon-seeds"))
       hexAsk(g, p, "Melon Seeds", stackChoices(g, p, seed), true);
   }
   function stripGear(g, bearer, equipment) {
@@ -91,23 +112,6 @@ globalThis.HexTownExpansion = (() => {
     );
   }
   function install() {
-    const old = {
-      execute: hexExecuteTask,
-      options: hexArcanaOptions,
-      spell: hexArcanaSpell,
-      entry: hexEntry,
-      deaths: hexDeaths,
-      damage: hexDamageBatch,
-      stats: hexStats,
-      ready: hexReady,
-      actions: hexActiveOptions,
-      reset: hexResetInstance,
-      affect: hexAffect,
-      cast: hexArcanaCast,
-      refresh: hexRefresh,
-      bot: hexArcanaBotScore,
-      choice: hexBotChoiceScore,
-    };
     for (const k of [
       {
         id: "inanimate",
@@ -117,9 +121,11 @@ globalThis.HexTownExpansion = (() => {
       { id: "doomed", name: "Doomed", description: "Sacrifice this unit at end of turn." },
     ])
       if (!HEX_KEYWORDS.some((entry) => entry.id === k.id)) HEX_KEYWORDS.push(k);
-    hexReady = (g, c) => old.ready(g, c) && (!active(g) || !hexKeyword(c, "inanimate"));
-    hexStats = function (g, c, skip = false) {
-      const value = old.stats(g, c, skip);
+    HexRuleHooks.register("town-expansion", "hexReady", 30, function (next, g, c) {
+      return next(g, c) && (!active(g) || !hexKeyword(c, "inanimate"));
+    });
+    HexRuleHooks.register("town-expansion", "hexStats", 30, function (next, g, c, skip = false) {
+      const value = next(g, c, skip);
       if (!active(g)) return value;
       const bonus = Math.max(hexKeyword(c, "stalwart"), hexElderKeyword(g, c, "stalwart"));
       return {
@@ -134,8 +140,8 @@ globalThis.HexTownExpansion = (() => {
             ? bonus
             : 0),
       };
-    };
-    hexRefresh = function (g) {
+    });
+    HexRuleHooks.register("town-expansion", "hexRefresh", 30, function (next, g) {
       if (active(g))
         for (const c of hexAll(g)) {
           const present = gear(c)
@@ -154,45 +160,51 @@ globalThis.HexTownExpansion = (() => {
               c.townWardGear[uid] = amount;
             }
         }
-      return old.refresh(g);
-    };
-    hexAffect = function (
-      g,
-      owner,
-      target,
-      effect,
-      special = false,
-      source = g.effectSource,
-      harmful = owner !== target?.owner,
-    ) {
-      const before = target ? hexWardRemaining(target) : 0;
-      const result = old.affect(g, owner, target, effect, special, source, harmful);
-      if (active(g) && target && before > hexWardRemaining(target)) {
-        const uid = Object.keys(target.townWardGear || {}).find(
-          (key) => target.townWardGear[key] > 0,
-        );
-        if (uid) target.townWardGear[uid]--;
-      }
-      return result;
-    };
-    hexArcanaCast = function (g, p, c, option) {
-      const result = old.cast(g, p, c, option);
+      return next(g);
+    });
+    HexRuleHooks.register(
+      "town-expansion",
+      "hexAffect",
+      30,
+      function (
+        next,
+        g,
+        owner,
+        target,
+        effect,
+        special = false,
+        source = g.effectSource,
+        harmful = owner !== target?.owner,
+      ) {
+        const before = target ? hexWardRemaining(target) : 0;
+        const result = next(g, owner, target, effect, special, source, harmful);
+        if (active(g) && target && before > hexWardRemaining(target)) {
+          const uid = Object.keys(target.townWardGear || {}).find(
+            (key) => target.townWardGear[key] > 0,
+          );
+          if (uid) target.townWardGear[uid]--;
+        }
+        return result;
+      },
+    );
+    HexRuleHooks.register("town-expansion", "hexArcanaCast", 30, function (next, g, p, c, option) {
+      const result = next(g, p, c, option);
       if (active(g)) recordSpell(g, p, c);
       return result;
-    };
-    hexEntry = function (g, c) {
-      old.entry(g, c);
+    });
+    HexRuleHooks.register("town-expansion", "hexEntry", 30, function (next, g, c) {
+      next(g, c);
       if (!active(g) || !hexFind(g, c.uid)) return;
       const allies = g.players[c.owner].board.filter((other) => other && other.uid !== c.uid);
-      if (c.id === id(37) && allies.some((other) => hexHasType(other, "Cat")))
+      if (HexItemContent.has(c, "tomcat") && allies.some((other) => hexHasType(other, "Cat")))
         hexElderGrant(g, c, "sprint", 1, 1000000000);
-      if (c.id === id(43)) c.sacrificeAtEnd = g.turn;
-      if (c.id === id(47)) {
+      if (HexItemContent.has(c, "dragonfly")) c.sacrificeAtEnd = g.turn;
+      if (HexItemContent.has(c, "catfish")) {
         if (allies.some((other) => hexHasType(other, "Cat")))
           c.attackBonus = (c.attackBonus || 0) + 2;
         if (allies.some((other) => hexHasType(other, "Fish"))) hexShield(g, c, 2);
       }
-      if (c.id === id(39))
+      if (HexItemContent.has(c, "ocelot"))
         hexAsk(
           g,
           c.owner,
@@ -212,20 +224,22 @@ globalThis.HexTownExpansion = (() => {
               })),
             ),
         );
-    };
-    hexArcanaOptions = function (g, p, c) {
-      if (!active(g)) return old.options(g, p, c);
-      if ([41, 52, 53, 55].some((n) => c.id === id(n)))
-        return units(g, (unit) => c.id !== id(41) || hexHasType(unit, "Cat")).map((unit) => ({
-          target: unit.uid,
-          label: hexName(unit),
-        }));
-      if (c.id === id(50)) return [{ label: "Both players draw a new hand" }];
-      return old.options(g, p, c);
-    };
-    hexArcanaSpell = function (g, p, c, option) {
-      if (!active(g)) return old.spell(g, p, c, option);
-      if (c.id === id(50)) {
+    });
+    HexRuleHooks.register("town-expansion", "hexArcanaOptions", 30, function (next, g, p, c) {
+      if (!active(g)) return next(g, p, c);
+      if (["catnip", "brick", "turnip", "melon"].some((n) => HexItemContent.has(c, n)))
+        return units(g, (unit) => !HexItemContent.has(c, "catnip") || hexHasType(unit, "Cat")).map(
+          (unit) => ({
+            target: unit.uid,
+            label: hexName(unit),
+          }),
+        );
+      if (HexItemContent.has(c, "wagon-wheel")) return [{ label: "Both players draw a new hand" }];
+      return next(g, p, c);
+    });
+    HexRuleHooks.register("town-expansion", "hexArcanaSpell", 30, function (next, g, p, c, option) {
+      if (!active(g)) return next(g, p, c, option);
+      if (HexItemContent.has(c, "wagon-wheel")) {
         for (const player of g.players) {
           player.discard.push(...player.hand);
           player.hand = [];
@@ -236,23 +250,23 @@ globalThis.HexTownExpansion = (() => {
         return;
       }
       const target = hexFind(g, option?.target);
-      if ([41, 52, 53, 55].some((n) => c.id === id(n))) {
+      if (["catnip", "brick", "turnip", "melon"].some((n) => HexItemContent.has(c, n))) {
         if (!target) return;
         hexAffect(
           g,
           p,
           target,
           () => {
-            if (c.id === id(41)) {
+            if (HexItemContent.has(c, "catnip")) {
               hexBuff(g, target, hexStats(g, target).attack);
               target.townCatnipDue = g.turn;
             }
-            if (c.id === id(52)) hexShield(g, target, 1);
-            if (c.id === id(53)) {
+            if (HexItemContent.has(c, "brick")) hexShield(g, target, 1);
+            if (HexItemContent.has(c, "turnip")) {
               addStack(g, target, "hearty");
               hexShield(g, target, target.itemStacks.hearty);
             }
-            if (c.id === id(55))
+            if (HexItemContent.has(c, "melon"))
               hexElderGrant(g, target, "stalwart", g.townSpells?.count || 1, g.turn);
           },
           true,
@@ -261,17 +275,22 @@ globalThis.HexTownExpansion = (() => {
         );
         return;
       }
-      return old.spell(g, p, c, option);
-    };
-    hexDamageBatch = function (g, hits) {
-      if (!active(g)) return old.damage(g, hits);
+      return next(g, p, c, option);
+    });
+    HexRuleHooks.register("town-expansion", "hexDamageBatch", 30, function (next, g, hits) {
+      if (!active(g)) return next(g, hits);
       const split = hits.flatMap((hit) => {
         const target = hexFind(g, hit.target);
         const back =
           target &&
           target.slot < hexColumns(g) &&
           g.players[target.owner].board[target.slot + hexColumns(g)];
-        if (target && back && gear(target).some((c) => c.id === id(51)) && !hit.townSplit) {
+        if (
+          target &&
+          back &&
+          gear(target).some((c) => HexItemContent.has(c, "saddle")) &&
+          !hit.townSplit
+        ) {
           const amount = Math.floor(hit.amount / 2);
           return [
             { ...hit, amount, townSplit: true },
@@ -280,33 +299,35 @@ globalThis.HexTownExpansion = (() => {
         }
         return [hit];
       });
-      const events = old.damage(g, split);
+      const events = next(g, split);
       if (g.winner === null)
         for (const event of events)
-          if (event.combat && event.source?.id === id(42) && event.actual > 0)
+          if (event.combat && HexItemContent.has(event.source, "mosquito") && event.actual > 0)
             chooseUnit(g, event.source.owner, event.source, "heal", { amount: event.actual });
       return events;
-    };
-    hexDeaths = function (g, noLoss = []) {
-      if (!active(g)) return old.deaths(g, noLoss);
+    });
+    HexRuleHooks.register("town-expansion", "hexDeaths", 30, function (next, g, noLoss = []) {
+      if (!active(g)) return next(g, noLoss);
       const sources = new Map(
         hexAll(g).map((c) => [c.uid, { ...c, itemGear: [...(c.itemGear || [])] }]),
       );
-      const dead = old.deaths(g, noLoss);
+      const dead = next(g, noLoss);
       emptyGrave(g);
       for (const c of dead) {
-        for (const tomb of trinkets(g, c.owner, 44)) addStack(g, tomb, "rip");
+        for (const tomb of trinkets(g, c.owner, "tombstone")) addStack(g, tomb, "rip");
         const source = sources.get(c.lastSource);
         if (source && source.owner !== c.owner && g.winner === null)
-          for (const tool of gear(source).filter((equipment) => equipment.id === id(46))) {
+          for (const tool of gear(source).filter((equipment) =>
+            HexItemContent.has(equipment, "shovel"),
+          )) {
             const live = hexFind(g, source.uid) || source;
             shovel(g, live, tool);
           }
       }
       return dead;
-    };
-    hexActiveOptions = function (g, p) {
-      const result = old.actions(g, p);
+    });
+    HexRuleHooks.register("town-expansion", "hexActiveOptions", 30, function (next, g, p) {
+      const result = next(g, p);
       if (
         !active(g) ||
         g.active !== p ||
@@ -316,17 +337,19 @@ globalThis.HexTownExpansion = (() => {
         g.winner !== null
       )
         return result;
-      for (const c of trinkets(g, p, 44).filter((card) => (card.itemStacks?.rip || 0) >= 3))
+      for (const c of trinkets(g, p, "tombstone").filter(
+        (card) => (card.itemStacks?.rip || 0) >= 3,
+      ))
         result.push({
           label: "Tombstone · draw a card",
           preview: c.id,
           task: task(p, "tombstone", { source: c.uid }),
         });
       return result;
-    };
-    hexExecuteTask = function (g, j) {
-      if (!active(g)) return old.execute(g, j);
-      const hadGrave = g.field?.id === id(45);
+    });
+    HexRuleHooks.register("town-expansion", "hexExecuteTask", 30, function (next, g, j) {
+      if (!active(g)) return next(g, j);
+      const hadGrave = HexItemContent.has(g.field, "empty-grave");
       const p = j.owner,
         pl = g.players[p];
       try {
@@ -335,7 +358,9 @@ globalThis.HexTownExpansion = (() => {
           const target = hexFind(g, j.option?.target);
           const trees =
             target && target.owner !== p && hexHasType(target, "Cat")
-              ? trinkets(g, target.owner, 40).filter((c) => (c.itemStacks?.scratch || 0) > 0)
+              ? trinkets(g, target.owner, "cat-tree").filter(
+                  (c) => (c.itemStacks?.scratch || 0) > 0,
+                )
               : [];
           if (!j.townScratchDecision && trees.length) {
             const options = trees.map((tree) => ({
@@ -364,7 +389,9 @@ globalThis.HexTownExpansion = (() => {
         if (j.kind === "attackTrigger") {
           const c = hexFind(g, j.attacker);
           if (c)
-            for (const pole of gear(c).filter((equipment) => equipment.id === id(48)))
+            for (const pole of gear(c).filter((equipment) =>
+              HexItemContent.has(equipment, "fishing-pole"),
+            ))
               chooseUnit(
                 g,
                 c.owner,
@@ -379,7 +406,7 @@ globalThis.HexTownExpansion = (() => {
           const source = hexFind(g, j.source) || hexArtifact(g, j.source);
           const target = hexFind(g, j.target);
           if (j.op === "scratch") {
-            if (source?.id === id(40) && (source.itemStacks?.scratch || 0) > 0) {
+            if (HexItemContent.has(source, "cat-tree") && (source.itemStacks?.scratch || 0) > 0) {
               source.itemStacks.scratch--;
               g.players[j.original.owner].discard.push(j.original.card);
               hexVisualEvent(g, "counter", {
@@ -460,15 +487,15 @@ globalThis.HexTownExpansion = (() => {
           j.kind === "item" && j.op === "recycle"
             ? pl.discard.find((c) => c.uid === j.cardUid)
             : null;
-        const result = old.execute(g, j);
+        const result = next(g, j);
         if (recycled?.itemRecycled && !pl.discard.some((c) => c.uid === recycled.uid))
-          for (const cat of pl.board.filter((c) => c?.id === id(36))) {
+          for (const cat of pl.board.filter((c) => HexItemContent.has(c, "alley-cat"))) {
             cat.attackBonus = (cat.attackBonus || 0) + 1;
             hexVisualEvent(g, "status", { ...hexVisualCard(cat), text: "+1 ATK", positive: true });
           }
         if (
           j.kind === "play" &&
-          j.card.id === id(40) &&
+          HexItemContent.has(j.card, "cat-tree") &&
           pl.artifacts.some((c) => c?.uid === j.card.uid)
         )
           j.card.itemStacks = { scratch: 3 };
@@ -476,26 +503,32 @@ globalThis.HexTownExpansion = (() => {
       } finally {
         emptyGrave(g, hadGrave);
       }
-    };
-    hexResetInstance = function (c) {
-      old.reset(c);
+    });
+    HexRuleHooks.register("town-expansion", "hexResetInstance", 30, function (next, c) {
+      next(c);
       for (const key of ["itemStacks", "townCatnipDue", "townWardGear", "townCountedTurn"])
         delete c[key];
-    };
-    hexArcanaBotScore = function (g, p, c, option) {
-      if (!active(g)) return old.bot(g, p, c, option);
-      const target = hexFind(g, option?.target);
-      if ([41, 52, 53, 55].some((n) => c.id === id(n)))
-        return target
-          ? (target.owner === p ? 1 : -1) * (c.id === id(41) ? hexStats(g, target).attack : 4)
-          : -100;
-      if (c.id === id(50))
-        return g.players[p].hand.length < 3 && g.players[p].deck.length >= 5 ? 8 : -6;
-      return old.bot(g, p, c, option);
-    };
-    hexBotChoiceScore = function (g, option) {
+    });
+    HexRuleHooks.register(
+      "town-expansion",
+      "hexArcanaBotScore",
+      30,
+      function (next, g, p, c, option) {
+        if (!active(g)) return next(g, p, c, option);
+        const target = hexFind(g, option?.target);
+        if (["catnip", "brick", "turnip", "melon"].some((n) => HexItemContent.has(c, n)))
+          return target
+            ? (target.owner === p ? 1 : -1) *
+                (HexItemContent.has(c, "catnip") ? hexStats(g, target).attack : 4)
+            : -100;
+        if (HexItemContent.has(c, "wagon-wheel"))
+          return g.players[p].hand.length < 3 && g.players[p].deck.length >= 5 ? 8 : -6;
+        return next(g, p, c, option);
+      },
+    );
+    HexRuleHooks.register("town-expansion", "hexBotChoiceScore", 30, function (next, g, option) {
       const j = option.task;
-      if (!active(g) || j?.kind !== "town") return old.choice(g, option);
+      if (!active(g) || j?.kind !== "town") return next(g, option);
       const c = hexFind(g, j.target);
       if (j.op === "heal")
         return c
@@ -514,41 +547,38 @@ globalThis.HexTownExpansion = (() => {
         return hexArcanaBotScore(g, original.owner, original.card, original.option) > 0 ? 8 : -8;
       }
       if (j.op === "recover") return 7;
-      return old.choice(g, option);
-    };
-    const base = Hex;
-    globalThis.Hex = {
-      ...base,
-      dispatch(command) {
-        const result = base.dispatch(command);
-        if (result.state)
-          for (const player of result.state.players)
-            for (const c of [...player.board, ...player.artifacts].filter(Boolean)) {
-              c.statuses ||= [];
-              for (const [name, value] of Object.entries(c.itemStacks || {}))
-                if (value > 0)
-                  c.statuses.push({
-                    id: "stack-" + name,
-                    name: name === "rip" ? "RIP" : name[0].toUpperCase() + name.slice(1),
-                    value,
-                    description:
-                      name === "hearty"
-                        ? "Increases Turnip Shield and Turnip Seeds healing."
-                        : name === "scratch"
-                          ? "Cat Tree can consume a stack to ignore an enemy Spell targeting a friendly Cat."
-                          : "Consume three stacks to draw a card.",
-                  });
-              if (c.townCatnipDue != null)
+      return next(g, option);
+    });
+
+    HexRuleHooks.register("town-expansion", "dispatch", 30, function (next, command) {
+      const result = next(command);
+      if (result.state)
+        for (const player of result.state.players)
+          for (const c of [...player.board, ...player.artifacts].filter(Boolean)) {
+            c.statuses ||= [];
+            for (const [name, value] of Object.entries(c.itemStacks || {}))
+              if (value > 0)
                 c.statuses.push({
-                  id: "catnip",
-                  name: "Catnip",
-                  description: "Will gain Stun at end of turn.",
-                  value: 0,
+                  id: "stack-" + name,
+                  name: name === "rip" ? "RIP" : name[0].toUpperCase() + name.slice(1),
+                  value,
+                  description:
+                    name === "hearty"
+                      ? "Increases Turnip Shield and Turnip Seeds healing."
+                      : name === "scratch"
+                        ? "Cat Tree can consume a stack to ignore an enemy Spell targeting a friendly Cat."
+                        : "Consume three stacks to draw a card.",
                 });
-            }
-        return result;
-      },
-    };
+            if (c.townCatnipDue != null)
+              c.statuses.push({
+                id: "catnip",
+                name: "Catnip",
+                description: "Will gain Stun at end of turn.",
+                value: 0,
+              });
+          }
+      return result;
+    });
   }
   return { install, addStack, emptyGrave };
 })();

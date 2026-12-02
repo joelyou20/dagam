@@ -1,0 +1,10 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+[ext_resource type="Script" path="res://Scripts/World/WorldRegion.gd" id="1"]
+[resource]
+script = ExtResource("1")
+fall_recovery_enabled = true
+fall_limit = -20.0
+safe_floor_minimum = -15.0
+recovery_position = Vector3(1, -9.8, 1)
+placement_bounds = Rect2(-2, -2, 4, 4)
+placements = "res://Tests/World/Fixtures/authored-placement.json"

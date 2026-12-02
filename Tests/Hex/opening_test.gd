@@ -2,6 +2,11 @@ extends Node
 var game
 var checks := 0
 
+var ui
+var predicted
+var angle
+var rolled
+
 func _ready():
 	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
@@ -26,19 +31,30 @@ func start(seed: int):
 	game._command({"op": "new", "seed": seed})
 	await frames()
 
-func run():
+func run() -> void:
+	for phase in [
+		open_coin_prompt,
+		verify_coin_animation,
+		resolve_opening_hand,
+		restore_opening,
+		verify_turn_order
+	]:
+		if not await phase.call():
+			return
+
+func open_coin_prompt() -> bool:
 	game = load("res://Scenes/Hex/HexBattle.tscn").instantiate()
 	add_child(game)
 	await frames()
 	game.set_battle_active(true)
 	await start(42)
-	var ui = game.opening
+	ui = game.opening
 
 	if not check(
 		ui.visible and ui.buttons.get_child_count() == 2,
 		"Opening must show centered heads/tails choices"
 	):
-		return
+		return false
 
 	if not check(
 		(
@@ -47,15 +63,15 @@ func run():
 		),
 		"Coin prompt is not centered"
 	):
-		return
+		return false
 
 	if not check(
 		game.controls.get_child_count() == 0, "Coin choices still appear in side controls"
 	):
-		return
+		return false
 	# Use the actual call button, not an out-of-band state mutation.
 
-	var predicted = game.engine.runtime.evaluate(
+	predicted = game.engine.runtime.evaluate(
 		"hexRand(JSON.parse(JSON.stringify(Hex.dispatch({op:'save'}).game)))<.5?'heads':'tails'"
 	)
 
@@ -66,44 +82,50 @@ func run():
 		game.engine.state.phase == "coinResult" and ui.coin.flipping,
 		"Coin animation did not start from a real call"
 	):
-		return
+		return false
 
-	var angle = ui.coin.angle
+	angle = ui.coin.angle
 
 	if not check(
 		ui.buttons.get_child_count() == 0, "Turn-order buttons appeared before coin landed"
 	):
-		return
+		return false
 
 	await get_tree().create_timer(0.3).timeout
 
-	if not check(ui.coin.angle != angle, "Coin does not rotate"):
-		return
+	return true
 
-	var rolled = game.engine.state.coin.duplicate()
+func verify_coin_animation() -> bool:
+	if not check(ui.coin.angle != angle, "Coin does not rotate"):
+		return false
+
+	rolled = game.engine.state.coin.duplicate()
 
 	game._refresh()
 
 	if not check(game.engine.state.coin == rolled, "Refreshing animation rerolled coin"):
-		return
+		return false
 
 	await get_tree().create_timer(1.5).timeout
 
 	if not check(not ui.coin.flipping, "Coin did not settle"):
-		return
+		return false
 
 	if not check(is_equal_approx(absf(cos(ui.coin.angle)), 1.0), "Coin did not land face-on"):
-		return
+		return false
 
 	if not check(
 		(cos(ui.coin.angle) < 0) == (rolled.face == "tails"),
 		"Animated face disagrees with seeded result"
 	):
-		return
+		return false
 
+	return true
+
+func resolve_opening_hand() -> bool:
 	if rolled.winner == 0:
 		if not check(ui.buttons.get_child_count() == 2, "Winner cannot choose first or second"):
-			return
+			return false
 
 		ui.buttons.get_child(0).pressed.emit()
 	else:
@@ -116,10 +138,10 @@ func run():
 		game.engine.state.phase == "opening" and game.engine.state.players[0].hand.size() == 5,
 		"Coin result did not lead to the opening hand"
 	):
-		return
+		return false
 
 	if not check(not ui.visible, "Coin overlay remained over opening hand"):
-		return
+		return false
 
 	game._command({"op": "mulligan"})
 	game.ai_timer.stop()
@@ -128,21 +150,24 @@ func run():
 		game.engine.state.phase == "pre" and game.engine.state.turn == 1,
 		"Mulligan did not immediately start turn one"
 	):
-		return
+		return false
 
 	if not check(
 		game.engine.state.players[0].mulligan and game.engine.state.players[0].hand.size() == 5,
 		"Redraw did not produce exactly five cards"
 	):
-		return
+		return false
 
 	var saved = HexManager.save_hex()
 
+	return true
+
+func restore_opening() -> bool:
 	if not check(
 		not HexManager.request({"op": "keep"}).ok and game.engine.state.turn == 1,
 		"Keep advanced an already started turn"
 	):
-		return
+		return false
 	# Legacy opening saves after a redraw should resume directly into turn one.
 
 	await start(52)
@@ -157,14 +182,14 @@ func run():
 		game.engine.state.phase == "pre" and game.engine.state.turn == 1,
 		"Legacy redraw save still requires Keep"
 	):
-		return
+		return false
 
 	var resumed = game.engine.request({"op": "save"})
 
 	game.engine.request({"op": "load", "game": resumed.game})
 
 	if not check(game.engine.state.turn == 1, "Reloading auto-kept save advanced another turn"):
-		return
+		return false
 	# Reopening an already resolved toss reveals its existing result, not a new flip.
 
 	await start(62)
@@ -179,7 +204,7 @@ func run():
 		not ui.coin.flipping and game.engine.state.coin == outcome,
 		"Resume restarted or rerolled a resolved toss"
 	):
-		return
+		return false
 	# Both turn-order choices remain available to the winning player.
 
 	await start(72)
@@ -197,11 +222,14 @@ func run():
 		game.engine.state.phase == "opening" and game.engine.state.first == 1,
 		"Go second choice was lost"
 	):
-		return
+		return false
 
 	game._command({"op": "keep"})
 	game.ai_timer.stop()
 
+	return true
+
+func verify_turn_order() -> bool:
 	if not check(
 		(
 			game.engine.state.phase == "pre"
@@ -210,7 +238,7 @@ func run():
 		),
 		"Keeping the original hand no longer starts the chosen first player"
 	):
-		return
+		return false
 
 	await start(82)
 	predicted = game.engine.runtime.evaluate(
@@ -225,7 +253,7 @@ func run():
 		game.engine.state.phase == "opening" and game.engine.state.first == 1,
 		"Opponent-win result did not advance automatically"
 	):
-		return
+		return false
 
 	if DisplayServer.get_name() != "headless":
 		await start(42)
@@ -237,15 +265,17 @@ func run():
 	game.set_battle_active(false)
 
 	if not check(not ui.coin.flipping, "Hiding battle did not cancel the flip tween"):
-		return
+		return false
 
 	if not check(
 		not ui.visible and ui.first_timer.is_stopped(),
 		"Hidden battle left opening callbacks running"
 	):
-		return
+		return false
 
 	print("Opening coin and mulligan checks passed: ", checks)
 	game.queue_free()
 	await get_tree().create_timer(0.4).timeout
 	get_tree().quit()
+
+	return true

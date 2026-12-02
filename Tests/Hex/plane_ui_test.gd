@@ -2,6 +2,8 @@ extends SceneTree
 var game
 var checks := 0
 
+var water: Dictionary
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -17,6 +19,11 @@ func check(value: bool, message: String) -> bool:
 	return true
 
 func run() -> void:
+	for phase in [prepare_battle, verify_free_play, verify_plane_choices]:
+		if not await phase.call():
+			return
+
+func prepare_battle() -> bool:
 	root.get_node("AlchemyManager").legacy_catalog_enabled = true
 	game = load("res://Scenes/Hex/HexBattle.tscn").instantiate()
 	root.add_child(game)
@@ -24,23 +31,8 @@ func run() -> void:
 	game.set_battle_active(true)
 	game.ai_timer.stop()
 	game.engine.request({"op": "new", "seed": 42})
-	(
-		game
-		. engine
-		. runtime
-		. evaluate(
-			"""
-	(() => {
-	 const g=Hex.dispatch({op:'save'}).game;
-	 Object.assign(g,{phase:'pre',turn:1,active:0,coin:null,tasks:[],stack:[],choice:null});
-	 for(const p of g.players) Object.assign(p,{hand:[],planePlayed:false,board:Array(6).fill(null),planes:Array.from({length:6},()=>hexPlane(['Earth'],0))});
-	 function card(id,owner=0){return {id,owner,originalOwner:owner,uid:'hc-'+(++g.serial),spent:{}};}
-	 for(const side of [0,1]) {hexExecute(g,{kind:'play',owner:side,card:card('LT-006',side),option:{slot:0}});hexPump(g);}
-	 g.players[0].hand=['FD-022','FD-023','FD-024','SA-002'].map(id=>card(id));
-
-	})()
-	"""
-		)
+	game.engine.runtime.evaluate(
+		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/plane_ui_test-1.js")
 	)
 	game.engine.request({"op": "view"})
 	game.paused = false
@@ -51,12 +43,12 @@ func run() -> void:
 	if not check(
 		not game.engine.state.players[0].has("power"), "Battle state must have no Power pool"
 	):
-		return
+		return false
 
 	if not check(
 		game.stage.terrain_tiles.size() == 12, "Every hex must show its terrain and level"
 	):
-		return
+		return false
 
 	var fire: Dictionary = game.engine.state.players[0].hand[0]
 
@@ -66,35 +58,41 @@ func run() -> void:
 		game.engine.state.players[0].planes[0].get("id") == "FD-022",
 		"Plane drag must work on occupied hexes"
 	):
-		return
+		return false
 
 	if not check(
 		game.engine.state.players[0].board[0] != null, "Changing a Plane must retain its occupant"
 	):
-		return
+		return false
 
-	var water: Dictionary = game.engine.state.players[0].hand.filter(func(c): return c.id == "FD-023")[0]
+	water = game.engine.state.players[0].hand.filter(func(c): return c.id == "FD-023")[0]
 
+	return true
+
+func verify_free_play() -> bool:
 	if not check(
 		game.engine.state.handOptions[water.uid].is_empty(), "Second Plane must be unavailable"
 	):
-		return
+		return false
 
-	var erupt: Dictionary = game.engine.state.players[0].hand.filter(func(c): return c.id == "FD-024")[0]
+	var erupt_cards: Array = game.engine.state.players[0].hand.filter(
+		func(c): return c.id == "FD-024"
+	)
+	var erupt: Dictionary = erupt_cards[0]
 
 	await create_timer(1.5).timeout
 	game._inspect(erupt)
 
 	if not check(game.inspection.texture != null, "Card hover must show art"):
-		return
+		return false
 
-	var vanguard := preload("res://Scripts/Hex/HexCardUI.gd").art("SA-024").get_image()
+	var vanguard = preload("res://Scripts/Hex/HexCardUI.gd").art("SA-024").get_image()
 
 	if not check(
 		vanguard.get_pixel(vanguard.get_width() / 2, int(vanguard.get_height() * 0.77)).a == 1.0,
 		"Vanguard ability panel must stay opaque without resource overlays"
 	):
-		return
+		return false
 
 	if DisplayServer.get_name() != "headless":
 		await process_frame
@@ -107,12 +105,15 @@ func run() -> void:
 		game.engine.state.players[1].planes[0].get("id") == "FD-025",
 		"Erupt must drag onto an occupied enemy hex"
 	):
-		return
+		return false
 
+	return true
+
+func verify_plane_choices() -> bool:
 	if not check(
 		game.engine.state.players[1].board[0] != null, "Erupt must not bounce the enemy occupant"
 	):
-		return
+		return false
 
 	game.paused = true
 	game.ai_timer.stop()
@@ -120,3 +121,5 @@ func run() -> void:
 	await create_timer(0.3).timeout
 	print("Plane battlefield UI checks passed: ", checks)
 	quit()
+
+	return true

@@ -22,18 +22,15 @@ func _ready() -> void:
 			surface = "cliff"
 		elif title.ends_with("Boundary") or title.begins_with("ClearingStone"):
 			surface = "rock"
-		elif title == "SupplyCrate" or title.begins_with("CardBox"):
+		elif title.begins_with("CardBox"):
 			surface = "crate"
 		elif title in ["Counter", "Ramp"] or title.begins_with("RampPlank"):
 			surface = "bark"
 
-		if title == "SupplyCrate" or title.begins_with("CardBox"):
+		if title.begins_with("CardBox"):
 			var point: Vector3 = visual.global_position
 
-			point.y = 0.02 if title == "SupplyCrate" else point.y
-			MeadowSprite.add(
-				self, 14, to_local(point), 0.20 if title == "SupplyCrate" else 0.09, 0.22
-			)
+			MeadowSprite.add(self, 14, to_local(point), 0.09, 0.22)
 			visual.visible = false
 
 		if not surface.is_empty():

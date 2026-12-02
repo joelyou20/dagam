@@ -2,6 +2,11 @@ extends SceneTree
 var game
 var checks := 0
 
+var spell: Dictionary
+var picker
+var wanted: String
+var point: Vector2
+
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -17,6 +22,11 @@ func check(value: bool, message: String) -> bool:
 	return true
 
 func run() -> void:
+	for phase in [prepare_picker, verify_picker_selection, verify_discard_picker]:
+		if not await phase.call():
+			return
+
+func prepare_picker() -> bool:
 	root.get_node("AlchemyManager").legacy_catalog_enabled = true
 	game = load("res://Scenes/Hex/HexBattle.tscn").instantiate()
 	root.add_child(game)
@@ -24,72 +34,61 @@ func run() -> void:
 	game.set_battle_active(true)
 	game.ai_timer.stop()
 	game.engine.request({"op": "new", "seed": 42})
-	(
-		game
-		. engine
-		. runtime
-		. evaluate(
-			"""
-	(() => {
-	const g=Hex.dispatch({op:'save'}).game;
-	Object.assign(g,{phase:'pre',turn:1,active:0,coin:null,tasks:[],stack:[],choice:null});
-	for(const p of g.players) Object.assign(p,{hand:[],board:Array(6).fill(null),artifacts:[null,null],discard:[]});
-	let n=0;const card=(id)=>({id,uid:'pick-'+(++n),owner:0,originalOwner:0,spent:{}});
-	g.players[0].deck=Array.from({length:18},()=>card('LT-001'));
-	g.players[0].hand=[card('SA-028')];
-	})()
-	"""
-		)
+	game.engine.runtime.evaluate(
+		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/picker_ui_test-1.js")
 	)
 	game.engine.request({"op": "view"})
 	game.paused = false
 	game._refresh()
-	var spell: Dictionary = game.engine.state.players[0].hand[0]
+	spell = game.engine.state.players[0].hand[0]
 
 	game._clicked(spell, {"zone": "hand"})
 	await process_frame
 	await process_frame
-	var picker = game.card_picker
+	picker = game.card_picker
 
 	if not check(
 		is_instance_valid(picker) and game.modal == null,
 		"Deck search must use the dimmed picker, not a Window"
 	):
-		return
+		return false
 
 	if not check(picker.cards.size() == 18, "Search must expose all legal cards"):
-		return
+		return false
 
 	if not check(
 		picker.get_child(0) is ColorRect and picker.get_child(0).color.a < 1.0,
 		"Picker must have only a translucent background"
 	):
-		return
+		return false
 
 	if not check(
 		picker.grid.columns > 3 and picker.cards[0].custom_minimum_size.y <= 192,
 		"Picker must fit more smaller cards across the screen"
 	):
-		return
+		return false
 
 	if not check(
 		picker.cards[0].get_theme_stylebox("normal") is StyleBoxEmpty,
 		"Card thumbnails must not add opaque panels"
 	):
-		return
+		return false
 
+	return true
+
+func verify_picker_selection() -> bool:
 	if not check(
 		picker.footer.get_child_count() == 1,
 		"Search cards must not have separate named selection buttons"
 	):
-		return
+		return false
 
-	var wanted: String = picker.cards[7].card.uid
+	wanted = picker.cards[7].card.uid
 
 	for frame in range(4):
 		await process_frame
 
-	var point: Vector2 = picker.cards[7].get_global_rect().get_center()
+	point = picker.cards[7].get_global_rect().get_center()
 
 	for pressed in [true, false]:
 		var click := InputEventMouseButton.new()
@@ -105,24 +104,13 @@ func run() -> void:
 		game.engine.state.players[0].hand.any(func(c): return c.uid == wanted),
 		"Clicking the card must execute its exact search option"
 	):
-		return
+		return false
 
 	if not check(game.card_picker == null, "Selection must dismiss the picker"):
-		return
+		return false
 
-	(
-		game
-		. engine
-		. runtime
-		. evaluate(
-			"""
-	(() => {
-	const g=Hex.dispatch({op:'save'}).game;
-	const c={id:'LT-006',uid:'revive-picker',owner:0,originalOwner:0,spent:{}};
-	g.players[0].discard=[c];hexElderReanimate(g,0,[c],'raise');
-	})()
-	"""
-		)
+	game.engine.runtime.evaluate(
+		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/picker_ui_test-2.js")
 	)
 	game.engine.request({"op": "view"})
 	game._refresh()
@@ -130,15 +118,18 @@ func run() -> void:
 	if not check(
 		game.card_picker.cards.size() == 1, "Reanimation must show each discarded creature once"
 	):
-		return
+		return false
 
 	game.card_picker.cards[0].pressed.emit()
 
+	return true
+
+func verify_discard_picker() -> bool:
 	if not check(
 		game.card_picker == null and game.targeting.destinations.size() == 6,
 		"Clicking the creature must proceed to board placement"
 	):
-		return
+		return false
 
 	game._clicked({}, {"zone": "board", "side": 0, "slot": 3})
 
@@ -146,10 +137,12 @@ func run() -> void:
 		game.engine.state.players[0].board[3].uid == "revive-picker",
 		"Board placement must resolve the selected discarded creature"
 	):
-		return
+		return false
 
 	game.set_battle_active(false)
 	game.queue_free()
 	await create_timer(0.5).timeout
 	print("Compact card picker checks passed: ", checks)
 	quit()
+
+	return true

@@ -1,12 +1,56 @@
 name: Hex project integration
 on:
   push:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/**', 'Artwork/MeadowPixel/**', 'Assets/Textures/Meadow/**', 'Assets/Fonts/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    branches: [develop, main]
+    paths:
+      - 'Scripts/**'
+      - 'Scenes/**'
+      - 'Resources/**'
+      - 'Assets/Hex/**'
+      - 'Assets/Sprites/**'
+      - 'Artwork/MeadowPixel/**'
+      - 'Assets/Textures/Meadow/**'
+      - 'Assets/Fonts/**'
+      - 'addons/hex_runtime/**'
+      - 'Tests/**'
+      - 'tools/**'
+      - 'package*.json'
+      - 'requirements-dev.txt'
+      - '.editorconfig'
+      - '.clang-format'
+      - 'gdlintrc'
+      - '.prettier*'
+      - 'eslint.config.cjs'
+      - 'project.godot'
+      - '.github/workflows/hex.yml'
   pull_request:
-    paths: ['Scripts/**', 'Scenes/**', 'Resources/**', 'Assets/Hex/**', 'Assets/Sprites/**', 'Artwork/MeadowPixel/**', 'Assets/Textures/Meadow/**', 'Assets/Fonts/**', 'addons/hex_runtime/**', 'Tests/**', 'tools/**', 'package*.json', 'requirements-dev.txt', '.editorconfig', '.clang-format', 'gdlintrc', '.prettier*', 'eslint.config.cjs', 'project.godot', '.github/workflows/hex.yml']
+    paths:
+      - 'Scripts/**'
+      - 'Scenes/**'
+      - 'Resources/**'
+      - 'Assets/Hex/**'
+      - 'Assets/Sprites/**'
+      - 'Artwork/MeadowPixel/**'
+      - 'Assets/Textures/Meadow/**'
+      - 'Assets/Fonts/**'
+      - 'addons/hex_runtime/**'
+      - 'Tests/**'
+      - 'tools/**'
+      - 'package*.json'
+      - 'requirements-dev.txt'
+      - '.editorconfig'
+      - '.clang-format'
+      - 'gdlintrc'
+      - '.prettier*'
+      - 'eslint.config.cjs'
+      - 'project.godot'
+      - '.github/workflows/hex.yml'
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   style:
     runs-on: ubuntu-22.04
@@ -21,13 +65,13 @@ jobs:
           cache: npm
       - run: python -m pip install -r requirements-dev.txt
       - run: npm ci --ignore-scripts
-      - run: python tools/terrain/build_pixel_meadow.py
-      - run: git diff --exit-code Assets/Sprites/MeadowPixel Resources/Terrain/meadow_pixel_tileset.tres
-      - run: python tools/cards/build_item_cards.py
-      - run: git diff --exit-code Assets/Hex/cards/IT-*.hextex
+      - run: python -m unittest discover -s tools/ci -p 'test_*.py'
+      - run: python tools/ci/check_generated.py terrain
+      - run: python tools/ci/check_generated.py cards
       - run: python tools/cards/test_card_opacity.py
       - run: python tools/check_code_style.py
       - run: npm run check:js
+      - run: node tools/hex/tests/rule_boundary.cjs
   native:
     strategy:
       fail-fast: false
@@ -37,6 +81,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: msys2/setup-msys2@v2
         if: runner.os == 'Windows'
         with:
@@ -50,6 +97,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: msys2 {0}
         run: HEX_PLATFORM=Windows CC=gcc bash addons/hex_runtime/build.sh
+      - name: Install Godot
+        run: python tools/ci/install_godot.py
+      - name: Import native project
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Load native extension and evaluate battle bundle
+        run: python tools/ci/run_godot.py -- --script res://Tests/Hex/platform_runtime_smoke.gd
       - uses: actions/upload-artifact@v4
         with:
           name: DaGam-Hex-project-${{ runner.os }}
@@ -64,189 +117,113 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: bash addons/hex_runtime/build.sh
-      - name: Get Godot 4.6.3
-        run: |
-          curl -L --fail https://github.com/godotengine/godot/releases/download/4.6.3-stable/Godot_v4.6.3-stable_linux.x86_64.zip -o /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          chmod +x /tmp/godot/Godot_v4.6.3-stable_linux.x86_64
-          echo /tmp/godot >> "$GITHUB_PATH"
-      - name: Validate bundle and import
-        run: |
-          python3 tools/hex/build_engine.py
-          python3 tools/player/build_player_frames.py
-          python3 tools/player/build_action_frames.py
-          python3 tools/terrain/build_meadow_scene.py
-          python3 tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/shopkeeper.png --output Resources/Characters/shopkeeper_frames.tres
-          python3 tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/rival.png --output Resources/Characters/rival_frames.tres
-          git diff --exit-code Resources/Hex/Engine/battle.js Resources/Player/adventurer_frames.tres Resources/Player/adventurer_actions.tres Scenes/Environments/MeadowTest.tscn Resources/Characters
-          Godot_v4.6.3-stable_linux.x86_64 --headless --path . --editor --import
+      - name: Install Godot
+        run: python tools/ci/install_godot.py
+      - name: Validate generated runtime and scene base
+        run: python tools/ci/check_generated.py runtime
+      - name: Import project
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Validated native session boundaries
+        run: python tools/ci/run_godot.py -- --script res://Tests/Hex/session_boundary_test.gd
+      - name: Targeting lifetime and isolation
+        run: python tools/ci/run_godot.py -- --script res://Tests/Hex/targeting_contract_test.gd
+      - name: Save candidate validation and rollback
+        run: python tools/ci/run_godot.py -- res://Tests/World/SaveSafety.tscn
+      - name: Atomic saves and progression transactions
+        run: python tools/ci/run_godot.py -- res://Tests/Progression/Transactions.tscn
+      - name: Validate typed content Resource export
+        run: python tools/ci/check_generated.py content
+      - name: Validate authored content registry
+        run: python tools/ci/run_godot.py -- --script res://Tests/Content/catalog_test.gd
       - name: Native runtime, full match, card coverage and UI
         run: |
-          set -o pipefail
           for test in runtime_smoke card_updates_test interaction_test archetype_test planes_test exposure_test exposure_ui_test plane_ui_test native_match rules_test ui_smoke ui_match board_3d_test picker_ui_test targeting_ui_test status_test; do
-            test_timeout=90s
-            if [ "$test" = rules_test ]; then test_timeout=600s; fi
-            XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout "$test_timeout" Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script "res://Tests/Hex/$test.gd" 2>&1 | tee "/tmp/$test.log"
-            if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' "/tmp/$test.log"; then exit 1; fi
+            test_timeout=90
+            if [ "$test" = rules_test ]; then test_timeout=600; fi
+            python tools/ci/run_godot.py --timeout "$test_timeout" --log "/tmp/$test.log" -- --script "res://Tests/Hex/$test.gd"
           done
       - name: Town card activation, preview and Recycle interactions
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --script res://Tests/Hex/town_ui_test.gd 2>&1 | tee /tmp/town-ui.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/town-ui.log
+        run: python tools/ci/run_godot.py --render --log /tmp/town-ui.log -- --script res://Tests/Hex/town_ui_test.gd
       - name: Item-world interaction and wildlife checks
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/ItemWorld.tscn 2>&1 | tee /tmp/item-world.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/item-world.log
+        run: python tools/ci/run_godot.py --log /tmp/item-world.log -- res://Tests/World/ItemWorld.tscn
       - name: Item cards, archive migration and collection persistence
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/Collection.tscn 2>&1 | tee /tmp/alchemy.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/alchemy.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/alchemy.log -- res://Tests/Alchemy/Collection.tscn
       - name: Grid ledge landing and movement while carrying
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/LedgeRecovery.tscn 2>&1 | tee /tmp/grid-ledge.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/grid-ledge.log
+        run: python tools/ci/run_godot.py --log /tmp/grid-ledge.log -- res://Tests/World/LedgeRecovery.tscn
       - name: Pixel terrain corners and editor painting
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script res://Tests/Player/terrain_tiles_test.gd -- --pixel 2>&1 | tee /tmp/pixel-tiles.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/pixel-tiles.log
+        run: python tools/ci/run_godot.py --log /tmp/pixel-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd -- --pixel
       - name: Meadow controls, action sprites, sky, water and fall recovery
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/MeadowPolish.tscn 2>&1 | tee /tmp/meadow-polish.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/meadow-polish.log
+        run: python tools/ci/run_godot.py --log /tmp/meadow-polish.log -- res://Tests/World/MeadowPolish.tscn
       - name: Render meadow, carried items and dialogue
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/World/MeadowPolish.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/MeadowPolish.tscn
       - name: Stamina and hold interaction regression
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/Stamina.tscn 2>&1 | tee /tmp/stamina.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/stamina.log
+        run: python tools/ci/run_godot.py --log /tmp/stamina.log -- res://Tests/Alchemy/Stamina.tscn
       - name: Render stamina interaction
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Alchemy/Stamina.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Alchemy/Stamina.tscn
       - name: Card-only farming, days, request and practice
         run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Alchemy/FarmLoop.tscn 2>&1 | tee /tmp/farm-loop.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/farm-loop.log; then exit 1; fi
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script res://Tests/Alchemy/battle_profile.gd 2>&1 | tee /tmp/farm-battle.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/farm-battle.log; then exit 1; fi
+          python tools/ci/run_godot.py --log /tmp/farm-loop.log -- res://Tests/Alchemy/FarmLoop.tscn
+          python tools/ci/run_godot.py --log /tmp/farm-battle.log -- --script res://Tests/Alchemy/battle_profile.gd
       - name: Collection discovery and quick-slot bindings
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Inventory/CollectionGrid.tscn 2>&1 | tee /tmp/collection-grid.log
-          ! grep -E 'ERROR:|SCRIPT ERROR' /tmp/collection-grid.log
+        run: python tools/ci/run_godot.py --log /tmp/collection-grid.log -- res://Tests/Inventory/CollectionGrid.tscn
       - name: Test reusable world systems
-        run: Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/ReusableSystems.tscn
+        run: python tools/ci/run_godot.py -- res://Tests/World/ReusableSystems.tscn
+      - name: Scene isolation, reconciliation and bounded history
+        run: python tools/ci/run_godot.py -- res://Tests/World/WorldArchitecture.tscn
       - name: Test shared menu layout and collection deck
-        run: xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --rendering-method gl_compatibility --audio-driver Dummy res://Tests/Inventory/MenuSystems.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/MenuSystems.tscn
       - name: Card-only storage, menus and persistence
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Inventory/Inventory.tscn 2>&1 | tee /tmp/inventory.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/inventory.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/inventory.log -- res://Tests/Inventory/Inventory.tscn
       - name: Card hotbar assignment and facing interactions
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) timeout 90s Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/World/HotbarGrid.tscn 2>&1 | tee /tmp/hotbar-grid.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/hotbar-grid.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/hotbar-grid.log -- res://Tests/World/HotbarGrid.tscn
       - name: Existing world, menu and shared-save integration
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/Integration.tscn 2>&1 | tee /tmp/integration.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/integration.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/integration.log -- res://Tests/Hex/Integration.tscn
       - name: World encounters and native-resolution rendering
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/Encounter.tscn 2>&1 | tee /tmp/encounter.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/encounter.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/encounter.log -- res://Tests/Hex/Encounter.tscn
       - name: Deck builder and selected battle decks
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/DeckBuilder.tscn 2>&1 | tee /tmp/deck-builder.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/deck-builder.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/deck-builder.log -- res://Tests/Hex/DeckBuilder.tscn
       - name: Archetype templates and mixed cost badges
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/Archetypes.tscn 2>&1 | tee /tmp/archetypes.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/archetypes.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/archetypes.log -- res://Tests/Hex/Archetypes.tscn
       - name: Animated opening and mulligan flow
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/Opening.tscn 2>&1 | tee /tmp/opening.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/opening.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/opening.log -- res://Tests/Hex/Opening.tscn
       - name: RPG-TCG menus and Farmer save compatibility
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/RpgTCG.tscn 2>&1 | tee /tmp/rpg-tcg.log
-          if grep -E 'SCRIPT ERROR|Hex runtime:|ERROR:' /tmp/rpg-tcg.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/rpg-tcg.log -- res://Tests/Hex/RpgTCG.tscn
       - name: Player directional animation and movement
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script res://Tests/Player/player_animation_test.gd 2>&1 | tee /tmp/player-animation.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/player-animation.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/player-animation.log -- --script res://Tests/Player/player_animation_test.gd
       - name: Terrain autotile edges and editor painting
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . --script res://Tests/Player/terrain_tiles_test.gd 2>&1 | tee /tmp/terrain-tiles.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/terrain-tiles.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/terrain-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd
       - name: Meadow elevation and rival collision encounter
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Player/Meadow.tscn 2>&1 | tee /tmp/meadow.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/meadow.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/meadow.log -- res://Tests/Player/Meadow.tscn
       - name: Meadow NPC quest and once-only rewards
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Quests/MeadowQuest.tscn 2>&1 | tee /tmp/meadow-quest.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/meadow-quest.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/meadow-quest.log -- res://Tests/Quests/MeadowQuest.tscn
       - name: Free shop interaction, stock and collection persistence
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Player/Shop.tscn 2>&1 | tee /tmp/shop.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/shop.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/shop.log -- res://Tests/Player/Shop.tscn
       - name: Foundations playable catalog and full-resolution artwork
-        run: |
-          set -o pipefail
-          XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) Godot_v4.6.3-stable_linux.x86_64 --headless --path . res://Tests/Hex/Foundations.tscn 2>&1 | tee /tmp/foundations.log
-          if grep -E 'SCRIPT ERROR|ERROR:' /tmp/foundations.log; then exit 1; fi
+        run: python tools/ci/run_godot.py --log /tmp/foundations.log -- res://Tests/Hex/Foundations.tscn
       - name: Render the battle UI
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Hex/Integration.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Hex/Integration.tscn
       - name: Render Plane placement, Power and cost badges
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --script res://Tests/Hex/plane_ui_test.gd
+        run: python tools/ci/run_godot.py --render -- --script res://Tests/Hex/plane_ui_test.gd
       - name: Render Exposure markers and warning
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --script res://Tests/Hex/exposure_ui_test.gd
+        run: python tools/ci/run_godot.py --render -- --script res://Tests/Hex/exposure_ui_test.gd
       - name: Render the Alchemy farm loop
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Alchemy/FarmLoop.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Alchemy/FarmLoop.tscn
       - name: Render the compact collection and card preview
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a timeout 90s Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Inventory/CollectionGrid.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/CollectionGrid.tscn
       - name: Render card storage and small layout
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a timeout 90s Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/Inventory/Inventory.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/Inventory.tscn
       - name: Render card hotbar and contextual world use
-        run: XDG_DATA_HOME=$(mktemp -d /tmp/dagam-test-XXXXXX) xvfb-run -a timeout 90s Godot_v4.6.3-stable_linux.x86_64 --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 res://Tests/World/HotbarGrid.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/HotbarGrid.tscn
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: Hex-test-evidence
           path: |
-            /home/runner/.local/share/godot/app_userdata/DaGam/hex-integrated-screen.png
-            /home/runner/.local/share/godot/app_userdata/DaGam/hex-hover-screen.png
+            /tmp/dagam-test-*/check.log
             /tmp/dagam-test-*/godot/app_userdata/DaGam/*.png
             /tmp/dagam-test-*/godot/app_userdata/DaGam/native-test-results.json
-            /tmp/hotbar-grid.log
-            /home/runner/.local/share/godot/app_userdata/DaGam/hotbar-*.png
-            /home/runner/.local/share/godot/app_userdata/DaGam/grid-*.png
-            /tmp/inventory.log
-            /home/runner/.local/share/godot/app_userdata/DaGam/inventory-*.png
-            /tmp/farm-*.log
-            /home/runner/.local/share/godot/app_userdata/DaGam/farm-*.png
-            /tmp/*_smoke.log
-            /tmp/*_test.log
-            /home/runner/.local/share/godot/app_userdata/DaGam/exposure-warning.png
-            /home/runner/.local/share/godot/app_userdata/DaGam/plane-battle-screen.png
-            /home/runner/.local/share/godot/app_userdata/DaGam/native-test-results.json
+            /tmp/*.log

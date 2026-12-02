@@ -1,5 +1,7 @@
 class_name WorldCardAction
 extends Resource
+@export var action_id := ""
+@export var priority := 0
 
 func supports(_item: String, _manager: Node) -> bool:
 	return false

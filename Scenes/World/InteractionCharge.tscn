@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="Script" path="res://Scripts/Content/InteractionCharge.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/Alchemy/InteractionRing.gd" id="2"]
+[node name="ChargeFeedback" type="Node3D"]
+script = ExtResource("1")
+[node name="Message" type="Label3D" parent="."]
+visible = false
+font_size = 28
+pixel_size = 0.0015
+outline_size = 4
+billboard = 1
+no_depth_test = true
+[node name="Viewport" type="SubViewport" parent="."]
+size = Vector2i(64, 64)
+transparent_bg = true
+disable_3d = true
+[node name="Ring" type="Control" parent="Viewport"]
+script = ExtResource("2")
+[node name="Icon" type="Sprite3D" parent="."]
+visible = false
+billboard = 1
+pixel_size = 0.003
+no_depth_test = true

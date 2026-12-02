@@ -3,17 +3,18 @@ extends RefCounted
 
 static func add(root: Node3D, index: int, point: Vector3, height: float, width: float) -> Sprite3D:
 	var sprite := Sprite3D.new()
-	var texture := AtlasTexture.new()
+	var appearance: ItemSpriteDefinition = AlchemyManager.catalog.sprite_at(index)
 
-	texture.atlas = load("res://Assets/Sprites/MeadowPixel/items.png")
-	texture.region = Rect2((index % 4) * 64, (index / 4) * 64, 64, 64)
-	var used := texture.get_image().get_used_rect()
+	if appearance == null:
+		push_error("Unknown decorative sprite index: " + str(index))
 
-	sprite.texture = texture
+		return null
+
+	sprite.texture = appearance.texture()
 	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	sprite.pixel_size = minf(height / maxi(1, used.size.y), width / maxi(1, used.size.x))
-	sprite.position = point + Vector3.UP * (used.end.y - 32) * sprite.pixel_size
+	sprite.pixel_size = appearance.fit(height, width)
+	sprite.position = point + Vector3.UP * appearance.baseline(sprite.pixel_size)
 	root.add_child(sprite)
 
 	return sprite

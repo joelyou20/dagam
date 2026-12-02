@@ -1,16 +1,20 @@
 extends Node
 ## Card impressions and their physical sources share one atomic save.
 signal changed
+signal world_changed
 signal state_restored
 signal transformed(card: Dictionary, definition: Dictionary)
 
-const DATA := "res://Resources/Alchemy/catalog.json"
-
+const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
+const Catalog = preload("res://Scripts/Content/ContentCatalog.gd")
+const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
+const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
 const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
 const Progress = preload("res://Scripts/World/WorldProgress.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+var catalog = Catalog.new()
 var ledger = Ledger.new()
 var progress = Progress.new()
 var farming = preload("res://Scripts/Farming/FarmingSystem.gd").new()
@@ -31,14 +35,16 @@ var random := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	random.randomize()
+	QuestManager.configure_transactions(transact, func(reward): return reward.grant(self))
 	call_deferred("_create_toast")
-	var data = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 
-	for card in data.cards:
-		cards[card.id] = card
+	if not catalog.load_catalog():
+		push_error("Invalid content catalog: " + str(catalog.errors))
 
-	for definition in data.items:
-		items[definition.id] = definition
+		return
+
+	cards = catalog.card_snapshots()
+	items = catalog.item_snapshots()
 
 	load_collection({}, false)
 
@@ -56,7 +62,7 @@ func eligible_cards(item_id: String) -> Array:
 	return [] if card.is_empty() else [card]
 
 func card_for_item(item_id: String) -> Dictionary:
-	return cards.get(items.get(item_id, {}).get("card_id", ""), {})
+	return catalog.card_for_item(item_id)
 
 func transform(instance_id: String, item_id: String) -> Dictionary:
 	if instance_id.is_empty() or consumed.has(instance_id) or not items.has(item_id):
@@ -89,6 +95,7 @@ func card_known(card_id: String) -> bool:
 func save_collection() -> Dictionary:
 	return {
 		"version": 4,
+		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
 		"farm": farming.plots.duplicate(true),
@@ -141,6 +148,25 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 
 	var previous := save_collection()
 
+	restore_snapshot(data, false)
+
+	if persist and not _persist():
+		restore_snapshot(previous, false)
+
+		return false
+
+	changed.emit()
+	state_restored.emit()
+
+	return true
+
+func valid_collection(data: Variant) -> bool:
+	return data is Dictionary and _valid_data(data)
+
+func restore_snapshot(data: Dictionary, notify := false) -> bool:
+	if not _valid_data(data):
+		return false
+
 	wildlife = data.wildlife.duplicate(true)
 	collection = data.collection.duplicate(true)
 	quick_slots.assign(data.quick_slots)
@@ -152,24 +178,14 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 	farming.plots = data.farm.duplicate(true)
 	deck.restore(data.decks)
 
+	if data.has("story"):
+		Story.restore(data.story)
+
 	_record_encounters()
 
-	if persist and not _persist():
-		wildlife = previous.wildlife
-		collection = previous.collection
-		quick_slots.assign(previous.quick_slots)
-		consumed = previous.consumed
-		discoveries = previous.discoveries
-		seen_items = previous.seen_items
-		ledger.restore(previous, self)
-		progress.state = previous.progress
-		farming.plots = previous.farm
-		deck.restore(previous.decks)
-
-		return false
-
-	changed.emit()
-	state_restored.emit()
+	if notify:
+		changed.emit()
+		state_restored.emit()
 
 	return true
 
@@ -197,57 +213,11 @@ func _persist() -> bool:
 	)
 
 func sprite(item_id: String) -> AtlasTexture:
-	var texture := AtlasTexture.new()
-
-	texture.atlas = load("res://Assets/Sprites/MeadowPixel/items.png")
-	var size := texture.atlas.get_width() / 4.0
-	var index: int = items[item_id].sprite
-
-	texture.region = Rect2((index % 4) * size, floori(index / 4.0) * size, size, size)
-
-	return texture
+	return catalog.sprite(item_id)
 
 func _create_toast() -> void:
 	add_child(load("res://Scripts/Alchemy/AlchemyToast.gd").new())
 	reconcile_farm_quest()
-
-func _valid_data(data: Dictionary) -> bool:
-	if data.get("version") != 4 or not _valid_quick_slots(data.get("quick_slots")):
-		return false
-
-	for key in ["collection", "consumed", "discoveries", "seen_items", "wildlife"]:
-		if not data.get(key) is Dictionary:
-			return false
-
-	for id in data.collection:
-		var count = data.collection[id]
-
-		if not cards.has(id) or not (count is int or count is float):
-			return false
-
-		if count <= 0 or float(count) != float(int(count)):
-			return false
-
-	for id in data.consumed:
-		if not id is String or id.is_empty() or not items.has(data.consumed[id]):
-			return false
-
-	return (
-		_valid_seen(data.get("seen_items", {}))
-		and _valid_wildlife(data.wildlife)
-		and _valid_discoveries(data)
-		and deck.valid_library(data.get("decks"), self)
-		and ledger.valid(data, self)
-		and progress.valid(data.get("progress"))
-		and farming.valid(data.get("farm"), int(data.progress.day))
-	)
-
-func _valid_quick_slots(data: Variant) -> bool:
-	return (
-		data is Array
-		and data.size() == 10
-		and data.all(func(id): return id is String and (id.is_empty() or cards.has(id)))
-	)
 
 func mark_seen(item_id: String) -> void:
 	if seen_items.has(item_id):
@@ -261,32 +231,6 @@ func mark_seen(item_id: String) -> void:
 		false
 	)
 
-func _valid_wildlife(data: Dictionary) -> bool:
-	if not data.get("rolls") is Dictionary:
-		return false
-
-	for roll in data.rolls.values():
-		if not (roll is int or roll is float):
-			return false
-
-		if not is_finite(float(roll)) or roll < 0 or roll >= 1:
-			return false
-
-	return true
-
-func _valid_discoveries(data: Dictionary) -> bool:
-	for item_id in data.discoveries:
-		if not items.has(item_id) or not data.discoveries[item_id] is Array:
-			return false
-
-		var eligible := eligible_cards(item_id).map(func(card): return card.id)
-
-		for id in data.discoveries[item_id]:
-			if not id in eligible:
-				return false
-
-	return true
-
 func transact(action: Callable, refresh_world := true) -> Dictionary:
 	if HexManager.is_battle_open():
 		return {"ok": false, "message": "Finish your battle first."}
@@ -298,7 +242,7 @@ func transact(action: Callable, refresh_world := true) -> Dictionary:
 		_record_encounters()
 
 	if not result.ok or not _persist():
-		load_collection(previous, false)
+		restore_snapshot(previous, false)
 
 		return (
 			result
@@ -309,7 +253,7 @@ func transact(action: Callable, refresh_world := true) -> Dictionary:
 	changed.emit()
 
 	if refresh_world:
-		state_restored.emit()
+		world_changed.emit()
 
 	return result
 
@@ -331,7 +275,7 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 func seed_wildlife(scene: String) -> void:
 	var spawner = Wildlife
 
-	if not spawner.needs_seed(self):
+	if not spawner.needs_seed(self, scene):
 		return
 
 	var result := transact(func(): return spawner.seed(self, scene), false)
@@ -340,12 +284,13 @@ func seed_wildlife(scene: String) -> void:
 		state_restored.emit()
 
 func farm_action(action: String) -> Dictionary:
-	var actions := {
-		"sleep": _advance_day,
-		"accept": _accept_request,
-		"deliver": func(): return region.delivery.complete(self, progress.state),
-		"puzzle": func(): return region.puzzle.claim(self, progress.state)
-	}
+	var actions := Activities.commands(
+		region,
+		progress.state.flags,
+		_advance_day,
+		func(): return region.delivery.complete(self, progress.state.flags),
+		func(): return region.puzzle.claim(self, progress.state.flags)
+	)
 
 	if not actions.has(action):
 		return {"ok": false, "message": "Unknown interaction."}
@@ -365,41 +310,37 @@ func harvest_crop(id: String) -> Dictionary:
 
 	return result
 
-func _accept_request() -> Dictionary:
-	progress.state.request_accepted = true
-
-	return {"ok": true}
-
 func _advance_day() -> Dictionary:
 	for object in ledger.objects.values():
 		if (
 			object.state == "physical"
-			and (object.item in region.renewable_items or object.get("wildlife", false))
+			and (object.get("generation_day", 0) > 0 or object.get("wildlife", false))
 			and not object.get("placed", false)
 		):
 			object.state = "spent"
 
 	progress.state.day += 1
+	load("res://Scripts/World/WorldHistory.gd").compact(
+		ledger.objects, wildlife.rolls, progress.state.day
+	)
 	Stamina.new(progress.state).reset_day()
 
 	return {"ok": true}
 
 func reconcile_farm_quest() -> void:
-	if not legacy_catalog_enabled and progress.state.request_accepted:
-		QuestManager.accept_quest(QuestData.QuestName.FARM_CARROTS)
-		QuestManager.validate_active_quest_objectives()
+	if not legacy_catalog_enabled:
+		Activities.reconcile(
+			region,
+			progress.state.flags,
+			QuestManager.accept_quest_id,
+			QuestManager.validate_active_quest_objectives
+		)
 
 func eat(definition: String) -> Dictionary:
 	return transact(func(): return Stamina.new(progress.state).eat(definition, self))
 
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
-
-func _valid_seen(data: Variant) -> bool:
-	if not data is Dictionary:
-		return false
-
-	return data.keys().all(func(id): return items.has(id) and data[id] is bool and data[id])
 
 func _record_encounters() -> void:
 	for object in ledger.objects.values():
@@ -414,3 +355,6 @@ func _record_encounters() -> void:
 
 	for item_id in discoveries:
 		seen_items[item_id] = true
+
+func _valid_data(data: Dictionary) -> bool:
+	return Validation.new(cards, items, deck, ledger, progress, farming).valid(data)

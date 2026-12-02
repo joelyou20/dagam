@@ -1,0 +1,105 @@
+extends RefCounted
+const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
+var cards: Dictionary
+var items: Dictionary
+var deck: RefCounted
+var ledger: RefCounted
+var progress: RefCounted
+var farming: RefCounted
+
+func _init(
+	card_definitions: Dictionary,
+	item_definitions: Dictionary,
+	decks: RefCounted,
+	objects: RefCounted,
+	world_progress: RefCounted,
+	crops: RefCounted
+) -> void:
+	cards = card_definitions
+	items = item_definitions
+	deck = decks
+	ledger = objects
+	progress = world_progress
+	farming = crops
+
+func eligible_cards(item_id: String) -> Array:
+	var card: Dictionary = cards.get(items.get(item_id, {}).get("card_id", ""), {})
+
+	return [] if card.is_empty() else [card]
+
+func valid(data: Dictionary) -> bool:
+	if data.get("version") != 4 or not _valid_quick_slots(data.get("quick_slots")):
+		return false
+
+	if data.has("story") and not Story.valid(data.story):
+		return false
+
+	for key in ["collection", "consumed", "discoveries", "seen_items", "wildlife"]:
+		if not data.get(key) is Dictionary:
+			return false
+
+	return (
+		_valid_counts(data)
+		and _valid_seen(data.get("seen_items", {}))
+		and _valid_wildlife(data.wildlife)
+		and _valid_discoveries(data)
+		and deck.valid_library(data.get("decks"), self)
+		and ledger.valid(data, self)
+		and progress.valid(data.get("progress"))
+		and farming.valid(data.get("farm"), int(data.progress.day))
+	)
+
+func _valid_quick_slots(data: Variant) -> bool:
+	return (
+		data is Array
+		and data.size() == 10
+		and data.all(func(id): return id is String and (id.is_empty() or cards.has(id)))
+	)
+
+func _valid_wildlife(data: Dictionary) -> bool:
+	if not data.get("rolls") is Dictionary:
+		return false
+
+	for roll in data.rolls.values():
+		if not (roll is int or roll is float):
+			return false
+
+		if not is_finite(float(roll)) or roll < 0 or roll >= 1:
+			return false
+
+	return true
+
+func _valid_discoveries(data: Dictionary) -> bool:
+	for item_id in data.discoveries:
+		if not items.has(item_id) or not data.discoveries[item_id] is Array:
+			return false
+
+		var eligible := eligible_cards(item_id).map(func(card): return card.id)
+
+		for id in data.discoveries[item_id]:
+			if not id in eligible:
+				return false
+
+	return true
+
+func _valid_seen(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+
+	return data.keys().all(func(id): return items.has(id) and data[id] is bool and data[id])
+
+func _valid_counts(data: Dictionary) -> bool:
+	for id in data.collection:
+		var count = data.collection[id]
+
+		if not cards.has(id) or not (count is int or count is float):
+			return false
+
+		if not is_finite(float(count)) or count <= 0 or float(count) != float(int(count)):
+			return false
+
+	for id in data.consumed:
+		if not id is String or id.is_empty() or not items.has(data.consumed[id]):
+			return false
+
+	return true

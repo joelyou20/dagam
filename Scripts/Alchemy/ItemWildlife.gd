@@ -7,9 +7,9 @@ const WORM_CHANCE := 0.40
 static func key(manager: Node, source: String, kind: String) -> String:
 	return "%s/%s/day-%d" % [kind, source, manager.progress.state.day]
 
-static func needs_seed(manager: Node) -> bool:
+static func needs_seed(manager: Node, scene := "") -> bool:
 	for object in manager.ledger.objects.values():
-		if object.state != "physical":
+		if object.state != "physical" or (not scene.is_empty() and object.scene != scene):
 			continue
 
 		for entry in Factory.definitions():
@@ -100,7 +100,8 @@ static func attempt(manager: Node, source: Dictionary, kind: String, chance: flo
 			"position": [point.x, point.y, point.z],
 			"scene": source.scene,
 			"wildlife": true,
-			"anchor": source.position.duplicate()
+			"anchor": source.position.duplicate(),
+			"generation_day": manager.progress.state.day
 		}
 
 		return 1

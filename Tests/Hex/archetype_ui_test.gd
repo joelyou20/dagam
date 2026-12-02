@@ -39,27 +39,7 @@ func run() -> void:
 
 	builder._from_archetype()
 
-	if not check(
-		builder.draft.size() == 20 and HexManager.deck_errors(builder.draft).is_empty(),
-		"Mage template must be a legal complete deck"
-	):
-		return
-
-	if not check(
-		HexManager.active_deck == active,
-		"Starting a template must not silently replace the active deck"
-	):
-		return
-
-	if not check(
-		builder.title.text == "Mage Conclave" and builder.deck_id.is_empty(),
-		"Template must start a new named draft"
-	):
-		return
-
-	if not check(
-		not builder.definitions["SA-044"].has("cost"), "Card definitions must not contain costs"
-	):
+	if not check_template(builder, active):
 		return
 
 	builder._hover("SA-044")
@@ -81,8 +61,39 @@ func run() -> void:
 		return
 
 	MenuManager.hide_menu(true)
+	# Let the initial scene transition release its resource before destroying the fixture.
+
+	if SceneManager.is_loading:
+		await SceneManager.transition_finished
+
 	MenuManager.menu_ui.queue_free()
 	world.queue_free()
 	await get_tree().create_timer(0.3).timeout
 	print("Free-play archetype deck-builder checks passed: ", checks)
 	get_tree().quit()
+
+func check_template(builder: CanvasLayer, active: Array) -> bool:
+	if not check(
+		builder.draft.size() == 20 and HexManager.deck_errors(builder.draft).is_empty(),
+		"Mage template must be a legal complete deck"
+	):
+		return false
+
+	if not check(
+		HexManager.active_deck == active,
+		"Starting a template must not silently replace the active deck"
+	):
+		return false
+
+	if not check(
+		builder.title.text == "Mage Conclave" and builder.deck_id.is_empty(),
+		"Template must start a new named draft"
+	):
+		return false
+
+	if not check(
+		not builder.definitions["SA-044"].has("cost"), "Card definitions must not contain costs"
+	):
+		return false
+
+	return true

@@ -51,7 +51,7 @@ func finish(outcome: String, show_message := true) -> void:
 	var result := AlchemyManager.transact(
 		func():
 			return AlchemyManager.region.rival_reward.claim(
-				AlchemyManager.progress.state, outcome == "victory"
+				AlchemyManager.progress.state.flags, outcome == "victory"
 			)
 	)
 

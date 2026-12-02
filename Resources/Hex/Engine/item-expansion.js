@@ -1,14 +1,34 @@
 "use strict";
 /* Extra item-card rules share the standard engine; archived matches never install them. */
 globalThis.HexItemExpansion = (() => {
-  const id = (n) => "IT-" + String(n).padStart(3, "0");
+  const id = (key) => HexItemContent.cardId(key);
+  HexItemContent.declare("item-expansion", [
+    "log",
+    "wolf-spider",
+    "tarantula",
+    "orb-weaver",
+    "spiderling",
+    "maggot",
+    "ladybug",
+    "seagull",
+    "trash",
+    "garbage-can",
+    "black-fly",
+    "book",
+    "backpack",
+    "ale",
+    "alley-cat",
+    "tomcat",
+  ]);
   const active = (g) => !!g.context?.alchemy;
   const task = (owner, op, extra = {}) => ({ kind: "item", owner, op, ...extra });
   const gear = (c) => [c?.eq, ...(c?.itemGear || [])].filter(Boolean);
   const capacity = (cards, g) =>
-    1 + 2 * cards.filter((c) => c.id === id(34)).length + HexItemExpansion.capacityBonus(g);
+    1 +
+    2 * cards.filter((c) => HexItemContent.has(c, "backpack")).length +
+    HexItemExpansion.capacityBonus(g);
   const lane = (g, slot) => slot % hexColumns(g);
-  const large = (c) => c?.id === id(24);
+  const large = (c) => HexItemContent.has(c, "tarantula");
   function fits(g, side, slot, card) {
     return !g.players[side].board.some(
       (other) =>
@@ -57,23 +77,6 @@ globalThis.HexItemExpansion = (() => {
     );
   }
   function install() {
-    const old = {
-      playOptions: hexPlayOptions,
-      execute: hexExecuteTask,
-      entry: hexEntry,
-      death: hexDeathTriggers,
-      deaths: hexDeaths,
-      stats: hexStats,
-      targets: hexLegalTargets,
-      swap: hexSwap,
-      returned: hexReturn,
-      reset: hexResetInstance,
-      actions: hexActiveOptions,
-      choice: hexBotChoiceScore,
-      bot: hexArcanaBotScore,
-      spell: hexArcanaSpell,
-      options: hexArcanaOptions,
-    };
     for (const keyword of [
       {
         id: "large",
@@ -98,8 +101,8 @@ globalThis.HexItemExpansion = (() => {
       },
     ])
       if (!HEX_KEYWORDS.some((k) => k.id === keyword.id)) HEX_KEYWORDS.push(keyword);
-    hexPlayOptions = function (g, p, card) {
-      let result = old.playOptions(g, p, card);
+    HexRuleHooks.register("item-expansion", "hexPlayOptions", 20, function (next, g, p, card) {
+      let result = next(g, p, card);
       if (!active(g)) return result;
       if (hexType(card, "Creature")) return result.filter((o) => fits(g, p, o.slot, card));
       if (hexDef(card).subtype !== "Equipment" || !result.length) return result;
@@ -121,62 +124,68 @@ globalThis.HexItemExpansion = (() => {
             : [];
         });
       });
-    };
-    hexArcanaOptions = function (g, p, card) {
-      if (!active(g)) return old.options(g, p, card);
-      if ([27, 35].some((n) => card.id === id(n)))
+    });
+    HexRuleHooks.register("item-expansion", "hexArcanaOptions", 20, function (next, g, p, card) {
+      if (!active(g)) return next(g, p, card);
+      if (["maggot", "ale"].some((n) => HexItemContent.has(card, n)))
         return hexAll(g)
           .filter(hexSpellTargetable)
           .map((c) => ({ label: hexName(c), target: c.uid }));
-      if (card.id === id(33)) return [{ label: "Draw 2 cards" }];
-      return old.options(g, p, card);
-    };
-    hexArcanaSpell = function (g, p, card, option) {
-      if (!active(g)) return old.spell(g, p, card, option);
-      const target = hexFind(g, option?.target);
-      if (card.id === id(33)) {
-        hexDraw(g, p, 2);
-        return;
-      }
-      if (card.id === id(27)) {
-        if (target) hexAffect(g, p, target, () => hexBuff(g, target, -3), true, card, true);
-        return;
-      }
-      if (card.id === id(35)) {
-        if (target)
-          hexAffect(
-            g,
-            p,
-            target,
-            () => {
-              target.mods.push({ attack: 2, maxHp: -1, until: g.turn });
-              target.hp = Math.max(0, target.hp - 1);
-              hexVisualEvent(g, "status", {
-                ...hexVisualCard(target),
-                text: "+2 ATK · −1 HP",
-                positive: true,
-              });
-              hexRefresh(g);
-              for (const dead of hexDeaths(g)) if (g.winner === null) hexDeathTriggers(g, dead);
-            },
-            true,
-            card,
-            true,
-          );
-        return;
-      }
-      return old.spell(g, p, card, option);
-    };
-    hexEntry = function (g, card) {
-      old.entry(g, card);
+      if (HexItemContent.has(card, "book")) return [{ label: "Draw 2 cards" }];
+      return next(g, p, card);
+    });
+    HexRuleHooks.register(
+      "item-expansion",
+      "hexArcanaSpell",
+      20,
+      function (next, g, p, card, option) {
+        if (!active(g)) return next(g, p, card, option);
+        const target = hexFind(g, option?.target);
+        if (HexItemContent.has(card, "book")) {
+          hexDraw(g, p, 2);
+          return;
+        }
+        if (HexItemContent.has(card, "maggot")) {
+          if (target) hexAffect(g, p, target, () => hexBuff(g, target, -3), true, card, true);
+          return;
+        }
+        if (HexItemContent.has(card, "ale")) {
+          if (target)
+            hexAffect(
+              g,
+              p,
+              target,
+              () => {
+                target.mods.push({ attack: 2, maxHp: -1, until: g.turn });
+                target.hp = Math.max(0, target.hp - 1);
+                hexVisualEvent(g, "status", {
+                  ...hexVisualCard(target),
+                  text: "+2 ATK · −1 HP",
+                  positive: true,
+                });
+                hexRefresh(g);
+                for (const dead of hexDeaths(g)) if (g.winner === null) hexDeathTriggers(g, dead);
+              },
+              true,
+              card,
+              true,
+            );
+          return;
+        }
+        return next(g, p, card, option);
+      },
+    );
+    HexRuleHooks.register("item-expansion", "hexEntry", 20, function (next, g, card) {
+      next(g, card);
       if (!active(g) || !hexFind(g, card.uid)) return;
       const p = card.owner;
       if (hexHasType(card, "Insect")) {
-        const logs = g.players[p].artifacts.filter((c) => c?.id === id(22)).length;
+        const logs = g.players[p].artifacts.filter((c) => HexItemContent.has(c, "log")).length;
         if (logs) hexShield(g, card, logs);
       }
-      if (card.id === id(23)) hexAsk(g, p, "Destroy 1", choices(g, p, "destroyOne", card));
-      if (card.id === id(29))
+      if (HexItemContent.has(card, "wolf-spider"))
+        hexAsk(g, p, "Destroy 1", choices(g, p, "destroyOne", card));
+      if (HexItemContent.has(card, "seagull"))
         hexAsk(
           g,
           p,
@@ -193,10 +202,10 @@ globalThis.HexItemExpansion = (() => {
             })),
           true,
         );
-    };
-    hexDeathTriggers = function (g, card) {
-      old.death(g, card);
-      if (!active(g) || card.id !== id(28) || g.winner !== null) return;
+    });
+    HexRuleHooks.register("item-expansion", "hexDeathTriggers", 20, function (next, g, card) {
+      next(g, card);
+      if (!active(g) || !HexItemContent.has(card, "ladybug") || g.winner !== null) return;
       const trinkets = g.players.flatMap((p) => p.artifacts).filter(Boolean);
       hexAsk(
         g,
@@ -210,14 +219,14 @@ globalThis.HexItemExpansion = (() => {
           }),
         })),
       );
-    };
-    hexDeaths = function (g, noLoss = []) {
-      if (!active(g)) return old.deaths(g, noLoss);
+    });
+    HexRuleHooks.register("item-expansion", "hexDeaths", 20, function (next, g, noLoss = []) {
+      if (!active(g)) return next(g, noLoss);
       const extras = new Map(hexAll(g).map((c) => [c.uid, gear(c)]));
       const expendable = hexAll(g)
         .filter((c) => hexKeyword(c, "expendable") && c.hp <= 0)
         .map((c) => c.uid);
-      const result = old.deaths(g, [...noLoss, ...expendable]);
+      const result = next(g, [...noLoss, ...expendable]);
       for (const c of result) {
         for (const equipment of extras.get(c.uid) || []) {
           for (const player of g.players)
@@ -228,19 +237,19 @@ globalThis.HexItemExpansion = (() => {
       }
       flushRecycled(g);
       return result;
-    };
-    hexLegalTargets = function (g, attacker) {
-      let result = old.targets(g, attacker);
+    });
+    HexRuleHooks.register("item-expansion", "hexLegalTargets", 20, function (next, g, attacker) {
+      let result = next(g, attacker);
       if (
         active(g) &&
         g.players[1 - attacker.owner].board.some(
-          (c) => c?.id === id(25) && lane(g, c.slot) === lane(g, attacker.slot),
+          (c) => HexItemContent.has(c, "orb-weaver") && lane(g, c.slot) === lane(g, attacker.slot),
         )
       )
         result = result.filter((c) => lane(g, c.slot) === lane(g, attacker.slot));
       return result;
-    };
-    hexSwap = function (g, p, a, b) {
+    });
+    HexRuleHooks.register("item-expansion", "hexSwap", 20, function (next, g, p, a, b) {
       if (active(g)) {
         const board = [...g.players[p].board];
         [board[a], board[b]] = [board[b], board[a]];
@@ -256,26 +265,26 @@ globalThis.HexItemExpansion = (() => {
         )
           return false;
       }
-      return old.swap(g, p, a, b);
-    };
-    hexReturn = function (g, c) {
-      if (!active(g) || !c) return old.returned(g, c);
+      return next(g, p, a, b);
+    });
+    HexRuleHooks.register("item-expansion", "hexReturn", 20, function (next, g, c) {
+      if (!active(g) || !c) return next(g, c);
       const extras = gear(c),
         recycled = c.itemRecycled;
-      old.returned(g, c);
+      next(g, c);
       for (const equipment of extras) {
         for (const player of g.players)
           player.discard = player.discard.filter((c) => c.uid !== equipment.uid);
         g.players[hexOriginalOwner(equipment, c.owner)].discard.push(equipment);
       }
       if (recycled) exile(g, c);
-    };
-    hexResetInstance = function (c) {
-      old.reset(c);
+    });
+    HexRuleHooks.register("item-expansion", "hexResetInstance", 20, function (next, c) {
+      next(c);
       delete c.itemGear;
-    };
-    hexActiveOptions = function (g, p) {
-      const result = old.actions(g, p);
+    });
+    HexRuleHooks.register("item-expansion", "hexActiveOptions", 20, function (next, g, p) {
+      const result = next(g, p);
       if (
         !active(g) ||
         g.active !== p ||
@@ -286,7 +295,7 @@ globalThis.HexItemExpansion = (() => {
       )
         return result;
       for (const can of g.players[p].artifacts.filter(
-        (c) => c?.id === id(31) && c.itemGarbageTurn !== g.turn,
+        (c) => HexItemContent.has(c, "garbage-can") && c.itemGarbageTurn !== g.turn,
       ))
         for (const unit of g.players[p].board.filter(Boolean))
           result.push({
@@ -310,13 +319,13 @@ globalThis.HexItemExpansion = (() => {
             }),
           });
       return result;
-    };
-    hexExecuteTask = function (g, j) {
-      if (!active(g)) return old.execute(g, j);
+    });
+    HexRuleHooks.register("item-expansion", "hexExecuteTask", 20, function (next, g, j) {
+      if (!active(g)) return next(g, j);
       const p = j.owner,
         pl = g.players[p],
         target = hexFind(g, j.target);
-      if (j.kind === "draw" && !j.skip && g.field?.id === id(30) && pl.deck.length) {
+      if (j.kind === "draw" && !j.skip && HexItemContent.has(g.field, "trash") && pl.deck.length) {
         const milled = pl.deck.shift();
         pl.discard.push(milled);
         hexVisualEvent(g, "discard", { ...hexVisualCard(milled), owner: p });
@@ -369,7 +378,7 @@ globalThis.HexItemExpansion = (() => {
             fish = pl.discard.find(
               (c) => c.uid === j.target && hexType(c, "Creature") && hexHasType(c, "Fish"),
             );
-          if (source?.id === id(29) && source.owner === p && fish) {
+          if (HexItemContent.has(source, "seagull") && source.owner === p && fish) {
             exile(g, fish);
             source.attackBonus = (source.attackBonus || 0) + 2;
             hexVisualEvent(g, "status", {
@@ -381,7 +390,9 @@ globalThis.HexItemExpansion = (() => {
           return;
         }
         if (j.op === "garbageStart") {
-          const can = pl.artifacts.find((c) => c?.uid === j.source && c.id === id(31));
+          const can = pl.artifacts.find(
+            (c) => c?.uid === j.source && HexItemContent.has(c, "garbage-can"),
+          );
           if (
             !can ||
             can.itemGarbageTurn === g.turn ||
@@ -429,7 +440,7 @@ globalThis.HexItemExpansion = (() => {
           return;
         }
       }
-      const result = old.execute(g, j);
+      const result = next(g, j);
       if (
         j.kind === "play" &&
         hexType(j.card, "Creature") &&
@@ -439,11 +450,11 @@ globalThis.HexItemExpansion = (() => {
         exile(g, j.card);
       flushRecycled(g);
       return result;
-    };
-    hexBotChoiceScore = function (g, option) {
+    });
+    HexRuleHooks.register("item-expansion", "hexBotChoiceScore", 20, function (next, g, option) {
       const j = option.task || {},
         target = hexFind(g, j.target);
-      if (!active(g) || j.kind !== "item") return old.choice(g, option);
+      if (!active(g) || j.kind !== "item") return next(g, option);
       if (j.op === "destroyOne")
         return target
           ? (target.owner !== j.owner ? 1 : -1) * (hexStats(g, target).attack + target.hp + 5)
@@ -466,18 +477,24 @@ globalThis.HexItemExpansion = (() => {
           : -100;
       }
       if (j.op === "garbageStart")
-        return target ? (target.id === id(32) ? 8 : target.id === id(13) ? 6 : -5) : -100;
-      return old.choice(g, option);
-    };
-    hexArcanaBotScore = function (g, p, c, o) {
-      if (!active(g)) return old.bot(g, p, c, o);
+        return target
+          ? HexItemContent.has(target, "black-fly")
+            ? 8
+            : HexItemContent.has(target, "crate")
+              ? 6
+              : -5
+          : -100;
+      return next(g, option);
+    });
+    HexRuleHooks.register("item-expansion", "hexArcanaBotScore", 20, function (next, g, p, c, o) {
+      if (!active(g)) return next(g, p, c, o);
       const target = hexFind(g, o.target);
-      if (c.id === id(33)) return g.players[p].deck.length >= 2 ? 8 : -100;
-      if (c.id === id(27))
+      if (HexItemContent.has(c, "book")) return g.players[p].deck.length >= 2 ? 8 : -100;
+      if (HexItemContent.has(c, "maggot"))
         return target
           ? (target.owner !== p ? 1 : -1) * Math.min(3, hexStats(g, target).attack) * 3
           : 0;
-      if (c.id === id(35))
+      if (HexItemContent.has(c, "ale"))
         return target
           ? target.owner === p
             ? target.hp > 1
@@ -487,61 +504,58 @@ globalThis.HexItemExpansion = (() => {
               ? 12
               : -8
           : 0;
-      return old.bot(g, p, c, o);
-    };
-    const base = Hex;
-    globalThis.Hex = {
-      ...base,
-      dispatch(command) {
-        const result = base.dispatch(command);
-        if (result.state)
-          for (const p of result.state.players)
-            for (const c of p.board.filter(Boolean)) {
-              c.large = !!hexKeyword(c, "large");
-              if (
-                result.state.players[1 - c.owner].board.some(
-                  (unit) => unit?.id === id(25) && unit.slot % 3 === c.slot % 3,
-                )
+      return next(g, p, c, o);
+    });
+
+    HexRuleHooks.register("item-expansion", "dispatch", 20, function (next, command) {
+      const result = next(command);
+      if (result.state)
+        for (const p of result.state.players)
+          for (const c of p.board.filter(Boolean)) {
+            c.large = !!hexKeyword(c, "large");
+            if (
+              result.state.players[1 - c.owner].board.some(
+                (unit) => HexItemContent.has(unit, "orb-weaver") && unit.slot % 3 === c.slot % 3,
               )
-                c.statuses.push({
-                  id: "web",
-                  name: "Webbed lane",
-                  description: "Can attack only the opposing lane.",
-                  value: 0,
-                });
-              const count = gear(c).length;
-              if (count)
-                c.statuses.push({
-                  id: "gear",
-                  name: "Gear",
-                  description: gear(c).map(hexName).join(", "),
-                  value: count,
-                });
-              if (c.itemRecycled)
-                c.statuses.push({
-                  id: "recycle",
-                  name: "Recycled",
-                  description: "Removed from the game when this unit leaves play.",
-                  value: 0,
-                });
-              if (c.id === id(24))
-                c.statuses.push({
-                  id: "large",
-                  name: "Large",
-                  description: "Occupies its friendly lane.",
-                  value: 0,
-                });
-              if (c.id === id(32))
-                c.statuses.push({
-                  id: "expendable",
-                  name: "Expendable",
-                  description: "Does not count as a Loss.",
-                  value: 0,
-                });
-            }
-        return result;
-      },
-    };
+            )
+              c.statuses.push({
+                id: "web",
+                name: "Webbed lane",
+                description: "Can attack only the opposing lane.",
+                value: 0,
+              });
+            const count = gear(c).length;
+            if (count)
+              c.statuses.push({
+                id: "gear",
+                name: "Gear",
+                description: gear(c).map(hexName).join(", "),
+                value: count,
+              });
+            if (c.itemRecycled)
+              c.statuses.push({
+                id: "recycle",
+                name: "Recycled",
+                description: "Removed from the game when this unit leaves play.",
+                value: 0,
+              });
+            if (HexItemContent.has(c, "tarantula"))
+              c.statuses.push({
+                id: "large",
+                name: "Large",
+                description: "Occupies its friendly lane.",
+                value: 0,
+              });
+            if (HexItemContent.has(c, "black-fly"))
+              c.statuses.push({
+                id: "expendable",
+                name: "Expendable",
+                description: "Does not count as a Loss.",
+                value: 0,
+              });
+          }
+      return result;
+    });
   }
-  return { install, gear, capacityBonus: () => 0 };
+  return { install, gear, capacityBonus: (g) => HexRuleHooks.invoke("gearCapacity", [g]) };
 })();

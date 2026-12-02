@@ -3,19 +3,15 @@ const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 var state: Dictionary = fresh()
 
 static func fresh() -> Dictionary:
-	return {
-		"day": 1,
-		"serial": 0,
-		"stamina": Stamina.MAX_STAMINA,
-		"food_restored": 0,
-		"request_accepted": false,
-		"request_done": false,
-		"puzzle_done": false,
-		"rival_won": false
-	}
+	return {"day": 1, "serial": 0, "stamina": Stamina.MAX_STAMINA, "food_restored": 0, "flags": {}}
 
-func natural_id(entry: Dictionary, renewable: Array) -> String:
-	return entry.id + ("/day-%d" % state.day if entry.item in renewable and state.day > 1 else "")
+func natural_id(entry: Dictionary, renewable: Array, scene: String = "") -> String:
+	return (
+		scene
+		+ "::"
+		+ entry.id
+		+ ("/day-%d" % state.day if entry.item in renewable and state.day > 1 else "")
+	)
 
 func valid(data: Variant) -> bool:
 	if not data is Dictionary:
@@ -32,8 +28,11 @@ func valid(data: Variant) -> bool:
 		):
 			return false
 
-	for key in ["request_accepted", "request_done", "puzzle_done", "rival_won"]:
-		if not data.get(key) is bool:
+	if not data.get("flags") is Dictionary:
+		return false
+
+	for key in data.flags:
+		if not key is String or key.is_empty() or not data.flags[key] is bool:
 			return false
 
 	return (

@@ -71,7 +71,7 @@ func run() -> void:
 		game.status_display.tooltip.visible, "Keyword descriptions are visible beside the preview"
 	)
 	check(
-		game._card_keywords(lynx.id).any(func(effect): return effect.name == "Ambush"),
+		game.inspector.keywords_for(lynx.id).any(func(effect): return effect.name == "Ambush"),
 		"Printed card keywords appear in the details section"
 	)
 	var motion := InputEventMouseMotion.new()
@@ -92,7 +92,9 @@ func run() -> void:
 	game.add_child(stale)
 	game.positions["ambush-freed"] = stale
 	stale.free()
-	game.targeting = {"source": {"uid": "ambush-freed", "id": "IT-038"}, "destinations": []}
+	game.targeting_ui.selection = {
+		"source": {"uid": "ambush-freed", "id": "IT-038"}, "destinations": []
+	}
 	game.targeting_ui._update_target_overlay()
 	check(game.target_overlay.active, "Ambush targeting tolerates a freed response card")
 	game.targeting_ui._clear_targeting()

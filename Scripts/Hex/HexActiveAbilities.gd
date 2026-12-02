@@ -1,23 +1,34 @@
 extends Node
+signal command_requested(command: Dictionary)
+signal options_requested(title: String, options: Array, operation: String, uid: String)
+signal close_requested
 const HOLD_SECONDS := 0.45
 const Ring = preload("res://Scripts/Alchemy/InteractionRing.gd")
-var host: Control
+var overlay: Control
+var picker_factory: Callable
+var destination_for: Callable
+var active_options: Array = []
+var discard: Array = []
+var definitions: Dictionary = {}
+var revision := 0
 var held: Button
 var elapsed := 0.0
 var activation: Callable
 var ring: Control
 
-func configure(controller: Control) -> void:
-	host = controller
+func configure(layer: Control, picker: Callable, resolve_destination: Callable) -> void:
+	overlay = layer
+	picker_factory = picker
+	destination_for = resolve_destination
 	ring = Ring.new()
 	ring.size = Vector2(40, 40)
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.z_index = 70
 	ring.hide()
-	host.overlay.add_child(ring)
+	overlay.add_child(ring)
 
 func options(uid: String) -> Array:
-	return host.engine.state.get("activeOptions", []).filter(
+	return active_options.filter(
 		func(option):
 			var job: Dictionary = option.get("task", {})
 
@@ -25,9 +36,7 @@ func options(uid: String) -> Array:
 	)
 
 func recycle_options() -> Array:
-	return host.engine.state.get("activeOptions", []).filter(
-		func(option): return option.get("task", {}).get("op") == "recycle"
-	)
+	return active_options.filter(func(option): return option.get("task", {}).get("op") == "recycle")
 
 func bind_card(button: Button, card: Dictionary) -> void:
 	if card.get("owner", 1) == 0 and not options(card.get("uid", "")).is_empty():
@@ -81,19 +90,18 @@ func _process(delta: float) -> void:
 		return
 
 	elapsed += delta
-	ring.position = held.get_global_rect().get_center() - host.global_position - ring.size * 0.5
+	ring.position = held.get_global_rect().get_center() - overlay.global_position - ring.size * 0.5
 	ring.set_progress(minf(1.0, elapsed / HOLD_SECONDS), false)
 
 func activate_card(card: Dictionary) -> void:
 	var available := options(card.uid)
 
-	if (
-		available.size() == 1
-		and host.targeting_ui._target_destination(available[0], "active", card.uid).is_empty()
-	):
-		host._command({"op": "active", "index": available[0].index})
+	if available.size() == 1 and destination_for.call(available[0], "active", card.uid).is_empty():
+		command_requested.emit({"op": "active", "index": available[0].index})
 	elif not available.is_empty():
-		host._options(host._def(card.id).get("name", "Ability"), available, "active", card.uid)
+		options_requested.emit(
+			definitions.get(card.id, {}).get("name", "Ability"), available, "active", card.uid
+		)
 
 func activate_discard() -> void:
 	var available := recycle_options()
@@ -103,7 +111,7 @@ func activate_discard() -> void:
 		unique[option.task.cardUid] = true
 
 	if unique.size() == 1:
-		host._options("Recycle", available, "active", unique.keys()[0])
+		options_requested.emit("Recycle", available, "active", unique.keys()[0])
 
 		return
 
@@ -113,24 +121,37 @@ func activate_discard() -> void:
 		var entry: Dictionary = (
 			available.filter(func(option): return option.task.cardUid == uid)[0].duplicate(true)
 		)
-		var cards: Array = host.engine.state.players[0].discard.filter(
-			func(card): return card.uid == uid
-		)
+		var cards: Array = discard.filter(func(card): return card.uid == uid)
 
 		if not cards.is_empty():
 			entry.card = cards[0]
 			choices.append(entry)
 
-	var picker = host._open_card_picker("Recycle", choices)
+	var picker = picker_factory.call("Recycle", choices)
+	var opened_revision := revision
 
 	picker.selected.connect(
 		func(index):
+			if opened_revision != revision:
+				return
+
 			var chosen: Dictionary = available.filter(func(option): return option.index == index)[0]
 			var uid: String = chosen.task.cardUid
 			var placements: Array = available.filter(
 				func(option): return option.task.cardUid == uid
 			)
 
-			host._close()
-			host._options("Recycle", placements, "active", uid)
+			close_requested.emit()
+			options_requested.emit("Recycle", placements, "active", uid)
 	)
+
+func synchronize(snapshot: Dictionary, card_definitions: Dictionary) -> void:
+	revision += 1
+	held = null
+	activation = Callable()
+	ring.hide()
+	active_options = snapshot.get("activeOptions", []).duplicate(true)
+	var players: Array = snapshot.get("players", [])
+
+	discard = [] if players.is_empty() else players[0].get("discard", []).duplicate(true)
+	definitions = card_definitions.duplicate(true)

@@ -1,4 +1,4 @@
-"""Author the small editable meadow test scene with terrain, elevation and NPCs."""
+"""Generate MeadowBase; edit the inherited MeadowTest scene in Godot."""
 
 from pathlib import Path
 import math
@@ -117,19 +117,6 @@ def build():
             rotation=(angle, 0, 0),
         )
 
-    for index, (x, z) in enumerate(
-        [(-5, -4), (-4.7, 3.8), (4.8, -3.7), (4.8, 2.8), (-1.4, 4.1), (2.8, 3.9)]
-    ):
-        node(f"Tree{index}", "Node3D", properties=f"position = Vector3({x}, 0, {z})")
-        box("Trunk", (0, 0.35, 0), (0.14, 0.7, 0.14), "wood", True, f"Tree{index}")
-        sphere("Crown", (0, 0.98, 0), 0.53, "leaf", f"Tree{index}")
-        sphere("CrownLight", (-0.22, 1.1, -0.08), 0.34, "lightleaf", f"Tree{index}")
-
-    for index, (x, z) in enumerate(
-        [(-2.7, -1), (-4.5, -1.4), (-3, -3.5), (3.7, -1.4), (3.4, 1.5), (-4.2, 2.7)]
-    ):
-        sphere(f"Rock{index}", (x, 0.1, z), 0.18 + (index % 2) * 0.06, "rock")
-
     node("Market", "Node3D", properties="position = Vector3(-3, 0, 1.1)")
     box("Counter", (0, 0.1, 0.08), (1.35, 0.2, 0.3), "lightwood", True, "Market")
     for index, x in enumerate([-0.75, 0.75]):
@@ -184,7 +171,6 @@ def build():
                 "LioraFlowers",
             )
         sphere(f"Center{index}", (x, 0.112, z), 0.018, "cream", "LioraFlowers")
-    box("SupplyCrate", (-4.1, 0.13, 1.2), (0.33, 0.26, 0.33), "lightwood", True)
     nodes.append(
         '[node name="Rival" parent="." instance=ExtResource("3_rival")]\nposition = Vector3(1.25, 0.64, -2.25)\n'
     )
@@ -282,7 +268,7 @@ def build():
         lambda m: m[1] + m[2] + ", " + str(float(m[3]) + 0.075) + ", " + m[4] + m[5],
         text,
     )
-    (ROOT / "Scenes/Environments/MeadowTest.tscn").write_text(text)
+    (ROOT / "Scenes/Environments/Generated/MeadowBase.tscn").write_text(text)
 
 
 if __name__ == "__main__":

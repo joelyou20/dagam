@@ -20,6 +20,8 @@ MODULES = (
     "hex-opponents",
     "hex-enemy-decks",
     "bridge",
+    "rule-hooks",
+    "item-content",
 )
 
 

@@ -135,7 +135,7 @@ func save_hex() -> Dictionary:
 
 	return session.request({"op": "save"})
 
-func load_hex(data: Dictionary) -> bool:
+func load_hex(data: Dictionary, persist := true) -> bool:
 	if not AlchemyManager.legacy_catalog_enabled:
 		archived_match = data.duplicate(true)
 
@@ -157,13 +157,22 @@ func load_hex(data: Dictionary) -> bool:
 	if not initialize():
 		return false
 
-	var result: Dictionary = session.request({"op": "load", "game": data.game})
+	return _restore_match(data.game, persist)
+
+func _restore_match(game: Dictionary, persist: bool) -> bool:
+	var previous: Dictionary = session.request({"op": "save"})
+	var result: Dictionary = session.request({"op": "load", "game": game})
 
 	if result.is_empty():
 		return false
 
+	if persist and not session.save_match():
+		if previous.get("game") is Dictionary:
+			session.request({"op": "load", "game": previous.game})
+
+		return false
+
 	BattleManager.on_hex_state_loaded()
-	session.save_match()
 	match_restored.emit()
 
 	return true
@@ -295,15 +304,15 @@ func save_decks() -> Dictionary:
 		"name": active_deck_name
 	}
 
-func load_decks(data: Dictionary) -> bool:
+func load_decks(data: Dictionary, persist := true) -> bool:
 	if not AlchemyManager.legacy_catalog_enabled:
 		archived_decks = data.duplicate(true)
 
 		return true
 
-	return _load_legacy_decks(data)
+	return _load_legacy_decks(data, persist)
 
-func _load_legacy_decks(data: Dictionary) -> bool:
+func _load_legacy_decks(data: Dictionary, persist := true) -> bool:
 	if data.is_empty():
 		return true
 
@@ -351,10 +360,13 @@ func _load_legacy_decks(data: Dictionary) -> bool:
 	decks = restored
 	active_deck = data.active.duplicate()
 	active_deck_name = str(data.get("name", "Custom deck")).left(48)
-	_persist_decks()
-	decks_changed.emit()
 
-	return true
+	var committed := not persist or _persist_decks()
+
+	if committed:
+		decks_changed.emit()
+
+	return committed
 
 func _load_decks():
 	active_deck = session.catalog.starter.duplicate()

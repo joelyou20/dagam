@@ -78,7 +78,7 @@ func restore(data: Dictionary) -> void:
 	next_id = int(data.next_id)
 	entries = data.entries.duplicate(true)
 
-func valid_library(data: Variant, manager: Node) -> bool:
+func valid_library(data: Variant, manager: Object) -> bool:
 	if not data is Dictionary or not data.get("entries") is Array:
 		return false
 
@@ -104,10 +104,10 @@ func valid_library(data: Variant, manager: Node) -> bool:
 
 	return used.has(data.active)
 
-func available(id: String, manager: Node) -> int:
+func available(id: String, manager: Object) -> int:
 	return maxi(manager.quantity(id), COPY_LIMIT if id in starter else 0)
 
-func add(id: String, manager: Node) -> bool:
+func add(id: String, manager: Object) -> bool:
 	if (
 		not manager.cards.has(id)
 		or cards.size() >= SIZE
@@ -119,7 +119,7 @@ func add(id: String, manager: Node) -> bool:
 
 	return true
 
-func valid(data: Variant, manager: Node) -> bool:
+func valid(data: Variant, manager: Object) -> bool:
 	if not data is Array or data.size() > SIZE:
 		return false
 
@@ -129,7 +129,7 @@ func valid(data: Variant, manager: Node) -> bool:
 
 	return true
 
-func playable(manager: Node) -> Array:
+func playable(manager: Object) -> Array:
 	var result: Array = []
 
 	for id in cards:
@@ -142,7 +142,7 @@ func playable(manager: Node) -> Array:
 
 	return result
 
-func _valid_entry(entry: Variant, serial: int, manager: Node) -> bool:
+func _valid_entry(entry: Variant, serial: int, manager: Object) -> bool:
 	if not entry is Dictionary or not entry.get("id") is String or not entry.get("name") is String:
 		return false
 

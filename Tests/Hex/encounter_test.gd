@@ -1,6 +1,17 @@
 extends Node
 var checks := 0
 
+var world
+var practice
+var player
+var original_position: Vector3
+var original_scale: int
+var xp: int
+var enemy
+var hex: HexBattleUI
+var other
+var encounter
+
 func check(value: bool, message: String) -> bool:
 	if not value:
 		push_error(message)
@@ -48,8 +59,13 @@ func _ready():
 	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
-func run():
-	var world = load("res://Scenes/Root.tscn").instantiate()
+func run() -> void:
+	for phase in [start_encounter, verify_rendering, guard_active_encounter, resolve_victory]:
+		if not await phase.call():
+			return
+
+func start_encounter() -> bool:
+	world = load("res://Scenes/Root.tscn").instantiate()
 
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -59,35 +75,36 @@ func run():
 
 	HexManager.ensure_match()
 	HexManager.session.request({"op": "new", "seed": 123})
-	var practice := HexManager.save_hex()
+	practice = HexManager.save_hex()
 	var original_scene = SceneManager.current_scene
-	var player = PlayerManager.get_player_node()
-	var original_position: Vector3 = player.global_position
-	var original_scale: int = get_window().content_scale_mode
-	var xp: int = PlayerManager.player.experience
-	var enemy := fixture("hex-victory-test")
+
+	player = PlayerManager.get_player_node()
+	original_position = player.global_position
+	original_scale = get_window().content_scale_mode
+	xp = PlayerManager.player.experience
+	enemy = fixture("hex-victory-test")
 
 	enemy._on_body_entered(player)
 	await frames()
-	var hex: HexBattleUI = HexManager.battle_ui
+	hex = HexManager.battle_ui
 
 	if not check(
 		HexManager.is_encounter() and BattleManager.hex_encounter_active,
 		"World collision did not start Hex"
 	):
-		return
+		return false
 
 	if not check(
 		SceneManager.current_scene == original_scene and BattleManager.battle_ui == null,
 		"Encounter changed world or opened legacy battle UI"
 	):
-		return
+		return false
 
 	if not check(
 		not player.visible and not player.is_physics_processing() and player.collision_layer == 0,
 		"World player not frozen"
 	):
-		return
+		return false
 
 	await frames()
 
@@ -95,7 +112,7 @@ func run():
 		hex.battle.board.size.x <= hex.battle.board.get_parent().size.x + 1,
 		"Battlefield overflows horizontally"
 	):
-		return
+		return false
 
 	var image = hex.battle.Card.art("LT-001").get_image()
 
@@ -103,19 +120,22 @@ func run():
 		image.get_width() == 1024 and image.has_mipmaps(),
 		"Full-size mipmapped card texture missing"
 	):
-		return
+		return false
 
+	return true
+
+func verify_rendering() -> bool:
 	if not check(
 		hex.visible and hex.battle.get_viewport() == get_viewport(),
 		"Battle must use main viewport at native resolution"
 	):
-		return
+		return false
 
 	if not check(
 		get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS,
 		"Hex should render UI at window resolution"
 	):
-		return
+		return false
 
 	HexManager.request({"op": "new", "seed": 99})
 	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
@@ -124,15 +144,15 @@ func run():
 	if not check(
 		hex.visible and HexManager.is_encounter(), "Menu/new-game bypassed active encounter"
 	):
-		return
+		return false
 
 	if not check(
 		UIManager.handle_cancel() and hex.battle.modal != null, "Escape must confirm encounter exit"
 	):
-		return
+		return false
 
 	UIManager.handle_cancel()
-	var other := fixture("hex-other-test")
+	other = fixture("hex-other-test")
 
 	EnemyManager.start_battle_from_enemy(other)
 
@@ -140,21 +160,24 @@ func run():
 		EnemyManager.active_enemy_id == enemy.id and other.active,
 		"Second enemy overwrote active encounter"
 	):
-		return
+		return false
 
 	await finish(0)
 
+	return true
+
+func guard_active_encounter() -> bool:
 	if not check(not is_instance_valid(enemy), "Victory did not remove defeated world enemy"):
-		return
+		return false
 
 	if not check(PlayerManager.player.experience == xp + 7, "Victory XP missing or duplicated"):
-		return
+		return false
 
 	if not check(
 		not HexManager.is_encounter() and HexManager.save_hex().game.serial == practice.game.serial,
 		"Practice match not restored"
 	):
-		return
+		return false
 
 	if not check(
 		(
@@ -165,17 +188,20 @@ func run():
 		),
 		"World controls or position not restored"
 	):
-		return
+		return false
 
 	if not check(
 		get_window().content_scale_mode == original_scale, "RPG rendering mode not restored"
 	):
-		return
+		return false
 
 	BattleManager.end_battle()
 
+	return true
+
+func resolve_victory() -> bool:
 	if not check(PlayerManager.player.experience == xp + 7, "Repeated completion granted XP"):
-		return
+		return false
 
 	other.queue_free()
 
@@ -191,15 +217,15 @@ func run():
 			is_instance_valid(loser) and loser.active and PlayerManager.player.experience == xp + 7,
 			"Defeat/draw must keep enemy without XP"
 		):
-			return
+			return false
 
 		loser.queue_free()
 
-	var resumed := fixture("hex-save-test")
+	var resumed = fixture("hex-save-test")
 
 	EnemyManager.start_battle_from_enemy(resumed)
 	await frames()
-	var encounter := HexManager.save_hex()
+	encounter = HexManager.save_hex()
 
 	HexManager.load_hex(practice)
 	await frames()
@@ -207,7 +233,7 @@ func run():
 	if not check(
 		not BattleManager.hex_encounter_active, "Practice load retained encounter binding"
 	):
-		return
+		return false
 
 	HexManager.load_hex(encounter)
 	await frames()
@@ -220,7 +246,7 @@ func run():
 		),
 		"Saved encounter did not rebind world enemy"
 	):
-		return
+		return false
 
 	HexManager.load_hex({})
 	await frames()
@@ -229,7 +255,7 @@ func run():
 		not HexManager.is_encounter() and not BattleManager.hex_encounter_active,
 		"Legacy save kept old encounter"
 	):
-		return
+		return false
 
 	resumed.queue_free()
 	print("Hex encounter and rendering checks passed: ", checks)
@@ -241,3 +267,5 @@ func run():
 	world.queue_free()
 	await get_tree().create_timer(0.4).timeout
 	get_tree().quit()
+
+	return true

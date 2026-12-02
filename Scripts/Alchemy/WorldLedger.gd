@@ -81,7 +81,7 @@ func rock_at(point: Vector3, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool
 func restore(data: Dictionary, _manager: Node) -> void:
 	objects = data.get("objects", {}).duplicate(true)
 
-func valid(data: Dictionary, manager: Node) -> bool:
+func valid(data: Dictionary, manager: Object) -> bool:
 	if not data.get("objects") is Dictionary:
 		return false
 
@@ -103,7 +103,7 @@ func valid(data: Dictionary, manager: Node) -> bool:
 		func(id): return int(quantities[id]) == int(data.collection.get(id, -1))
 	)
 
-func _valid_object(id: Variant, object: Variant, manager: Node) -> bool:
+func _valid_object(id: Variant, object: Variant, manager: Object) -> bool:
 	if not id is String or not object is Dictionary:
 		return false
 
@@ -123,7 +123,7 @@ func _valid_object(id: Variant, object: Variant, manager: Node) -> bool:
 
 	return (
 		(object.state != "card" or card != "")
-		and object.get("studied", false) is bool
+		and _valid_metadata(object)
 		and (not object.get("wildlife", false) or _valid_anchor(object.get("anchor")))
 		and object.position.size() in [0, 3]
 		and object.position.all(
@@ -189,3 +189,16 @@ func grant(item_id: String, amount: int, manager: Node) -> bool:
 	manager.seen_items[item_id] = true
 
 	return true
+
+func _valid_metadata(object: Dictionary) -> bool:
+	var day = object.get("generation_day", 0)
+
+	return (
+		["studied", "placed", "wildlife", "farm_obstacle"].all(
+			func(key): return object.get(key, false) is bool
+		)
+		and (day is int or day is float)
+		and is_finite(float(day))
+		and day >= 0
+		and day == floorf(float(day))
+	)

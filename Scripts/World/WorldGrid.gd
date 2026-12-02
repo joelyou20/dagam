@@ -73,65 +73,19 @@ static func can_place(point: Vector3, size := ONE, ignore := "") -> bool:
 	return not occupied(point, size, ignore)
 
 static func supported(point: Vector3, player: CharacterBody3D) -> bool:
-	var ray := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * 0.1, point - Vector3.UP * 0.15, 1
-	)
-
-	ray.exclude = [player.get_rid()]
-	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
-
-	return (
-		not hit.is_empty()
-		and hit.collider.is_in_group("grid_floor")
-		and hit.normal.y > 0.995
-		and absf(point.y - hit.position.y - SURFACE_OFFSET) < 0.035
-	)
+	return query().supported(point, player)
 
 static func occupied(point: Vector3, size: Vector2i, ignore := "") -> bool:
-	for object in AlchemyManager.ledger.objects.values():
-		if (
-			object.id != ignore
-			and object.state == "physical"
-			and object.scene == SceneManager.current_scene.scene_file_path
-			and AlchemyManager.items.get(object.item, {}).get("blocks_placement", true)
-			and object.position.size() == 3
-			and overlap(point, size, position_of(object.position), footprint(object.item))
-		):
-			return true
-
-	for node in SceneManager.current_scene.get_tree().get_nodes_in_group("grid_obstacle"):
-		if (
-			node is Node3D
-			and overlap(point, size, node.global_position, node.get_meta("footprint", ONE))
-		):
-			return true
-
-	return false
+	return query().occupied(point, size, ignore)
 
 static func contains(point: Vector3) -> bool:
-	var scene = SceneManager.current_scene
-	var region = scene.get_meta("grid_region", null) if is_instance_valid(scene) else null
-
-	return region == null or region.contains(point)
+	return query().contains(point)
 
 static func farmable(point: Vector3) -> bool:
-	var player = PlayerManager.get_player_node()
+	return query().farmable(point, PlayerManager.get_player_node())
 
-	if not is_instance_valid(player):
-		return false
-
-	var ray := PhysicsRayQueryParameters3D.create(
-		point + Vector3.UP * 0.1, point - Vector3.UP * 0.15, 1
+static func query() -> RefCounted:
+	# Resolve application services here; SceneWorldQuery itself is injectable in tests.
+	return load("res://Scripts/World/SceneWorldQuery.gd").new(
+		SceneManager.current_scene, AlchemyManager.ledger.objects, AlchemyManager.items
 	)
-
-	ray.exclude = [player.get_rid()]
-	var hit: Dictionary = player.get_world_3d().direct_space_state.intersect_ray(ray)
-
-	if hit.is_empty() or not hit.collider.is_in_group("farmable_floor"):
-		return false
-
-	for node in player.get_tree().get_nodes_in_group("unfarmable_area"):
-		if node.contains(point):
-			return false
-
-	return true
