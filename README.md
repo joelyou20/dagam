@@ -1,6 +1,10 @@
-> Current prototype: collect objects into cards, materialize them again, grow carrots, fulfill a town request, solve a rock-and-gate puzzle, and practice against the rival with the 36 item cards. Earlier card sets and saves remain archived. See [Alchemy farm prototype](docs/alchemy.md).
+> Current prototype: study world objects to collect card impressions without removing their physical sources, build 20-card decks, and play standard Hex battles with the current item-card roster. See [the prototype guide](docs/alchemy.md). Earlier sets and migration guides describe historical behavior.
 
 # dagam
 ## Hex
 
-Open the root `project.godot`, run the existing `Scenes/Root.tscn`, and press **H** for the Hex deck builder or touch a world enemy for an encounter. Hex uses the same project, managers, UI stack and game saves. See [Hex integration](docs/hex.md).
+Open the root `project.godot` and run the configured main scene, `Scenes/TerrainTest.tscn`. The active prototype uses the compact Collection, Quests and Settings menus. Hex shares the project and world encounter flow. The older [Hex integration guide](docs/hex.md) documents the original migration.
+
+## Contributing code
+
+Read [AGENTS.md](AGENTS.md) before making changes. The [code and architecture audit](docs/code-audit.md) records known defects, design debt and the recommended refactoring order.
