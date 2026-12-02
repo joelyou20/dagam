@@ -1,0 +1,2312 @@
+[
+  {
+    "seed": 0,
+    "game": {
+      "v": 3,
+      "rules": {
+        "id": "standard",
+        "name": "Standard",
+        "deckSize": 20,
+        "opening": 5,
+        "columns": 3,
+        "slots": 6,
+        "artifactSlots": 2,
+        "losses": 6,
+        "minCreatures": 0
+      },
+      "context": {
+        "alchemy": true,
+        "opponentAI": "ascended",
+        "playerDeck": [
+          "IT-004",
+          "IT-004",
+          "IT-005",
+          "IT-005",
+          "IT-006",
+          "IT-006",
+          "IT-007",
+          "IT-007",
+          "IT-008",
+          "IT-008",
+          "IT-009",
+          "IT-009",
+          "IT-013",
+          "IT-013",
+          "IT-019",
+          "IT-019",
+          "IT-001",
+          "IT-001",
+          "IT-002",
+          "IT-002"
+        ],
+        "encounter": null
+      },
+      "challengeStats": {
+        "plays": 0,
+        "nonCreature": 0,
+        "spellsByDay": {}
+      },
+      "seed": 740185638,
+      "serial": 40,
+      "turn": 0,
+      "active": 0,
+      "phase": "coin",
+      "winner": null,
+      "players": [
+        {
+          "deck": [
+            {
+              "uid": "hc-2",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-4",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-19",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-18",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-3",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-1",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-13",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-14",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-11",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-8",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-17",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-16",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-9",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-20",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-10",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-7",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-12",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-15",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-6",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-5",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "deck": [
+            {
+              "uid": "hc-29",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-32",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-38",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-26",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-31",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-37",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-23",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-35",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-34",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-22",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-25",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-28",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-40",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-36",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-21",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-24",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-27",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-39",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-30",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-33",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        }
+      ],
+      "field": null,
+      "tasks": [],
+      "stack": [],
+      "choice": null,
+      "attacks": [],
+      "log": [],
+      "recorded": false,
+      "fx": [],
+      "fxSerial": 0,
+      "fxAck": 0,
+      "coin": {
+        "call": null,
+        "face": null,
+        "winner": null
+      }
+    }
+  },
+  {
+    "seed": 1,
+    "game": {
+      "v": 3,
+      "rules": {
+        "id": "standard",
+        "name": "Standard",
+        "deckSize": 20,
+        "opening": 5,
+        "columns": 3,
+        "slots": 6,
+        "artifactSlots": 2,
+        "losses": 6,
+        "minCreatures": 0
+      },
+      "context": {
+        "alchemy": true,
+        "opponentAI": "ascended",
+        "playerDeck": [
+          "IT-004",
+          "IT-004",
+          "IT-005",
+          "IT-005",
+          "IT-006",
+          "IT-006",
+          "IT-007",
+          "IT-007",
+          "IT-008",
+          "IT-008",
+          "IT-009",
+          "IT-009",
+          "IT-013",
+          "IT-013",
+          "IT-019",
+          "IT-019",
+          "IT-001",
+          "IT-001",
+          "IT-002",
+          "IT-002"
+        ],
+        "encounter": null
+      },
+      "challengeStats": {
+        "plays": 0,
+        "nonCreature": 0,
+        "spellsByDay": {}
+      },
+      "seed": 4270654815,
+      "serial": 40,
+      "turn": 0,
+      "active": 0,
+      "phase": "coin",
+      "winner": null,
+      "players": [
+        {
+          "deck": [
+            {
+              "uid": "hc-18",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-7",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-17",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-9",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-14",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-2",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-15",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-20",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-4",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-3",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-13",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-16",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-19",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-11",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-6",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-1",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-12",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-10",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-8",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-5",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "deck": [
+            {
+              "uid": "hc-21",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-24",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-32",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-27",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-34",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-36",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-40",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-35",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-29",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-33",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-23",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-39",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-28",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-30",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-37",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-26",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-38",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-22",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-25",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-31",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        }
+      ],
+      "field": null,
+      "tasks": [],
+      "stack": [],
+      "choice": null,
+      "attacks": [],
+      "log": [],
+      "recorded": false,
+      "fx": [],
+      "fxSerial": 0,
+      "fxAck": 0,
+      "coin": {
+        "call": null,
+        "face": null,
+        "winner": null
+      }
+    }
+  },
+  {
+    "seed": 42,
+    "game": {
+      "v": 3,
+      "rules": {
+        "id": "standard",
+        "name": "Standard",
+        "deckSize": 20,
+        "opening": 5,
+        "columns": 3,
+        "slots": 6,
+        "artifactSlots": 2,
+        "losses": 6,
+        "minCreatures": 0
+      },
+      "context": {
+        "alchemy": true,
+        "opponentAI": "ascended",
+        "playerDeck": [
+          "IT-004",
+          "IT-004",
+          "IT-005",
+          "IT-005",
+          "IT-006",
+          "IT-006",
+          "IT-007",
+          "IT-007",
+          "IT-008",
+          "IT-008",
+          "IT-009",
+          "IT-009",
+          "IT-013",
+          "IT-013",
+          "IT-019",
+          "IT-019",
+          "IT-001",
+          "IT-001",
+          "IT-002",
+          "IT-002"
+        ],
+        "encounter": null
+      },
+      "challengeStats": {
+        "plays": 0,
+        "nonCreature": 0,
+        "spellsByDay": {}
+      },
+      "seed": 2991003008,
+      "serial": 40,
+      "turn": 0,
+      "active": 0,
+      "phase": "coin",
+      "winner": null,
+      "players": [
+        {
+          "deck": [
+            {
+              "uid": "hc-8",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-13",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-3",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-10",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-15",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-17",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-14",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-20",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-5",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-9",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-12",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-18",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-19",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-16",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-1",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-7",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-4",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-11",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-2",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-6",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "deck": [
+            {
+              "uid": "hc-29",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-33",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-28",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-22",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-40",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-27",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-39",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-36",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-34",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-21",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-26",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-37",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-23",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-32",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-35",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-25",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-30",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-24",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-31",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-38",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        }
+      ],
+      "field": null,
+      "tasks": [],
+      "stack": [],
+      "choice": null,
+      "attacks": [],
+      "log": [],
+      "recorded": false,
+      "fx": [],
+      "fxSerial": 0,
+      "fxAck": 0,
+      "coin": {
+        "call": null,
+        "face": null,
+        "winner": null
+      }
+    }
+  },
+  {
+    "seed": 1337,
+    "game": {
+      "v": 3,
+      "rules": {
+        "id": "standard",
+        "name": "Standard",
+        "deckSize": 20,
+        "opening": 5,
+        "columns": 3,
+        "slots": 6,
+        "artifactSlots": 2,
+        "losses": 6,
+        "minCreatures": 0
+      },
+      "context": {
+        "alchemy": true,
+        "opponentAI": "ascended",
+        "playerDeck": [
+          "IT-004",
+          "IT-004",
+          "IT-005",
+          "IT-005",
+          "IT-006",
+          "IT-006",
+          "IT-007",
+          "IT-007",
+          "IT-008",
+          "IT-008",
+          "IT-009",
+          "IT-009",
+          "IT-013",
+          "IT-013",
+          "IT-019",
+          "IT-019",
+          "IT-001",
+          "IT-001",
+          "IT-002",
+          "IT-002"
+        ],
+        "encounter": null
+      },
+      "challengeStats": {
+        "plays": 0,
+        "nonCreature": 0,
+        "spellsByDay": {}
+      },
+      "seed": 808416983,
+      "serial": 40,
+      "turn": 0,
+      "active": 0,
+      "phase": "coin",
+      "winner": null,
+      "players": [
+        {
+          "deck": [
+            {
+              "uid": "hc-1",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-14",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-10",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-12",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-13",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-2",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-4",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-6",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-17",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-19",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-15",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-20",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-7",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-9",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-18",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-8",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-3",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-5",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-11",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-16",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "deck": [
+            {
+              "uid": "hc-28",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-40",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-27",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-39",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-36",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-38",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-31",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-33",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-37",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-25",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-32",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-23",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-24",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-34",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-35",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-22",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-29",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-21",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-30",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-26",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        }
+      ],
+      "field": null,
+      "tasks": [],
+      "stack": [],
+      "choice": null,
+      "attacks": [],
+      "log": [],
+      "recorded": false,
+      "fx": [],
+      "fxSerial": 0,
+      "fxAck": 0,
+      "coin": {
+        "call": null,
+        "face": null,
+        "winner": null
+      }
+    }
+  },
+  {
+    "seed": 4294967295,
+    "game": {
+      "v": 3,
+      "rules": {
+        "id": "standard",
+        "name": "Standard",
+        "deckSize": 20,
+        "opening": 5,
+        "columns": 3,
+        "slots": 6,
+        "artifactSlots": 2,
+        "losses": 6,
+        "minCreatures": 0
+      },
+      "context": {
+        "alchemy": true,
+        "opponentAI": "ascended",
+        "playerDeck": [
+          "IT-004",
+          "IT-004",
+          "IT-005",
+          "IT-005",
+          "IT-006",
+          "IT-006",
+          "IT-007",
+          "IT-007",
+          "IT-008",
+          "IT-008",
+          "IT-009",
+          "IT-009",
+          "IT-013",
+          "IT-013",
+          "IT-019",
+          "IT-019",
+          "IT-001",
+          "IT-001",
+          "IT-002",
+          "IT-002"
+        ],
+        "encounter": null
+      },
+      "challengeStats": {
+        "plays": 0,
+        "nonCreature": 0,
+        "spellsByDay": {}
+      },
+      "seed": 1504683757,
+      "serial": 40,
+      "turn": 0,
+      "active": 0,
+      "phase": "coin",
+      "winner": null,
+      "players": [
+        {
+          "deck": [
+            {
+              "uid": "hc-2",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-15",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-8",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-18",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-9",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-20",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-7",
+              "id": "IT-007",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-17",
+              "id": "IT-001",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-1",
+              "id": "IT-004",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-19",
+              "id": "IT-002",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-6",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-16",
+              "id": "IT-019",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-10",
+              "id": "IT-008",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-13",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-14",
+              "id": "IT-013",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-12",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-11",
+              "id": "IT-009",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-3",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-4",
+              "id": "IT-005",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            },
+            {
+              "uid": "hc-5",
+              "id": "IT-006",
+              "owner": 0,
+              "originalOwner": 0,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        },
+        {
+          "deck": [
+            {
+              "uid": "hc-22",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-21",
+              "id": "IT-004",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-24",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-30",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-35",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-37",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-39",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-29",
+              "id": "IT-013",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-27",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-26",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-28",
+              "id": "IT-009",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-31",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-25",
+              "id": "IT-006",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-32",
+              "id": "IT-018",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-34",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-23",
+              "id": "IT-005",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-33",
+              "id": "IT-019",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-38",
+              "id": "IT-003",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-40",
+              "id": "IT-015",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            },
+            {
+              "uid": "hc-36",
+              "id": "IT-020",
+              "owner": 1,
+              "originalOwner": 1,
+              "spent": {}
+            }
+          ],
+          "hand": [],
+          "board": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "artifacts": [
+            null,
+            null
+          ],
+          "discard": [],
+          "losses": 0,
+          "exposure": 0,
+          "mulligan": false,
+          "turns": 0,
+          "planePlayed": false,
+          "planes": [
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            },
+            {
+              "types": [],
+              "level": 0,
+              "locked": false
+            }
+          ]
+        }
+      ],
+      "field": null,
+      "tasks": [],
+      "stack": [],
+      "choice": null,
+      "attacks": [],
+      "log": [],
+      "recorded": false,
+      "fx": [],
+      "fxSerial": 0,
+      "fxAck": 0,
+      "coin": {
+        "call": null,
+        "face": null,
+        "winner": null
+      }
+    }
+  }
+]
