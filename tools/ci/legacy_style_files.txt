@@ -46,7 +46,6 @@ Scripts/Items/Equipment/Modifiers/StaticModifiers/StaticEffectEquipmentModifier.
 Scripts/Items/Item.gd
 Scripts/Items/ItemDescriptionUI.gd
 Scripts/Items/PickupItem.gd
-Scripts/Managers/UIManager.gd
 Scripts/Menu/MenuButton.Load.gd
 Scripts/Menu/MenuButton.Quit.gd
 Scripts/Menu/MenuButton.Save.gd
