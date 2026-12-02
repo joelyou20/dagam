@@ -21,7 +21,8 @@ func load_scene(
 	should_fade_out := true,
 	should_fade_in := true,
 	spawn_point_name := "",
-	fade_speed := 1.0
+	fade_speed := 1.0,
+	before_enter: Callable = Callable()
 ) -> bool:
 	while is_loading:
 		await transition_finished
@@ -59,6 +60,17 @@ func load_scene(
 
 	if is_instance_valid(previous) and previous.get_parent() == scene_root:
 		scene_root.remove_child(previous)
+
+	if before_enter.is_valid() and not before_enter.call():
+		if is_instance_valid(previous):
+			scene_root.add_child(previous)
+
+		candidate.free()
+		fade_layer.instant_fade_in()
+		is_loading = false
+		transition_finished.emit()
+
+		return false
 
 	current_scene = candidate
 	scene_root.add_child(candidate)

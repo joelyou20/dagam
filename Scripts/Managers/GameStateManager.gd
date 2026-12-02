@@ -73,16 +73,11 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	var previous := snapshot()
 	var data: Dictionary = candidate.data
 
-	# All subsystem candidates are validated before altering the running session.
-
-	if not _restore_domains(data):
-		_restore_domains(previous)
-		_loading = false
-		last_error = "Unable to restore the saved state."
-
-		return false
-
-	var loaded: bool = await SceneManager.load_scene(data.player_scene, true, false)
+	# Apply the validated snapshot only after old actors leave the tree. They may
+	# still animate or update the ledger during fade-out, but cannot touch new state.
+	var loaded: bool = await SceneManager.load_scene(
+		data.player_scene, true, false, "", 1.0, _restore_domains.bind(data)
+	)
 
 	if not loaded:
 		_restore_domains(previous)

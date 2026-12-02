@@ -41,7 +41,8 @@ Repeated or rejected commands do not emit a full-world restoration event.
 
 Scene transitions retain their loading guard through fades and publish an explicit
 completion signal. The committed tree owns its actors; the loader releases the packed
-asset before awaiting presentation. Concurrent scene requests serialize.
+asset before awaiting presentation. Concurrent scene requests serialize. Save restoration commits after old actors leave
+the tree and before new actors enter, so fade-out updates cannot mutate the candidate.
 
 ## World isolation and lifecycle
 

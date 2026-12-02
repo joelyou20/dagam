@@ -83,6 +83,18 @@ func run() -> void:
 		"Failed saving preserves the previous file byte-for-byte"
 	)
 	check(DirAccess.remove_absolute(path + ".tmp") == OK, "Clear the blocked temporary destination")
+
+	if SceneManager.is_loading:
+		await SceneManager.transition_finished
+
+	var write := {"ran": false}
+	var probe = load("res://Tests/World/Fixtures/SaveMutationProbe.gd").new()
+
+	probe.mutate = func():
+		write.ran = true
+		AlchemyManager.progress.state.flags["stale-actor-write"] = true
+
+	SceneManager.current_scene.add_child(probe)
 	PlayerManager.player.current_hp = 1
 	check(
 		await GameStateManager.load_game_from_file(path), "Validated snapshot restores successfully"
@@ -90,6 +102,11 @@ func run() -> void:
 	check(
 		PlayerManager.player.current_hp == snapshot.player.current_hp,
 		"Player state restores with the other domains"
+	)
+	check(write.ran, "The old actor actually updates during fade-out")
+	check(
+		not AlchemyManager.progress.state.flags.get("stale-actor-write", false),
+		"Old actor updates cannot alter the newly restored snapshot"
 	)
 	check(GameStateManager.snapshot() == snapshot, "The entire snapshot round-trips coherently")
 	MenuManager.hide_menu(true)
