@@ -1,5 +1,10 @@
 # Hex and exploration maintenance
 
+> Historical migration notes. Menu, progression and compatibility descriptions below
+> are not current requirements. Follow [AGENTS.md](../AGENTS.md) for new changes and
+> [the current prototype guide](alchemy.md) for implementation context. In particular,
+> do not retain obsolete systems or saves solely because this guide once required it.
+
 The exploration menu contains Adventure, Decks, Inventory, Journal and Options.
 Adventure shows the player’s duelist level, XP and selected deck. Journal keeps
 quests and recruited story companions. Inventory retains consumables and older
