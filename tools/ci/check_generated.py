@@ -28,7 +28,6 @@ GROUPS = {
     ),
     "runtime": (
         [
-            ["tools/hex/build_engine.py"],
             ["tools/player/build_player_frames.py"],
             ["tools/player/build_action_frames.py"],
             ["tools/terrain/build_meadow_scene.py"],
@@ -48,7 +47,6 @@ GROUPS = {
             ],
         ],
         [
-            "Resources/Hex/Engine/battle.js",
             "Resources/Player/adventurer_frames.tres",
             "Resources/Player/adventurer_actions.tres",
             "Scenes/Environments/Generated/MeadowBase.tscn",

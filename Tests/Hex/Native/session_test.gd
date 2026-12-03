@@ -1,5 +1,5 @@
 extends SceneTree
-const Session = preload("res://Scripts/Hex/NativeHexSession.gd")
+const Session = preload("res://Scripts/Hex/HexSession.gd")
 var _checks := 0
 var _failures: Array[String] = []
 
@@ -49,6 +49,13 @@ func _run() -> void:
 	malformed = before.duplicate(true)
 	malformed.seed = NAN
 	_reject(session, malformed, "Non-finite state rejected")
+	malformed = before.duplicate(true)
+	malformed.context.practice_game = {"bad": true}
+	_reject(session, malformed, "Malformed suspended practice rejected")
+
+	for enemy in ["retired-deck", {}, 1]:
+		_check(session.request({"op": "new", "enemy": enemy}).is_empty(), "Invalid enemy rejected")
+		_check(session.request({"op": "save"}).game == before, "Rejected enemy preserves the match")
 
 	_check(session.request({"op": "coin", "call": "heads"}).ok, "Coin command")
 	_check(

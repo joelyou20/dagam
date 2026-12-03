@@ -1,53 +1,59 @@
 # Native battle migration
 
-The production session still uses the existing engine. The replacement lives in
-`Scripts/Hex/Rules`; it is being verified before changing `HexSession`.
+`Scripts/Hex/HexSession.gd` now uses GDScript services in `Scripts/Hex/Rules`.
+The JavaScript rules, QuickJS extension, compiled binaries and Node build/lint
+pipeline have been removed. There is one Godot project and one rules authority.
+No JavaScript interpreter or compatibility evaluator is involved.
 
-The native code loads the authoritative typed content catalog. It does not execute
-JavaScript, interpret JavaScript syntax, or infer mechanics from rules text.
+## Scope
 
-## Verified foundation
+The migration covers all 79 cards in the current item-card catalog, Standard
+battle flow, tactical AI, public views/events, interactive choices and validated
+match persistence. Earlier sets are archived content, not a second playable engine.
+Their art, templates and metadata remain available. Retired resource rules and old
+archetype/deck-builder menu tests have been removed; the current Collection deck
+builder is covered by `Tests/Inventory/MenuSystems.tscn` and collection tests.
 
-- Standard rule Resource and per-match mutable state.
-- Deterministic 32-bit random stream, deck shuffle and match construction.
-- All 79 current card definitions, deck limits and isolated definition snapshots.
-- Stats, auras, keyword grants, targeting, readiness, Large and gear capacity.
-- Serializable events, ordered task/trigger registry and response/choice queue.
-- Coin flip, first player, opening draws, mulligan, phase clock and exposure.
-- Damage, shield, Ward charges, Resilient, reflection, Saddle and Thicket.
-- Simultaneous losses, original-owner discard, Summon removal and recycled cards.
+Services keep authored definitions separate from mutable instances. Card packs
+register handlers explicitly. Task schemas validate suspended abilities before
+loading; definitions, owners, instance identity, zones, clocks, modifiers, attachment
+limits and pending interactions are validated before a candidate becomes live.
+`clear()` removes both authoritative and presented state. Views are detached copies.
 
-All current card abilities are registered through native handlers. AI, the public
-battle view/command adapter, save validation and the final runtime switch are
-still in progress; the production session has not switched backends.
-Do not remove the current runtime or claim the game is migrated until the full
-card behavior, AI, scene and UI checks pass against the replacement.
+## Preserved reference evidence
 
-## Verification
+The JSON fixtures in `Tests/Hex/Native/fixtures` were recorded from the original
+engine at develop commit `ff86dd8` using the temporary migration generator preserved
+in commit `410c17a` (`tools/hex/native_reference.cjs`). They are frozen behavioral
+baselines, not a second content-authoring source. To investigate an intentional
+change, inspect those commits rather than restoring a JavaScript runtime dependency.
+Do not regenerate expected results from the new implementation merely to pass a test.
 
-Run `node tools/hex/native_reference.cjs` to regenerate the migration fixtures from
-the existing rules. This is a temporary development oracle, not a runtime dependency.
-The fixtures cover five setup seeds, all current definitions, 79 read-rule
-scenarios, ten opening flows, 68 damage/lifecycle scenarios and 318 recorded card behavior
-traces from the current four card packs.
+The baselines cover five seeded setups, 79 definition/read-rule scenarios, ten
+opening flows, 68 damage/lifecycle scenarios, 318 card-action traces, and matching
+AI queries and public views. Public-view comparison normalizes JSON numeric types,
+redundant source metadata and description prose; rule outcomes remain compared.
+The damage projection excludes bookkeeping used only by retired sets.
 
-After importing the project, run each standalone Godot test through the error-aware
-runner:
+## Checks
+
+After importing the project, run the standalone native tests through the error-aware
+runner, for example:
 
 ```sh
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/seed_parity_test.gd
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/read_rules_test.gd
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/opening_flow_test.gd
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/damage_lifecycle_test.gd
 python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/card_traces_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/session_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/view_test.gd
+python tools/ci/run_godot.py --timeout 300 -- --script res://Tests/Hex/Native/self_play_test.gd
 ```
 
-Setup and opening checks compare complete saved state. Read-rule checks compare
-calculated results. Damage checks compare observable zones, HP, statuses, original
-ownership, losses, pending interactions, event ordering and logs; they deliberately
-exclude unused bookkeeping belonging to archived sets.
+`self_play_test.gd` partitions the complete current roster across four seeded mirror
+matches. It verifies state after every action, rejects stalls and checks all 79
+cards are represented. Focused AI regressions check losing attacks, defensive
+placement and planning isolation. Frozen traces preserve choice/order/damage/
+ownership/zone behavior beyond the matches' particular AI decisions.
 
-Handlers are registered by explicit task/event names. Each registry recipient is
-weakly referenced, while the composition root retains the service for its intended
-lifetime. This prevents a service/registry reference cycle. UI must receive
-snapshots, never the live dictionaries used by internal domain queries.
+UI tests now use structured native state and current cards: Lily healing,
+Pressure Plate targeting, Ocelot deck search, Garbage Can and Recycle. Opening,
+Exposure, 3D board and status tests also use the production native session. CI
+loads the GDScript session on Linux, Windows and macOS without compiling an extension.

@@ -32,27 +32,23 @@ Install the pinned tools once:
 
 ```sh
 python -m pip install -r requirements-dev.txt
-npm ci --ignore-scripts
 ```
 
-Check the maintained scripts, native bridge and rule modules:
+Check the maintained GDScript and Python tools:
 
 ```sh
 python tools/check_code_style.py
-npm run check:js
 ```
 
 Apply formatting:
 
 ```sh
 python tools/check_code_style.py --fix
-npm run format:js
-python tools/hex/build_engine.py
 ```
 
-Edit individual JavaScript modules in Resources/Hex/Engine, not generated
-battle.js. Rebuild that bundle after edits. The formatter excludes vendored
-QuickJS sources and legacy assets. GDScript uses gdtoolkit lint plus the AST-aware spacing pass in tools/gd_spacing.py.
+Battle rules now live in native GDScript services under `Scripts/Hex/Rules`.
+There is no JavaScript bundle or C runtime build. GDScript uses gdtoolkit lint
+plus the AST-aware spacing pass in tools/gd_spacing.py.
 Use one blank line between functions. Inside functions, separate declaration groups,
 control-flow blocks and final returns with a blank line. Short single-step functions
 remain compact. The physical file limit is 1,200 lines to accommodate readable
@@ -62,10 +58,11 @@ and battle presentation. Board shaders live in Resources/Hex/Shaders.
 
 ## Verification
 
-The Hex GitHub workflow runs formatting/lint, native builds and battle/world
+The Hex GitHub workflow runs formatting/lint, Godot imports and battle/world
 regressions. Tests/Hex/RpgTCG.tscn covers Farmer’s dialogue action, recruitment,
 old/new saves, earlier checkpoints, inventory, menu navigation and solo XP.
-Tests/Hex/rules_test.gd covers all 186 base cards and 56 simulated matches.
+`Tests/Hex/Native` covers the current 79-card roster, frozen behavior traces,
+AI decisions, public views, validation and seeded full matches.
 
 ## Creature status presentation
 

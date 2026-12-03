@@ -42,12 +42,7 @@ func ensure_match() -> bool:
 
 	if session.state.is_empty() and not session.load_match():
 		session.request(
-			{
-				"op": "new",
-				"seed": int(Time.get_unix_time_from_system()),
-				"enemy": "thornbound",
-				"deck": active_deck
-			}
+			{"op": "new", "seed": int(Time.get_unix_time_from_system()), "deck": active_deck}
 		)
 
 	if is_encounter() and not BattleManager.hex_encounter_active:
@@ -86,7 +81,7 @@ func start_encounter(metadata: Dictionary, seed: int = 0) -> bool:
 
 func restore_practice() -> void:
 	if training_mode:
-		session.state = {}
+		session.clear()
 
 		return
 
@@ -99,12 +94,7 @@ func restore_practice() -> void:
 
 	if restored.is_empty():
 		session.request(
-			{
-				"op": "new",
-				"enemy": "thornbound",
-				"seed": int(Time.get_unix_time_from_system()),
-				"deck": active_deck
-			}
+			{"op": "new", "seed": int(Time.get_unix_time_from_system()), "deck": active_deck}
 		)
 
 	session.save_match()

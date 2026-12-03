@@ -22,11 +22,12 @@ func run() -> void:
 
 	manager.training_mode = true
 	check(manager.initialize(), "Active item battle runtime initializes")
-	manager.session.runtime.evaluate(
-		FileAccess.get_file_as_string("res://Tests/Alchemy/town_profile.js")
+	var fixture = JSON.parse_string(
+		FileAccess.get_file_as_string("res://Tests/Hex/Native/fixtures/town_ui.json")
 	)
+
 	check(
-		manager.session.runtime.evaluate("TownCardTests.displayFixture()") == "ok",
+		manager.session.request({"op": "load", "game": fixture}).get("ok", false),
 		"Load the town battle fixture"
 	)
 	manager.session.request({"op": "view"})

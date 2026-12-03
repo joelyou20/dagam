@@ -1,4 +1,5 @@
 extends SceneTree
+const Fixture = preload("res://Tests/Hex/Native/support/BattleFixture.gd")
 var game
 var checks := 0
 var played: Dictionary = {}
@@ -151,36 +152,13 @@ func check_draw() -> bool:
 
 func check_placement() -> bool:
 	game._command({"op": "keep"})
-	(
-		game
-		. engine
-		. runtime
-		. evaluate(
-			"""(()=>{const g=Hex.dispatch({op:'save'}).game;
-for(const p of g.players){p.planes=Array.from({length:6},()=>hexPlane(HEX_TERRAINS,0));}})()"""
-		)
-	)
-	game.engine.request({"op": "view"})
-	game._refresh()
+	var table := Fixture.empty()
 
-	for i in range(50):
-		if not game._ai_can_act():
-			break
+	table.match_state.data.players[0].hand.append(Fixture.card(table, "squirrel"))
 
-		game.ai_timer.stop()
-		game._ai_tick()
+	if not check(Fixture.install(game.engine, table), "Placement fixture must load"):
+		return false
 
-	(
-		game
-		. engine
-		. runtime
-		. evaluate(
-			"""(()=>{const g=Hex.dispatch({op:'save'}).game;
-g.active=0;g.phase='pre';g.choice=null;g.stack=[];g.tasks=[];
-for(const p of g.players){p.planes=Array.from({length:6},()=>hexPlane(HEX_TERRAINS,0));}})()"""
-		)
-	)
-	game.engine.request({"op": "view"})
 	game._refresh()
 	played = {}
 

@@ -47,7 +47,7 @@ func build_deck() -> Array:
 
 func finish(outcome: String, show_message := true) -> void:
 	manager.training_mode = false
-	manager.session.state = {}
+	manager.session.clear()
 	var result := AlchemyManager.transact(
 		func():
 			return AlchemyManager.region.rival_reward.claim(

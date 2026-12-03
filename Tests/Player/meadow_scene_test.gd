@@ -21,14 +21,13 @@ func frames() -> void:
 	await get_tree().physics_frame
 
 func finish(winner: int) -> void:
-	HexManager.session.runtime.evaluate(
-		(
-			"var saved=Hex.dispatch({op:'save'}).game;saved.winner="
-			+ str(winner)
-			+ ";Hex.dispatch({op:'load',game:saved});"
-		)
+	var saved: Dictionary = HexManager.session.request({"op": "save"}).game
+
+	saved.winner = winner
+	saved.phase = "over"
+	check(
+		HexManager.request({"op": "load", "game": saved}).get("ok", false), "Result fixture loads"
 	)
-	HexManager.request({"op": "view"})
 	BattleManager.end_battle()
 	await frames()
 
@@ -79,7 +78,7 @@ func check_setup(area, player, rival) -> bool:
 		return false
 
 	if not check(
-		rival.encounter.hex_deck_id == "thornbound", "Rival must use a valid preconstructed deck"
+		rival.encounter.hex_deck_id == "meadow-rival", "Rival must use a valid preconstructed deck"
 	):
 		return false
 

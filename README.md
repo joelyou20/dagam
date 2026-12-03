@@ -3,7 +3,7 @@
 # dagam
 ## Hex
 
-Open the root `project.godot` and run the configured main scene, `Scenes/TerrainTest.tscn`. The active prototype uses the compact Collection, Quests and Settings menus. Hex shares the project and world encounter flow. The older [Hex integration guide](docs/hex.md) documents the original migration.
+Open the root `project.godot` and run the configured main scene, `Scenes/TerrainTest.tscn`. The active prototype uses the compact Collection, Quests and Settings menus. Hex shares the project and world encounter flow. The [Hex guide](docs/hex.md) describes its native GDScript rules and UI.
 
 ## Contributing code
 

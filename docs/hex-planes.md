@@ -1,5 +1,8 @@
 # Free play and effect Planes
 
+> Historical archived-set guide. The current item-card roster has no Plane cards.
+> See [the current Hex guide](hex.md) for supported content and native rules.
+
 Standard decks contain exactly 20 cards, with at most two copies of each card across cosmetic variants. All cards are free to play. There is no Power pool, Power phase, casting cost, or terrain compatibility restriction. Opening hands and subsequent draws remain random. Creature tribes and ability tags remain in place.
 
 The six basic Planes and fifteen basic dual Planes have no effects and are retired from deck building. Historical IDs and illustrations remain readable for existing collections. Saved decks drop these cards; oversized decks are trimmed to 20 while retaining legal active cards. Complete legacy decks that become too short are filled from the starter deck within the two-copy limit. Incomplete drafts remain drafts.

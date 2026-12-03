@@ -34,13 +34,6 @@ def main():
         parser.exit(1, "Spacing/formatting required:\n" + "\n".join(failures) + "\n")
     run("-m", "gdtoolkit.linter", *map(str, files))
     run("-m", "black", *check, "tools")
-    native_options = ["-i"] if arguments.fix else ["--dry-run", "--Werror"]
-    run(
-        "-c",
-        "from clang_format import clang_format; clang_format()",
-        *native_options,
-        "addons/hex_runtime/hex_runtime.c",
-    )
 
 
 if __name__ == "__main__":
