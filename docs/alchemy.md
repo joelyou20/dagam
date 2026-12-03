@@ -36,8 +36,8 @@ The pressure plate retains its two-by-two footprint. A Rock placed on it supplie
 
 - `WorldLedger` tracks objects as physical, card or spent. Its counts and the collection change in one atomic transaction, with rollback if persistence fails.
 - `AlchemyManager` owns the collection, discovery, deck library, quick-slot bindings and progress. Schema 6 stores card ownership without an active inventory save. Obsolete dual-inventory saves are rejected.
-- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionRegistry` resolves them; `ActionContext` derives the supported cell in front of the player. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
-- `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Existing item-resource rewards use an explicit `collection_card_id`, so changing display names cannot change their mapping.
+- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionRegistry` resolves them; The registry builds a `WorldCardUseContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
+- `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
 - `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, footprints and occupancy. Water tiles and saved collision shapes block walking.
 - Wildlife shares a base with distinct Worm, Butterfly and LilySprite implementations selected by species resources. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered wildlife remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 

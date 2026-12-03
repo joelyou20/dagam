@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=5 format=3]
 [ext_resource type="Script" path="res://Scripts/World/OverworldLevel.gd" id="1"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/meadow_pixel_tileset.tres" id="2"]
 [ext_resource type="Resource" path="res://Resources/World/home_region.tres" id="3"]
