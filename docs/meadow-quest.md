@@ -18,7 +18,8 @@ Rebuild resources with:
 ```sh
 python tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/soldier.png --output Resources/Characters/soldier_frames.tres
 python tools/player/build_player_frames.py --atlas Assets/Sprites/Characters/dancer.png --output Resources/Characters/dancer_frames.tres
-python tools/quests/build_meadow_quest.py
 ```
 
-Run `godot --headless --path . res://Tests/Quests/MeadowQuest.tscn` to verify NPC proximity/input, all animation frames, decline/accept, objective ordering, journal progress, save/resume, completion, duplicate-reward protection and legacy-save defaults. Existing Farmer recruitment, 2D Meadow/rival battles, shop, and root-project save integration are also regression-tested.
+Edit the saved quest and dialogue Resources directly in Godot.
+
+Run `godot --headless --path . res://Tests/Quests/MeadowQuest.tscn` to verify NPC proximity/input, all animation frames, decline/accept, objective ordering, journal progress, save/resume, completion, duplicate-reward protection and legacy-save defaults. The current 2D Meadow/rival battles, shop, and root-project save integration are also regression-tested.

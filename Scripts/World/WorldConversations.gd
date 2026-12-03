@@ -16,58 +16,6 @@ static func show(speaker: String, text: String, choices: Array = []) -> void:
 
 	DialogManager.dialog_ui.show_dialog("world-conversation", [text], speaker, options)
 
-static func request() -> void:
-	var state := FlagManager
-
-	if state.is_flag_set(AlchemyManager.region.delivery.completion_key):
-		show("Mara", "That soup was a triumph. Thank you, Collector.")
-	elif not state.is_flag_set(AlchemyManager.region.delivery.accepted_key):
-		show(
-			"Mara",
-			(
-				"I promised everyone carrot soup. Three carrot cards would save my evening. "
-				+ "Could you collect some for the kitchen?"
-			),
-			[
-				{
-					"text": "I'll bring them.",
-					"action": func(): AlchemyManager.world_action("accept")
-				},
-				{"text": "Maybe later.", "action": func(): pass}
-			]
-		)
-	else:
-		show(
-			"Mara",
-			"Have you brought the carrots for the kitchen?",
-			[
-				{"text": "Here are the carrots.", "action": deliver},
-				{"text": "I'm still looking for them.", "action": func(): pass}
-			]
-		)
-
-static func deliver() -> void:
-	var result := AlchemyManager.world_action("deliver")
-
-	show("Mara", result.get("message", "Thank you."))
-
-static func rival() -> void:
-	show(
-		"Rival",
-		"Ready to see what your collecting has taught you? Let's put your cards to the test.",
-		[
-			{
-				"text": "Let's play.",
-				"action":
-				func():
-					BattleManager.start_encounter(
-						load("res://Resources/Encounters/meadow_rival.tres")
-					)
-			},
-			{"text": "Not yet.", "action": func(): pass}
-		]
-	)
-
 static func sleep() -> void:
 	show(
 		"",
@@ -77,6 +25,3 @@ static func sleep() -> void:
 			{"text": "Stay up.", "action": func(): pass}
 		]
 	)
-
-static func chest() -> void:
-	show("", "The old chest is empty.")

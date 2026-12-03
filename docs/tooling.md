@@ -48,3 +48,7 @@ Linux; native smoke success does not establish full gameplay coverage on every O
 
 `python -m unittest discover -s tools/ci -p 'test_*.py'` checks failure detection,
 timeouts, generated-output drift and automatic style discovery without Godot.
+
+The tools folder is excluded from Godot’s editor filesystem by `.gdignore`; Python
+maintenance scripts and the command-line content exporter remain available in Git
+and CI. See [tools/README.md](../tools/README.md).

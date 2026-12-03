@@ -1,5 +1,6 @@
 extends Node
-const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
+const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
+var spawner: WildlifeSpawner
 var checks := 0
 var failures := 0
 var world: Node
@@ -26,11 +27,19 @@ func run() -> void:
 	get_tree().current_scene = world
 	await pause(0.5)
 	player = PlayerManager.get_player_node()
+	spawner = Factory.create_spawner(
+		SceneManager.current_scene,
+		AlchemyManager.ledger.objects,
+		AlchemyManager.items,
+		AlchemyManager.wildlife.rolls,
+		AlchemyManager.random,
+		AlchemyManager.progress.state.day
+	)
 	check(
 		(
-			Wildlife.LILY_CHANCE == 0.02
-			and Wildlife.WORM_CHANCE == 0.4
-			and Wildlife.BUTTERFLY_CHANCE == 0.35
+			Factory.definition("lily-sprite").spawn_chance == 0.02
+			and Factory.definition("worm").spawn_chance == 0.4
+			and Factory.definition("butterfly").spawn_chance == 0.35
 		),
 		"Wildlife uses distinct rare/moderate probabilities"
 	)
@@ -46,17 +55,14 @@ func run() -> void:
 
 	AlchemyManager.ledger.objects[source.id] = source
 	check(
-		Wildlife.attempt(AlchemyManager, source, "lily-sprite", 1.0) == 1,
+		spawner.try_spawn(source, guaranteed("lily-sprite")) == 1,
 		"Lily source spawns a sprite on supported free terrain"
 	)
 	check(
-		Wildlife.attempt(AlchemyManager, source, "lily-sprite", 1.0) == 0,
+		spawner.try_spawn(source, guaranteed("lily-sprite")) == 0,
 		"A source cannot reroll on the same day"
 	)
-	check(
-		Wildlife.attempt(AlchemyManager, source, "butterfly", 1.0) == 1,
-		"Flowers support butterflies"
-	)
+	check(spawner.try_spawn(source, guaranteed("butterfly")) == 1, "Flowers support butterflies")
 	AlchemyManager.state_restored.emit()
 	await pause(0.1)
 	var sprite: Node2D
@@ -75,7 +81,7 @@ func run() -> void:
 	if is_instance_valid(sprite):
 		player.global_position = sprite.global_position + Vector2(64, 0)
 		await pause(0.15)
-		sprite.destination = null
+		sprite.destination = Vector2.INF
 		sprite.pause_time = 0
 		var before := sprite.global_position.distance_to(player.global_position)
 
@@ -106,6 +112,17 @@ func run() -> void:
 	check(
 		not AlchemyManager.load_collection(invalid, false), "Malformed wildlife rolls are rejected"
 	)
+	invalid = saved.duplicate(true)
+	invalid.objects["test/rock"].wildlife = true
+	invalid.objects["test/rock"].anchor = invalid.objects["test/rock"].position.duplicate()
+	check(
+		not AlchemyManager.load_collection(invalid, false),
+		"A valid card ID cannot impersonate unregistered wildlife"
+	)
+	check(
+		AlchemyManager.save_collection() == saved,
+		"Rejected wildlife saves preserve the current session"
+	)
 	world.queue_free()
 	await pause(0.2)
 	print("Item world checks: ", checks, "; failures: ", failures)
@@ -116,7 +133,10 @@ func free_point() -> Vector2:
 		for y in range(2, 30):
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
-			if Wildlife.valid_point(point) and Wildlife.valid_point(point + Vector2.RIGHT * 32):
+			if (
+				WorldGrid.query().wildlife_position_valid(point)
+				and WorldGrid.query().wildlife_position_valid(point + Vector2.RIGHT * 32)
+			):
 				return point
 
 	return Vector2.ZERO
@@ -137,16 +157,16 @@ func rock_pickup() -> void:
 	for seed in range(100):
 		AlchemyManager.random.seed = seed
 
-		if AlchemyManager.random.randf() < Wildlife.WORM_CHANCE:
+		if AlchemyManager.random.randf() < Factory.definition("worm").spawn_chance:
 			AlchemyManager.random.seed = seed
 			break
 
 	check(AlchemyManager.transform(source.id, "rock").ok, "Rock pickup succeeds")
-	var key := Wildlife.key(AlchemyManager, source.id, "worm")
+	var key := spawner.roll_key(source.id, Factory.definition("worm"))
 
 	check(not AlchemyManager.wildlife.rolls.has(key), "Studying is not a rock pickup")
 	check(source.state == "physical", "Studying leaves the rock physical")
-	Wildlife.pickup(AlchemyManager, source)
+	spawner.on_source_event(source, "pickup")
 	check(
 		AlchemyManager.ledger.objects.has("wildlife/" + key),
 		"A successful rock pickup reveals a Worm"
@@ -168,3 +188,10 @@ func seeds() -> void:
 		"All seed ownership is in the card collection"
 	)
 	check(not AlchemyManager.progress.state.has("seeds"), "There is no separate seed inventory")
+
+func guaranteed(species: String) -> WildlifeDefinition:
+	var definition: WildlifeDefinition = Factory.definition(species).duplicate()
+
+	definition.spawn_chance = 1.0
+
+	return definition

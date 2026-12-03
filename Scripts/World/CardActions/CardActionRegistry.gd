@@ -37,7 +37,7 @@ func _init(definitions: Array = []) -> void:
 
 func resolve(context: WorldCardUseContext) -> WorldCardAction:
 	for action in actions:
-		if action.supports(context.card) and action.available(context):
+		if action.applies_to_card(context.card) and action.can_execute(context):
 			return action
 
 	return null

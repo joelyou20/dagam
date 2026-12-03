@@ -1,7 +1,7 @@
 extends WorldCardAction
 @export var cards: Array[CardResource] = []
 
-func supports(card: CardResource) -> bool:
+func applies_to_card(card: CardResource) -> bool:
 	return cards.any(func(value): return value.id == card.id)
 
 func origin(context: WorldCardUseContext) -> Dictionary:
@@ -11,7 +11,7 @@ func origin(context: WorldCardUseContext) -> Dictionary:
 
 	return {}
 
-func available(context: WorldCardUseContext) -> bool:
+func can_execute(context: WorldCardUseContext) -> bool:
 	var copy := origin(context)
 
 	if copy.is_empty() or not context.point.is_finite():

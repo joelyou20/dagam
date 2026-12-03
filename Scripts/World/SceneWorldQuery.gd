@@ -3,6 +3,7 @@ extends RefCounted
 ## Terrain and occupancy queries use only the explicitly supplied level.
 var scene: Node
 var records: Dictionary
+var record_source: Callable
 var definitions: Dictionary
 
 func _init(world: Node, objects_by_id: Dictionary, card_resources: Dictionary) -> void:
@@ -14,7 +15,9 @@ func objects() -> Array:
 	if not is_instance_valid(scene):
 		return []
 
-	return records.values().filter(func(object): return object.scene == scene.scene_file_path)
+	var current: Dictionary = record_source.call() if record_source.is_valid() else records
+
+	return current.values().filter(func(object): return object.scene == scene.scene_file_path)
 
 func footprint(item: String) -> Vector2i:
 	var size: Array = definitions.get(item, {}).get("footprint", [1, 1])
@@ -35,8 +38,8 @@ func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
 			and object.state == "physical"
 			and definitions.get(object.item, {}).get("blocks_placement", true)
 			and object.position.size() == 2
-			and WorldGrid.overlap(
-				point, size, WorldGrid.position_of(object.position), object_footprint(object)
+			and WorldGridMath.overlap(
+				point, size, WorldGridMath.position_of(object.position), object_footprint(object)
 			)
 		):
 			return true
@@ -47,7 +50,7 @@ func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
 	for node in scene.find_children("*", "Node2D", true, false):
 		if (
 			node.is_in_group("grid_obstacle")
-			and WorldGrid.overlap(
+			and WorldGridMath.overlap(
 				point, size, node.global_position, node.get_meta("footprint", Vector2i.ONE)
 			)
 		):
@@ -64,3 +67,15 @@ func object_footprint(object: Dictionary) -> Vector2i:
 	return (
 		Vector2i(dimensions[0], dimensions[1]) if dimensions.size() == 2 else footprint(object.item)
 	)
+
+func wildlife_position_valid(point: Vector2, ignore := "", size := Vector2i.ONE) -> bool:
+	if not point.is_finite() or not WorldGridMath.aligned(point, size):
+		return false
+
+	for index in WorldGridMath.cells(point, size):
+		var center := (Vector2(index) + Vector2.ONE * 0.5) * WorldGridMath.CELL_SIZE
+
+		if not contains(center) or not scene.is_walkable(center):
+			return false
+
+	return not occupied(point, size, ignore)

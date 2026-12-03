@@ -166,7 +166,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/Shopkeeper.tscn" id="164_jxm3e"]
 [ext_resource type="Script" path="res://Scripts/Shop/Shopkeeper.gd" id="165_72utq"]
 [ext_resource type="PackedScene" path="res://Scenes/Encounters/Rival.tscn" id="166_txira"]
-[ext_resource type="Script" path="res://Scripts/World/ConversationStation.gd" id="167_djqjb"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Wall.tscn" id="172_uua6l"]
 [ext_resource type="PackedScene" path="res://Scenes/World/FlagDoor.tscn" id="173_nqlll"]
 [ext_resource type="Script" path="res://Scripts/World/FlagDoor.gd" id="174_lccjq"]
@@ -868,8 +867,6 @@ safety = NodePath("Safety")
 
 [node name="GardenChest" type="Node2D" parent="GardenPuzzle" unique_id=1521775595 groups=["grid_obstacle"] instance=ExtResource("176_pgq1h")]
 position = Vector2(528, 400)
-script = ExtResource("167_djqjb")
-conversation = "chest"
 
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1409742931]

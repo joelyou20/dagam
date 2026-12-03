@@ -5,19 +5,24 @@ var items: Dictionary
 var deck: RefCounted
 var ledger: RefCounted
 var progress: RefCounted
+var _wildlife_keys: Dictionary = {}
 
 func _init(
 	card_definitions: Dictionary,
 	card_resources: Dictionary,
 	decks: RefCounted,
 	objects: RefCounted,
-	world_progress: RefCounted
+	world_progress: RefCounted,
+	wildlife_definitions: Array[WildlifeDefinition]
 ) -> void:
 	cards = card_definitions
 	items = card_resources
 	deck = decks
 	ledger = objects
 	progress = world_progress
+
+	for species in wildlife_definitions:
+		_wildlife_keys[species.source_key()] = true
 
 func eligible_cards(item_id: String) -> Array:
 	var card: Dictionary = cards.get(items.get(item_id, {}).get("card_id", ""), {})
@@ -42,6 +47,7 @@ func valid(data: Dictionary) -> bool:
 		and _valid_discoveries(data)
 		and deck.valid_library(data.get("decks"), self)
 		and ledger.valid(data, self)
+		and _valid_wildlife_records(data.objects)
 		and progress.valid(data.get("progress"))
 	)
 
@@ -61,6 +67,13 @@ func _valid_wildlife(data: Dictionary) -> bool:
 			return false
 
 		if not is_finite(float(roll)) or roll < 0 or roll >= 1:
+			return false
+
+	return true
+
+func _valid_wildlife_records(objects: Dictionary) -> bool:
+	for object in objects.values():
+		if object.get("wildlife", false) and not _wildlife_keys.has(object.item):
 			return false
 
 	return true

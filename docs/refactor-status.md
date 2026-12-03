@@ -39,3 +39,7 @@ recorded card outcomes, AI queries, seeded matches and rendered interactions.
 See [effect and trigger authoring](card-effects.md), [content authoring](content-authoring.md)
 and [editing levels](world/editing-levels.md). Native standalone match-save APIs
 remain for independent session tooling/tests; the game's pause saves the full game.
+
+Wildlife configuration and reusable movement policies are described in
+[wildlife authoring](wildlife.md). `ConversationStation` and its content switch are
+removed; the empty chest is scenery and the rival uses its encounter component.

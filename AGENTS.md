@@ -38,7 +38,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   are appropriate for application lifetime, not as an unrestricted service locator.
 - Prefer composition for interchangeable abilities, actions, visuals and sensors.
   Use inheritance for a genuine shared contract, as with quest actions and wildlife
-  actors. Do not create a class/interface per data value merely to claim SOLID.
+  movement policies. Do not create a class/interface per data value merely to claim SOLID.
 - Keep mutation behind the owning system's command methods. UI and render helpers
   read snapshots/view models and emit intent; they do not edit the ledger, battle
   state, another controller's selection state or cached definitions directly.
@@ -64,6 +64,13 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Keep instance HP, stacks, quantities, study state and positions outside shared
   card assets. World actions receive a typed card, explicit target/read state and
   narrow command callbacks, not an unrestricted manager/controller reference.
+- Wildlife species belong in `Resources/Wildlife/library.tres`. Spawn sources,
+  probability, radius, movement policy and SpriteFrames are Resource configuration.
+  Shared spawning/movement rules accept narrow state/query inputs, never the entire
+  Alchemy manager or species-name switches. Keep runtime clocks/RNG on actors.
+- World action predicates are `applies_to_card(card)` and `can_execute(context)`.
+  They are side-effect-free; only `execute(context)` changes state. These are domain
+  contracts, not Godot callbacks.
 - Farming is retired. Do not add crop checks to generic sources or reintroduce
   tilling, planting, crop state or farm-specific save fields.
 - Use one authoritative content model. The battle engine and Python asset tools may
