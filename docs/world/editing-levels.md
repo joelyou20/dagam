@@ -33,12 +33,13 @@ puzzle completion accidentally.
 
 A source's **Card Resource** is an immutable Resource reference. Use **Make
 Unique** before changing appearance or footprint for one placement. Scene-local
-appearance changes and root scaling are honored during play. Shared card assets in `Resources/Cards` are authored directly in Godot. Export their
-JSON only when updating the artwork tool inputs; see [card authoring](../content-authoring.md).
+appearance changes and root scaling are honored during play. Shared card assets in `Resources/Cards` are authored directly
+in Godot. Export their JSON only when updating artwork tool inputs; see
+[card authoring](../content-authoring.md).
 
 Reusable environment pieces include:
 
-- `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon,
+- `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon and
   a shader for gentle water/fish-shadow movement.
 - `Scenes/World/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
 - `Scenes/World/PuzzleGate.tscn`: a saved gate and safety area. Assign its puzzle
@@ -63,7 +64,8 @@ reward. A Door's Inspector properties select the destination scene and spawn
 marker. The included house demonstrates a second painted level and return marker.
 To start there, change the starting scene property on the world entry scene.
 
-Ground tiles without custom data are walkable by default. Optional `walkable` boolean tile data refines walking; an optional solids TileMapLayer
+Ground tiles without custom data are walkable by default. Optional `walkable`
+boolean tile data refines walking; an optional solids TileMapLayer
 can block additional cells. Collision scenes handle physical walls and props.
 
 ## What changed
@@ -71,7 +73,8 @@ can block additional cells. Collision scenes handle physical walls and props.
 The 3D meadow generator and runtime scenery/wall builders were removed, along with
 the JSON placement list. Their replacements are authored scenes. Movement,
 interaction, wildlife, world coordinates, contextual item use and saves now use
-2D. The current collection, stamina, quests, shop and battle return remain. Farming is removed.
+2D. The current collection, stamina, quests, shop and battle return remain.
+Farming is removed.
 Pre-2D prototype saves are not migrated.
 
 Texture/tileset and animation-frame compilation tools remain asset tools. They do
