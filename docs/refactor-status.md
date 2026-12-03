@@ -23,8 +23,8 @@ is retained as a dated explanation of the problems; this file describes the new 
 - Quest definition assets are not mutated. `QuestProgress` owns status; the manager
   exposes runtime views and loads definitions by stable ID. New dialogue actions and
   quest conditions can use `quest_id`, without extending the original enum adapter.
-- Region Resources declare typed delivery/puzzle/reward definitions, delivery quest,
-  world bounds, fall limits and checkpoint. Generic world progress stores keyed flags,
+- Region Resources declare typed delivery/puzzle/reward definitions and the delivery
+  quest. Saved 2D scenes own terrain, props, boundaries and spawn markers. Generic world progress stores keyed flags,
   rather than fields for one Meadow story.
 
 ## Saves and rewards
@@ -56,7 +56,8 @@ the tree and before new actors enter, so fade-out updates cannot mutate the cand
   silently, so they do not invalidate the whole scene tree.
 - Shared runtime code no longer removes scenery by display-name prefixes. The old
   generated props were removed at their authoring source.
-- Fall recovery follows the current region, including below-origin levels.
+- Native 2D movement uses painted walkability and saved collision geometry. The
+  retired 3D fall controller is removed. See [editing levels](world/editing-levels.md).
 - Expired daily simulation records and rolls are compacted. Permanent sources/study,
   placed objects, discoveries and owned cards retain separate durable records.
 - World actions have validated types/IDs and explicit deterministic precedence.
@@ -67,12 +68,11 @@ The engine now has explicit named hooks with checked ordering/registration. Item
 packs register behavior handlers rather than replacing core global functions. The
 roster derives from the catalog; declared behavior names replace numeric-ID effect
 switches. Unknown behavior fails validation, while another ID can reuse a supported
-behavior. Generated `battle.js` is rebuilt from source modules.
+behavior. The native GDScript engine is the runtime authority.
 
 Battle loads validate UIDs, ownership, zones, slots, nested Gear and pending references.
 The candidate must produce a valid view before replacing the live session. A rejected
-load leaves the previous match usable. Native initialization checks each module and
-reports the failing file rather than continuing with partial registrations.
+load leaves the previous match usable. Native session validation rejects invalid candidates before replacing the match.
 
 Targeting owns selection snapshots and emits commands. Target cues, reactions,
 inspection, transient effects and active-ability controls have explicit dependencies
@@ -84,8 +84,8 @@ fallback was removed; the 3D stage retains its visual ownership.
 
 See [tooling](tooling.md). PR revisions no longer duplicate the whole suite on branch
 push, and superseded runs are cancelled. Every Godot test has an isolated profile,
-timeout and error-output check. The native matrix imports and evaluates the extension
-on each supported OS, rather than reporting compilation alone as runtime validation.
+timeout and error-output check. The native matrix imports and evaluates the GDScript battle services
+on each supported OS.
 
 Generators declare and validate all outputs, including keyword metadata and typed
 content. `Generated/MeadowBase.tscn` is generated; its inherited `MeadowTest.tscn` is
