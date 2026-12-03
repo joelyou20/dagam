@@ -1,59 +1,34 @@
 extends "res://addons/gut/test.gd"
-
+var player: CharacterBody2D
 var movement: PlayerMovement
-var player: PlayerControllerMock
-var interaction_handler: InteractionHandlerMock
 
 func before_each():
-	player = PlayerControllerMock.new()
-	interaction_handler = InteractionHandlerMock.new()
-
-	movement = PlayerMovement.new()
-	movement.interaction_handler = interaction_handler
-	movement.reparent(player)
-	player.add_child(movement)
-
-	# Inject the mock player as the parent
-	movement.set_script(PlayerMovement)  # Ensure movement still runs its logic
+	player = load("res://Scenes/Player.tscn").instantiate()
 	add_child(player)
+	player.set_physics_process(false)
+	movement = player.get_node("Movement")
 
 func after_each():
+	InteractionHandler.unblock("movement-test")
 	player.queue_free()
 	await get_tree().process_frame
-	interaction_handler.clear_blockers()
 
-func test_move_applies_velocity_when_not_blocked():
-	var input = InputMock.new()
-	
-	interaction_handler.clear_blockers()
+func test_cardinal_input_has_one_axis():
+	var direction := movement._cardinal_input(Vector2(0.7, 0.7), true, false)
+	assert_eq(direction, Vector2.RIGHT)
 
-	Input.action_press("ui_right")
+func test_new_axis_changes_facing_intent():
+	var direction := movement._cardinal_input(Vector2(0.7, 0.7), false, true)
+	assert_eq(direction, Vector2.DOWN)
 
+func test_stop_clears_motion():
+	player.velocity = Vector2(10, 10)
+	movement.stop()
+	assert_eq(player.velocity, Vector2.ZERO)
+	assert_eq(movement.input_direction, Vector2.ZERO)
+
+func test_blocked_movement_stops_without_needing_a_level():
+	InteractionHandler.block("movement-test")
+	player.velocity = Vector2(10, 10)
 	movement.move(0.1)
-
-	assert_gt(player.velocity.x, 0.0)
-	assert_eq(player.velocity.z, 0.0)
-
-	Input.action_release("ui_right")
-
-func test_move_stops_velocity_when_no_input():
-	player.velocity = Vector3(5, 0, 5)
-
-	Input.action_press("ui_right")
-	Input.action_release("ui_right")
-
-	movement.move(0.1)
-
-	assert_lt(player.velocity.x, 5.0)
-	assert_lt(player.velocity.z, 5.0)
-
-func test_move_does_nothing_if_blocked():
-	interaction_handler.block("test")
-
-	player.velocity = Vector3(10, 0, 10)
-
-	movement.move(0.1)
-
-	assert_eq(player.velocity.x, 10.0)
-	assert_eq(player.velocity.z, 10.0)
-	
+	assert_eq(player.velocity, Vector2.ZERO)

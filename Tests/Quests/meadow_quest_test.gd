@@ -22,10 +22,11 @@ func frames() -> void:
 	await get_tree().physics_frame
 
 func talk(name: String) -> void:
-	var npc = SceneManager.current_scene.get_node(name)
+	var npc = SceneManager.current_scene.get_node("Characters/" + name)
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = npc.global_position + Vector3(0, 0, 0.25)
+	player.global_position = npc.global_position + Vector2(0, 32)
+	player.get_node("Animation").face_point(npc.global_position)
 	player.get_node("Interact").interact_cooldown = 0.01
 	await get_tree().create_timer(0.1).timeout
 	assert(
@@ -83,7 +84,7 @@ func run() -> void:
 	player.xp_to_next_level = 1000
 
 	for name in ["CaptainRowan", "Liora"]:
-		var npc = area.get_node(name)
+		var npc = area.get_node("Characters/" + name)
 
 		assert(
 			check(
@@ -92,7 +93,7 @@ func run() -> void:
 			)
 		)
 
-		var sprite: AnimatedSprite3D = npc.get_node("Visual")
+		var sprite: AnimatedSprite2D = npc.get_node("Visual")
 
 		assert(
 			check(
@@ -103,8 +104,8 @@ func run() -> void:
 
 		assert(
 			check(
-				sprite.alpha_cut == SpriteBase3D.ALPHA_CUT_DISCARD,
-				"NPC sprites must discard transparent atlas background"
+				sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST,
+				"NPC sprites use crisp 2D pixel filtering"
 			)
 		)
 

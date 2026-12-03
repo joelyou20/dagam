@@ -1,0 +1,5 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="PackedScene" path="res://Scenes/World/AlchemyItem.tscn" id="1"]
+[ext_resource type="Resource" path="res://Resources/Content/Items/simple-house.tres" id="2"]
+[node name="SimpleHouse" instance=ExtResource("1")]
+authored_definition = ExtResource("2")

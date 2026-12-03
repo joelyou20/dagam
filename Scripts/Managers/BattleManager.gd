@@ -4,7 +4,7 @@ signal battle_ended
 
 var current_battle_data: BattleData
 var hex_encounter_active := false
-var pre_battle_player_position := Vector3.ZERO
+var pre_battle_player_position := Vector2.ZERO
 var last_battle_time := -100.0
 var battle_cooldown_duration := 5.0
 var base_flee_chance := 0.5
@@ -62,11 +62,7 @@ func build_battle_from_encounter(encounter: EncounterData, enemy_id: String = ""
 	var player = PlayerManager.get_player_node()
 
 	if is_instance_valid(player):
-		metadata["position"] = {
-			"x": player.global_position.x,
-			"y": player.global_position.y,
-			"z": player.global_position.z
-		}
+		metadata["position"] = {"x": player.global_position.x, "y": player.global_position.y}
 
 	if not HexManager.start_encounter(metadata):
 		return null
@@ -116,8 +112,8 @@ func _freeze_hex_player() -> void:
 	player.collision_layer = 0
 	player.collision_mask = 0
 
-	if player is CharacterBody3D:
-		player.velocity = Vector3.ZERO
+	if player is CharacterBody2D:
+		player.velocity = Vector2.ZERO
 
 func _restore_hex_player(restore_position: bool = true) -> void:
 	InteractionHandler.unblock("battle")
@@ -133,8 +129,8 @@ func _restore_hex_player(restore_position: bool = true) -> void:
 		if restore_position:
 			player.global_position = pre_battle_player_position
 
-		if player is CharacterBody3D:
-			player.velocity = Vector3.ZERO
+		if player is CharacterBody2D:
+			player.velocity = Vector2.ZERO
 
 	_hex_player_state.clear()
 
@@ -216,7 +212,7 @@ func resume_hex_encounter() -> void:
 	var position: Dictionary = metadata.get("position", {})
 
 	if position.has("x"):
-		pre_battle_player_position = Vector3(position.x, position.y, position.z)
+		pre_battle_player_position = Vector2(position.x, position.y)
 
 	EnemyManager.bind_encounter(metadata.get("enemy_id", ""), current_battle_data)
 	HexManager.open_battle.call_deferred()

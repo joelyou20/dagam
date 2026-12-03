@@ -21,6 +21,19 @@ func _initialize() -> void:
 
 	if error == OK:
 		_normalize_external_ids("res://Resources/Content/catalog.tres")
+		DirAccess.make_dir_recursive_absolute("res://Resources/Content/Items")
+
+		for item in manifest.items:
+			var path := "res://Resources/Content/Items/" + item.id + ".tres"
+			var saved := ResourceSaver.save(item, path)
+
+			if saved != OK:
+				push_error("Unable to export world item: " + item.id)
+				quit(1)
+
+				return
+
+			_normalize_external_ids(path)
 
 	quit(0 if error == OK else 1)
 

@@ -6,8 +6,8 @@ class_name PickupItem
 @export var quantity: int = 1
 
 var moving_to_player := false
-var target_node: Node3D = null
-var speed := 7.5
+var target_node: Node2D = null
+var speed := 240.0
 
 func _on_interact():
 	if not moving_to_player:
@@ -20,7 +20,7 @@ func _on_interact():
 		moving_to_player = true
 
 		# Disable collision (optional)
-		var area := $Area3D if has_node("Area3D") else null
+		var area := $Area2D if has_node("Area2D") else null
 		if area:
 			area.monitoring = false
 
@@ -31,5 +31,5 @@ func _process(delta):
 		# Move toward player
 		global_transform.origin += direction.normalized() * speed * delta
 
-		if global_transform.origin.distance_to(target_node.global_transform.origin) <= 0.05:
+		if global_transform.origin.distance_to(target_node.global_transform.origin) <= 4.0:
 			queue_free()

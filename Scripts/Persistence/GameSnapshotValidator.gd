@@ -55,7 +55,7 @@ static func valid_destination(data: Dictionary) -> bool:
 		path is String
 		and path.begins_with("res://")
 		and ResourceLoader.exists(path, "PackedScene")
-		and point is Vector3
+		and point is Vector2
 		and point.is_finite()
 	)
 
@@ -264,7 +264,7 @@ static func valid_inventory(data: Variant) -> bool:
 		if (
 			not entry is Dictionary
 			or not entry.get("position") is Array
-			or entry.position.size() != 3
+			or entry.position.size() != 2
 			or not entry.position.all(number)
 		):
 			return false

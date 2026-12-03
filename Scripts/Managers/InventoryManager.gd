@@ -116,7 +116,7 @@ func save_inventory() -> Dictionary:
 
 	return {
 		"version": 3,
-		"world_grid_version": 2,
+		"world_grid_version": 3,
 		"slots": saved,
 		"grid_order": grid_order.duplicate(),
 		"hotbar": hotbar.duplicate(),
@@ -180,14 +180,6 @@ func load_inventory(data: Dictionary, persist := true) -> void:
 
 	world_items = data.get("world_items", {}).duplicate(true)
 
-	for record in world_items.values():
-		var point := WorldGrid.position_of(record.position)
-
-		if int(data.get("world_grid_version", 1)) < 2:
-			point = Vector3(point.x * 0.5, (point.y - 0.02) * 0.5 + 0.02, point.z * 0.5)
-
-		record.position = [point.x, point.y, point.z]
-
 	if persist:
 		_persist_inventory()
 
@@ -224,7 +216,7 @@ func pin_hotbar(index: int, key: String) -> bool:
 
 	return true
 
-func drop_item(item: ItemResource, point: Vector3) -> bool:
+func drop_item(item: ItemResource, point: Vector2) -> bool:
 	if item == null or not has_item(item) or not WorldGrid.can_place(point):
 		return false
 
@@ -237,7 +229,7 @@ func drop_item(item: ItemResource, point: Vector3) -> bool:
 
 	world_items[id] = {
 		"path": item.resource_path,
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 

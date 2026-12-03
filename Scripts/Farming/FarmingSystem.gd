@@ -7,10 +7,10 @@ func _init() -> void:
 		if file.ends_with(".tres"):
 			definitions.append(load("res://Resources/Farming/" + file))
 
-func key(point: Vector3, scene: String) -> String:
+func key(point: Vector2, scene: String) -> String:
 	var cell := WorldGrid.cell(point)
 
-	return "%s/%d/%d/%d" % [scene, cell.x, cell.y, roundi(point.y / WorldGrid.CELL_SIZE)]
+	return "%s/%d/%d" % [scene, cell.x, cell.y]
 
 func crop_for_seed(seed: String) -> Resource:
 	for definition in definitions:
@@ -19,7 +19,7 @@ func crop_for_seed(seed: String) -> Resource:
 
 	return null
 
-func can_till(point: Vector3, scene: String, manager: Node, tool := "mattock") -> bool:
+func can_till(point: Vector2, scene: String, manager: Node, tool := "mattock") -> bool:
 	return (
 		manager.quantity(manager.card_for_item(tool).id) > 0
 		and not plots.has(key(point, scene))
@@ -27,15 +27,15 @@ func can_till(point: Vector3, scene: String, manager: Node, tool := "mattock") -
 		and WorldGrid.farmable(point)
 	)
 
-func till(point: Vector3, scene: String, manager: Node, tool := "mattock") -> Dictionary:
+func till(point: Vector2, scene: String, manager: Node, tool := "mattock") -> Dictionary:
 	if not can_till(point, scene, manager, tool):
 		return {"ok": false, "message": "Choose clear ground nearby."}
 
-	plots[key(point, scene)] = {"position": [point.x, point.y, point.z], "scene": scene}
+	plots[key(point, scene)] = {"position": [point.x, point.y], "scene": scene}
 
 	return {"ok": true}
 
-func can_plant(point: Vector3, scene: String, seed: String, manager: Node) -> bool:
+func can_plant(point: Vector2, scene: String, seed: String, manager: Node) -> bool:
 	var plot: Dictionary = plots.get(key(point, scene), {})
 	var crop := crop_for_seed(seed)
 
@@ -44,7 +44,7 @@ func can_plant(point: Vector3, scene: String, seed: String, manager: Node) -> bo
 
 	return manager.quantity(manager.card_for_item(seed).id) > 0
 
-func plant(point: Vector3, scene: String, seed: String, manager: Node) -> Dictionary:
+func plant(point: Vector2, scene: String, seed: String, manager: Node) -> Dictionary:
 	if not can_plant(point, scene, seed, manager):
 		return {"ok": false, "message": "Seeds need empty tilled soil."}
 
@@ -98,7 +98,7 @@ func valid(data: Variant, day: int) -> bool:
 			not plot is Dictionary
 			or not plot.get("scene") is String
 			or not plot.get("position") is Array
-			or plot.position.size() != 3
+			or plot.position.size() != 2
 		):
 			return false
 
@@ -125,7 +125,7 @@ func valid(data: Variant, day: int) -> bool:
 
 	return true
 
-func covers(point: Vector3, size: Vector2i, scene: String) -> bool:
+func covers(point: Vector2, size: Vector2i, scene: String) -> bool:
 	for plot in plots.values():
 		if (
 			plot.scene == scene

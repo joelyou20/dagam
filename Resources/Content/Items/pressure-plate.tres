@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_018"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(128, 256, 64, 64)
+used_rect = Rect2i(3, 18, 58, 43)
+
+[resource]
+script = ExtResource("External_00")
+id = "pressure-plate"
+display_name = "Pressure Plate"
+card_id = "IT-017"
+sprite_index = 18
+visual = SubResource("Sprite_018")
+height = 33.28
+footprint = Vector2i(2, 2)
+ground_sprite = true
+interaction_bias = -0.1
+properties = {
+"blocks_placement": false,
+"flavour_text": "An old mechanism waits for a little weight.",
+"types": ["Pressure Plate"]
+}

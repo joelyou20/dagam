@@ -4,7 +4,7 @@ var checks := 0
 var world
 var practice
 var player
-var original_position: Vector3
+var original_position: Vector2
 var original_scale: int
 var xp: int
 var enemy

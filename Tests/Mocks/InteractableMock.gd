@@ -10,5 +10,5 @@ func interact():
 func is_interactable() -> bool:
 	return true
 
-func get_interaction_score(_pos: Vector3, _dir: Vector3) -> float:
+func get_interaction_score(_pos: Vector2, _dir: Vector2) -> float:
 	return score

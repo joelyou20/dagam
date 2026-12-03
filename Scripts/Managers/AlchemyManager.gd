@@ -94,7 +94,7 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 4,
+		"version": 5,
 		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
@@ -113,7 +113,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		var defaults = Decks.new()
 
 		data = {
-			"version": 4,
+			"version": 5,
 			"decks": defaults.save(),
 			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
 			"farm": {},

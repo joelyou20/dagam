@@ -3,10 +3,12 @@
 [ext_resource type="Script" path="res://Scripts/Controllers/WorldController.gd" id="1_rfg43"]
 [ext_resource type="PackedScene" uid="uid://djnyy262e778e" path="res://Scenes/Player.tscn" id="2_21pou"]
 
-[node name="World" type="Node3D"]
+[node name="World" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1_rfg43")
 
 [node name="Player" parent="." instance=ExtResource("2_21pou")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.108002, 0)
+position = Vector2(16, 16)
 
-[node name="SceneRoot" type="Node3D" parent="."]
+[node name="SceneRoot" type="Node2D" parent="."]
+y_sort_enabled = true

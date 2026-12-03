@@ -1,5 +1,5 @@
 class_name PlayerController
-extends CharacterBody3D
+extends CharacterBody2D
 
 @onready var movement = $Movement
 @onready var interaction = $Interact

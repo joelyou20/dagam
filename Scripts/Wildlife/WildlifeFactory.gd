@@ -21,7 +21,7 @@ static func create(item_id: String) -> AlchemyItem:
 	var entry := definition(item_id)
 
 	return (
-		entry.actor_script.new()
+		entry.actor_scene.instantiate()
 		if entry != null
-		else load("res://Scripts/Wildlife/Wildlife.gd").new()
+		else load("res://Scenes/World/AlchemyItem.tscn").instantiate()
 	)

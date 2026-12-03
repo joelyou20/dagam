@@ -63,7 +63,6 @@ Scripts/Skills/SkillsMenuUI.gd
 Scripts/StatBar.gd
 Scripts/Utils/Door.gd
 Scripts/Utils/EnumHelper.gd
-Scripts/Utils/Interactable.gd
 Scripts/Utils/ResourceCoercer.gd
 Scripts/Utils/StatOptions.gd
 Tests/Mocks/DialogManagerMock.gd

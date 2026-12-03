@@ -8,15 +8,15 @@
 script = ExtResource("3_encounter")
 enemies = Array[ExtResource("5_type")]([ExtResource("4_profile")])
 hex_deck_id = "meadow-rival"
-[sub_resource type="SphereShape3D" id="Trigger"]
-radius = 0.28
-[node name="Rival" type="Area3D"]
+[sub_resource type="CircleShape2D" id="Trigger"]
+radius = 24.0
+[node name="Rival" type="Area2D"]
 collision_layer = 0
-collision_mask = 1
+collision_mask = 2
 script = ExtResource("1_enemy")
 encounter = SubResource("Encounter")
 id = "meadow-rival"
 fled_reactivate_cooldown = 15.0
 [node name="Visual" parent="." instance=ExtResource("2_visual")]
-[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Trigger")

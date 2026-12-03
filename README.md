@@ -10,3 +10,9 @@ Open the root `project.godot` and run the configured main scene, `Scenes/Terrain
 Read [AGENTS.md](AGENTS.md) before making changes. The [code and architecture audit](docs/code-audit.md) records known defects, design debt and the recommended refactoring order.
 
 The [refactor implementation guide](docs/refactor-status.md) describes current ownership and the [content guide](docs/content-authoring.md) explains reusable card/item/sprite Resources.
+
+## Overworld authoring
+
+The overworld uses native Godot 2D scenes. Open `Scenes/Environments/MeadowTest.tscn`
+to paint terrain and move props or NPCs directly. See [editing levels](docs/world/editing-levels.md)
+for the reusable level template and object scenes. Hex battles keep their 3D board.

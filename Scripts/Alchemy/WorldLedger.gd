@@ -38,7 +38,7 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 
 	return {"ok": true, "card": card, "object": id}
 
-func materialize(id: String, point: Vector3, scene: String, manager: Node) -> Dictionary:
+func materialize(id: String, point: Vector2, scene: String, manager: Node) -> Dictionary:
 	if not objects.has(id) or not objects[id].state == "card":
 		return failure("This object is not in your collection.")
 
@@ -51,7 +51,7 @@ func materialize(id: String, point: Vector3, scene: String, manager: Node) -> Di
 			manager.collection.erase(object.card)
 
 	object.state = "physical"
-	object.position = [point.x, point.y, point.z]
+	object.position = [point.x, point.y]
 	object.scene = scene
 	object.placed = true
 	manager.consumed.erase(id)
@@ -63,17 +63,14 @@ func owned(card_id: String) -> Array:
 		func(object): return object.state == "card" and object.card == card_id
 	)
 
-func rock_at(point: Vector3, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool:
+func rock_at(point: Vector2, radius: float = WorldGrid.CELL_SIZE * 0.64) -> bool:
 	for object in objects.values():
-		if object.state != "physical" or object.item != "rock" or object.position.size() != 3:
+		if object.state != "physical" or object.item != "rock" or object.position.size() != 2:
 			continue
 
 		var position: Array = object.position
 
-		if (
-			absf(position[1] - point.y) <= 0.15
-			and Vector2(position[0] - point.x, position[2] - point.z).length() <= radius
-		):
+		if Vector2(position[0] - point.x, position[1] - point.y).length() <= radius:
 			return true
 
 	return false
@@ -125,7 +122,7 @@ func _valid_object(id: Variant, object: Variant, manager: Object) -> bool:
 		(object.state != "card" or card != "")
 		and _valid_metadata(object)
 		and (not object.get("wildlife", false) or _valid_anchor(object.get("anchor")))
-		and object.position.size() in [0, 3]
+		and object.position.size() in [0, 2]
 		and object.position.all(
 			func(value): return (value is int or value is float) and is_finite(float(value))
 		)
@@ -134,13 +131,13 @@ func _valid_object(id: Variant, object: Variant, manager: Object) -> bool:
 func failure(message: String) -> Dictionary:
 	return {"ok": false, "message": message}
 
-func item_at(kind: String, point: Vector3) -> bool:
+func item_at(kind: String, point: Vector2) -> bool:
 	return objects.values().any(
 		func(object):
 			return (
 				object.state == "physical"
 				and object.item == kind
-				and object.position.size() == 3
+				and object.position.size() == 2
 				and (
 					WorldGrid.position_of(object.position).distance_to(point)
 					< WorldGrid.CELL_SIZE * 0.4
@@ -149,7 +146,7 @@ func item_at(kind: String, point: Vector3) -> bool:
 	)
 
 func _valid_anchor(anchor: Variant) -> bool:
-	return anchor is Array and anchor.size() == 3 and anchor.all(_finite_coordinate)
+	return anchor is Array and anchor.size() == 2 and anchor.all(_finite_coordinate)
 
 func _finite_coordinate(value: Variant) -> bool:
 	return (value is int or value is float) and is_finite(float(value))
@@ -198,7 +195,22 @@ func _valid_metadata(object: Dictionary) -> bool:
 			func(key): return object.get(key, false) is bool
 		)
 		and (day is int or day is float)
+		and object.get("source_id", "") is String
+		and _valid_footprint(object.get("footprint", [1, 1]))
 		and is_finite(float(day))
 		and day >= 0
 		and day == floorf(float(day))
 	)
+
+func _valid_footprint(value: Variant) -> bool:
+	if not value is Array or value.size() != 2:
+		return false
+
+	for number in value:
+		if not (number is int or number is float) or not is_finite(float(number)):
+			return false
+
+		if number < 1 or number > 64 or number != int(number):
+			return false
+
+	return true

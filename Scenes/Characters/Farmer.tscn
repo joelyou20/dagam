@@ -1,0 +1,15 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="res://Scripts/NPC.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Farmer.png" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/World/InteractionSensor.tscn" id="3"]
+[node name="farmer" type="Node2D" groups=["NPC", "grid_obstacle"]]
+script = ExtResource("1")
+id = "farmer"
+display_name = "Farmer"
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+texture_filter = 1
+position = Vector2(0, -12)
+scale = Vector2(2, 2)
+modulate = Color(1, 1, 1, 1)
+[node name="Area2D" parent="." instance=ExtResource("3")]

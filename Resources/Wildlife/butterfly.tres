@@ -1,10 +1,10 @@
 [gd_resource type="Resource" load_steps=3 format=3]
 [ext_resource type="Script" path="res://Scripts/Wildlife/WildlifeDefinition.gd" id="1"]
-[ext_resource type="Script" path="res://Scripts/Wildlife/Butterfly.gd" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/Wildlife/Butterfly.tscn" id="2"]
 [resource]
 script = ExtResource("1")
 item_id = "butterfly"
-actor_script = ExtResource("2")
+actor_scene = ExtResource("2")
 source_items = Array[String](["flower", "lily"])
 trigger = "nearby"
 chance = 0.35

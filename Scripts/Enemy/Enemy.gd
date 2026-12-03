@@ -1,5 +1,5 @@
 class_name Enemy
-extends Area3D
+extends Area2D
 
 @export var encounter: EncounterData
 @export var id: String

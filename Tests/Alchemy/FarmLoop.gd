@@ -94,7 +94,7 @@ func run() -> void:
 	HotbarUI.select(2)
 	var plate: Dictionary = physical("pressure-plate")
 
-	await aim(WorldGrid.position_of(plate.position) + Vector3(.125, 0, .125))
+	await aim(WorldGrid.position_of(plate.position) + Vector2(16, 16))
 	await press_interact()
 	check(
 		AlchemyManager.region.puzzle.pressed(AlchemyManager),

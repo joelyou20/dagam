@@ -42,12 +42,11 @@ func resolve(context: RefCounted) -> WorldCardAction:
 
 	return null
 
-func use_card(card_id: String, player: CharacterBody3D, manager: Node = AlchemyManager) -> bool:
+func use_card(card_id: String, player: CharacterBody2D, manager: Node = AlchemyManager) -> bool:
 	if (
 		manager.quantity(card_id) <= 0
 		or InteractionHandler.is_blocked()
 		or HexManager.is_battle_open()
-		or not player.is_on_floor()
 	):
 		return false
 

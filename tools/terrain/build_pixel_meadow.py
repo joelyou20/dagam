@@ -241,7 +241,7 @@ def terrain():
     water = ImageOps.colorize(ImageOps.grayscale(grass), "#295e75", "#6fabb0")
     stone = ImageOps.colorize(ImageOps.grayscale(cliff), "#64685e", "#b7b49a")
     sand = ImageOps.colorize(ImageOps.grayscale(dirt), "#c19354", "#e3ca8c")
-    atlas = Image.new("RGB", (1024, 1536))
+    atlas = Image.new("RGB", (256, 384))
     pairs = [
         (grass, dirt),
         (grass, water),
@@ -283,8 +283,8 @@ def terrain():
                     ),
                 )
         atlas.paste(
-            tile.resize((128, 128), Image.Resampling.NEAREST),
-            ((index % 8) * 128, (index // 8) * 128),
+            tile,
+            ((index % 8) * 32, (index // 8) * 32),
         )
     atlas.save(OUTPUT / "autotiles.png")
     terrain_metadata()
@@ -325,7 +325,7 @@ def terrain_metadata():
         "",
         '[sub_resource type="TileSetAtlasSource" id="TerrainAtlas"]',
         'texture = ExtResource("1_atlas")',
-        "texture_region_size = Vector2i(128, 128)",
+        "texture_region_size = Vector2i(32, 32)",
     ]
     for index, alternatives in records.items():
         cell = f"{index % 8}:{index // 8}"
@@ -336,13 +336,24 @@ def terrain_metadata():
                 f"{key} = {alt}",
                 f"{key}/terrain_set = 0",
                 f"{key}/terrain = {center}",
+                f"{key}/custom_data_0 = {'false' if center == 2 else 'true'}",
+                f"{key}/custom_data_1 = {'true' if center in (0, 1) else 'false'}",
             ]
+            if center == 2:
+                lines.append(
+                    f"{key}/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)"
+                )
             for corner, value in zip(corners, edges):
                 lines.append(f"{key}/terrains_peering_bit/{corner} = {value}")
     lines += [
         "",
         "[resource]",
-        "tile_size = Vector2i(128, 128)",
+        "tile_size = Vector2i(32, 32)",
+        "physics_layer_0/collision_layer = 1",
+        'custom_data_layer_0/name = "walkable"',
+        "custom_data_layer_0/type = 1",
+        'custom_data_layer_1/name = "farmable"',
+        "custom_data_layer_1/type = 1",
         "terrain_set_0/mode = 1",
     ]
     for index, name in enumerate(["Grass", "Dirt", "Water", "Stone", "Sand"]):

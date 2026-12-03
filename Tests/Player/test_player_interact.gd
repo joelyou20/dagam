@@ -5,11 +5,11 @@ const Interactable = preload("res://Scripts/Utils/Interactable.gd")
 
 var interact: PlayerInteract
 var fake_target: InteractableMock
-var player_node: Node3D
+var player_node: Node2D
 
 func before_each():
 	interact = PlayerInteract.new()
-	player_node = Node3D.new()
+	player_node = Node2D.new()
 	interact.player = player_node
 	player_node.add_child(interact)
 
@@ -22,7 +22,7 @@ func after_each():
 
 func test_update_last_input_works():
 	interact.update_last_input(Vector2(1, 0))
-	assert_eq(interact.last_input_vector, Vector3(1, 0, 0).normalized())
+	assert_eq(interact.last_input_vector, Vector2.RIGHT)
 
 func test_update_last_input_does_not_change_on_small_input():
 	var initial = interact.last_input_vector

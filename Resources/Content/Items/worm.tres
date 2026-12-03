@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_019"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(192, 256, 64, 64)
+used_rect = Rect2i(3, 21, 58, 40)
+
+[resource]
+script = ExtResource("External_00")
+id = "worm"
+display_name = "Worm"
+card_id = "IT-018"
+sprite_index = 19
+visual = SubResource("Sprite_019")
+height = 12.8
+properties = {
+"flavour_text": "A quiet gardener working out of sight.",
+"types": ["Crawler"]
+}

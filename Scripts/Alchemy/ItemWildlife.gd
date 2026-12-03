@@ -34,7 +34,7 @@ static func seed(manager: Node, scene: String) -> Dictionary:
 	return {"ok": true, "spawned": spawned}
 
 static func pickup(manager: Node, source: Dictionary) -> void:
-	if source.get("position", []).size() == 3:
+	if source.get("position", []).size() == 2:
 		trigger(manager, source, "pickup")
 
 static func trigger(manager: Node, source: Dictionary, event: String) -> int:
@@ -46,7 +46,7 @@ static func trigger(manager: Node, source: Dictionary, event: String) -> int:
 
 	return spawned
 
-static func valid_point(point: Vector3) -> bool:
+static func valid_point(point: Vector2) -> bool:
 	var player = PlayerManager.get_player_node()
 
 	return (
@@ -85,7 +85,7 @@ static func attempt(manager: Node, source: Dictionary, kind: String, chance: flo
 			offsets.append(direction * radius)
 
 	for offset in offsets:
-		var point := WorldGrid.snap(anchor + Vector3(offset.x, 0, offset.y) * WorldGrid.CELL_SIZE)
+		var point := WorldGrid.snap(anchor + Vector2(offset) * WorldGrid.CELL_SIZE)
 
 		if not valid_point(point):
 			continue
@@ -97,7 +97,7 @@ static func attempt(manager: Node, source: Dictionary, kind: String, chance: flo
 			"item": kind,
 			"state": "physical",
 			"card": "",
-			"position": [point.x, point.y, point.z],
+			"position": [point.x, point.y],
 			"scene": source.scene,
 			"wildlife": true,
 			"anchor": source.position.duplicate(),

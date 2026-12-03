@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_008"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(0, 128, 64, 64)
+used_rect = Rect2i(3, 33, 58, 28)
+
+[resource]
+script = ExtResource("External_00")
+id = "carp"
+display_name = "Carp"
+card_id = "IT-005"
+sprite_index = 8
+visual = SubResource("Sprite_008")
+height = 15.36
+properties = {
+"flavour_text": "An unhurried flash of gold beneath the ripples.",
+"types": ["Fish"]
+}

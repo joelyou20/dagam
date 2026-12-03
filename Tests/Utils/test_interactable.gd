@@ -1,6 +1,5 @@
 extends "res://addons/gut/test.gd"
 
-const BubbleScene := preload("res://Scenes/ActionBubble3D.tscn")
 
 class FakeInteractNode:
 	extends Node
@@ -28,12 +27,11 @@ func before_each():
 	
 	
 	interactable.flags_enabled = [FlagData.FlagName.UNSET, FlagData.FlagName.KICKED_GREGS_DOG]
-	interactable.interact_node = "Interact"
 	interactable.player_group = "Player"
 
-	# Add Area3D so _ready() doesn't fail
-	var area := Area3D.new()
-	area.name = "Area3D"
+	# Add Area2D so _ready() doesn't fail
+	var area := Area2D.new()
+	area.name = "Area2D"
 	interactable.add_child(area)
 
 	# Setup fake interact node
@@ -41,7 +39,7 @@ func before_each():
 	fake_interact_node.name = "Interact"
 
 	# Setup fake player
-	player = Node.new()
+	player = Node2D.new()
 	player.name = "Player"
 	player.add_to_group("Player")
 	player.add_child(fake_interact_node)
@@ -67,18 +65,8 @@ func test_interact_sets_flags_and_calls_on_interact():
 	var flags = interactable.flags_enabled
 	assert_eq(flags, [FlagData.FlagName.UNSET, FlagData.FlagName.KICKED_GREGS_DOG])
 
-func test_show_action_bubble_instantiates_and_positions():
-	interactable.show_action_bubble()
-	assert_true(interactable.action_bubble is Node3D)
-	assert_true(interactable.action_bubble.visible)
-
-func test_hide_action_bubble_makes_it_invisible():
-	interactable.show_action_bubble()
-	interactable.hide_action_bubble()
-	assert_false(interactable.action_bubble.visible)
-
 func test_get_interaction_score_returns_positive():
-	var player_pos := Vector3(0, 0, -2)
-	var player_dir := Vector3(0, 0, 1)
+	var player_pos := Vector2(0, -64)
+	var player_dir := Vector2.DOWN
 	var score := interactable.get_interaction_score(player_pos, player_dir)
 	assert_gt(score, 0.0)

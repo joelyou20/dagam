@@ -200,9 +200,7 @@ func _import_item(
 	item.interaction_bias = source.get("interaction_bias", 0.1)
 
 	if source.has("collision_size"):
-		item.collision_size = Vector3(
-			source.collision_size[0], source.collision_size[1], source.collision_size[2]
-		)
+		item.collision_size = Vector2(source.collision_size[0], source.collision_size[1])
 
 	item.properties = source.duplicate(true)
 
@@ -265,12 +263,12 @@ func _valid_item(source: Variant, sprite_count: int) -> bool:
 	):
 		return false
 
-	var collision = source.get("collision_size", [1, 1, 1])
+	var collision = source.get("collision_size", [1, 1])
 
 	return (
 		_valid_item_options(source)
 		and collision is Array
-		and collision.size() == 3
+		and collision.size() == 2
 		and collision.all(func(value): return _number(value) and value > 0)
 	)
 

@@ -1,0 +1,140 @@
+extends Node
+var world: Node2D
+var player: CharacterBody2D
+var checks := 0
+
+func _ready() -> void:
+	call_deferred("run")
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+
+	if not value:
+		push_error(message)
+		get_tree().quit(1)
+		assert(value, message)
+
+func frames() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+
+func run() -> void:
+	AlchemyManager.save_path = "user://overworld-2d.json"
+	check(AlchemyManager.load_collection({}, false), "Fresh 2D collection initializes")
+	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	get_tree().root.add_child(world)
+	get_tree().current_scene = world
+	await get_tree().create_timer(1.2).timeout
+	player = PlayerManager.get_player_node()
+	var map: OverworldLevel = SceneManager.current_scene
+
+	check(player != null, "Player uses CharacterBody2D")
+	check(map.terrain is TileMapLayer, "Terrain is an editable TileMapLayer")
+	check(map.terrain.get_used_cells().size() == 48 * 36, "Authored ground survives scene loading")
+	check(
+		map.find_children("*", "Node3D", true, false).is_empty(),
+		"The overworld has no hidden 3D geometry"
+	)
+	check(
+		map.get_node("Scenery/Pond/Bank/CollisionPolygon2D") is CollisionPolygon2D,
+		"Pond collision is editable geometry"
+	)
+	check(
+		map.get_node("GardenPuzzle/Wall_13_10") is StaticBody2D, "Walls are reusable saved scenes"
+	)
+	check(not map.is_walkable(Vector2(1056, 560)), "Pond water blocks traversal")
+	var rock: AlchemyItem
+
+	for child in map.get_node("Objects").get_children():
+		if child.item_id == "rock":
+			rock = child
+			break
+
+	check(
+		rock != null and rock.visual.texture != null,
+		"Authored objects resolve their sprite Resources"
+	)
+	var initial := AlchemyManager.quantity("IT-001")
+	var actor_id := rock.get_instance_id()
+	var stamina: int = AlchemyManager.progress.state.stamina
+
+	check(
+		AlchemyManager.transform(rock.instance_id, "rock").ok,
+		"Studying a scene object grants its card"
+	)
+	check(AlchemyManager.quantity("IT-001") == initial + 1, "Study grants exactly one card")
+	check(
+		rock.get_instance_id() == actor_id and rock.visible,
+		"Studying preserves the authored source actor"
+	)
+	check(AlchemyManager.progress.state.stamina == stamina - 10, "Study spends stamina")
+	check(
+		not AlchemyManager.transform(rock.instance_id, "rock").ok,
+		"Studying a source twice is rejected"
+	)
+	var saved: Dictionary = GameStateManager.snapshot()
+
+	check(saved.player_position is Vector2, "Save uses 2D player coordinates")
+	check(
+		GameStateManager.save_game_to_file("user://overworld-2d.dat"),
+		"2D world snapshot validates and saves"
+	)
+	var original := player.global_position
+
+	player.global_position += Vector2(32, 0)
+	check(
+		await GameStateManager.load_game_from_file("user://overworld-2d.dat"),
+		"2D world snapshot loads"
+	)
+	check(player.global_position.is_equal_approx(original), "Load restores the player position")
+	check(AlchemyManager.quantity("IT-001") == initial + 1, "Load preserves collection state")
+	check(
+		await SceneManager.load_scene(
+			"res://Scenes/Environments/House.tscn", false, false, "PlayerSpawn"
+		),
+		"The authored house loads as a second 2D level"
+	)
+	await frames()
+	var house: OverworldLevel = SceneManager.current_scene
+
+	check(house.is_walkable(player.global_position), "House spawn is on walkable painted ground")
+	check(
+		house.get_node("Objects/Bed") is AlchemyItem, "The house contains an editable bed instance"
+	)
+	check(
+		await SceneManager.load_scene(
+			"res://Scenes/Environments/MeadowTest.tscn", false, false, "HomeExit"
+		),
+		"Returning home restores the meadow level"
+	)
+	await frames()
+	check(
+		player.global_position.is_equal_approx(
+			SceneManager.current_scene.get_node("HomeExit").global_position
+		),
+		"A named return marker positions the player"
+	)
+	check(HexManager.training.start(42), "2D world can enter the existing Hex battle")
+	await frames()
+	check(
+		not player.visible and HexManager.battle_ui.battle.stage.viewport != null,
+		"Battle freezes the 2D world and retains the 3D board"
+	)
+	HexManager.session.request({"op": "concede"})
+	BattleManager.end_battle()
+	await frames()
+	DialogManager.dialog_ui.hide_ui()
+	check(player.visible and player.is_physics_processing(), "Battle return restores 2D controls")
+
+	if DisplayServer.get_name() != "headless":
+		await get_tree().create_timer(0.5).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://overworld-2d.png")
+
+	if is_instance_valid(HexManager.battle_ui):
+		HexManager.battle_ui.queue_free()
+
+	world.queue_free()
+	await get_tree().create_timer(0.5).timeout
+	print("2D overworld integration checks passed: ", checks)
+	get_tree().quit()

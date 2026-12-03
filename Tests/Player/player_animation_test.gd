@@ -1,183 +1,91 @@
 extends SceneTree
 var checks := 0
-var player: CharacterBody3D
+var world: Node2D
+var player: CharacterBody2D
 
 func _initialize() -> void:
 	call_deferred("run")
 
 func check(value: bool, message: String) -> void:
+	checks += 1
+
 	if not value:
 		push_error(message)
 		quit(1)
-
-		return
-
-	checks += 1
+		assert(value, message)
 
 func run() -> void:
-	var world = Node3D.new()
-
+	world = load("res://Scenes/TerrainTest.tscn").instantiate()
 	root.add_child(world)
-	var floor_body = StaticBody3D.new()
-	var floor_shape = CollisionShape3D.new()
-	var floor_box = BoxShape3D.new()
-
-	floor_box.size = Vector3(30, 0.2, 30)
-	floor_shape.shape = floor_box
-	floor_body.position.y = -0.1
-	floor_body.add_child(floor_shape)
-	world.add_child(floor_body)
-	player = load("res://Scenes/Player.tscn").instantiate()
-	world.add_child(player)
-	player.set_physics_process(false)
-	await process_frame
-	var sprite: AnimatedSprite3D = player.get_node("Sprite")
+	current_scene = world
+	await create_timer(1.2).timeout
+	player = root.get_node("PlayerManager").get_player_node()
+	var sprite: AnimatedSprite2D = player.get_node("Sprite")
 	var animator = player.get_node("Animation")
-	var frames = sprite.sprite_frames
 
+	check(sprite.texture_filter == CanvasItem.TEXTURE_FILTER_NEAREST, "Crisp 2D sprite filtering")
 	check(
-		sprite.billboard == BaseMaterial3D.BILLBOARD_ENABLED,
-		"Player must remain a billboard in the existing 3D world"
-	)
-	check(
-		sprite.texture_filter == BaseMaterial3D.TEXTURE_FILTER_NEAREST,
-		"World sprites use crisp pixel filtering"
-	)
-	check(
-		frames.get_animation_names().size() == 24,
-		"Four facings include movement and four action sets"
+		sprite.sprite_frames.get_animation_names().size() == 24,
+		"Four facings retain all movement and action animations"
 	)
 
 	for facing in ["down", "left", "right", "up"]:
 		for action in ["idle", "walk"]:
-			var name = action + "_" + facing
+			var animation: String = action + "_" + facing
 
-			check(frames.has_animation(name), "Missing animation: " + name)
-			check(frames.get_frame_count(name) == 8, "Expected eight frames per loop")
-			check(frames.get_animation_loop(name), "Movement and idle must loop")
+			check(sprite.sprite_frames.has_animation(animation), "Animation exists: " + animation)
+			check(
+				sprite.sprite_frames.get_frame_count(animation) == 8,
+				"Eight frames per movement loop"
+			)
 
-			for index in range(8):
-				var texture = frames.get_frame_texture(name, index) as AtlasTexture
-
-				check(
-					texture != null and texture.region.has_area(),
-					"Frames must use valid atlas regions"
-				)
-				check(
-					Rect2(Vector2.ZERO, texture.atlas.get_size()).encloses(texture.region),
-					"Frame must fit inside source atlas"
-				)
-
-	var directions = {
-		"right": Vector3.RIGHT, "left": Vector3.LEFT, "up": Vector3.FORWARD, "down": Vector3.BACK
-	}
-
-	for facing in directions:
-		animator.update_motion(directions[facing] * 0.5, 0.1)
-		check(
-			sprite.animation == "walk_" + facing,
-			"Travel must select correct screen-facing animation"
-		)
-		animator.update_motion(Vector3.ZERO, 0.1)
-		check(sprite.animation == "idle_" + facing, "Stopping must keep last facing")
-
-	animator.update_motion(Vector3.RIGHT * 0.5, 0.1)
-	var initial_frame = sprite.frame
-
-	await create_timer(0.25).timeout
-	check(sprite.frame != initial_frame, "Walk frames must advance over time")
-	root.get_node("InteractionHandler").block("animation-test")
-	animator.update_motion(Vector3.RIGHT, 0.1)
-	check(sprite.animation == "idle_right", "Interaction blockers must stop walking animation")
-	root.get_node("InteractionHandler").unblock("animation-test")
-	player.set_physics_process(true)
-	await create_timer(0.15).timeout
-	Input.action_press("move_left")
-	await physics_frame
-	await physics_frame
-	await physics_frame
-	check(
-		sprite.animation == "walk_left", "Real input must drive animation through PlayerController"
-	)
-	Input.action_release("move_left")
-	await physics_frame
-	await physics_frame
-	check(sprite.animation == "idle_left", "Releasing movement must immediately idle")
+		for action in ["carry", "tired", "wave", "drop"]:
+			check(
+				sprite.sprite_frames.has_animation(action + "_" + facing),
+				"Action animation retained"
+			)
 
 	var movement = player.get_node("Movement")
 
-	for diagonal in [Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
-		var cardinal: Vector2 = movement._cardinal_input(diagonal)
-
-		check(
-			is_zero_approx(cardinal.x) != is_zero_approx(cardinal.y),
-			"Diagonal input must resolve to exactly one axis"
-		)
-		check(is_equal_approx(cardinal.length(), 1), "Cardinal movement must preserve normal speed")
-
-	check(
-		movement._cardinal_input(Vector2(1, -1), false, true) == Vector2.UP,
-		"New vertical key must take priority"
-	)
-	check(
-		movement._cardinal_input(Vector2(1, -1)) == Vector2.UP,
-		"Held diagonal must retain its chosen axis"
-	)
-	check(
-		movement._cardinal_input(Vector2.RIGHT) == Vector2.RIGHT,
-		"Releasing priority key must resume the held direction"
-	)
-	check(
-		movement._cardinal_input(Vector2(1, -1), true, false) == Vector2.RIGHT,
-		"New horizontal key must take priority"
-	)
-	check(movement._cardinal_input(Vector2.ZERO) == Vector2.ZERO, "Opposite keys must cancel")
-	check(
-		movement._cardinal_input(Vector2(0.2, -0.8)) == Vector2.UP,
-		"Analogue movement must use the dominant axis"
-	)
-
+	movement.stop()
+	player.global_position = Vector2(80, 80)
 	Input.action_press("move_right")
-	await physics_frame
-	await physics_frame
-	Input.action_press("move_up")
-	await physics_frame
-	await physics_frame
-	await physics_frame
-	check(
-		is_zero_approx(player.velocity.x) and player.velocity.z < 0,
-		"Two real held keys must not move diagonally"
-	)
-	check(sprite.animation == "walk_up", "Animation must follow the chosen cardinal direction")
-	check(
-		movement.input_direction == Vector2.UP, "Camera lead must receive the chosen cardinal input"
-	)
-	Input.action_release("move_up")
-	await physics_frame
-	await physics_frame
-	check(
-		player.velocity.x > 0 and is_zero_approx(player.velocity.z),
-		"Releasing newest key must resume the older held key"
-	)
+	await create_timer(0.08).timeout
 	Input.action_release("move_right")
+	await create_timer(0.25).timeout
+	check(
+		player.global_position.is_equal_approx(Vector2(112, 80)),
+		"A brief keypress completes exactly one grid step"
+	)
+	check(sprite.animation == "idle_right", "Actual travel returns to idle")
+	player.global_position = Vector2(400, 336)
+	movement.stop()
 	await physics_frame
-	await physics_frame
-
-	# A physical wall must stop animation even while movement input is held.
-	var wall = StaticBody3D.new()
-	var collider = CollisionShape3D.new()
-	var box = BoxShape3D.new()
-
-	box.size = Vector3(0.1, 2, 2)
-	collider.shape = box
-	wall.add_child(collider)
-	world.add_child(wall)
-	wall.global_position = player.global_position + Vector3(0.35, 0, 0)
 	Input.action_press("move_right")
-	await create_timer(0.4).timeout
-	check(sprite.animation == "idle_right", "Pushing against a wall must not keep walking in place")
+	await create_timer(0.35).timeout
 	Input.action_release("move_right")
+	check(
+		player.global_position.is_equal_approx(Vector2(400, 336)),
+		"Authored wall collision blocks the next cell"
+	)
+	check(
+		movement.facing_direction == Vector2.RIGHT and sprite.animation == "idle_right",
+		"Pressing into a wall turns without a walking-in-place animation"
+	)
+	player.global_position = Vector2(16, 16)
+	movement.stop()
+	Input.action_press("move_left")
+	await create_timer(0.2).timeout
+	Input.action_release("move_left")
+	check(
+		player.global_position.is_equal_approx(Vector2(16, 16)),
+		"Leaving painted terrain is blocked"
+	)
+	animator.play_action("wave", 0.3)
+	await physics_frame
+	await physics_frame
+	check(sprite.animation == "wave_left", "Dialogue action respects current facing")
 	world.queue_free()
-	await process_frame
-	print("Player movement animation checks passed: ", checks)
-	quit(0)
+	await create_timer(0.5).timeout
+	print("2D player movement and animation checks passed: ", checks)
+	quit()

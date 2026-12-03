@@ -1,6 +1,6 @@
 extends Resource
 const CardReward = preload("res://Scripts/Quests/Rewards/QuestReward.Cards.gd")
-@export var position := Vector3.ZERO
+@export var plate_source_id := ""
 @export var plate_item := "pressure-plate"
 @export var completion_key := "puzzle_done"
 @export var reward: CardReward
@@ -39,8 +39,8 @@ func pressed(manager: Node, scene_path := "") -> bool:
 			plate.scene != scene_path
 			or plate.state != "physical"
 			or plate.item != plate_item
-			or plate.position.size() != 3
-			or WorldGrid.position_of(plate.position).distance_to(position) > WorldGrid.CELL_SIZE
+			or plate.position.size() != 2
+			or (not plate_source_id.is_empty() and plate.get("source_id") != plate_source_id)
 		):
 			continue
 
@@ -50,15 +50,15 @@ func pressed(manager: Node, scene_path := "") -> bool:
 				or object.state != "physical"
 				or not object.get("placed", false)
 				or object.scene != plate.scene
-				or object.position.size() != 3
+				or object.position.size() != 2
 			):
 				continue
 
 			if WorldGrid.overlap(
 				WorldGrid.position_of(plate.position),
-				WorldGrid.footprint(plate.item),
+				WorldGrid.object_footprint(plate),
 				WorldGrid.position_of(object.position),
-				WorldGrid.footprint(object.item)
+				WorldGrid.object_footprint(object)
 			):
 				return true
 
