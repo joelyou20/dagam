@@ -241,4 +241,4 @@ func abort_training() -> void:
 		current_battle_data = null
 
 	HexManager.training_mode = false
-	HexManager.session.state = {}
+	HexManager.session.clear()

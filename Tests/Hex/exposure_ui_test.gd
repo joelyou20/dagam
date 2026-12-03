@@ -1,4 +1,5 @@
 extends SceneTree
+const Fixture = preload("res://Tests/Hex/Native/support/BattleFixture.gd")
 var game
 var checks := 0
 
@@ -31,10 +32,15 @@ func prepare_warning() -> bool:
 	game.set_battle_active(true)
 	game.ai_timer.stop()
 	game.engine.request({"op": "new", "seed": 42})
-	game.engine.runtime.evaluate(
-		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/exposure_ui_test-1.js")
-	)
-	game.engine.request({"op": "view"})
+	var table := Fixture.empty("post")
+
+	Fixture.unit(table, "squirrel", 1)
+	table.match_state.data.players[0].exposure = 2
+	table.match_state.data.players[0].losses = 1
+	table.match_state.data.players[1].exposure = 1
+
+	assert(Fixture.install(game.engine, table), game.engine.last_error)
+
 	game.paused = false
 	game._refresh()
 	game.ai_timer.stop()
@@ -95,10 +101,15 @@ func resolve_defeat() -> bool:
 	):
 		return false
 
-	game.engine.runtime.evaluate(
-		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/exposure_ui_test-2.js")
-	)
-	game.engine.request({"op": "view"})
+	var table := Fixture.empty("post")
+
+	Fixture.unit(table, "squirrel", 0)
+	Fixture.unit(table, "squirrel", 1)
+	table.match_state.data.players[0].exposure = 2
+
+	if not check(Fixture.install(game.engine, table), "Occupied field fixture loads"):
+		return false
+
 	game._command({"op": "next"})
 	game.ai_timer.stop()
 

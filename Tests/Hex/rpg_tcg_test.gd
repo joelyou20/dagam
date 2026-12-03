@@ -167,15 +167,13 @@ func verify_recruitment() -> bool:
 	BattleManager.last_battle_time = -100
 	EnemyManager.start_battle_from_enemy(enemy)
 	await frames()
-	(
-		HexManager
-		. session
-		. runtime
-		. evaluate(
-			"var saved=Hex.dispatch({op:'save'}).game;saved.winner=0;Hex.dispatch({op:'load',game:saved});"
-		)
+	var saved: Dictionary = HexManager.session.request({"op": "save"}).game
+
+	saved.winner = 0
+	saved.phase = "over"
+	check(
+		HexManager.request({"op": "load", "game": saved}).get("ok", false), "Result fixture loads"
 	)
-	HexManager.request({"op": "view"})
 	BattleManager.end_battle()
 	await frames()
 

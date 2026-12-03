@@ -28,13 +28,15 @@ func run() -> void:
 	game.engine.request({"op": "coin", "call": "heads"})
 	game.engine.request({"op": "first", "side": 0})
 	var saved = game.engine.request({"op": "save"}).game
-	var card: Dictionary = {"id": "LT-001", "uid": "status-fixture", "owner": 0, "originalOwner": 0}
+	var card: Dictionary = {"id": "IT-005", "uid": "hc-41", "owner": 0, "originalOwner": 0}
 
 	card.merge(
 		{
 			"slot": 0,
 			"hp": 3,
 			"maxHp": 3,
+			"playedTurn": 0,
+			"playedOwnerTurn": 0,
 			"mods": [],
 			"spent": {},
 			"shield": 4,
@@ -47,6 +49,7 @@ func run() -> void:
 		true
 	)
 	saved.players[0].board[0] = card
+	saved.serial = 41
 	saved.turn = 2
 	saved.phase = "pre"
 	saved.active = 0
@@ -120,12 +123,10 @@ func run() -> void:
 			"reflectUntil": 2,
 			"noShieldUntil": 2,
 			"zeroAttackUntil": 2,
-			"fuses": 1,
-			"charge": 2,
-			"pebbles": 3,
-			"gold": 1,
-			"channel": 2,
+			"itemStacks": {"hearty": 3, "berry": 1},
 			"scars": 1,
+			"hp": 2,
+			"maxHp": 2,
 			"sacrificeAtEnd": 2,
 			"enraptureDue": 3,
 			"control": {"owner": 1, "slot": 0, "until": 2}
@@ -141,11 +142,8 @@ func run() -> void:
 		"reflect",
 		"no-shield",
 		"zero-attack",
-		"fuses",
-		"charge",
-		"pebbles",
-		"gold",
-		"channel",
+		"stack-hearty",
+		"stack-berry",
 		"scars",
 		"sacrifice",
 		"delayed-stun",

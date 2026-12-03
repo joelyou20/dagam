@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Encounter"]
 script = ExtResource("3_encounter")
 enemies = Array[ExtResource("5_type")]([ExtResource("4_profile")])
-hex_deck_id = "thornbound"
+hex_deck_id = "meadow-rival"
 [sub_resource type="SphereShape3D" id="Trigger"]
 radius = 0.28
 [node name="Rival" type="Area3D"]

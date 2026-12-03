@@ -61,7 +61,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - A card definition should separate stable rules identity, type/stats, keywords,
   behavior references and presentation/print assets. Multiple views and cosmetic
   variants must resolve the same rules definition; cosmetics never change stats.
-- Use one authoritative content model. The JS engine and Python asset tools may
+- Use one authoritative content model. The battle engine and Python asset tools may
   consume deterministic exports of Godot definitions or a deliberately chosen
   validated external schema. Do not maintain independent handwritten card lists
   in `.tres`, JSON, JavaScript, tests and generators. Resource adoption must include
@@ -126,7 +126,8 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 
 ## Hex engine and UI
 
-- JS owns battle rules; Godot owns rendering and input presentation. Send structured
+- Native GDScript domain services in `Scripts/Hex/Rules` own battle rules;
+  Godot UI owns rendering and input presentation. Send structured
   commands and render structured results/events. Do not duplicate legality in UI as
   a second authority or infer game outcomes from animation completion.
 - Add effects through explicit handlers/registries with defined ordering and inputs.
@@ -153,7 +154,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   nesting and comments that only restate the code. Explain non-obvious invariants.
 - Follow `.editorconfig`, `gdlintrc` and the repository formatter. Run
   `python tools/check_code_style.py`; use `--fix` when needed. The custom AST-safe
-  spacing tool is intentional. Use `npm run check:js` for engine JS changes.
+  spacing tool is intentional. Battle rules and AI use the same GDScript checks.
 - Do not raise lint limits, add broad suppressions or exclude new code merely to
   make a check green. Extract cohesive behavior when a class becomes hard to reason
   about; line count alone is not a design target.

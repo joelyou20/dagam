@@ -10,7 +10,7 @@ triggers resolve:
 
 | Final field state | Your Exposure |
 |---|---|
-| You have at least one creature | Reset to zero |
+| You have at least one creature | Hold the existing count |
 | You are empty; opponent has a creature | Increase by one; lose at three |
 | Both sides are empty | Hold the existing count |
 
@@ -18,12 +18,11 @@ Only the ending player's counter is checked. Opponent turns do not advance your
 counter. There is no additional opening grace period, change to card draws,
 resource generation or casting costs. An exposed opening gets two warnings before
 the third qualifying empty end loses the game. The three counts are consecutive
-qualifying ends since your last turn ending with a creature; both-empty ends pause
-rather than clear that streak.
+qualifying ends across the match; occupied and both-empty ends pause that count.
 
-A surviving Summon holds the field and resets Exposure like any other creature.
+A surviving Summon holds the field and pauses Exposure like any other creature.
 A Doomed Summon sacrificed at turn end has already left before the check and cannot
-reset it. Summon deaths still do not count toward the six-death limit. Exposure
+prevent the check. Summon deaths still do not count toward the six-death limit. Exposure
 never increments creature deaths or triggers death abilities.
 
 Both players have three small Exposure markers beside their separate death count.

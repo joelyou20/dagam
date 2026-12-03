@@ -71,9 +71,7 @@ func open_coin_prompt() -> bool:
 		return false
 	# Use the actual call button, not an out-of-band state mutation.
 
-	predicted = game.engine.runtime.evaluate(
-		"hexRand(JSON.parse(JSON.stringify(Hex.dispatch({op:'save'}).game)))<.5?'heads':'tails'"
-	)
+	predicted = predicted_coin()
 
 	ui.buttons.get_child(0 if predicted == "heads" else 1).pressed.emit()
 	await frames()
@@ -208,9 +206,7 @@ func restore_opening() -> bool:
 	# Both turn-order choices remain available to the winning player.
 
 	await start(72)
-	predicted = game.engine.runtime.evaluate(
-		"hexRand(JSON.parse(JSON.stringify(Hex.dispatch({op:'save'}).game)))<.5?'heads':'tails'"
-	)
+	predicted = predicted_coin()
 	game._command({"op": "coin", "call": predicted})
 	game.set_battle_active(false)
 	game.set_battle_active(true)
@@ -241,9 +237,7 @@ func verify_turn_order() -> bool:
 		return false
 
 	await start(82)
-	predicted = game.engine.runtime.evaluate(
-		"hexRand(JSON.parse(JSON.stringify(Hex.dispatch({op:'save'}).game)))<.5?'heads':'tails'"
-	)
+	predicted = predicted_coin()
 	game._command({"op": "coin", "call": "tails" if predicted == "heads" else "heads"})
 	game.set_battle_active(false)
 	game.set_battle_active(true)
@@ -279,3 +273,8 @@ func verify_turn_order() -> bool:
 	get_tree().quit()
 
 	return true
+
+func predicted_coin() -> String:
+	var saved: Dictionary = game.engine.request({"op": "save"}).game
+
+	return "heads" if HexBattleRandom.next_value(saved) < 0.5 else "tails"

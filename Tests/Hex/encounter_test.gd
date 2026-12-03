@@ -44,14 +44,13 @@ func fixture(id: String) -> Enemy:
 	return enemy
 
 func finish(winner: int):
-	HexManager.session.runtime.evaluate(
-		(
-			"var saved=Hex.dispatch({op:'save'}).game;saved.winner="
-			+ str(winner)
-			+ ";Hex.dispatch({op:'load',game:saved});"
-		)
+	var saved: Dictionary = HexManager.session.request({"op": "save"}).game
+
+	saved.winner = winner
+	saved.phase = "over"
+	check(
+		HexManager.request({"op": "load", "game": saved}).get("ok", false), "Result fixture loads"
 	)
-	HexManager.request({"op": "view"})
 	BattleManager.end_battle()
 	await frames()
 
@@ -114,7 +113,7 @@ func start_encounter() -> bool:
 	):
 		return false
 
-	var image = hex.battle.Card.art("LT-001").get_image()
+	var image = hex.battle.Card.art("IT-001").get_image()
 
 	if not check(
 		image.get_width() == 1024 and image.has_mipmaps(),

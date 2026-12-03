@@ -1,165 +1,339 @@
 extends RefCounted
+## Application command boundary for the native Standard battle engine.
 signal fault(message: String)
-const SAVE := "user://dagam-hex-match-v1.json"
-var runtime: RefCounted
+const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const Decks = preload("res://Scripts/Hex/Rules/BattleDeckCatalog.gd")
+const Keywords = preload("res://Scripts/Hex/Rules/BattleKeywordCatalog.gd")
+const View = preload("res://Scripts/Hex/Rules/BattleView.gd")
+const Validator = preload("res://Scripts/Hex/Rules/BattleStateValidator.gd")
+const Schema = preload("res://Scripts/Hex/Rules/BattleValueSchema.gd")
+const Policy = preload("res://Scripts/Hex/Rules/BattleAI.gd")
+const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
+const SAVE := "user://dagam-hex-match-v2.dat"
 var state: Dictionary = {}
 var catalog: Dictionary = {}
 var last_error := ""
+var alchemy_mode := true
+var _definitions: HexBattleCardCatalog
+var _decks: HexBattleDeckCatalog
+var _keywords: HexBattleKeywordCatalog
+var _table: HexBattleTable
+var _view: HexBattleView
+var _policy := Policy.new()
 
-var alchemy_mode := false
-
-func initialize(alchemy := false) -> bool:
+func initialize(alchemy := true) -> bool:
 	alchemy_mode = alchemy
-	state = {}
+	clear()
+	_definitions = null
+	_decks = null
+	_keywords = null
 	catalog = {}
 	last_error = ""
 
-	if not ClassDB.class_exists("HexRuntime"):
-		return _initialization_failed("Build addons/hex_runtime first; see docs/hex.md.")
+	var definitions := HexBattleCardCatalog.new()
+	var decks := Decks.new()
+	var keywords := Keywords.new()
 
-	runtime = ClassDB.instantiate("HexRuntime")
+	if not definitions.load_catalog():
+		_fail("Battle content: " + "; ".join(definitions.errors))
 
-	if not _evaluate_script("res://Resources/Hex/Engine/battle.js", "ready"):
 		return false
 
-	if alchemy_mode and not _initialize_item_content():
+	if not decks.load_catalog(definitions) or not keywords.load_catalog():
+		_fail("Battle definitions: " + "; ".join(decks.errors + keywords.errors))
+
 		return false
 
-	catalog = request({"op": "catalog"})
-
-	if catalog.is_empty():
-		return _initialization_failed("Catalog request: " + last_error)
-
-	return true
-
-func _initialize_item_content() -> bool:
-	for module in ["alchemy-training", "item-expansion", "town-expansion", "shore-expansion"]:
-		if not _evaluate_script("res://Resources/Hex/Engine/" + module + ".js"):
-			return false
-
-	var path := "res://Resources/Alchemy/catalog.json"
-	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
-	var starter_path := "res://Resources/Hex/item_starter_deck.json"
-	var starter = JSON.parse_string(FileAccess.get_file_as_string(starter_path))
-
-	if not data is Dictionary or not data.get("cards") is Array:
-		return _initialization_failed(path + ": expected a card catalog")
-
-	if not starter is Array:
-		return _initialization_failed(starter_path + ": expected a deck array")
-
-	var result: String = runtime.evaluate(
-		"HexAlchemy.install(" + JSON.stringify(data.cards) + "," + JSON.stringify(starter) + ")"
-	)
-
-	if result != "alchemy-ready":
-		return _initialization_failed("Item rule installation: " + result)
+	_definitions = definitions
+	_decks = decks
+	_keywords = keywords
+	catalog = {
+		"cards": definitions.cards(),
+		"keywords": keywords.entries(),
+		"archetypes": [],
+		"starter": decks.starter(),
+		"enemies": decks.opponents()
+	}
 
 	return true
 
-func _evaluate_script(path: String, expected := "module-ready") -> bool:
-	if not FileAccess.file_exists(path):
-		return _initialization_failed(path + ": module is missing")
-
-	var source := FileAccess.get_file_as_string(path)
-
-	if source.is_empty():
-		return _initialization_failed(path + ": module is empty or unreadable")
-
-	if expected == "module-ready":
-		source += '\n;"module-ready";'
-
-	var result: String = runtime.evaluate(source)
-
-	if result != expected:
-		return _initialization_failed(path + ": " + result)
-
-	return true
-
-func _initialization_failed(message: String) -> bool:
-	last_error = message
-	runtime = null
+func clear() -> void:
+	_table = null
+	_view = null
 	state = {}
-	catalog = {}
-
-	return false
 
 func request(command: Dictionary) -> Dictionary:
-	if runtime == null:
-		last_error = "Battle runtime is not initialized."
-		fault.emit(last_error)
+	if _definitions == null:
+		return _fail("Battle session is not initialized.")
 
-		return {}
+	if not Schema.json_tree(command) or not command.get("op") is String:
+		return _fail("Invalid battle command.")
 
-	var result = JSON.parse_string(
-		runtime.evaluate("JSON.stringify(Hex.dispatch(" + JSON.stringify(command) + "))")
-	)
+	last_error = ""
 
-	if not result is Dictionary or result.has("error"):
-		last_error = (
-			str(result.get("error", "Invalid response"))
-			if result is Dictionary
-			else "Invalid response"
-		)
-		fault.emit(last_error)
+	if command.op in ["catalog", "deckcheck", "developdeck"]:
+		return _metadata_command(command)
 
-		return {}
+	if command.op in ["new", "load", "save"]:
+		return _lifecycle_command(command)
 
-	if result.get("state") != null:
-		state = result.state
+	return _live_command(command)
 
-	return result
+func _metadata_command(command: Dictionary) -> Dictionary:
+	match command.op:
+		"catalog":
+			return catalog.duplicate(true)
+		"deckcheck":
+			return _definitions.check_deck(
+				command.get("cards"), command.get("draft", false) == true
+			)
+		"developdeck":
+			return _develop_deck(command.get("cards"))
+
+	return {}
+
+func _lifecycle_command(command: Dictionary) -> Dictionary:
+	match command.op:
+		"new":
+			return _new_match(command)
+		"load":
+			return _load_match(command.get("game"))
+		"save":
+			return {"version": 1, "game": _table.match_state.snapshot() if _table != null else null}
+
+	return {}
+
+func _live_command(command: Dictionary) -> Dictionary:
+	if _table == null:
+		return {"ok": true, "state": null} if command.op == "view" else _fail("No active match.")
+
+	var previous := _table.match_state.snapshot()
+	var accepted := _apply(command)
+
+	if not _table.resolution.error.is_empty():
+		var message := _table.resolution.error
+
+		_table.match_state.data = previous
+		_table.resolution.error = ""
+
+		return _fail(message)
+
+	state = _view.snapshot()
+
+	return {"ok": accepted, "state": state.duplicate(true)}
 
 func save_match() -> bool:
 	if alchemy_mode:
 		return true
 
-	var saved = request({"op": "save"})
-
-	if not saved.has("game"):
+	if _table == null:
 		return false
 
-	var payload := JSON.stringify(saved)
-	var file := FileAccess.open(SAVE + ".tmp", FileAccess.WRITE)
-
-	if file == null:
-		return false
-
-	file.store_string(
-		JSON.stringify({"version": 1, "payload": payload, "checksum": payload.sha256_text()})
-	)
-	file.close()
-	var dir := DirAccess.open("user://")
-
-	if dir.file_exists("dagam-hex-match-v1.json"):
-		dir.rename("dagam-hex-match-v1.json", "dagam-hex-match-v1.backup.json")
-
-	return dir.rename("dagam-hex-match-v1.json.tmp", "dagam-hex-match-v1.json") == OK
+	return SaveFile.write(SAVE, {"version": 1, "game": _table.match_state.snapshot()})
 
 func load_match() -> bool:
-	if alchemy_mode:
+	if alchemy_mode or not FileAccess.file_exists(SAVE):
 		return false
 
-	if not FileAccess.file_exists(SAVE):
-		return false
+	var result: Dictionary = SaveFile.read(SAVE)
 
-	var envelope = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-
-	if not envelope is Dictionary or envelope.get("version") != 1:
-		last_error = "Unsupported saved match."
+	if not result.ok or result.data.get("version") != 1:
+		_fail(result.get("message", "Unsupported saved match."))
 
 		return false
 
-	var payload: String = envelope.get("payload", "")
+	return not _load_match(result.data.get("game")).is_empty()
 
-	if payload.sha256_text() != envelope.get("checksum", ""):
-		last_error = "Saved match damaged; backup preserved."
+func _new_match(command: Dictionary) -> Dictionary:
+	if (
+		command.has("enemy")
+		and (
+			not command.enemy is String
+			or not _decks.opponents().any(func(deck): return deck.id == command.enemy)
+		)
+	):
+		return _fail("Unknown opponent deck.")
 
+	var deck = command.get("deck", _decks.starter())
+	var checked := _definitions.check_deck(deck)
+
+	if not checked.valid:
+		return _fail(" ".join(checked.errors))
+
+	var encounter = command.get("encounter")
+
+	if encounter != null and (not encounter is Dictionary or not _encounter_layout(encounter)):
+		return _fail("Invalid encounter layout.")
+
+	var seed = command.get("seed", int(Time.get_unix_time_from_system()))
+
+	if not Schema.integer(seed, 0):
+		return _fail("Invalid random seed.")
+
+	var data := HexBattleMatchState.new()
+	var rules: HexStandardRules = load("res://Resources/Hex/Rules/standard.tres")
+
+	data.create(
+		deck,
+		_decks.enemy(),
+		int(seed),
+		rules,
+		{
+			"alchemy": true,
+			"opponentAI": "ascended",
+			"playerDeck": deck.duplicate(),
+			"encounter": encounter
+		}
+	)
+	var practice = command.get("practice")
+
+	if practice != null:
+		if not _valid_practice(practice):
+			return _fail("Invalid suspended practice match.")
+
+		data.data.context.practice_game = practice.duplicate(true)
+
+	return _load_match(data.snapshot())
+
+func _valid_practice(data: Variant) -> bool:
+	if not data is Dictionary or not Schema.json_tree(data):
 		return false
 
-	var saved = JSON.parse_string(payload)
+	var candidate := Table.new()
 
-	if not saved is Dictionary or not saved.has("game"):
+	if not candidate.initialize(data, _definitions):
 		return false
 
-	return not request({"op": "load", "game": saved.game}).is_empty()
+	var validation := Validator.new(_definitions, candidate.rules)
+
+	return validation.validate(candidate) and not data.context.has("practice_game")
+
+func _load_match(data: Variant) -> Dictionary:
+	if not data is Dictionary or not Schema.json_tree(data):
+		return _fail("Invalid serialized battle.")
+
+	var candidate := Table.new()
+
+	if not candidate.initialize(data, _definitions):
+		return _fail(
+			(
+				candidate.error
+				if not candidate.error.is_empty()
+				else "Unable to compose native battle rules."
+			)
+		)
+
+	var validation := Validator.new(_definitions, candidate.rules)
+
+	if not validation.validate(candidate):
+		return _fail(validation.error)
+
+	var practice = candidate.match_state.data.context.get("practice_game")
+
+	if practice != null and not _valid_practice(practice):
+		return _fail("Invalid suspended practice match.")
+
+	candidate.match_state.data.context.opponentAI = "ascended"
+	candidate.events.acknowledge()
+
+	if (
+		candidate.match_state.data.phase == "opening"
+		and candidate.match_state.data.players[0].mulligan
+	):
+		if not candidate.turns.keep():
+			return _fail("Unable to settle the opening hand.")
+
+	_table = candidate
+	_view = View.new(candidate, _keywords.by_id(), _decks.starter())
+	state = _view.snapshot()
+
+	return {"ok": true, "state": state.duplicate(true)}
+
+func _apply(command: Dictionary) -> bool:
+	var accepted := false
+	var index := _index(command.get("index", 0))
+	var game := _table.match_state.data
+
+	match command.op:
+		"coin":
+			if command.get("call") is String:
+				accepted = _table.turns.call_coin(command.call)
+		"first":
+			if Schema.side(command.get("side")):
+				accepted = _table.turns.choose_first(int(command.side))
+		"mulligan":
+			accepted = _table.turns.mulligan(0)
+		"keep":
+			accepted = _table.turns.keep()
+		"next":
+			accepted = _table.turns.next_phase(0)
+		"play":
+			if command.get("uid") is String:
+				accepted = _table.actions.play(0, command.uid, index)
+		"attack":
+			if command.get("attacker") is String and command.get("target") is String:
+				accepted = _table.combat.declare(0, command.attacker, command.target)
+		"choice":
+			accepted = _table.resolution.choose(0, index)
+		"active":
+			accepted = _table.actions.activate(0, index)
+		"pass":
+			accepted = _table.resolution.pass_response(0)
+		"concede":
+			accepted = _table.turns.concede(0)
+		"ai":
+			var side: int = game.active
+
+			if game.choice != null:
+				side = game.choice.player
+			elif not game.stack.is_empty():
+				side = game.stack.back().priority
+
+			if side == 1 and game.winner == null:
+				accepted = _policy.step(_table, 1)
+		"ack":
+			_table.events.acknowledge()
+			accepted = true
+		"view":
+			accepted = true
+		_:
+			_table.resolution.error = "Unknown battle command: " + command.op
+
+	return accepted
+
+func _develop_deck(cards: Variant) -> Dictionary:
+	if (
+		not cards is Array
+		or not cards.all(func(id): return id is String and _definitions.contains(id))
+	):
+		return _fail("Invalid deck cards.")
+
+	return {"cards": cards.duplicate()}
+
+func _encounter_layout(encounter: Dictionary) -> bool:
+	var layout = encounter.get("planes", [])
+
+	if not layout is Array or layout.size() > 2:
+		return false
+
+	for row in layout:
+		if not row is Array or row.size() > 6:
+			return false
+
+		for plane in row:
+			if (
+				plane != null
+				and (not plane is Dictionary or not plane.get("locked", false) is bool)
+			):
+				return false
+
+	return true
+
+func _index(value: Variant) -> int:
+	return int(value) if Schema.integer(value, 0) and value <= 2147483647 else -1
+
+func _fail(message: String) -> Dictionary:
+	last_error = message
+	fault.emit(message)
+
+	return {}

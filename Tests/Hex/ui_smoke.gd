@@ -1,4 +1,5 @@
 extends SceneTree
+const Fixture = preload("res://Tests/Hex/Native/support/BattleFixture.gd")
 var game
 
 var setup: String
@@ -25,7 +26,7 @@ func prepare_battle() -> bool:
 	await process_frame
 	game.set_battle_active(true)
 
-	if not _check(game.engine.runtime != null, "Engine unavailable"):
+	if not _check(not game.engine.catalog.is_empty(), "Engine unavailable"):
 		return false
 
 	game.paused = false
@@ -79,9 +80,10 @@ func prepare_battle() -> bool:
 		return false
 	# This UI fixture tests placement, not random opening-hand resource availability.
 
-	setup = (game.engine.runtime.evaluate(
-		FileAccess.get_file_as_string("res://Tests/Hex/fixtures/ui_smoke-1.js")
-	))
+	var table := Fixture.empty()
+
+	table.match_state.data.players[0].hand.append(Fixture.card(table, "squirrel"))
+	setup = "ready" if Fixture.install(game.engine, table) else game.engine.last_error
 
 	return true
 
