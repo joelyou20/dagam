@@ -1,26 +1,35 @@
+@tool
 class_name AlchemyItem
 extends Interactable
 const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
-## Reuses the player's existing proximity, facing and E-button interaction.
-@export var item_id := "rock"
-@export var instance_id := ""
+## Authored and dynamic world objects share the same interaction and sprite scenes.
+var item_id := "rock"
+@export var source_id := ""
+@export var authored_definition: AlchemyWorldItemDefinition:
+	set(value):
+		authored_definition = value
+
+		if value != null:
+			item_id = value.id
+
+		if is_node_ready():
+			_update_visuals()
+var instance_id := ""
 
 var converting := false
-var visual: Sprite3D
+var visual: Sprite2D
 var display_height := 0.0
-var resting_position := Vector3.ZERO
-var resting_rotation := Vector3.ZERO
-var charge_icon: Sprite3D
-var charge_view: SubViewport
+var resting_position := Vector2.ZERO
+var resting_rotation := 0.0
 var progress_ring: Control
 var feedback := ""
-var charge_feedback: Node3D
+var charge_feedback: Node2D
 var definition: AlchemyWorldItemDefinition
 
 func _ready() -> void:
-	if AlchemyManager.consumed.has(instance_id):
-		queue_free()
+	if Engine.is_editor_hint():
+		_update_visuals()
 
 		return
 
@@ -33,7 +42,7 @@ func _ready() -> void:
 
 		return
 
-	_ensure_component("Area3D", "res://Scenes/World/InteractionSensor.tscn")
+	_ensure_component("Area2D", "res://Scenes/World/InteractionSensor.tscn")
 	visual = _ensure_component("Visual", "res://Scenes/World/WorldItemVisual.tscn")
 	var body := _ensure_component("Body", "res://Scenes/World/WorldItemCollision.tscn")
 
@@ -79,8 +88,6 @@ func _build_prompt() -> void:
 	charge_feedback = load("res://Scenes/World/InteractionCharge.tscn").instantiate()
 	add_child(charge_feedback)
 	charge_feedback.configure(display_height)
-	charge_icon = charge_feedback.icon
-	charge_view = charge_feedback.view
 	progress_ring = charge_feedback.ring
 
 func hide_action_bubble() -> void:
@@ -89,7 +96,7 @@ func hide_action_bubble() -> void:
 	if is_instance_valid(charge_feedback):
 		charge_feedback.hide_feedback()
 
-func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
+func get_interaction_score(player_position: Vector2, player_direction: Vector2) -> float:
 	return (
 		super.get_interaction_score(player_position, player_direction) + definition.interaction_bias
 	)
@@ -102,8 +109,8 @@ func set_charge(progress: float, elapsed: float) -> void:
 	progress_ring.set_progress(progress, tired)
 
 	if elapsed > Transformation.TAP_SECONDS:
-		visual.position = resting_position + Vector3(sin(elapsed * 65) * 0.015, 0, 0)
-		visual.rotation.z = sin(elapsed * 58) * 0.04
+		visual.position = resting_position + Vector2(sin(elapsed * 65) * 2, 0)
+		visual.rotation = sin(elapsed * 58) * 0.04
 
 func cancel_charge() -> void:
 	if is_instance_valid(progress_ring):
@@ -151,3 +158,15 @@ func transform_card() -> void:
 func _finish_transform() -> void:
 	converting = false
 	cancel_charge()
+
+func _update_visuals() -> void:
+	if authored_definition != null and has_node("Visual"):
+		$Visual.configure(authored_definition, WorldGrid.CELL_SIZE)
+		$Body.configure(authored_definition, WorldGrid.CELL_SIZE)
+
+func refresh_definition() -> void:
+	definition = AlchemyManager.catalog.item_definition(item_id)
+
+	if definition != null:
+		display_height = $Visual.configure(definition, WorldGrid.CELL_SIZE)
+		$Body.configure(definition, WorldGrid.CELL_SIZE)

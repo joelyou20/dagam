@@ -5,10 +5,10 @@ extends Node
 var facing := "down"
 var action := ""
 var action_time := 0.0
-var held_item: Sprite3D
+var held_item: Sprite2D
 var held_item_id := ""
-@onready var player: CharacterBody3D = get_parent()
-@onready var sprite: AnimatedSprite3D = player.get_node("Sprite")
+@onready var player: CharacterBody2D = get_parent()
+@onready var sprite: AnimatedSprite2D = player.get_node("Sprite")
 
 func _ready() -> void:
 	sprite.sprite_frames = sprite.sprite_frames.duplicate()
@@ -22,21 +22,18 @@ func _ready() -> void:
 		for index in range(actions.get_frame_count(name)):
 			sprite.sprite_frames.add_frame(name, actions.get_frame_texture(name, index))
 
-	held_item = Sprite3D.new()
-	held_item.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	held_item.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	held_item.position = Vector3(0, 0.25, 0.015)
-	held_item.no_depth_test = true
+	held_item = Sprite2D.new()
+	held_item.position = Vector2(0, -32)
+	held_item.z_index = 1
 	player.add_child.call_deferred(held_item)
 
 func play_action(name: String, seconds: float) -> void:
 	action = name
 	action_time = seconds
 
-func update_motion(displacement: Vector3, delta: float) -> void:
+func update_motion(displacement: Vector2, delta: float) -> void:
 	var velocity := displacement / maxf(delta, 0.0001)
 
-	velocity.y = 0
 	var moving := (
 		velocity.length() > minimum_motion and not InteractionHandler.is_movement_blocked()
 	)
@@ -44,7 +41,7 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 	var intent: Vector2 = movement.facing_direction
 
 	if moving:
-		intent = Vector2(velocity.x, velocity.z)
+		intent = velocity
 		movement.facing_direction = intent.normalized()
 
 	if absf(intent.x) > absf(intent.y):
@@ -57,9 +54,7 @@ func update_motion(displacement: Vector3, delta: float) -> void:
 	var held: Dictionary = HotbarUI.held_card()
 	var carrying := not held.is_empty()
 
-	if not player.is_on_floor() and player.velocity.y < -0.4:
-		pose = "drop_" + facing
-	elif action_time > 0:
+	if action_time > 0:
 		pose = action + "_" + facing
 	elif carrying and not moving:
 		pose = "carry_" + facing
@@ -97,13 +92,13 @@ func _update_held_visual(item_id: String) -> void:
 		return
 
 	held_item.texture = appearance.texture()
-	held_item.pixel_size = 0.17 / maxi(1, appearance.used_rect.size.x)
-	held_item.position.y = 0.16 + appearance.baseline(held_item.pixel_size)
+	held_item.scale = Vector2.ONE * 22.0 / maxi(1, appearance.used_rect.size.x)
+	held_item.position.y = -25 - appearance.baseline(held_item.scale.x)
 
-func face_point(point: Vector3) -> void:
-	var direction := Vector2(point.x - player.global_position.x, point.z - player.global_position.z)
+func face_point(point: Vector2) -> void:
+	var direction := point - player.global_position
 
-	if direction.length() < 0.02:
+	if direction.length() < 1:
 		return
 
 	var cardinal := (

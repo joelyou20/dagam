@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_066"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(128, 1024, 64, 64)
+used_rect = Rect2i(3, 9, 58, 52)
+
+[resource]
+script = ExtResource("External_00")
+id = "bramble"
+display_name = "Bramble"
+card_id = "IT-063"
+sprite_index = 66
+visual = SubResource("Sprite_066")
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}

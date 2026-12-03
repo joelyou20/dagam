@@ -6,7 +6,7 @@ const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 
 var nearby_targets: Array = []
 var current_target: Interactable = null
-var last_input_vector: Vector3 = Vector3.FORWARD
+var last_input_vector: Vector2 = Vector2.DOWN
 var can_interact := true
 var held_target: Interactable
 var held_seconds := 0.0
@@ -100,7 +100,7 @@ func _wait_for_unblocked():
 
 func update_last_input(input_vector: Vector2):
 	if input_vector.length() > 0.1:
-		last_input_vector = Vector3(input_vector.x, 0, input_vector.y).normalized()
+		last_input_vector = input_vector.normalized()
 
 func add_target(target: Interactable):
 	if target and not nearby_targets.has(target):
@@ -158,7 +158,7 @@ func _update_best_target():
 		if not t.is_interactable():
 			continue
 
-		var s = t.get_interaction_score(player.global_transform.origin, last_input_vector)
+		var s = t.get_interaction_score(player.global_position, last_input_vector)
 
 		if s > best_score:
 			best_score = s

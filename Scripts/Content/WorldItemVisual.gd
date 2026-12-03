@@ -1,28 +1,30 @@
-extends Sprite3D
+@tool
+extends Sprite2D
+@export var item_definition: AlchemyWorldItemDefinition:
+	set(value):
+		item_definition = value
 
-## Rendering consumes authored definitions and never changes world ownership.
+		if value != null and is_node_ready():
+			configure(value, WorldGrid.CELL_SIZE)
+
+func _ready() -> void:
+	if item_definition != null:
+		configure(item_definition, WorldGrid.CELL_SIZE)
+
+
+## Scene preview and live actors use the same immutable sprite definition.
 
 func configure(definition: AlchemyWorldItemDefinition, cell_size: float) -> float:
 	var appearance := definition.visual
 
 	texture = appearance.texture()
-	billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	pixel_size = minf(
-		definition.height / appearance.region.size.y,
-		definition.footprint.x * cell_size * 0.92 / maxi(1, appearance.used_rect.size.x)
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	scale = (
+		Vector2.ONE * appearance.fit(definition.height, definition.footprint.x * cell_size * 0.92)
 	)
-	position.y = appearance.baseline(pixel_size)
+	offset = appearance.region.size * 0.5 - Vector2(appearance.used_rect.get_center())
 
-	if definition.ground_sprite:
-		billboard = BaseMaterial3D.BILLBOARD_DISABLED
-		rotation.x = -PI / 2
-		pixel_size = (
-			definition.footprint.x * cell_size * 0.92 / maxi(1, appearance.used_rect.size.x)
-		)
-		offset = appearance.region.size * 0.5 - Vector2(appearance.used_rect.get_center())
-		position = Vector3.UP * 0.006
+	if not definition.ground_sprite:
+		offset.y = appearance.region.size.y * 0.5 - appearance.used_rect.end.y
 
-		return 0.02
-
-	return appearance.used_rect.size.y * pixel_size
+	return appearance.used_rect.size.y * scale.y

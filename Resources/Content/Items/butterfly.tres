@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_020"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(0, 320, 64, 64)
+used_rect = Rect2i(3, 22, 58, 39)
+
+[resource]
+script = ExtResource("External_00")
+id = "butterfly"
+display_name = "Butterfly"
+card_id = "IT-019"
+sprite_index = 20
+visual = SubResource("Sprite_020")
+height = 17.92
+properties = {
+"flavour_text": "A moment of colour on the breeze.",
+"types": ["Insect"]
+}

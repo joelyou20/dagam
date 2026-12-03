@@ -1419,7 +1419,7 @@
       "name": "Rock",
       "card_id": "IT-001",
       "sprite": 0,
-      "height": 0.16,
+      "height": 20.48,
       "footprint": [
         1,
         1
@@ -1435,7 +1435,7 @@
       "name": "Carrot",
       "card_id": "IT-002",
       "sprite": 6,
-      "height": 0.13,
+      "height": 16.64,
       "footprint": [
         1,
         1
@@ -1451,7 +1451,7 @@
       "name": "Flower",
       "card_id": "IT-003",
       "sprite": 1,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1467,7 +1467,7 @@
       "name": "Lily",
       "card_id": "IT-004",
       "sprite": 2,
-      "height": 0.16,
+      "height": 20.48,
       "footprint": [
         1,
         1
@@ -1483,7 +1483,7 @@
       "name": "Carp",
       "card_id": "IT-005",
       "sprite": 8,
-      "height": 0.12,
+      "height": 15.36,
       "footprint": [
         1,
         1
@@ -1498,7 +1498,7 @@
       "name": "Sturgeon",
       "card_id": "IT-006",
       "sprite": 9,
-      "height": 0.16,
+      "height": 20.48,
       "footprint": [
         1,
         1
@@ -1513,7 +1513,7 @@
       "name": "Birch Tree",
       "card_id": "IT-007",
       "sprite": 3,
-      "height": 0.75,
+      "height": 96.0,
       "footprint": [
         3,
         3
@@ -1524,9 +1524,8 @@
       "flavour_text": "Pale bark catches the last of the daylight.",
       "solid": true,
       "collision_size": [
-        0.18,
-        0.32,
-        0.18
+        23.04,
+        23.04
       ]
     },
     {
@@ -1534,7 +1533,7 @@
       "name": "Oak Tree",
       "card_id": "IT-008",
       "sprite": 4,
-      "height": 0.75,
+      "height": 96.0,
       "footprint": [
         3,
         3
@@ -1545,9 +1544,8 @@
       "flavour_text": "A hundred seasons held in a single trunk.",
       "solid": true,
       "collision_size": [
-        0.18,
-        0.32,
-        0.18
+        23.04,
+        23.04
       ]
     },
     {
@@ -1555,7 +1553,7 @@
       "name": "Squirrel",
       "card_id": "IT-009",
       "sprite": 10,
-      "height": 0.16,
+      "height": 20.48,
       "footprint": [
         1,
         1
@@ -1570,7 +1568,7 @@
       "name": "Carrot Seeds",
       "card_id": "IT-010",
       "sprite": 16,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1585,7 +1583,7 @@
       "name": "Wheat",
       "card_id": "IT-011",
       "sprite": 5,
-      "height": 0.18,
+      "height": 23.04,
       "footprint": [
         1,
         1
@@ -1600,7 +1598,7 @@
       "name": "Wheat Seeds",
       "card_id": "IT-012",
       "sprite": 17,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1615,7 +1613,7 @@
       "name": "Crate",
       "card_id": "IT-013",
       "sprite": 14,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -1631,7 +1629,7 @@
       "name": "Bed",
       "card_id": "IT-014",
       "sprite": 15,
-      "height": 0.4,
+      "height": 51.2,
       "footprint": [
         1,
         2
@@ -1647,7 +1645,7 @@
       "name": "Mattock",
       "card_id": "IT-015",
       "sprite": 11,
-      "height": 0.21,
+      "height": 26.88,
       "footprint": [
         1,
         1
@@ -1663,7 +1661,7 @@
       "name": "Soil",
       "card_id": "IT-016",
       "sprite": 7,
-      "height": 0.1,
+      "height": 12.8,
       "footprint": [
         1,
         1
@@ -1678,7 +1676,7 @@
       "name": "Pressure Plate",
       "card_id": "IT-017",
       "sprite": 18,
-      "height": 0.26,
+      "height": 33.28,
       "footprint": [
         2,
         2
@@ -1697,7 +1695,7 @@
       "name": "Worm",
       "card_id": "IT-018",
       "sprite": 19,
-      "height": 0.1,
+      "height": 12.8,
       "footprint": [
         1,
         1
@@ -1712,7 +1710,7 @@
       "name": "Butterfly",
       "card_id": "IT-019",
       "sprite": 20,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1727,7 +1725,7 @@
       "name": "Lily Sprite",
       "card_id": "IT-020",
       "sprite": 21,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1743,7 +1741,7 @@
       "name": "Crow",
       "card_id": "IT-021",
       "sprite": 22,
-      "height": 0.14,
+      "height": 17.92,
       "footprint": [
         1,
         1
@@ -1758,7 +1756,7 @@
       "name": "Log",
       "card_id": "IT-022",
       "sprite": 24,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         2,
         1
@@ -1773,7 +1771,7 @@
       "name": "Wolf Spider",
       "card_id": "IT-023",
       "sprite": 25,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1788,7 +1786,7 @@
       "name": "Tarantula",
       "card_id": "IT-024",
       "sprite": 26,
-      "height": 0.3,
+      "height": 38.4,
       "footprint": [
         1,
         1
@@ -1803,7 +1801,7 @@
       "name": "Orb Weaver",
       "card_id": "IT-025",
       "sprite": 27,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1818,7 +1816,7 @@
       "name": "Spiderling",
       "card_id": "IT-026",
       "sprite": 28,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1833,7 +1831,7 @@
       "name": "Maggot",
       "card_id": "IT-027",
       "sprite": 29,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1848,7 +1846,7 @@
       "name": "Ladybug",
       "card_id": "IT-028",
       "sprite": 30,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1864,7 +1862,7 @@
       "name": "Seagull",
       "card_id": "IT-029",
       "sprite": 31,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1879,7 +1877,7 @@
       "name": "Trash",
       "card_id": "IT-030",
       "sprite": 32,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1894,7 +1892,7 @@
       "name": "Garbage Can",
       "card_id": "IT-031",
       "sprite": 33,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1909,7 +1907,7 @@
       "name": "Black Fly",
       "card_id": "IT-032",
       "sprite": 34,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1924,7 +1922,7 @@
       "name": "Book",
       "card_id": "IT-033",
       "sprite": 35,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1939,7 +1937,7 @@
       "name": "Backpack",
       "card_id": "IT-034",
       "sprite": 36,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1954,7 +1952,7 @@
       "name": "Ale",
       "card_id": "IT-035",
       "sprite": 37,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1969,7 +1967,7 @@
       "name": "Alley Cat",
       "card_id": "IT-036",
       "sprite": 38,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1984,7 +1982,7 @@
       "name": "Tomcat",
       "card_id": "IT-037",
       "sprite": 40,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -1996,7 +1994,7 @@
       "name": "Lynx",
       "card_id": "IT-038",
       "sprite": 41,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -2008,7 +2006,7 @@
       "name": "Ocelot",
       "card_id": "IT-039",
       "sprite": 42,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -2020,7 +2018,7 @@
       "name": "Cat Tree",
       "card_id": "IT-040",
       "sprite": 43,
-      "height": 0.44,
+      "height": 56.32,
       "footprint": [
         2,
         2
@@ -2033,7 +2031,7 @@
       "name": "Catnip",
       "card_id": "IT-041",
       "sprite": 44,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2045,7 +2043,7 @@
       "name": "Mosquito",
       "card_id": "IT-042",
       "sprite": 45,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -2057,7 +2055,7 @@
       "name": "Dragonfly",
       "card_id": "IT-043",
       "sprite": 46,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -2069,7 +2067,7 @@
       "name": "Tombstone",
       "card_id": "IT-044",
       "sprite": 47,
-      "height": 0.44,
+      "height": 56.32,
       "footprint": [
         2,
         2
@@ -2082,7 +2080,7 @@
       "name": "Empty Grave",
       "card_id": "IT-045",
       "sprite": 48,
-      "height": 0.44,
+      "height": 56.32,
       "footprint": [
         2,
         2
@@ -2095,7 +2093,7 @@
       "name": "Shovel",
       "card_id": "IT-046",
       "sprite": 49,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2107,7 +2105,7 @@
       "name": "Catfish",
       "card_id": "IT-047",
       "sprite": 50,
-      "height": 0.24,
+      "height": 30.72,
       "footprint": [
         1,
         1
@@ -2119,7 +2117,7 @@
       "name": "Fishing Pole",
       "card_id": "IT-048",
       "sprite": 51,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2131,7 +2129,7 @@
       "name": "Wooden Stool",
       "card_id": "IT-049",
       "sprite": 52,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2143,7 +2141,7 @@
       "name": "Wagon Wheel",
       "card_id": "IT-050",
       "sprite": 53,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2155,7 +2153,7 @@
       "name": "Saddle",
       "card_id": "IT-051",
       "sprite": 54,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2167,7 +2165,7 @@
       "name": "Brick",
       "card_id": "IT-052",
       "sprite": 55,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2179,7 +2177,7 @@
       "name": "Turnip",
       "card_id": "IT-053",
       "sprite": 56,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2192,7 +2190,7 @@
       "name": "Turnip Seeds",
       "card_id": "IT-054",
       "sprite": 57,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2204,7 +2202,7 @@
       "name": "Melon",
       "card_id": "IT-055",
       "sprite": 58,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2217,7 +2215,7 @@
       "name": "Melon Seeds",
       "card_id": "IT-056",
       "sprite": 59,
-      "height": 0.2,
+      "height": 25.6,
       "footprint": [
         1,
         1
@@ -2229,7 +2227,7 @@
       "name": "Wooden Fence",
       "card_id": "IT-057",
       "sprite": 60,
-      "height": 0.4,
+      "height": 51.2,
       "footprint": [
         2,
         2
@@ -2237,9 +2235,8 @@
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        0.3,
-        0.3,
-        0.3
+        38.4,
+        38.4
       ]
     },
     {
@@ -2247,7 +2244,7 @@
       "name": "Brown Mushroom",
       "card_id": "IT-058",
       "sprite": 61,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2259,7 +2256,7 @@
       "name": "Redberry",
       "card_id": "IT-059",
       "sprite": 62,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2272,7 +2269,7 @@
       "name": "Redberry Bush",
       "card_id": "IT-060",
       "sprite": 63,
-      "height": 0.4,
+      "height": 51.2,
       "footprint": [
         2,
         2
@@ -2280,9 +2277,8 @@
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        0.3,
-        0.3,
-        0.3
+        38.4,
+        38.4
       ]
     },
     {
@@ -2290,7 +2286,7 @@
       "name": "Tall Grass",
       "card_id": "IT-061",
       "sprite": 64,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2302,7 +2298,7 @@
       "name": "Thicket",
       "card_id": "IT-062",
       "sprite": 65,
-      "height": 0.4,
+      "height": 51.2,
       "footprint": [
         2,
         2
@@ -2310,9 +2306,8 @@
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        0.3,
-        0.3,
-        0.3
+        38.4,
+        38.4
       ]
     },
     {
@@ -2320,7 +2315,7 @@
       "name": "Bramble",
       "card_id": "IT-063",
       "sprite": 66,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2332,7 +2327,7 @@
       "name": "Lobster",
       "card_id": "IT-064",
       "sprite": 67,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2344,7 +2339,7 @@
       "name": "Blue Lobster",
       "card_id": "IT-065",
       "sprite": 68,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2356,7 +2351,7 @@
       "name": "Lily Pad",
       "card_id": "IT-066",
       "sprite": 69,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2368,7 +2363,7 @@
       "name": "Frog",
       "card_id": "IT-067",
       "sprite": 70,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2380,7 +2375,7 @@
       "name": "Snail",
       "card_id": "IT-068",
       "sprite": 71,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2392,7 +2387,7 @@
       "name": "Snailshell Necklace",
       "card_id": "IT-069",
       "sprite": 72,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2404,7 +2399,7 @@
       "name": "Oyster",
       "card_id": "IT-070",
       "sprite": 73,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2416,7 +2411,7 @@
       "name": "Seashell",
       "card_id": "IT-071",
       "sprite": 74,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2428,7 +2423,7 @@
       "name": "Sand Dollar",
       "card_id": "IT-072",
       "sprite": 75,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2440,7 +2435,7 @@
       "name": "Wooden Sign",
       "card_id": "IT-073",
       "sprite": 76,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2452,7 +2447,7 @@
       "name": "Simple House",
       "card_id": "IT-074",
       "sprite": 77,
-      "height": 0.7,
+      "height": 89.6,
       "footprint": [
         3,
         3
@@ -2460,9 +2455,8 @@
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        0.5,
-        0.45,
-        0.5
+        64.0,
+        64.0
       ]
     },
     {
@@ -2470,7 +2464,7 @@
       "name": "Chicken Coop",
       "card_id": "IT-075",
       "sprite": 78,
-      "height": 0.7,
+      "height": 89.6,
       "footprint": [
         3,
         3
@@ -2478,9 +2472,8 @@
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        0.5,
-        0.45,
-        0.5
+        64.0,
+        64.0
       ]
     },
     {
@@ -2488,7 +2481,7 @@
       "name": "Chicken",
       "card_id": "IT-076",
       "sprite": 79,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2500,7 +2493,7 @@
       "name": "Rooster",
       "card_id": "IT-077",
       "sprite": 80,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2512,7 +2505,7 @@
       "name": "Firefly",
       "card_id": "IT-078",
       "sprite": 81,
-      "height": 0.25,
+      "height": 32.0,
       "footprint": [
         1,
         1
@@ -2524,7 +2517,7 @@
       "name": "Well",
       "card_id": "IT-079",
       "sprite": 82,
-      "height": 0.4,
+      "height": 51.2,
       "footprint": [
         2,
         2
@@ -2532,9 +2525,8 @@
       "flavour_text": "A cool promise drawn from deep below.",
       "solid": true,
       "collision_size": [
-        0.3,
-        0.3,
-        0.3
+        38.4,
+        38.4
       ]
     }
   ]

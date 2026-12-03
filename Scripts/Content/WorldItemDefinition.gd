@@ -6,10 +6,10 @@ extends Resource
 @export var card_id := ""
 @export var sprite_index := 0
 @export var visual: ItemSpriteDefinition
-@export var height := 0.2
+@export var height := 32.0
 @export var footprint := Vector2i.ONE
 @export var solid := false
-@export var collision_size := Vector3.ZERO
+@export var collision_size := Vector2.ZERO
 @export var ground_sprite := false
 @export var interaction_priority := 3
 @export var interaction_bias := 0.1
@@ -34,14 +34,12 @@ func snapshot() -> Dictionary:
 		true
 	)
 
-	if collision_size != Vector3.ZERO:
-		result.collision_size = [collision_size.x, collision_size.y, collision_size.z]
+	if collision_size != Vector2.ZERO:
+		result.collision_size = [collision_size.x, collision_size.y]
 
 	return result
 
-func collision_dimensions(cell_size: float) -> Vector3:
+func collision_dimensions(cell_size: float) -> Vector2:
 	return (
-		collision_size
-		if collision_size != Vector3.ZERO
-		else Vector3(footprint.x * cell_size * 0.8, cell_size * 0.7, footprint.y * cell_size * 0.8)
+		collision_size if collision_size != Vector2.ZERO else Vector2(footprint) * cell_size * 0.8
 	)

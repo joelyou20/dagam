@@ -2,11 +2,10 @@
 
 [ext_resource type="SpriteFrames" path="res://Resources/Characters/rival_frames.tres" id="1_frames"]
 
-[node name="RivalAdventurerVisual" type="AnimatedSprite3D"]
-position = Vector3(0, 0.02, 0)
-pixel_size = 0.002
-billboard = 1
-texture_filter = 0
+[node name="RivalAdventurerVisual" type="AnimatedSprite2D"]
+position = Vector2(0, -16)
+scale = Vector2(0.25, 0.25)
+texture_filter = 1
 sprite_frames = ExtResource("1_frames")
 animation = &"idle_down"
 autoplay = "idle_down"

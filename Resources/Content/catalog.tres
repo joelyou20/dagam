@@ -1410,7 +1410,7 @@ id = "rock"
 display_name = "Rock"
 card_id = "IT-001"
 visual = SubResource("Sprite_000")
-height = 0.16
+height = 20.48
 solid = true
 properties = {
 "flavour_text": "A pocket-sized piece of a much older world.",
@@ -1430,7 +1430,7 @@ display_name = "Carrot"
 card_id = "IT-002"
 sprite_index = 6
 visual = SubResource("Sprite_006")
-height = 0.13
+height = 16.64
 properties = {
 "flavour_text": "Sweet enough to make a long afternoon shorter.",
 "stamina_restore": 10.0,
@@ -1450,7 +1450,7 @@ display_name = "Flower"
 card_id = "IT-003"
 sprite_index = 1
 visual = SubResource("Sprite_001")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "A little colour that insists on growing.",
 "types": ["Flower", "Plant"]
@@ -1469,7 +1469,7 @@ display_name = "Lily"
 card_id = "IT-004"
 sprite_index = 2
 visual = SubResource("Sprite_002")
-height = 0.16
+height = 20.48
 properties = {
 "flavour_text": "Still water makes room for quiet beauty.",
 "types": ["Flower", "Plant"]
@@ -1488,7 +1488,7 @@ display_name = "Carp"
 card_id = "IT-005"
 sprite_index = 8
 visual = SubResource("Sprite_008")
-height = 0.12
+height = 15.36
 properties = {
 "flavour_text": "An unhurried flash of gold beneath the ripples.",
 "types": ["Fish"]
@@ -1507,7 +1507,7 @@ display_name = "Sturgeon"
 card_id = "IT-006"
 sprite_index = 9
 visual = SubResource("Sprite_009")
-height = 0.16
+height = 20.48
 properties = {
 "flavour_text": "An ancient traveller of the riverbed.",
 "types": ["Fish"]
@@ -1526,10 +1526,10 @@ display_name = "Birch Tree"
 card_id = "IT-007"
 sprite_index = 3
 visual = SubResource("Sprite_003")
-height = 0.75
+height = 96.0
 footprint = Vector2i(3, 3)
 solid = true
-collision_size = Vector3(0.18, 0.32, 0.18)
+collision_size = Vector2(23.04, 23.04)
 properties = {
 "flavour_text": "Pale bark catches the last of the daylight.",
 "types": ["Tree"]
@@ -1548,10 +1548,10 @@ display_name = "Oak Tree"
 card_id = "IT-008"
 sprite_index = 4
 visual = SubResource("Sprite_004")
-height = 0.75
+height = 96.0
 footprint = Vector2i(3, 3)
 solid = true
-collision_size = Vector3(0.18, 0.32, 0.18)
+collision_size = Vector2(23.04, 23.04)
 properties = {
 "flavour_text": "A hundred seasons held in a single trunk.",
 "types": ["Tree"]
@@ -1570,7 +1570,7 @@ display_name = "Squirrel"
 card_id = "IT-009"
 sprite_index = 10
 visual = SubResource("Sprite_010")
-height = 0.16
+height = 20.48
 properties = {
 "flavour_text": "Always watching for the next hidden acorn.",
 "types": ["Animal"]
@@ -1589,7 +1589,7 @@ display_name = "Carrot Seeds"
 card_id = "IT-010"
 sprite_index = 16
 visual = SubResource("Sprite_016")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "Tomorrow’s supper, waiting to happen.",
 "types": ["Carrot Seeds"]
@@ -1608,7 +1608,7 @@ display_name = "Wheat"
 card_id = "IT-011"
 sprite_index = 5
 visual = SubResource("Sprite_005")
-height = 0.18
+height = 23.04
 properties = {
 "flavour_text": "Every stalk bends, and the field keeps standing.",
 "types": ["Wheat"]
@@ -1627,7 +1627,7 @@ display_name = "Wheat Seeds"
 card_id = "IT-012"
 sprite_index = 17
 visual = SubResource("Sprite_017")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "A whole harvest fits in the palm of a hand.",
 "types": ["Wheat Seeds"]
@@ -1646,6 +1646,7 @@ display_name = "Crate"
 card_id = "IT-013"
 sprite_index = 14
 visual = SubResource("Sprite_014")
+height = 25.6
 solid = true
 properties = {
 "flavour_text": "Someone has packed and unpacked a life in this.",
@@ -1665,7 +1666,7 @@ display_name = "Bed"
 card_id = "IT-014"
 sprite_index = 15
 visual = SubResource("Sprite_015")
-height = 0.4
+height = 51.2
 footprint = Vector2i(1, 2)
 solid = true
 properties = {
@@ -1686,7 +1687,7 @@ display_name = "Mattock"
 card_id = "IT-015"
 sprite_index = 11
 visual = SubResource("Sprite_011")
-height = 0.21
+height = 26.88
 properties = {
 "flavour_text": "Worn smooth by patient hands.",
 "tool": "till",
@@ -1706,7 +1707,7 @@ display_name = "Soil"
 card_id = "IT-016"
 sprite_index = 7
 visual = SubResource("Sprite_007")
-height = 0.1
+height = 12.8
 properties = {
 "flavour_text": "Small beginnings thrive in good soil.",
 "types": ["Soil"]
@@ -1725,7 +1726,7 @@ display_name = "Pressure Plate"
 card_id = "IT-017"
 sprite_index = 18
 visual = SubResource("Sprite_018")
-height = 0.26
+height = 33.28
 footprint = Vector2i(2, 2)
 ground_sprite = true
 interaction_bias = -0.1
@@ -1748,7 +1749,7 @@ display_name = "Worm"
 card_id = "IT-018"
 sprite_index = 19
 visual = SubResource("Sprite_019")
-height = 0.1
+height = 12.8
 properties = {
 "flavour_text": "A quiet gardener working out of sight.",
 "types": ["Crawler"]
@@ -1767,7 +1768,7 @@ display_name = "Butterfly"
 card_id = "IT-019"
 sprite_index = 20
 visual = SubResource("Sprite_020")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "A moment of colour on the breeze.",
 "types": ["Insect"]
@@ -1786,7 +1787,7 @@ display_name = "Lily Sprite"
 card_id = "IT-020"
 sprite_index = 21
 visual = SubResource("Sprite_021")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "Rarely seen far from the lilies.",
 "types": ["Fairy", "Flower"]
@@ -1805,7 +1806,7 @@ display_name = "Crow"
 card_id = "IT-021"
 sprite_index = 22
 visual = SubResource("Sprite_022")
-height = 0.14
+height = 17.92
 properties = {
 "flavour_text": "The meadow’s sharp-eyed observer.",
 "types": ["Bird"]
@@ -1824,7 +1825,7 @@ display_name = "Log"
 card_id = "IT-022"
 sprite_index = 24
 visual = SubResource("Sprite_024")
-height = 0.24
+height = 30.72
 footprint = Vector2i(2, 1)
 properties = {
 "flavour_text": "A fallen branch becomes a small world of its own.",
@@ -1844,7 +1845,7 @@ display_name = "Wolf Spider"
 card_id = "IT-023"
 sprite_index = 25
 visual = SubResource("Sprite_025")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Eight patient feet and excellent timing.",
 "types": ["Arachnid"]
@@ -1863,7 +1864,7 @@ display_name = "Tarantula"
 card_id = "IT-024"
 sprite_index = 26
 visual = SubResource("Sprite_026")
-height = 0.3
+height = 38.4
 properties = {
 "flavour_text": "A gentle giant, best admired at a distance.",
 "types": ["Arachnid"]
@@ -1882,7 +1883,7 @@ display_name = "Orb Weaver"
 card_id = "IT-025"
 sprite_index = 27
 visual = SubResource("Sprite_027")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Morning dew gives away the finest threads.",
 "types": ["Arachnid"]
@@ -1901,7 +1902,7 @@ display_name = "Spiderling"
 card_id = "IT-026"
 sprite_index = 28
 visual = SubResource("Sprite_028")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Small enough to disappear into a leaf.",
 "types": ["Arachnid"]
@@ -1920,7 +1921,7 @@ display_name = "Maggot"
 card_id = "IT-027"
 sprite_index = 29
 visual = SubResource("Sprite_029")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Nothing in nature stays wasted for long.",
 "types": ["Maggot"]
@@ -1939,7 +1940,7 @@ display_name = "Ladybug"
 card_id = "IT-028"
 sprite_index = 30
 visual = SubResource("Sprite_030")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A bright visitor with a useful appetite.",
 "types": ["Insect", "Beetle"]
@@ -1958,7 +1959,7 @@ display_name = "Seagull"
 card_id = "IT-029"
 sprite_index = 31
 visual = SubResource("Sprite_031")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "The riverbank’s loudest critic.",
 "types": ["Bird"]
@@ -1977,7 +1978,7 @@ display_name = "Trash"
 card_id = "IT-030"
 sprite_index = 32
 visual = SubResource("Sprite_032")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Even discarded things have another story.",
 "types": ["Trash"]
@@ -1996,7 +1997,7 @@ display_name = "Garbage Can"
 card_id = "IT-031"
 sprite_index = 33
 visual = SubResource("Sprite_033")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A place for yesterday’s leftovers.",
 "types": ["Garbage Can"]
@@ -2015,7 +2016,7 @@ display_name = "Black Fly"
 card_id = "IT-032"
 sprite_index = 34
 visual = SubResource("Sprite_034")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A tiny traveller with very few standards.",
 "types": ["Insect"]
@@ -2034,7 +2035,7 @@ display_name = "Book"
 card_id = "IT-033"
 sprite_index = 35
 visual = SubResource("Sprite_035")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Someone’s thoughts, kept safe between covers.",
 "types": ["Book"]
@@ -2053,7 +2054,7 @@ display_name = "Backpack"
 card_id = "IT-034"
 sprite_index = 36
 visual = SubResource("Sprite_036")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Room for one more thing. Always.",
 "types": ["Backpack"]
@@ -2072,7 +2073,7 @@ display_name = "Ale"
 card_id = "IT-035"
 sprite_index = 37
 visual = SubResource("Sprite_037")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A little warmth after a long day.",
 "types": ["Ale"]
@@ -2091,7 +2092,7 @@ display_name = "Alley Cat"
 card_id = "IT-036"
 sprite_index = 38
 visual = SubResource("Sprite_038")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Every alley is part of its kingdom.",
 "types": ["Cat"]
@@ -2110,7 +2111,7 @@ display_name = "Tomcat"
 card_id = "IT-037"
 sprite_index = 40
 visual = SubResource("Sprite_040")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A proud patrol of every fence and doorstep."
 }
@@ -2128,7 +2129,7 @@ display_name = "Lynx"
 card_id = "IT-038"
 sprite_index = 41
 visual = SubResource("Sprite_041")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Quiet paws and ears that miss nothing."
 }
@@ -2146,7 +2147,7 @@ display_name = "Ocelot"
 card_id = "IT-039"
 sprite_index = 42
 visual = SubResource("Sprite_042")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A spotted flash among the green."
 }
@@ -2164,7 +2165,7 @@ display_name = "Cat Tree"
 card_id = "IT-040"
 sprite_index = 43
 visual = SubResource("Sprite_043")
-height = 0.44
+height = 56.32
 footprint = Vector2i(2, 2)
 solid = true
 properties = {
@@ -2184,6 +2185,7 @@ display_name = "Catnip"
 card_id = "IT-041"
 sprite_index = 44
 visual = SubResource("Sprite_044")
+height = 25.6
 properties = {
 "flavour_text": "One leaf can ruin a cat’s composure."
 }
@@ -2201,7 +2203,7 @@ display_name = "Mosquito"
 card_id = "IT-042"
 sprite_index = 45
 visual = SubResource("Sprite_045")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "The smallest guest at the evening picnic."
 }
@@ -2219,7 +2221,7 @@ display_name = "Dragonfly"
 card_id = "IT-043"
 sprite_index = 46
 visual = SubResource("Sprite_046")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "A jewel that refuses to sit still."
 }
@@ -2237,7 +2239,7 @@ display_name = "Tombstone"
 card_id = "IT-044"
 sprite_index = 47
 visual = SubResource("Sprite_047")
-height = 0.44
+height = 56.32
 footprint = Vector2i(2, 2)
 solid = true
 properties = {
@@ -2257,7 +2259,7 @@ display_name = "Empty Grave"
 card_id = "IT-045"
 sprite_index = 48
 visual = SubResource("Sprite_048")
-height = 0.44
+height = 56.32
 footprint = Vector2i(2, 2)
 solid = true
 properties = {
@@ -2277,6 +2279,7 @@ display_name = "Shovel"
 card_id = "IT-046"
 sprite_index = 49
 visual = SubResource("Sprite_049")
+height = 25.6
 properties = {
 "flavour_text": "Good soil sometimes hides old secrets."
 }
@@ -2294,7 +2297,7 @@ display_name = "Catfish"
 card_id = "IT-047"
 sprite_index = 50
 visual = SubResource("Sprite_050")
-height = 0.24
+height = 30.72
 properties = {
 "flavour_text": "Whiskers feel a path through cloudy water."
 }
@@ -2312,6 +2315,7 @@ display_name = "Fishing Pole"
 card_id = "IT-048"
 sprite_index = 51
 visual = SubResource("Sprite_051")
+height = 25.6
 properties = {
 "flavour_text": "An afternoon can disappear at the end of a line."
 }
@@ -2329,6 +2333,7 @@ display_name = "Wooden Stool"
 card_id = "IT-049"
 sprite_index = 52
 visual = SubResource("Sprite_052")
+height = 25.6
 properties = {
 "flavour_text": "A humble seat for a well-earned rest."
 }
@@ -2346,6 +2351,7 @@ display_name = "Wagon Wheel"
 card_id = "IT-050"
 sprite_index = 53
 visual = SubResource("Sprite_053")
+height = 25.6
 properties = {
 "flavour_text": "Even a broken wheel has another journey."
 }
@@ -2363,6 +2369,7 @@ display_name = "Saddle"
 card_id = "IT-051"
 sprite_index = 54
 visual = SubResource("Sprite_054")
+height = 25.6
 properties = {
 "flavour_text": "Leather worn soft by the roads behind it."
 }
@@ -2380,6 +2387,7 @@ display_name = "Brick"
 card_id = "IT-052"
 sprite_index = 55
 visual = SubResource("Sprite_055")
+height = 25.6
 properties = {
 "flavour_text": "The smallest piece of a future home."
 }
@@ -2397,6 +2405,7 @@ display_name = "Turnip"
 card_id = "IT-053"
 sprite_index = 56
 visual = SubResource("Sprite_056")
+height = 25.6
 properties = {
 "flavour_text": "A crisp reward pulled from patient soil.",
 "stamina_restore": 10.0
@@ -2415,6 +2424,7 @@ display_name = "Turnip Seeds"
 card_id = "IT-054"
 sprite_index = 57
 visual = SubResource("Sprite_057")
+height = 25.6
 properties = {
 "flavour_text": "A little packet of tomorrow’s roots."
 }
@@ -2432,6 +2442,7 @@ display_name = "Melon"
 card_id = "IT-055"
 sprite_index = 58
 visual = SubResource("Sprite_058")
+height = 25.6
 properties = {
 "flavour_text": "Summer sweetness beneath a striped shell.",
 "stamina_restore": 20.0
@@ -2450,6 +2461,7 @@ display_name = "Melon Seeds"
 card_id = "IT-056"
 sprite_index = 59
 visual = SubResource("Sprite_059")
+height = 25.6
 properties = {
 "flavour_text": "A promise of warm days and patient tending."
 }
@@ -2467,10 +2479,10 @@ display_name = "Wooden Fence"
 card_id = "IT-057"
 sprite_index = 60
 visual = SubResource("Sprite_060")
-height = 0.4
+height = 51.2
 footprint = Vector2i(2, 2)
 solid = true
-collision_size = Vector3(0.3, 0.3, 0.3)
+collision_size = Vector2(38.4, 38.4)
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2488,7 +2500,6 @@ display_name = "Brown Mushroom"
 card_id = "IT-058"
 sprite_index = 61
 visual = SubResource("Sprite_061")
-height = 0.25
 properties = {
 "flavour_text": "Quiet company beneath the shade."
 }
@@ -2506,7 +2517,6 @@ display_name = "Redberry"
 card_id = "IT-059"
 sprite_index = 62
 visual = SubResource("Sprite_062")
-height = 0.25
 properties = {
 "flavour_text": "A bright little taste of the hedgerow.",
 "stamina_restore": 5.0
@@ -2525,10 +2535,10 @@ display_name = "Redberry Bush"
 card_id = "IT-060"
 sprite_index = 63
 visual = SubResource("Sprite_063")
-height = 0.4
+height = 51.2
 footprint = Vector2i(2, 2)
 solid = true
-collision_size = Vector3(0.3, 0.3, 0.3)
+collision_size = Vector2(38.4, 38.4)
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2546,7 +2556,6 @@ display_name = "Tall Grass"
 card_id = "IT-061"
 sprite_index = 64
 visual = SubResource("Sprite_064")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2564,10 +2573,10 @@ display_name = "Thicket"
 card_id = "IT-062"
 sprite_index = 65
 visual = SubResource("Sprite_065")
-height = 0.4
+height = 51.2
 footprint = Vector2i(2, 2)
 solid = true
-collision_size = Vector3(0.3, 0.3, 0.3)
+collision_size = Vector2(38.4, 38.4)
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2585,7 +2594,6 @@ display_name = "Bramble"
 card_id = "IT-063"
 sprite_index = 66
 visual = SubResource("Sprite_066")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2603,7 +2611,6 @@ display_name = "Lobster"
 card_id = "IT-064"
 sprite_index = 67
 visual = SubResource("Sprite_067")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2621,7 +2628,6 @@ display_name = "Blue Lobster"
 card_id = "IT-065"
 sprite_index = 68
 visual = SubResource("Sprite_068")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2639,7 +2645,6 @@ display_name = "Lily Pad"
 card_id = "IT-066"
 sprite_index = 69
 visual = SubResource("Sprite_069")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2657,7 +2662,6 @@ display_name = "Frog"
 card_id = "IT-067"
 sprite_index = 70
 visual = SubResource("Sprite_070")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2675,7 +2679,6 @@ display_name = "Snail"
 card_id = "IT-068"
 sprite_index = 71
 visual = SubResource("Sprite_071")
-height = 0.25
 properties = {
 "flavour_text": "A patient traveller who never forgets the destination."
 }
@@ -2693,7 +2696,6 @@ display_name = "Snailshell Necklace"
 card_id = "IT-069"
 sprite_index = 72
 visual = SubResource("Sprite_072")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2711,7 +2713,6 @@ display_name = "Oyster"
 card_id = "IT-070"
 sprite_index = 73
 visual = SubResource("Sprite_073")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2729,7 +2730,6 @@ display_name = "Seashell"
 card_id = "IT-071"
 sprite_index = 74
 visual = SubResource("Sprite_074")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2747,7 +2747,6 @@ display_name = "Sand Dollar"
 card_id = "IT-072"
 sprite_index = 75
 visual = SubResource("Sprite_075")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2765,7 +2764,6 @@ display_name = "Wooden Sign"
 card_id = "IT-073"
 sprite_index = 76
 visual = SubResource("Sprite_076")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2783,10 +2781,10 @@ display_name = "Simple House"
 card_id = "IT-074"
 sprite_index = 77
 visual = SubResource("Sprite_077")
-height = 0.7
+height = 89.6
 footprint = Vector2i(3, 3)
 solid = true
-collision_size = Vector3(0.5, 0.45, 0.5)
+collision_size = Vector2(64, 64)
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2804,10 +2802,10 @@ display_name = "Chicken Coop"
 card_id = "IT-075"
 sprite_index = 78
 visual = SubResource("Sprite_078")
-height = 0.7
+height = 89.6
 footprint = Vector2i(3, 3)
 solid = true
-collision_size = Vector3(0.5, 0.45, 0.5)
+collision_size = Vector2(64, 64)
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2825,7 +2823,6 @@ display_name = "Chicken"
 card_id = "IT-076"
 sprite_index = 79
 visual = SubResource("Sprite_079")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2843,7 +2840,6 @@ display_name = "Rooster"
 card_id = "IT-077"
 sprite_index = 80
 visual = SubResource("Sprite_080")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2861,7 +2857,6 @@ display_name = "Firefly"
 card_id = "IT-078"
 sprite_index = 81
 visual = SubResource("Sprite_081")
-height = 0.25
 properties = {
 "flavour_text": "A familiar piece of life around the meadow."
 }
@@ -2879,10 +2874,10 @@ display_name = "Well"
 card_id = "IT-079"
 sprite_index = 82
 visual = SubResource("Sprite_082")
-height = 0.4
+height = 51.2
 footprint = Vector2i(2, 2)
 solid = true
-collision_size = Vector3(0.3, 0.3, 0.3)
+collision_size = Vector2(38.4, 38.4)
 properties = {
 "flavour_text": "A cool promise drawn from deep below."
 }

@@ -6,7 +6,7 @@ func supports(item: String, _manager: Node) -> bool:
 
 func origin(context: RefCounted) -> Dictionary:
 	for object in context.manager.ledger.owned(context.card_id):
-		if object.scene == context.scene and object.position.size() == 3:
+		if object.scene == context.scene and object.position.size() == 2:
 			return object
 
 	return {}

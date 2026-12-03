@@ -127,7 +127,7 @@ func held_card() -> Dictionary:
 
 	return AlchemyManager.cards.get(id, {}) if AlchemyManager.quantity(id) > 0 else {}
 
-func use_facing(player: CharacterBody3D) -> bool:
+func use_facing(player: CharacterBody2D) -> bool:
 	var card := held_card()
 
 	return not card.is_empty() and actions.use_card(card.id, player)

@@ -1,63 +1,45 @@
-extends Node3D
+@tool
 class_name Interactable
-
+extends Node2D
 @export var flags_enabled: Array[FlagData.FlagName]
-@export var player_group: String = "Player"
-@export var interaction_priority: int = 1
-@export var action_bubble_height_offset: float = 0.3
-
-var interact_node: String = "Interact"
+@export var player_group := "Player"
+@export var interaction_priority := 1
 var flag_manager := FlagManager
+var is_enabled := true
 
-const BubbleScene := preload("res://Scenes/ActionBubble3D.tscn")
-
-var action_bubble: Node3D
-var is_enabled: bool = true
-
-func _ready():
-	var area = $Area3D
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	var area: Area2D = $Area2D
 	area.body_entered.connect(_on_body_entered)
 	area.body_exited.connect(_on_body_exited)
-	
-func interact():
+
+func interact() -> void:
 	for flag in flags_enabled:
 		flag_manager.set_flag(flag)
 	_on_interact()
-	
-func _on_interact():
+
+func _on_interact() -> void:
 	push_error("_on_interact() not implemented in " + str(self))
 
-func show_action_bubble():
+func show_action_bubble() -> void:
 	pass
 
-func _calculate_height() -> float:
-	var max_height := 0.0
-	for child in get_children():
-		if child is MeshInstance3D:
-			var aabb: AABB = child.get_aabb()
-			var top_y := aabb.position.y + aabb.size.y
-			if top_y > max_height:
-				max_height = top_y
-	return max_height
-
-func hide_action_bubble():
-	if action_bubble:
-		action_bubble.visible = false
+func hide_action_bubble() -> void:
+	pass
 
 func is_interactable() -> bool:
-	return is_enabled and self.is_inside_tree()
+	return is_enabled and is_inside_tree() and is_visible_in_tree()
 
-# Optional scoring override for advanced prioritization
-func get_interaction_score(player_position: Vector3, player_direction: Vector3) -> float:
-	var to_target = (global_transform.origin - player_position)
-	var distance_score = 1.0 / (to_target.length() + 0.01)
-	var direction_score = to_target.normalized().dot(player_direction)
-	return distance_score + direction_score
+func get_interaction_score(player_position: Vector2, player_direction: Vector2) -> float:
+	var offset := global_position - player_position
+	var distance := offset.length() / WorldGrid.CELL_SIZE
+	return interaction_priority + 1.0 / (distance + 0.1) + offset.normalized().dot(player_direction)
 
-func _on_body_entered(body):
+func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group(player_group):
-		body.get_node(interact_node).add_target(self)
+		body.get_node("Interact").add_target(self)
 
-func _on_body_exited(body):
+func _on_body_exited(body: Node2D) -> void:
 	if body.is_in_group(player_group):
-		body.get_node(interact_node).remove_target(self)
+		body.get_node("Interact").remove_target(self)

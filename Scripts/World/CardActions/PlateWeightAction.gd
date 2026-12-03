@@ -18,7 +18,7 @@ func available(context: RefCounted) -> bool:
 				object.state == "physical"
 				and object.item == plate_item
 				and object.scene == context.scene
-				and object.position.size() == 3
+				and object.position.size() == 2
 				and WorldGrid.overlap(
 					context.point,
 					WorldGrid.footprint(context.item_id),

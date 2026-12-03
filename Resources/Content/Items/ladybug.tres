@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_030"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(128, 448, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[resource]
+script = ExtResource("External_00")
+id = "ladybug"
+display_name = "Ladybug"
+card_id = "IT-028"
+sprite_index = 30
+visual = SubResource("Sprite_030")
+height = 30.72
+properties = {
+"flavour_text": "A bright visitor with a useful appetite.",
+"types": ["Insect", "Beetle"]
+}

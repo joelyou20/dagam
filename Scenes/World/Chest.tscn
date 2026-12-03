@@ -1,0 +1,11 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="res://Scripts/World/ConversationStation.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/Content/Items/crate.tres" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/World/WorldItemVisual.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/World/InteractionSensor.tscn" id="4"]
+[node name="Chest" type="Node2D" groups=["grid_obstacle"]]
+script = ExtResource("1")
+conversation = "chest"
+[node name="Visual" parent="." instance=ExtResource("3")]
+item_definition = ExtResource("2")
+[node name="Area2D" parent="." instance=ExtResource("4")]

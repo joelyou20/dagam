@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AlchemyWorldItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemDefinition.gd" id="External_00"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="External_01"]
+[ext_resource type="Script" path="res://Scripts/Content/SpriteDefinition.gd" id="External_02"]
+
+[sub_resource type="Resource" id="Sprite_075"]
+script = ExtResource("External_02")
+atlas = ExtResource("External_01")
+region = Rect2(192, 1152, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[resource]
+script = ExtResource("External_00")
+id = "sand-dollar"
+display_name = "Sand Dollar"
+card_id = "IT-072"
+sprite_index = 75
+visual = SubResource("Sprite_075")
+properties = {
+"flavour_text": "A familiar piece of life around the meadow."
+}

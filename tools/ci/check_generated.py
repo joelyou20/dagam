@@ -16,7 +16,7 @@ GROUPS = {
                 "res://tools/content/import_catalog.gd",
             ]
         ],
-        ["Resources/Content/catalog.tres"],
+        ["Resources/Content/catalog.tres", "Resources/Content/Items"],
     ),
     "terrain": (
         [["tools/terrain/build_pixel_meadow.py"]],
@@ -30,7 +30,6 @@ GROUPS = {
         [
             ["tools/player/build_player_frames.py"],
             ["tools/player/build_action_frames.py"],
-            ["tools/terrain/build_meadow_scene.py"],
             [
                 "tools/player/build_player_frames.py",
                 "--atlas",
@@ -49,7 +48,6 @@ GROUPS = {
         [
             "Resources/Player/adventurer_frames.tres",
             "Resources/Player/adventurer_actions.tres",
-            "Scenes/Environments/Generated/MeadowBase.tscn",
             "Resources/Characters/shopkeeper_frames.tres",
             "Resources/Characters/rival_frames.tres",
         ],

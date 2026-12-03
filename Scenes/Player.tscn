@@ -1,51 +1,36 @@
 [gd_scene load_steps=8 format=3 uid="uid://djnyy262e778e"]
-
-[ext_resource type="Script" path="res://Scripts/Controllers/PlayerController.gd" id="1_vbw1c"]
-[ext_resource type="SpriteFrames" path="res://Resources/Player/adventurer_frames.tres" id="2_qouwo"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerAnimation.gd" id="6_animation"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerCamera.gd" id="3_bssik"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.gd" id="4_etmuc"]
-[ext_resource type="Script" path="res://Scripts/Player/PlayerInteract.gd" id="5_c7lcn"]
-
-[sub_resource type="CylinderShape3D" id="BoxShape3D_sassp"]
-radius = 0.065
-height = 0.278374
-
-[node name="Player" type="CharacterBody3D" groups=["Player"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.639471, 0.157096, 0.0645545)
-script = ExtResource("1_vbw1c")
-floor_snap_length = 0.08
-floor_constant_speed = true
-
-[node name="Sprite" type="AnimatedSprite3D" parent="."]
-position = Vector3(0, 0.02, 0)
-pixel_size = 0.002
-billboard = 1
-texture_filter = 0
-sprite_frames = ExtResource("2_qouwo")
+[ext_resource type="Script" path="res://Scripts/Controllers/PlayerController.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://Resources/Player/adventurer_frames.tres" id="2"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerAnimation.gd" id="3"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerCamera.gd" id="4"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerMovement.gd" id="5"]
+[ext_resource type="Script" path="res://Scripts/Player/PlayerInteract.gd" id="6"]
+[sub_resource type="CircleShape2D" id="Body"]
+radius = 9.0
+[node name="Player" type="CharacterBody2D" groups=["Player"]]
+script = ExtResource("1")
+texture_filter = 1
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+y_sort_enabled = true
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -16)
+scale = Vector2(0.25, 0.25)
+sprite_frames = ExtResource("2")
 animation = &"idle_down"
 autoplay = "idle_down"
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." groups=["Player"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00671387, 0.0181466, 0.00665569)
-shape = SubResource("BoxShape3D_sassp")
-
-[node name="Camera3D" type="Camera3D" parent="."]
-position = Vector3(0, 1.65, 1.15)
-rotation_degrees = Vector3(-55, 0, 0)
-projection = 1
-size = 2.6
-current = true
-script = ExtResource("3_bssik")
-max_offset = 0.25
-pull_speed = 1.0
-
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Body")
+[node name="Camera2D" type="Camera2D" parent="."]
+zoom = Vector2(2, 2)
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+script = ExtResource("4")
 [node name="Movement" type="Node" parent="."]
-script = ExtResource("4_etmuc")
-
+script = ExtResource("5")
 [node name="Interact" type="Node" parent="."]
-script = ExtResource("5_c7lcn")
+script = ExtResource("6")
 interact_cooldown = 0.3
-
 [node name="Animation" type="Node" parent="."]
-script = ExtResource("6_animation")
+script = ExtResource("3")

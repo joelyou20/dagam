@@ -113,16 +113,12 @@ func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 	var player = PlayerManager.get_player_node()
 	var spawn_point := new_scene.get_node_or_null(spawn_point_name)
 
-	if not is_instance_valid(player) or not spawn_point is Node3D:
-		return
-
-	if spawn_point.global_basis.determinant() == 0:
-		return
-
-	if player.global_basis.determinant() == 0:
-		player.global_transform = Transform3D(Basis(), spawn_point.global_position)
-	else:
+	if is_instance_valid(player) and spawn_point is Node2D:
 		player.global_position = spawn_point.global_position
+		var camera := player.get_node_or_null("Camera2D") as Camera2D
+
+		if camera != null:
+			camera.reset_smoothing()
 
 func set_black_screen() -> void:
 	initialize_fade_layer()

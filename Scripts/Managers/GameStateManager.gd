@@ -27,7 +27,7 @@ func snapshot() -> Dictionary:
 			if is_instance_valid(SceneManager.current_scene)
 			else get_tree().current_scene.scene_file_path
 		),
-		"player_position": player_node.global_transform.origin  # Use .global_position for 2D
+		"player_position": player_node.global_position
 	}
 
 	if AlchemyManager.legacy_catalog_enabled:

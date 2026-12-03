@@ -22,7 +22,7 @@ func _process(delta: float) -> void:
 		return
 
 	if destination != null:
-		var speed := 0.20 if global_position.distance_to(player.global_position) < 0.9 else 0.12
+		var speed := 26.0 if global_position.distance_to(player.global_position) < 115 else 15.0
 
 		global_position = global_position.move_toward(destination, speed * delta)
 
@@ -32,7 +32,7 @@ func _process(delta: float) -> void:
 			var record: Dictionary = AlchemyManager.ledger.objects.get(instance_id, {})
 
 			if not record.is_empty():
-				record.position = [global_position.x, global_position.y, global_position.z]
+				record.position = [global_position.x, global_position.y]
 
 		return
 
@@ -43,12 +43,12 @@ func _process(delta: float) -> void:
 
 	pause_time = 0.8
 	var record: Dictionary = AlchemyManager.ledger.objects.get(instance_id, {})
-	var anchor := WorldGrid.position_of(record.get("anchor", record.get("position", [0, 0, 0])))
-	var away: Vector3 = global_position - player.global_position
-	var fleeing: bool = away.length() < 0.9
-	var candidates: Array[Vector3] = []
+	var anchor := WorldGrid.position_of(record.get("anchor", record.get("position", [0, 0])))
+	var away: Vector2 = global_position - player.global_position
+	var fleeing: bool = away.length() < 115
+	var candidates: Array[Vector2] = []
 
-	for direction in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		var point := WorldGrid.snap(global_position + direction * WorldGrid.CELL_SIZE)
 
 		if (
