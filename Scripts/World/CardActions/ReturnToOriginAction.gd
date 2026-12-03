@@ -1,33 +1,30 @@
 extends WorldCardAction
-@export var items: Array[String] = ["pressure-plate"]
+@export var cards: Array[CardResource] = []
 
-func supports(item: String, _manager: Node) -> bool:
-	return item in items
+func supports(card: CardResource) -> bool:
+	return cards.any(func(value): return value.id == card.id)
 
-func origin(context: RefCounted) -> Dictionary:
-	for object in context.manager.ledger.owned(context.card_id):
-		if object.scene == context.scene and object.position.size() == 2:
-			return object
+func origin(context: WorldCardUseContext) -> Dictionary:
+	for copy in context.owned_copies:
+		if copy.scene == context.scene and copy.position.size() == 2:
+			return copy
 
 	return {}
 
-func available(context: RefCounted) -> bool:
-	var object := origin(context)
+func available(context: WorldCardUseContext) -> bool:
+	var copy := origin(context)
 
-	if object.is_empty() or not context.point.is_finite():
+	if copy.is_empty() or not context.point.is_finite():
 		return false
 
-	var anchor := WorldGrid.position_of(object.position)
-	var size := WorldGrid.footprint(context.item_id)
+	var anchor := WorldGrid.position_of(copy.position)
 
 	return (
-		WorldGrid.overlap(context.point, Vector2i.ONE, anchor, size)
-		and WorldGrid.can_place(anchor, size, object.id)
+		WorldGrid.overlap(context.point, Vector2i.ONE, anchor, context.card.footprint)
+		and context.can_place.call(anchor, context.card.footprint, copy.id)
 	)
 
-func perform(context: RefCounted) -> Dictionary:
-	var object := origin(context)
+func execute(context: WorldCardUseContext) -> Dictionary:
+	var copy := origin(context)
 
-	return context.manager.ledger.materialize(
-		object.id, WorldGrid.position_of(object.position), context.scene, context.manager
-	)
+	return context.materialize.call(copy.id, WorldGrid.position_of(copy.position), context.scene)

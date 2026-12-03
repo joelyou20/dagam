@@ -36,11 +36,6 @@ func run() -> void:
 	check(not HexManager.initialize(), "Archived battle engine must stay inactive")
 	check(not ShopManager.buy_booster("first-light").ok, "Archived boosters must be unavailable")
 
-	for seed in ["turnip-seeds", "melon-seeds"]:
-		var crop = AlchemyManager.farming.crop_for_seed(seed)
-
-		check(crop != null and crop.growth_days == 2, "New seeds use resource-defined farming")
-
 	var reachable := {}
 
 	for item_id in AlchemyManager.items:

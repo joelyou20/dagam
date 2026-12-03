@@ -15,7 +15,7 @@ states. Contextual item use follows the facing direction without action menus.
 
 `tools/terrain/build_pixel_meadow.py` compiles the pixel sources in
 `Artwork/MeadowPixel` into the prop atlas and native 32-pixel terrain tiles. The
-TileSet includes matching terrain corners, walking/farming data and water collision.
+TileSet includes matching terrain corners, walkability data and water collision.
 This tool generates assets, never scene layouts. `Scenes/World/Pond.tscn` contains
 editable water/bank polygons and the canvas shader for waves and fish shadows.
 
@@ -28,4 +28,4 @@ python tools/terrain/build_pixel_meadow.py
 
 `Tests/Player/player_animation_test.gd` verifies cardinal movement, blocked facing
 and sprite states. `Tests/World/Overworld2D.tscn` has headless and rendered integration
-checks. Quest, farm, hotbar, shop and collection regressions remain enabled.
+checks. Quest, world-activity, hotbar, shop and collection regressions remain enabled.

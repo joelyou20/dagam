@@ -1,4 +1,4 @@
-extends ItemResource
+extends CardResource
 class_name EquipmentResource
 
 @export var is_equipable: bool = true

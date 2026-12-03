@@ -1,11 +1,13 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" load_steps=4 format=3]
 [ext_resource type="Script" path="res://Scripts/Quests/OnceReward.gd" id="1"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Cards.gd" id="2"]
+[ext_resource type="Resource" path="res://Resources/Cards/carrot-seeds.tres" id="seed_card"]
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("2")
+card = ExtResource("seed_card")
 amount = 2
 [resource]
 script = ExtResource("1")
 reward = SubResource("Reward")
 completion_key = "rival_won"
-message = "Your first victory! Your rival gives you two seeds for tomorrow's crop."
+message = "Your first victory! Your rival gives you two seeds for your collection."

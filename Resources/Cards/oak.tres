@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 64, 64)
+used_rect = Rect2i(3, 5, 58, 56)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 64, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-008"
+name = "Oak Tree"
+description = "A hundred seasons held in a single trunk."
+card_type = "Unit"
+rarity = "Common"
+subtype = "Tree"
+rules_text = "Inanimate."
+battle_behavior = "oak"
+number = 8
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "oak"
+sprite_index = 4
+height = 96.0
+solid = true
+attack = 0
+health = 6
+unit_types = Array[String](["Tree"])
+world_types = Array[String](["Tree"])
+keywords = Array[Dictionary]([{"id": "inanimate", "value": 1}])
+footprint = Vector2i(3, 3)
+collision_size = Vector2(23.04, 23.04)

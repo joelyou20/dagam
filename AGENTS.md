@@ -54,13 +54,18 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   edited/reused in Godot. Use `PackedScene` for reusable node hierarchies, including
   visuals, collision and interaction components. Keep scene-specific placements
   separate from the object definition.
-- A world-item definition should reference its stable ID, visual definition,
-  footprint/collision, associated card and supported behavior. A sprite definition
-  should reference `Texture2D`/`AtlasTexture` or `SpriteFrames`, region, scale/pivot
-  and presentation settings. Consumers should not each calculate atlas indices.
-- A card definition should separate stable rules identity, type/stats, keywords,
-  behavior references and presentation/print assets. Multiple views and cosmetic
-  variants must resolve the same rules definition; cosmetics never change stats.
+- `CardResource` is the authored content model, following the original name,
+  description and icon Resource design. Each card owns its battle fields and world
+  presentation settings. Reference that same `.tres` asset from world scenes,
+  rewards and actions; do not introduce a parallel item definition or copied list.
+- `Resources/Cards/library.tres` is authoritative. JSON for Python artwork tools is
+  exported from Resources by `tools/content/export_catalog.gd`. Never reverse this
+  direction or silently overwrite Inspector edits with an importer.
+- Keep instance HP, stacks, quantities, study state and positions outside shared
+  card assets. World actions receive a typed card, explicit target/read state and
+  narrow command callbacks, not an unrestricted manager/controller reference.
+- Farming is retired. Do not add crop checks to generic sources or reintroduce
+  tilling, planting, crop state or farm-specific save fields.
 - Use one authoritative content model. The battle engine and Python asset tools may
   consume deterministic exports of Godot definitions or a deliberately chosen
   validated external schema. Do not maintain independent handwritten card lists
@@ -71,7 +76,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   in per-instance runtime state keyed by stable IDs. If a Resource intentionally
   holds per-instance state, explicitly duplicate it or use scene-local ownership;
   do not mutate an asset shared by multiple actors.
-- Existing `QuestResource` composition, `WildlifeDefinition`, crop Resources and
+- Existing `QuestResource` composition, `WildlifeDefinition` and
   `WorldCardAction` implementations are useful patterns. Improve their contracts
   where necessary; do not copy their incidental global dependencies.
 - Validate definitions and registries: unique IDs, correct resource type, required
@@ -121,7 +126,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   called by editor previews must support `@tool`; verify opening the actual level
   in the editor, not only running the game.
 
-- Scene definitions supply terrain bounds, spawn markers and placements. Shared movement, farming, alchemy and puzzle code must not contain
+- Scene definitions supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
   Meadow coordinates, concrete NPC names, test-scene paths or content-specific flags.
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy

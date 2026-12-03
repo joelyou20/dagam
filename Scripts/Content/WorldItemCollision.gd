@@ -1,7 +1,7 @@
 @tool
 extends StaticBody2D
 
-func configure(definition: AlchemyWorldItemDefinition, cell_size: float) -> void:
+func configure(definition: CardResource, cell_size: float) -> void:
 	var collider: CollisionShape2D = $CollisionShape2D
 	var shape := RectangleShape2D.new()
 

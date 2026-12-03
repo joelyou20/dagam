@@ -1,23 +1,13 @@
+class_name WorldCardUseContext
 extends RefCounted
-var manager: Node
-var player: CharacterBody2D
-var item_id := ""
-var card_id := ""
+## A single attempted use receives only its target, read state and allowed commands.
+var card: CardResource
 var point := Vector2.INF
 var scene := ""
-
-static func facing(actor: CharacterBody2D, card: Dictionary, owner: Node) -> RefCounted:
-	var context = load("res://Scripts/World/CardActions/ActionContext.gd").new()
-
-	context.manager = owner
-	context.player = actor
-	context.card_id = card.id
-	context.item_id = card.item_id
-	context.scene = SceneManager.current_scene.scene_file_path
-	var direction: Vector2 = actor.get_node("Movement").facing_direction
-	var ahead := WorldGrid.snap(actor.global_position + direction * WorldGrid.CELL_SIZE)
-
-	if WorldGrid.supported(ahead, actor):
-		context.point = ahead
-
-	return context
+var sources: Array = []
+var owned_copies: Array = []
+var stamina := 0
+var food_restored := 0
+var can_place: Callable
+var eat: Callable
+var materialize: Callable

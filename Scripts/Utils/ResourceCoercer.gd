@@ -45,12 +45,12 @@ static func coerce_array(raw: Array, expected_class: StringName, path_keys: Arra
 			out.append(r)
 	return out
 
-static func to_item_array(raw: Array) -> Array[ItemResource]:
-	var out: Array[ItemResource] = []
+static func to_item_array(raw: Array) -> Array[CardResource]:
+	var out: Array[CardResource] = []
 	for v in raw:
-		var r := coerce_resource(v, &"ItemResource")
+		var r := coerce_resource(v, &"CardResource")
 		if r:
-			out.append(r as ItemResource)
+			out.append(r as CardResource)
 	return out
 
 static func to_equipment(raw) -> EquipmentResource:

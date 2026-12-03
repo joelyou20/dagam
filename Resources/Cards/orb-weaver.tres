@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(192, 384, 64, 64)
+used_rect = Rect2i(11, 3, 42, 58)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(192, 384, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-025"
+name = "Orb Weaver"
+description = "Morning dew gives away the finest threads."
+card_type = "Unit"
+rarity = "Uncommon"
+subtype = "Arachnid"
+rules_text = "Enemy units in this lane can only attack units in the lane in front of them."
+battle_behavior = "orb-weaver"
+number = 25
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "orb-weaver"
+sprite_index = 27
+height = 30.72
+attack = 2
+health = 5
+unit_types = Array[String](["Arachnid"])
+world_types = Array[String](["Arachnid"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

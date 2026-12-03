@@ -6,7 +6,7 @@ class_name BattleItemsUI
 @onready var item_description_ui = $Panel/ItemDescriptionUI as ItemDescriptionUI
 
 # The list of items to show (pass in from BattleUI)
-var items: Array[ItemResource] = []
+var items: Array[CardResource] = []
 
 func _ready():
 	clear_ui()
@@ -50,7 +50,7 @@ func _on_slot_clicked(slot: InventorySlot):
 	var slot_item = slot.get_item()
 	_on_item_selected(slot_item)
 	
-func _on_item_selected(item: ItemResource):
+func _on_item_selected(item: CardResource):
 	var action := BattleAction.new(
 		BattleManager.get_active_unit_slot(),
 		BattleAction.ActionType.ITEM

@@ -2,7 +2,7 @@
 class_name InventorySlotData
 extends Resource
 
-@export var item: ItemResource = null
+@export var item: CardResource = null
 @export var quantity: int = 0
 
 func is_empty() -> bool:
@@ -10,7 +10,7 @@ func is_empty() -> bool:
 
 	return result
 
-func can_stack(new_item: ItemResource) -> bool:
+func can_stack(new_item: CardResource) -> bool:
 	return (
 		new_item != null
 		and item == new_item

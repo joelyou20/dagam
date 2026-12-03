@@ -6,7 +6,7 @@ signal state_restored
 signal transformed(card: Dictionary, definition: Dictionary)
 
 const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
-const Catalog = preload("res://Scripts/Content/ContentCatalog.gd")
+const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
 const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
@@ -17,12 +17,11 @@ const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 var catalog = Catalog.new()
 var ledger = Ledger.new()
 var progress = Progress.new()
-var farming = preload("res://Scripts/Farming/FarmingSystem.gd").new()
 var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
 
 var legacy_catalog_enabled := false
-var save_path := "user://dagam-cards-v4.json"
+var save_path := "user://dagam-cards-v6.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
 var wildlife: Dictionary = {"rolls": {}}
@@ -44,7 +43,7 @@ func _ready() -> void:
 		return
 
 	cards = catalog.card_snapshots()
-	items = catalog.item_snapshots()
+	items = catalog.source_snapshots()
 
 	load_collection({}, false)
 
@@ -78,11 +77,11 @@ func transform(instance_id: String, item_id: String) -> Dictionary:
 
 	return result
 
-func grant_resource(item: ItemResource, amount := 1) -> bool:
-	if item == null or amount < 1 or not cards.has(item.collection_card_id):
+func grant_resource(item: CardResource, amount := 1) -> bool:
+	if item == null or amount < 1 or not cards.has(item.id):
 		return false
 
-	var card: Dictionary = cards[item.collection_card_id]
+	var card: Dictionary = cards[item.id]
 
 	return transact(func(): return {"ok": ledger.grant(card.item_id, amount, self)}).ok
 
@@ -94,11 +93,10 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 5,
+		"version": 6,
 		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
-		"farm": farming.plots.duplicate(true),
 		"wildlife": wildlife.duplicate(true),
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
@@ -113,10 +111,9 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		var defaults = Decks.new()
 
 		data = {
-			"version": 5,
+			"version": 6,
 			"decks": defaults.save(),
 			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
-			"farm": {},
 			"progress": Progress.fresh(),
 			"wildlife": {"rolls": {}},
 			"collection": {},
@@ -175,7 +172,6 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 	seen_items = data.seen_items.duplicate(true)
 	ledger.restore(data, self)
 	progress.state = data.progress.duplicate(true)
-	farming.plots = data.farm.duplicate(true)
 	deck.restore(data.decks)
 
 	if data.has("story"):
@@ -217,7 +213,7 @@ func sprite(item_id: String) -> AtlasTexture:
 
 func _create_toast() -> void:
 	add_child(load("res://Scripts/Alchemy/AlchemyToast.gd").new())
-	reconcile_farm_quest()
+	reconcile_world_quests()
 
 func mark_seen(item_id: String) -> void:
 	if seen_items.has(item_id):
@@ -283,7 +279,7 @@ func seed_wildlife(scene: String) -> void:
 	if result.ok and result.spawned > 0:
 		state_restored.emit()
 
-func farm_action(action: String) -> Dictionary:
+func world_action(action: String) -> Dictionary:
 	var actions := Activities.commands(
 		region,
 		progress.state.flags,
@@ -298,15 +294,7 @@ func farm_action(action: String) -> Dictionary:
 	var result := transact(actions[action])
 
 	if result.ok:
-		reconcile_farm_quest()
-
-	return result
-
-func harvest_crop(id: String) -> Dictionary:
-	var result := transact(func(): return farming.harvest(id, self), false)
-
-	if result.ok and result.has("card"):
-		transformed.emit(result.card, items[result.card.item_id])
+		reconcile_world_quests()
 
 	return result
 
@@ -327,7 +315,7 @@ func _advance_day() -> Dictionary:
 
 	return {"ok": true}
 
-func reconcile_farm_quest() -> void:
+func reconcile_world_quests() -> void:
 	if not legacy_catalog_enabled:
 		Activities.reconcile(
 			region,
@@ -337,17 +325,17 @@ func reconcile_farm_quest() -> void:
 		)
 
 func eat(definition: String) -> Dictionary:
-	return transact(func(): return Stamina.new(progress.state).eat(definition, self))
+	return transact(consume_food.bind(catalog.source_card(definition)))
+
+func consume_food(card: CardResource) -> Dictionary:
+	return Stamina.new(progress.state).eat(card, func(): return ledger.spend(card.id, self))
 
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
 
 func _record_encounters() -> void:
 	for object in ledger.objects.values():
-		if (
-			object.state == "card"
-			or (object.get("placed", false) and not object.get("farm_obstacle", false))
-		):
+		if object.state == "card" or (object.get("placed", false)):
 			seen_items[object.item] = true
 
 	for item_id in consumed.values():
@@ -357,4 +345,4 @@ func _record_encounters() -> void:
 		seen_items[item_id] = true
 
 func _valid_data(data: Dictionary) -> bool:
-	return Validation.new(cards, items, deck, ledger, progress, farming).valid(data)
+	return Validation.new(cards, items, deck, ledger, progress).valid(data)

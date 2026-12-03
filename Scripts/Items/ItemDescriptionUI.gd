@@ -6,7 +6,7 @@ class_name ItemDescriptionUI
 @onready var description_label: Label = $Panel/GridContainer/DescriptionLabel
 @onready var effect_container: Container = $Panel/GridContainer/EffectContainer
 
-var _item: ItemResource = null
+var _item: CardResource = null
 
 func clear_ui():
 	preview_sprite.texture = null
@@ -14,7 +14,7 @@ func clear_ui():
 	for c in effect_container.get_children():
 		c.queue_free()
 
-func set_item(item: ItemResource):
+func set_item(item: CardResource):
 	_item = item
 	update_ui()
 

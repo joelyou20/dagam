@@ -22,7 +22,7 @@ func _ready():
 
 # --- Item Management ---
 
-func add_item(item: ItemResource, amount: int = 1) -> bool:
+func add_item(item: CardResource, amount: int = 1) -> bool:
 	if not AlchemyManager.legacy_catalog_enabled:
 		return AlchemyManager.grant_resource(item, amount)
 
@@ -34,7 +34,7 @@ func add_item(item: ItemResource, amount: int = 1) -> bool:
 
 	return added
 
-func add_item_array(items: Array[ItemResource]) -> void:
+func add_item_array(items: Array[CardResource]) -> void:
 	if not AlchemyManager.legacy_catalog_enabled:
 		for item in items:
 			AlchemyManager.grant_resource(item)
@@ -47,7 +47,7 @@ func add_item_array(items: Array[ItemResource]) -> void:
 	_persist_inventory()
 	changed.emit()
 
-func remove_item(item: ItemResource, amount: int = -1) -> bool:
+func remove_item(item: CardResource, amount: int = -1) -> bool:
 	var removed := _inventory.remove_item(item, amount)
 
 	if removed:
@@ -56,10 +56,10 @@ func remove_item(item: ItemResource, amount: int = -1) -> bool:
 
 	return removed
 
-func has_item(item: ItemResource) -> bool:
+func has_item(item: CardResource) -> bool:
 	return _inventory.has_item(item)
 
-func use_item(item: ItemResource, target_resource: EntityResource = null) -> bool:
+func use_item(item: CardResource, target_resource: EntityResource = null) -> bool:
 	if HexManager.is_battle_open() or item == null or not has_item(item):
 		return false
 
@@ -70,7 +70,7 @@ func use_item(item: ItemResource, target_resource: EntityResource = null) -> boo
 
 	return false
 
-func use_consumable(item: ItemResource, target_resource: EntityResource = null) -> bool:
+func use_consumable(item: CardResource, target_resource: EntityResource = null) -> bool:
 	if not item is ConsumableResource or item.effect_script == null or not has_item(item):
 		return false
 
@@ -96,7 +96,7 @@ func get_usable_items() -> Array[InventorySlotData]:
 
 	return items.filter(
 		func(i: InventorySlotData):
-			return i.item is not EquipmentResource and i.item.can_use_in_battle
+			return i.item is not EquipmentResource and not i.item.battle_behavior.is_empty()
 	)
 
 func get_inventory() -> Inventory:
@@ -143,7 +143,7 @@ func load_inventory(data: Dictionary, persist := true) -> void:
 
 		var item = load(path)
 
-		if not item is ItemResource:
+		if not item is CardResource:
 			continue
 
 		var index := int(key)
@@ -216,7 +216,7 @@ func pin_hotbar(index: int, key: String) -> bool:
 
 	return true
 
-func drop_item(item: ItemResource, point: Vector2) -> bool:
+func drop_item(item: CardResource, point: Vector2) -> bool:
 	if item == null or not has_item(item) or not WorldGrid.can_place(point):
 		return false
 
@@ -249,7 +249,7 @@ func pick_up(id: String) -> bool:
 	var previous := save_inventory()
 	var item = load(world_items[id].path)
 
-	if not item is ItemResource or not _inventory.add_item(item):
+	if not item is CardResource or not _inventory.add_item(item):
 		return false
 
 	world_items.erase(id)

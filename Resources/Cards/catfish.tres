@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(128, 768, 64, 64)
+used_rect = Rect2i(3, 7, 58, 54)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 768, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-047"
+name = "Catfish"
+description = "Whiskers feel a path through cloudy water."
+card_type = "Unit"
+rarity = "Uncommon"
+subtype = "Cat · Fish"
+rules_text = "When played, gain +2 Attack if you control another Cat. Gain Shield 2 if you control another Fish."
+battle_behavior = "catfish"
+number = 47
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "catfish"
+sprite_index = 50
+height = 30.72
+attack = 1
+health = 4
+unit_types = Array[String](["Cat", "Fish"])
+world_types = Array[String]([])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

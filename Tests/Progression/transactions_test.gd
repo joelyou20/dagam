@@ -26,7 +26,7 @@ func run() -> void:
 	var rewards := quest.rewards.duplicate()
 	var cards = load("res://Scripts/Quests/Rewards/QuestReward.Cards.gd").new()
 
-	cards.item_id = "rock"
+	cards.card = load("res://Resources/Cards/rock.tres")
 	cards.amount = 2
 	quest.rewards.append(cards)
 	var before := AlchemyManager.save_collection()

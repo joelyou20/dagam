@@ -82,7 +82,7 @@ func refresh() -> void:
 
 			Appearance.button(button)
 			button.text = action
-			button.pressed.connect(perform.bind(action))
+			button.pressed.connect(_on_settings_action.bind(action))
 			button.disabled = action == "Load" and not FileAccess.file_exists(save_path)
 			content.add_child(button)
 			buttons[action] = button
@@ -125,7 +125,7 @@ func _text(value: String, heading := false) -> void:
 	label.add_theme_color_override("font_color", Color("4a3526"))
 	content.add_child(label)
 
-func perform(action: String) -> void:
+func _on_settings_action(action: String) -> void:
 	match action:
 		"Save":
 			var saved: bool = GameStateManager.save_game_to_file(save_path)

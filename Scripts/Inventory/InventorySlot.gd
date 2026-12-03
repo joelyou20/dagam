@@ -2,7 +2,7 @@ class_name InventorySlot
 extends Control
 signal slot_clicked(inventory_slot: InventorySlot)
 
-@export var _item: ItemResource
+@export var _item: CardResource
 @export var _quantity: int = 1
 
 @onready var texture_rect: TextureRect = $HBoxContainer/TextureRect
@@ -29,10 +29,10 @@ func _ready():
 	# Wait a frame to ensure layout is calculated
 	await get_tree().process_frame
 
-func get_item() -> ItemResource:
+func get_item() -> CardResource:
 	return _item
 
-func set_item(item: ItemResource, quantity: int):
+func set_item(item: CardResource, quantity: int):
 	_item = item
 	_quantity = quantity
 

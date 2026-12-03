@@ -36,8 +36,8 @@ func run() -> void:
 	var position := object.position + Vector2(64, 32)
 
 	object.position = position
-	object.authored_definition = object.authored_definition.duplicate(true)
-	object.authored_definition.height = 64
+	object.card_resource = object.card_resource.duplicate(true)
+	object.card_resource.height = 64
 	var cells: Array[Vector2i] = [Vector2i(2, 2)]
 
 	map.terrain.set_cells_terrain_connect(cells, 0, 2)
@@ -63,7 +63,7 @@ func run() -> void:
 		"Scene round-trip preserves a dragged prop position"
 	)
 	check(
-		reopened.get_node(path).authored_definition.height == 64,
+		reopened.get_node(path).card_resource.height == 64,
 		"Scene-local appearance edits survive a normal save"
 	)
 	check(
@@ -71,13 +71,13 @@ func run() -> void:
 		"Scene round-trip preserves painted terrain"
 	)
 	check(
-		reopened.get_node(path).authored_definition.id == object.authored_definition.id,
+		reopened.get_node(path).card_resource.id == object.card_resource.id,
 		"Reusable definitions survive normal scene editing"
 	)
 	var source = packed.instantiate()
 
 	check(
-		source.get_node(path).authored_definition.height != 64,
+		source.get_node(path).card_resource.height != 64,
 		"Scene-local appearance changes do not mutate the shared definition"
 	)
 

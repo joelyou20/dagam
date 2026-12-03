@@ -1,14 +1,17 @@
-[gd_resource type="Resource" load_steps=3 format=3]
+[gd_resource type="Resource" load_steps=5 format=3]
 [ext_resource type="Script" path="res://Scripts/Quests/ItemDelivery.gd" id="1"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Cards.gd" id="2"]
+[ext_resource type="Resource" path="res://Resources/Cards/carrot-seeds.tres" id="seed_card"]
+[ext_resource type="Resource" path="res://Resources/Cards/carrot.tres" id="request_card"]
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("2")
+card = ExtResource("seed_card")
 amount = 3
 [resource]
 script = ExtResource("1")
 reward = SubResource("Reward")
-item_id = "carrot"
+card = ExtResource("request_card")
 amount = 3
 accepted_key = "request_accepted"
 completion_key = "request_done"
-success_message = "Mara takes the carrots and gives you three seeds. The kitchen has a farmer again."
+success_message = "Mara takes the carrots and gives you three seeds. The kitchen has its supplies again."

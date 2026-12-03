@@ -5,22 +5,19 @@ var items: Dictionary
 var deck: RefCounted
 var ledger: RefCounted
 var progress: RefCounted
-var farming: RefCounted
 
 func _init(
 	card_definitions: Dictionary,
-	item_definitions: Dictionary,
+	card_resources: Dictionary,
 	decks: RefCounted,
 	objects: RefCounted,
-	world_progress: RefCounted,
-	crops: RefCounted
+	world_progress: RefCounted
 ) -> void:
 	cards = card_definitions
-	items = item_definitions
+	items = card_resources
 	deck = decks
 	ledger = objects
 	progress = world_progress
-	farming = crops
 
 func eligible_cards(item_id: String) -> Array:
 	var card: Dictionary = cards.get(items.get(item_id, {}).get("card_id", ""), {})
@@ -28,7 +25,7 @@ func eligible_cards(item_id: String) -> Array:
 	return [] if card.is_empty() else [card]
 
 func valid(data: Dictionary) -> bool:
-	if data.get("version") != 5 or not _valid_quick_slots(data.get("quick_slots")):
+	if data.get("version") != 6 or not _valid_quick_slots(data.get("quick_slots")):
 		return false
 
 	if data.has("story") and not Story.valid(data.story):
@@ -46,7 +43,6 @@ func valid(data: Dictionary) -> bool:
 		and deck.valid_library(data.get("decks"), self)
 		and ledger.valid(data, self)
 		and progress.valid(data.get("progress"))
-		and farming.valid(data.get("farm"), int(data.progress.day))
 	)
 
 func _valid_quick_slots(data: Variant) -> bool:

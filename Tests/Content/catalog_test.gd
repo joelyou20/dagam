@@ -1,5 +1,5 @@
 extends SceneTree
-const Catalog = preload("res://Scripts/Content/ContentCatalog.gd")
+const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Assets = preload("res://Scripts/Content/CardAssets.gd")
 var checks := 0
 
@@ -17,51 +17,24 @@ func check(condition: bool, message: String) -> void:
 func run() -> void:
 	var catalog := Catalog.new()
 
-	check(catalog.load_catalog(), "Saved typed catalog loads")
-	var manifest = load("res://Resources/Content/catalog.tres")
+	check(catalog.load_catalog(), "Authored card Resources load")
+	var library: CardLibrary = load("res://Resources/Cards/library.tres")
 
-	check(manifest is AlchemyCatalogDefinition, "Catalog is an inspectable custom Resource")
-	check(
-		manifest.cards.size() == 79 and manifest.items.size() == 79,
-		"All authored definitions are exported"
-	)
-	check(manifest.cards[0] is AlchemyCardDefinition, "Cards have a typed definition contract")
-	var source = JSON.parse_string(
-		FileAccess.get_file_as_string("res://Resources/Alchemy/catalog.json")
-	)
-	var importer := Catalog.new()
+	check(library.cards.size() == 79, "Every active card has one reusable Resource")
+	var rock: CardResource = load("res://Resources/Cards/rock.tres")
 
+	check(catalog.source_card("rock") == rock, "World source resolves the authored card itself")
+	check(catalog.card_resource("IT-001") == rock, "Battle and world refer to the same Resource")
 	check(
-		importer.import_data(source, load("res://Assets/Sprites/MeadowPixel/items.png")) != null,
-		"Authoritative source validates"
+		rock.name == "Rock" and rock.icon != null,
+		"Card follows the original name/icon Resource design"
 	)
-	check(
-		importer.card_snapshots() == catalog.card_snapshots(),
-		"Exported card definitions match source"
-	)
-	check(
-		importer.item_snapshots() == catalog.item_snapshots(),
-		"Exported world definitions match source"
-	)
+	var rules := catalog.card_snapshots()
 
-	var cards := catalog.card_snapshots()
-
-	cards["IT-001"].rules = "Mutated by caller"
+	rules[rock.id].rules = "Caller mutation"
 	check(
-		catalog.card_for_item("rock").rules != cards["IT-001"].rules,
-		"Public snapshots cannot mutate definitions"
-	)
-	var item := catalog.item_definition("rock")
-
-	item.display_name = "Changed"
-	item.visual.region.position = Vector2(999, 999)
-	check(
-		catalog.item_definition("rock").display_name == "Rock",
-		"Returned definitions are isolated copies"
-	)
-	check(
-		catalog.sprite_definition("rock").region.position != Vector2(999, 999),
-		"Sprite copies do not mutate catalog"
+		rock.rules_text != rules[rock.id].rules,
+		"Boundary dictionaries cannot mutate authored content"
 	)
 	var first := catalog.sprite("butterfly")
 	var second := catalog.sprite("butterfly")
@@ -69,62 +42,64 @@ func run() -> void:
 
 	first.region.position += Vector2(64, 0)
 	check(second.region.position == position, "Animated actors own independent atlas regions")
-	check(first.atlas == second.atlas, "Immutable source texture stays shared")
-	check(Assets.texture("IT-001") != null, "Asset service loads card art without a Button")
-	var cached_card := Assets.texture("IT-001")
+	check(first.atlas == second.atlas, "The immutable atlas remains shared")
+	check(Assets.texture(rock.id) != null, "Card artwork loads independently of UI")
+	var cached := Assets.texture(rock.id)
 
-	check(cached_card == Assets.texture("IT-001"), "Asset service reuses decoded textures")
+	check(cached == Assets.texture(rock.id), "Card artwork is cached")
+	var candidate: CardResource = library.cards[3].duplicate(true)
 
+	candidate.health += 2
+	var edited := CardLibrary.new()
+
+	edited.cards.assign([candidate])
+	var editable := Catalog.new()
+
+	check(editable.install(edited), "A new catalog can be authored entirely with Resources")
+	check(
+		editable.card_snapshots()[candidate.id].hp == candidate.health,
+		"Resource stat edits reach battle data without JSON import"
+	)
+	check(
+		library.cards[3].health != candidate.health,
+		"Scene-local edits do not mutate shared content"
+	)
+	var invalid := CardLibrary.new()
+
+	invalid.cards.assign([rock, rock])
 	var before := catalog.card_snapshots()
-	var invalid: Dictionary = source.duplicate(true)
 
-	invalid.cards[1].id = invalid.cards[0].id
-	check(catalog.import_data(invalid, first.atlas) == null, "Duplicate card IDs are rejected")
-	check(catalog.card_snapshots() == before, "Failed import preserves installed catalog")
-	invalid = source.duplicate(true)
-	invalid.items[0].sprite = 99999
-	check(
-		catalog.import_data(invalid, first.atlas) == null,
-		"Out-of-range sprite references are rejected"
-	)
-	invalid = source.duplicate(true)
-	invalid.items[0].card_id = "missing"
-	check(
-		catalog.import_data(invalid, first.atlas) == null,
-		"Broken item/card references are rejected"
-	)
-	invalid = source.duplicate(true)
-	invalid.items[0].collision_size = [1, -1]
-	check(
-		catalog.import_data(invalid, first.atlas) == null,
-		"Invalid collider dimensions are rejected"
-	)
-
-	var actor = load("res://Scenes/World/AlchemyItem.tscn").instantiate()
+	check(not catalog.install(invalid), "Duplicate card IDs are rejected")
+	check(catalog.card_snapshots() == before, "Rejected catalogs preserve installed content")
+	candidate = rock.duplicate(true)
+	candidate.collision_size = Vector2(1, -1)
+	invalid.cards.assign([candidate])
+	check(not catalog.install(invalid), "Invalid collision dimensions are rejected")
+	candidate = rock.duplicate(true)
+	candidate.rarity = "invalid"
+	invalid.cards.assign([candidate])
+	check(not catalog.install(invalid), "Unsupported card rarities are rejected")
+	candidate = rock.duplicate(true)
+	candidate.visual.region.position = Vector2(99999, 99999)
+	invalid.cards.assign([candidate])
+	check(not catalog.install(invalid), "Sprite regions outside the atlas are rejected")
+	var actor = load("res://Scenes/World/Items/Rock.tscn").instantiate()
 
 	actor.instance_id = "content/test/rock"
 	root.add_child(actor)
 	await process_frame
-	check(actor.visual.texture != null, "Reusable actor scene binds its visual component")
+	check(actor.card_resource == rock, "World scene directly references the card Resource")
+	check(actor.visual.texture != null, "Reusable actor binds its sprite")
 	check(
-		actor.has_node("Area2D") and actor.has_node("Body/CollisionShape2D"),
-		"Actor composes sensor and collider components"
-	)
-	check(
-		(
-			actor.get_node("Body/CollisionShape2D").shape.size
-			== catalog.item_definition("rock").collision_dimensions(
-				load("res://Scripts/World/WorldGrid.gd").CELL_SIZE
-			)
-		),
-		"Actor collider follows definition"
+		actor.get_node("Body/CollisionShape2D").shape.size == rock.collision_dimensions(32.0),
+		"Actor collision follows the same Resource"
 	)
 	actor.show_action_bubble()
 	check(
 		actor.charge_feedback.icon != null and actor.progress_ring != null,
-		"Charge presentation component is reusable"
+		"Charge feedback remains reusable"
 	)
 	actor.queue_free()
 	await process_frame
-	print("Typed content, asset isolation and actor composition checks passed: ", checks)
+	print("Card Resource, asset and actor checks passed: ", checks)
 	quit()

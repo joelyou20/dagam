@@ -191,9 +191,7 @@ func _valid_metadata(object: Dictionary) -> bool:
 	var day = object.get("generation_day", 0)
 
 	return (
-		["studied", "placed", "wildlife", "farm_obstacle"].all(
-			func(key): return object.get(key, false) is bool
-		)
+		["studied", "placed", "wildlife"].all(func(key): return object.get(key, false) is bool)
 		and (day is int or day is float)
 		and object.get("source_id", "") is String
 		and _valid_footprint(object.get("footprint", [1, 1]))

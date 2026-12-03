@@ -20,29 +20,6 @@ func _ready() -> void:
 	)
 	check(not level.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
 	level.free()
-	var crop = load("res://Scripts/Farming/CropDefinition.gd").new()
-
-	crop.item_id = "wheat"
-	crop.growth_days = 5
-	crop.returned_seeds = 2
-	var farm = load("res://Scripts/Farming/FarmingSystem.gd").new()
-
-	crop.seed_item_id = "test-seed"
-	farm.definitions.append(crop)
-	var point := Vector2(2064, 2064)
-	var id: String = farm.key(point, "another-world")
-
-	farm.plots[id] = {
-		"position": [point.x, point.y],
-		"scene": "another-world",
-		"planted": 1,
-		"seed": "test-seed",
-		"crop": "crop/wheat/test"
-	}
-	check(not farm.ready(id, 5), "Configured crop growth is respected")
-	check(farm.ready(id, 6), "Custom crop matures on an arbitrary cell outside Meadow")
-	check(farm.valid(farm.plots, 6), "Farm state supports a custom crop and world location")
-	check(not farm.ready("missing", 6), "An absent cell has no harvest")
 	var factory = load("res://Scripts/Wildlife/WildlifeFactory.gd")
 	var worm = factory.create("worm")
 	var butterfly = factory.create("butterfly")

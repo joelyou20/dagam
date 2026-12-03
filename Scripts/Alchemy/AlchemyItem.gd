@@ -5,12 +5,12 @@ const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 ## Authored and dynamic world objects share the same interaction and sprite scenes.
 @export var source_id := ""
-@export var authored_definition: AlchemyWorldItemDefinition:
+@export var card_resource: CardResource:
 	set(value):
-		authored_definition = value
+		card_resource = value
 
 		if value != null:
-			item_id = value.id
+			item_id = value.world_key
 
 		if is_node_ready():
 			_update_visuals()
@@ -24,7 +24,7 @@ var resting_rotation := 0.0
 var progress_ring: Control
 var feedback := ""
 var charge_feedback: Node2D
-var definition: AlchemyWorldItemDefinition
+var card: CardResource
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -33,14 +33,10 @@ func _ready() -> void:
 		return
 
 	add_to_group("alchemy_item")
-	definition = (
-		authored_definition
-		if authored_definition != null
-		else AlchemyManager.catalog.item_definition(item_id)
-	)
+	card = (card_resource if card_resource != null else AlchemyManager.catalog.source_card(item_id))
 
-	if definition == null:
-		push_error("Missing world-item definition: " + item_id)
+	if card == null:
+		push_error("Missing card Resource: " + item_id)
 		queue_free()
 
 		return
@@ -48,11 +44,11 @@ func _ready() -> void:
 	visual = $Visual
 	var body := $Body
 
-	display_height = visual.configure(definition, WorldGrid.CELL_SIZE)
-	body.configure(definition, WorldGrid.CELL_SIZE)
+	display_height = visual.configure(card, WorldGrid.CELL_SIZE)
+	body.configure(card, WorldGrid.CELL_SIZE)
 	resting_position = visual.position
 	resting_rotation = visual.rotation
-	interaction_priority = definition.interaction_priority
+	interaction_priority = card.interaction_priority
 
 	super._ready()
 
@@ -89,9 +85,7 @@ func hide_action_bubble() -> void:
 		charge_feedback.hide_feedback()
 
 func get_interaction_score(player_position: Vector2, player_direction: Vector2) -> float:
-	return (
-		super.get_interaction_score(player_position, player_direction) + definition.interaction_bias
-	)
+	return super.get_interaction_score(player_position, player_direction) + card.interaction_bias
 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
@@ -112,9 +106,6 @@ func cancel_charge() -> void:
 		visual.position = resting_position
 		visual.rotation = resting_rotation
 
-func _crop_key() -> String:
-	return AlchemyManager.farming.crop_key(instance_id)
-
 func _on_interact() -> void:
 	transform_card()
 
@@ -123,12 +114,7 @@ func transform_card() -> void:
 		return
 
 	cancel_charge()
-	var crop := _crop_key()
-	var result: Dictionary = (
-		AlchemyManager.harvest_crop(crop)
-		if not crop.is_empty()
-		else AlchemyManager.transform(instance_id, item_id)
-	)
+	var result: Dictionary = AlchemyManager.transform(instance_id, item_id)
 
 	if not result.ok:
 		feedback = result.message
@@ -152,17 +138,13 @@ func _finish_transform() -> void:
 	cancel_charge()
 
 func _update_visuals() -> void:
-	if authored_definition != null and has_node("Visual"):
-		$Visual.configure(authored_definition, WorldGrid.CELL_SIZE)
-		$Body.configure(authored_definition, WorldGrid.CELL_SIZE)
+	if card_resource != null and has_node("Visual"):
+		$Visual.configure(card_resource, WorldGrid.CELL_SIZE)
+		$Body.configure(card_resource, WorldGrid.CELL_SIZE)
 
-func refresh_definition() -> void:
-	definition = (
-		authored_definition
-		if authored_definition != null
-		else AlchemyManager.catalog.item_definition(item_id)
-	)
+func refresh_presentation() -> void:
+	card = (card_resource if card_resource != null else AlchemyManager.catalog.source_card(item_id))
 
-	if definition != null:
-		display_height = $Visual.configure(definition, WorldGrid.CELL_SIZE)
-		$Body.configure(definition, WorldGrid.CELL_SIZE)
+	if card != null:
+		display_height = $Visual.configure(card, WorldGrid.CELL_SIZE)
+		$Body.configure(card, WorldGrid.CELL_SIZE)

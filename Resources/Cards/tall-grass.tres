@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 1024, 64, 64)
+used_rect = Rect2i(3, 6, 58, 55)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 1024, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-061"
+name = "Tall Grass"
+description = "A familiar piece of life around the meadow."
+card_type = "Battlefield"
+rarity = "Uncommon"
+subtype = "Battlefield"
+rules_text = "All units gain Ambush."
+battle_behavior = "tall-grass"
+number = 61
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "tall-grass"
+sprite_index = 64
+height = 32.0
+attack = 0
+health = 0
+unit_types = Array[String]([])
+world_types = Array[String]([])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

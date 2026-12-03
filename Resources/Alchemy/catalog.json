@@ -3,245 +3,241 @@
   "cards": [
     {
       "id": "IT-001",
-      "number": 1,
       "name": "Rock",
+      "number": 1,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Deal 1 damage to an enemy unit.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "rock",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "rock"
+      "battle_behavior": "rock",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-002",
-      "number": 2,
       "name": "Carrot",
+      "number": 2,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Heal target unit 1 HP.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "carrot",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "carrot"
+      "battle_behavior": "carrot",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-003",
-      "number": 3,
       "name": "Flower",
+      "number": 3,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "At the start of your turn, look at the top card in your deck. You may put it on the bottom.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "flower",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "flower"
+      "battle_behavior": "flower",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-004",
-      "number": 4,
       "name": "Lily",
+      "number": 4,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Flower · Plant",
+      "rules": "Inanimate. When played, heal one unit fully and remove all its negative statuses.",
+      "item_id": "lily",
       "unit_types": [
         "Flower",
         "Plant"
       ],
-      "rules": "Inanimate. When played, heal one unit fully and remove all its negative statuses.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "lily",
-      "attack": 0,
-      "hp": 2,
       "keywords": [
         {
           "id": "inanimate",
           "value": 1
         }
       ],
-      "battle_behavior": "lily"
+      "battle_behavior": "lily",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 0,
+      "hp": 2
     },
     {
       "id": "IT-005",
-      "number": 5,
       "name": "Carp",
+      "number": 5,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Fish",
+      "rules": "Gain Shield 1 whenever another friendly Fish unit is played.",
+      "item_id": "carp",
       "unit_types": [
         "Fish"
       ],
-      "rules": "Gain Shield 1 whenever another friendly Fish unit is played.",
+      "keywords": [],
+      "battle_behavior": "carp",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "carp",
       "attack": 1,
-      "hp": 3,
-      "keywords": [],
-      "battle_behavior": "carp"
+      "hp": 3
     },
     {
       "id": "IT-006",
-      "number": 6,
       "name": "Sturgeon",
+      "number": 6,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Fish",
+      "rules": "When played, grant all front rank friendly active units Shield 2.",
+      "item_id": "sturgeon",
       "unit_types": [
         "Fish"
       ],
-      "rules": "When played, grant all front rank friendly active units Shield 2.",
+      "keywords": [],
+      "battle_behavior": "sturgeon",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "sturgeon",
       "attack": 3,
-      "hp": 3,
-      "keywords": [],
-      "battle_behavior": "sturgeon"
+      "hp": 3
     },
     {
       "id": "IT-007",
-      "number": 7,
       "name": "Birch Tree",
+      "number": 7,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Tree",
+      "rules": "Inanimate. Units in the slot behind this unit gain +1 Attack.",
+      "item_id": "birch",
       "unit_types": [
         "Tree"
       ],
-      "rules": "Inanimate. Units in the slot behind this unit gain +1 Attack.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "birch",
-      "attack": 0,
-      "hp": 4,
       "keywords": [
         {
           "id": "inanimate",
           "value": 1
         }
       ],
-      "battle_behavior": "birch"
+      "battle_behavior": "birch",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 0,
+      "hp": 4
     },
     {
       "id": "IT-008",
-      "number": 8,
       "name": "Oak Tree",
+      "number": 8,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Tree",
+      "rules": "Inanimate.",
+      "item_id": "oak",
       "unit_types": [
         "Tree"
       ],
-      "rules": "Inanimate.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "oak",
-      "attack": 0,
-      "hp": 6,
       "keywords": [
         {
           "id": "inanimate",
           "value": 1
         }
       ],
-      "battle_behavior": "oak"
+      "battle_behavior": "oak",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 0,
+      "hp": 6
     },
     {
       "id": "IT-009",
-      "number": 9,
       "name": "Squirrel",
+      "number": 9,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Animal",
+      "rules": "Sprint",
+      "item_id": "squirrel",
       "unit_types": [
         "Animal"
       ],
-      "rules": "Sprint",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "squirrel",
-      "attack": 3,
-      "hp": 2,
       "keywords": [
         {
           "id": "sprint",
           "value": 1
         }
       ],
-      "battle_behavior": "squirrel"
+      "battle_behavior": "squirrel",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 3,
+      "hp": 2
     },
     {
       "id": "IT-010",
-      "number": 10,
       "name": "Carrot Seeds",
+      "number": 10,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever you draw a card, target unit heals 1 HP.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "carrot-seeds",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "carrot-seeds"
+      "battle_behavior": "carrot-seeds",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-011",
-      "number": 11,
       "name": "Wheat",
+      "number": 11,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains +1 Attack until end of turn.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "wheat",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wheat"
+      "battle_behavior": "wheat",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-012",
-      "number": 12,
       "name": "Wheat Seeds",
+      "number": 12,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever you draw a card, target unit gains +1 Attack until end of turn.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "wheat-seeds",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wheat-seeds"
+      "battle_behavior": "wheat-seeds",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-013",
-      "number": 13,
       "name": "Crate",
+      "number": 13,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Object",
+      "rules": "Expendable, Inanimate. When this unit is destroyed, draw 2 cards.",
+      "item_id": "crate",
       "unit_types": [
         "Object"
       ],
-      "rules": "Expendable, Inanimate. When this unit is destroyed, draw 2 cards.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "crate",
-      "attack": 0,
-      "hp": 1,
       "keywords": [
         {
           "id": "expendable",
@@ -252,351 +248,351 @@
           "value": 1
         }
       ],
-      "battle_behavior": "crate"
+      "battle_behavior": "crate",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 0,
+      "hp": 1
     },
     {
       "id": "IT-014",
-      "number": 14,
       "name": "Bed",
+      "number": 14,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains Sleep 2.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "bed",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "bed"
+      "battle_behavior": "bed",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-015",
-      "number": 15,
       "name": "Mattock",
+      "number": 15,
       "rarity": "Common",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "Geared unit gains +2 Attack.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "mattock",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "mattock"
+      "battle_behavior": "mattock",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-016",
-      "number": 16,
       "name": "Soil",
+      "number": 16,
       "rarity": "Common",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "Insects gain +1 Attack.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "soil",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "soil"
+      "battle_behavior": "soil",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-017",
-      "number": 17,
       "name": "Pressure Plate",
+      "number": 17,
       "rarity": "Uncommon",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target empty slot becomes a Pressure Plate. When a unit is played on or moved to this slot, deal 10 damage to it.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "pressure-plate",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "pressure-plate"
+      "battle_behavior": "pressure-plate",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-018",
-      "number": 18,
       "name": "Worm",
+      "number": 18,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Crawler",
+      "rules": "Sacrifice this unit and return target Fish card from the discard pile.",
+      "item_id": "worm",
       "unit_types": [
         "Crawler"
       ],
-      "rules": "Sacrifice this unit and return target Fish card from the discard pile.",
+      "keywords": [],
+      "battle_behavior": "worm",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "worm",
       "attack": 1,
-      "hp": 1,
-      "keywords": [],
-      "battle_behavior": "worm"
+      "hp": 1
     },
     {
       "id": "IT-019",
-      "number": 19,
       "name": "Butterfly",
+      "number": 19,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Insect",
+      "rules": "When played, draw a card.",
+      "item_id": "butterfly",
       "unit_types": [
         "Insect"
       ],
-      "rules": "When played, draw a card.",
+      "keywords": [],
+      "battle_behavior": "butterfly",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "butterfly",
       "attack": 2,
-      "hp": 2,
-      "keywords": [],
-      "battle_behavior": "butterfly"
+      "hp": 2
     },
     {
       "id": "IT-020",
-      "number": 20,
       "name": "Lily Sprite",
+      "number": 20,
       "rarity": "Rare",
       "card_type": "Unit",
       "subtype": "Fairy · Flower",
+      "rules": "Gain +1 Attack and Shield 1 for each other active friendly Flower unit.",
+      "item_id": "lily-sprite",
       "unit_types": [
         "Fairy",
         "Flower"
       ],
-      "rules": "Gain +1 Attack and Shield 1 for each other active friendly Flower unit.",
+      "keywords": [],
+      "battle_behavior": "lily-sprite",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "lily-sprite",
       "attack": 1,
-      "hp": 4,
-      "keywords": [],
-      "battle_behavior": "lily-sprite"
+      "hp": 4
     },
     {
       "id": "IT-021",
-      "number": 21,
       "name": "Crow",
+      "number": 21,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Bird",
+      "rules": "Aerial\nGain +1 Attack for each Unit card in your discard pile.",
+      "item_id": "crow",
       "unit_types": [
         "Bird"
       ],
-      "rules": "Aerial\nGain +1 Attack for each Unit card in your discard pile.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "crow",
-      "attack": 1,
-      "hp": 1,
       "keywords": [
         {
           "id": "aerial",
           "value": 1
         }
       ],
-      "battle_behavior": "crow"
+      "battle_behavior": "crow",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 1,
+      "hp": 1
     },
     {
       "id": "IT-022",
-      "number": 22,
       "name": "Log",
+      "number": 22,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Friendly Insect units gain Shield 1 when played.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "log",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "log"
+      "battle_behavior": "log",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-023",
-      "number": 23,
       "name": "Wolf Spider",
+      "number": 23,
       "rarity": "Epic",
       "card_type": "Unit",
       "subtype": "Arachnid",
+      "rules": "When played, Destroy 1.",
+      "item_id": "wolf-spider",
       "unit_types": [
         "Arachnid"
       ],
-      "rules": "When played, Destroy 1.",
+      "keywords": [],
+      "battle_behavior": "wolf-spider",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "wolf-spider",
       "attack": 3,
-      "hp": 3,
-      "keywords": [],
-      "battle_behavior": "wolf-spider"
+      "hp": 3
     },
     {
       "id": "IT-024",
-      "number": 24,
       "name": "Tarantula",
+      "number": 24,
       "rarity": "Rare",
       "card_type": "Unit",
       "subtype": "Arachnid",
+      "rules": "Large",
+      "item_id": "tarantula",
       "unit_types": [
         "Arachnid"
       ],
-      "rules": "Large",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "tarantula",
-      "attack": 6,
-      "hp": 6,
       "keywords": [
         {
           "id": "large",
           "value": 1
         }
       ],
-      "battle_behavior": "tarantula"
+      "battle_behavior": "tarantula",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 6,
+      "hp": 6
     },
     {
       "id": "IT-025",
-      "number": 25,
       "name": "Orb Weaver",
+      "number": 25,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Arachnid",
+      "rules": "Enemy units in this lane can only attack units in the lane in front of them.",
+      "item_id": "orb-weaver",
       "unit_types": [
         "Arachnid"
       ],
-      "rules": "Enemy units in this lane can only attack units in the lane in front of them.",
+      "keywords": [],
+      "battle_behavior": "orb-weaver",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "orb-weaver",
       "attack": 2,
-      "hp": 5,
-      "keywords": [],
-      "battle_behavior": "orb-weaver"
+      "hp": 5
     },
     {
       "id": "IT-026",
-      "number": 26,
       "name": "Spiderling",
+      "number": 26,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Arachnid",
+      "rules": "",
+      "item_id": "spiderling",
       "unit_types": [
         "Arachnid"
       ],
-      "rules": "",
+      "keywords": [],
+      "battle_behavior": "spiderling",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "spiderling",
       "attack": 3,
-      "hp": 1,
-      "keywords": [],
-      "battle_behavior": "spiderling"
+      "hp": 1
     },
     {
       "id": "IT-027",
-      "number": 27,
       "name": "Maggot",
+      "number": 27,
       "rarity": "Uncommon",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Recycle\nTarget unit gains -3 Attack until end of turn.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "maggot",
+      "unit_types": [],
       "keywords": [
         {
           "id": "recycle",
           "value": 1
         }
       ],
-      "battle_behavior": "maggot"
+      "battle_behavior": "maggot",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-028",
-      "number": 28,
       "name": "Ladybug",
+      "number": 28,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Insect · Beetle",
+      "rules": "When this unit is destroyed, destroy target Trinket.",
+      "item_id": "ladybug",
       "unit_types": [
         "Insect",
         "Beetle"
       ],
-      "rules": "When this unit is destroyed, destroy target Trinket.",
+      "keywords": [],
+      "battle_behavior": "ladybug",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "ladybug",
       "attack": 1,
-      "hp": 3,
-      "keywords": [],
-      "battle_behavior": "ladybug"
+      "hp": 3
     },
     {
       "id": "IT-029",
-      "number": 29,
       "name": "Seagull",
+      "number": 29,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Bird",
+      "rules": "When played, you may remove a Fish unit from your discard pile from the game. If you do, this unit gains +2 Attack.",
+      "item_id": "seagull",
       "unit_types": [
         "Bird"
       ],
-      "rules": "When played, you may remove a Fish unit from your discard pile from the game. If you do, this unit gains +2 Attack.",
+      "keywords": [],
+      "battle_behavior": "seagull",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "seagull",
       "attack": 1,
-      "hp": 3,
-      "keywords": [],
-      "battle_behavior": "seagull"
+      "hp": 3
     },
     {
       "id": "IT-030",
-      "number": 30,
       "name": "Trash",
+      "number": 30,
       "rarity": "Common",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "At each player's draw phase, put the top card of their deck into their discard pile before they draw.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "trash",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "trash"
+      "battle_behavior": "trash",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-031",
-      "number": 31,
       "name": "Garbage Can",
+      "number": 31,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Once per turn during your pre-combat or post-combat phase, you may sacrifice a unit to return a card from your discard pile to your hand.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "garbage-can",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "garbage-can"
+      "battle_behavior": "garbage-can",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-032",
-      "number": 32,
       "name": "Black Fly",
+      "number": 32,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Insect",
+      "rules": "Recycle\nExpendable",
+      "item_id": "black-fly",
       "unit_types": [
         "Insect"
       ],
-      "rules": "Recycle\nExpendable",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "black-fly",
-      "attack": 1,
-      "hp": 1,
       "keywords": [
         {
           "id": "recycle",
@@ -607,197 +603,199 @@
           "value": 1
         }
       ],
-      "battle_behavior": "black-fly"
+      "battle_behavior": "black-fly",
+      "set": "meadow-items",
+      "set_name": "Meadow",
+      "attack": 1,
+      "hp": 1
     },
     {
       "id": "IT-033",
-      "number": 33,
       "name": "Book",
+      "number": 33,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Draw 2 cards.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "book",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "book"
+      "battle_behavior": "book",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-034",
-      "number": 34,
       "name": "Backpack",
+      "number": 34,
       "rarity": "Uncommon",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "The geared unit may be geared two more times.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "backpack",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "backpack"
+      "battle_behavior": "backpack",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-035",
-      "number": 35,
       "name": "Ale",
+      "number": 35,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains +2 Attack and -1 HP until end of turn.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "ale",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "ale"
+      "battle_behavior": "ale",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-036",
-      "number": 36,
       "name": "Alley Cat",
+      "number": 36,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Cat",
+      "rules": "Gain +1 Attack whenever a card is recycled from your discard pile.",
+      "item_id": "alley-cat",
       "unit_types": [
         "Cat"
       ],
-      "rules": "Gain +1 Attack whenever a card is recycled from your discard pile.",
+      "keywords": [],
+      "battle_behavior": "alley-cat",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "alley-cat",
       "attack": 3,
-      "hp": 2,
-      "keywords": [],
-      "battle_behavior": "alley-cat"
+      "hp": 2
     },
     {
       "id": "IT-037",
-      "number": 37,
       "name": "Tomcat",
+      "number": 37,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Cat",
+      "rules": "When played, gain Sprint if you control another Cat unit.",
+      "item_id": "tomcat",
       "unit_types": [
         "Cat"
       ],
-      "rules": "When played, gain Sprint if you control another Cat unit.",
+      "keywords": [],
+      "battle_behavior": "tomcat",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "tomcat",
-      "keywords": [],
       "attack": 2,
-      "hp": 3,
-      "battle_behavior": "tomcat"
+      "hp": 3
     },
     {
       "id": "IT-038",
-      "number": 38,
       "name": "Lynx",
+      "number": 38,
       "rarity": "Rare",
       "card_type": "Unit",
       "subtype": "Cat",
+      "rules": "Ambush.",
+      "item_id": "lynx",
       "unit_types": [
         "Cat"
       ],
-      "rules": "Ambush.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "lynx",
       "keywords": [
         {
           "id": "ambush",
           "value": 1
         }
       ],
+      "battle_behavior": "lynx",
+      "set": "meadow-items",
+      "set_name": "Meadow",
       "attack": 5,
-      "hp": 3,
-      "battle_behavior": "lynx"
+      "hp": 3
     },
     {
       "id": "IT-039",
-      "number": 39,
       "name": "Ocelot",
+      "number": 39,
       "rarity": "Epic",
       "card_type": "Unit",
       "subtype": "Cat",
+      "rules": "When played, search your deck for another Cat unit and put it into an empty friendly slot.",
+      "item_id": "ocelot",
       "unit_types": [
         "Cat"
       ],
-      "rules": "When played, search your deck for another Cat unit and put it into an empty friendly slot.",
+      "keywords": [],
+      "battle_behavior": "ocelot",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "ocelot",
-      "keywords": [],
       "attack": 4,
-      "hp": 4,
-      "battle_behavior": "ocelot"
+      "hp": 4
     },
     {
       "id": "IT-040",
-      "number": 40,
       "name": "Cat Tree",
+      "number": 40,
       "rarity": "Epic",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Enters with 3 Scratch stacks. Whenever a friendly Cat unit is targeted by an enemy Spell, you may consume 1 Scratch to ignore that Spell.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "cat-tree",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "cat-tree"
+      "battle_behavior": "cat-tree",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-041",
-      "number": 41,
       "name": "Catnip",
+      "number": 41,
       "rarity": "Uncommon",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Double target Cat’s Attack until end of turn. Afterwards, it gains Stun 1.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "catnip",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "catnip"
+      "battle_behavior": "catnip",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-042",
-      "number": 42,
       "name": "Mosquito",
+      "number": 42,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Insect",
+      "rules": "Whenever Mosquito deals combat damage, heal target unit for the damage dealt.",
+      "item_id": "mosquito",
       "unit_types": [
         "Insect"
       ],
-      "rules": "Whenever Mosquito deals combat damage, heal target unit for the damage dealt.",
+      "keywords": [],
+      "battle_behavior": "mosquito",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "mosquito",
-      "keywords": [],
       "attack": 2,
-      "hp": 1,
-      "battle_behavior": "mosquito"
+      "hp": 1
     },
     {
       "id": "IT-043",
-      "number": 43,
       "name": "Dragonfly",
+      "number": 43,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Insect",
+      "rules": "Sprint, Doomed.",
+      "item_id": "dragonfly",
       "unit_types": [
         "Insect"
       ],
-      "rules": "Sprint, Doomed.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "dragonfly",
       "keywords": [
         {
           "id": "sprint",
@@ -808,358 +806,358 @@
           "value": 1
         }
       ],
+      "battle_behavior": "dragonfly",
+      "set": "meadow-items",
+      "set_name": "Meadow",
       "attack": 5,
-      "hp": 1,
-      "battle_behavior": "dragonfly"
+      "hp": 1
     },
     {
       "id": "IT-044",
-      "number": 44,
       "name": "Tombstone",
+      "number": 44,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever a friendly unit dies, gain 1 RIP stack. You may consume 3 RIP to draw a card.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "tombstone",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "tombstone"
+      "battle_behavior": "tombstone",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-045",
-      "number": 45,
       "name": "Empty Grave",
+      "number": 45,
       "rarity": "Epic",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "Whenever a card would be placed in a discard pile, remove it from the game instead.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "empty-grave",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "empty-grave"
+      "battle_behavior": "empty-grave",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-046",
-      "number": 46,
       "name": "Shovel",
+      "number": 46,
       "rarity": "Common",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "When the geared unit destroys an enemy unit, return an Insect unit from your discard pile to your hand. Then remove this Gear from the game.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "shovel",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "shovel"
+      "battle_behavior": "shovel",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-047",
-      "number": 47,
       "name": "Catfish",
+      "number": 47,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Cat · Fish",
+      "rules": "When played, gain +2 Attack if you control another Cat. Gain Shield 2 if you control another Fish.",
+      "item_id": "catfish",
       "unit_types": [
         "Cat",
         "Fish"
       ],
-      "rules": "When played, gain +2 Attack if you control another Cat. Gain Shield 2 if you control another Fish.",
+      "keywords": [],
+      "battle_behavior": "catfish",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "catfish",
-      "keywords": [],
       "attack": 1,
-      "hp": 4,
-      "battle_behavior": "catfish"
+      "hp": 4
     },
     {
       "id": "IT-048",
-      "number": 48,
       "name": "Fishing Pole",
+      "number": 48,
       "rarity": "Uncommon",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "When the geared unit attacks, you may return target Fish to its owner’s hand.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "fishing-pole",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "fishing-pole"
+      "battle_behavior": "fishing-pole",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-049",
-      "number": 49,
       "name": "Wooden Stool",
+      "number": 49,
       "rarity": "Common",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "Geared unit gains Ward 1.",
+      "item_id": "wooden-stool",
+      "unit_types": [],
+      "keywords": [],
+      "battle_behavior": "wooden-stool",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "wooden-stool",
-      "keywords": [],
-      "ward_grant": 1,
-      "battle_behavior": "wooden-stool"
+      "ward_grant": 1
     },
     {
       "id": "IT-050",
-      "number": 50,
       "name": "Wagon Wheel",
+      "number": 50,
       "rarity": "Rare",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Both players discard their hands and draw 5 cards.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "wagon-wheel",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wagon-wheel"
+      "battle_behavior": "wagon-wheel",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-051",
-      "number": 51,
       "name": "Saddle",
+      "number": 51,
       "rarity": "Uncommon",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "Split damage between the geared unit and the friendly unit directly behind it, evenly and rounded down.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "saddle",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "saddle"
+      "battle_behavior": "saddle",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-052",
-      "number": 52,
       "name": "Brick",
+      "number": 52,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains Shield 1.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "brick",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "brick"
+      "battle_behavior": "brick",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-053",
-      "number": 53,
       "name": "Turnip",
+      "number": 53,
       "rarity": "Uncommon",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains 1 Hearty stack, then gains Shield equal to its Hearty stacks.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "turnip",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "turnip"
+      "battle_behavior": "turnip",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-054",
-      "number": 54,
       "name": "Turnip Seeds",
+      "number": 54,
       "rarity": "Uncommon",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever a friendly unit gains a Hearty stack, heal it X HP, where X is its number of Hearty stacks.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "turnip-seeds",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "turnip-seeds"
+      "battle_behavior": "turnip-seeds",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-055",
-      "number": 55,
       "name": "Melon",
+      "number": 55,
       "rarity": "Rare",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target unit gains Stalwart X until end of turn, where X is the number of Spell cards played this turn.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "melon",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "melon"
+      "battle_behavior": "melon",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-056",
-      "number": 56,
       "name": "Melon Seeds",
+      "number": 56,
       "rarity": "Rare",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever you play a Spell card, you may increase a stack on a unit by 1.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "melon-seeds",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "melon-seeds"
+      "battle_behavior": "melon-seeds",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-057",
-      "number": 57,
       "name": "Wooden Fence",
+      "number": 57,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Once per turn during your pre-combat or post-combat phase, you may discard a card to grant Shield 2 to target unit.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "wooden-fence",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wooden-fence"
+      "battle_behavior": "wooden-fence",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-058",
-      "number": 58,
       "name": "Brown Mushroom",
+      "number": 58,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Flip a coin for target friendly active unit. Heads: heal it 3 HP. Tails: it gains -3 Attack.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "brown-mushroom",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "brown-mushroom"
+      "battle_behavior": "brown-mushroom",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-059",
-      "number": 59,
       "name": "Redberry",
+      "number": 59,
       "rarity": "Common",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Remove all negative statuses from target unit.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "redberry",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "redberry"
+      "battle_behavior": "redberry",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-060",
-      "number": 60,
       "name": "Redberry Bush",
+      "number": 60,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks.",
+      "item_id": "redberry-bush",
       "unit_types": [
         "Plant"
       ],
-      "rules": "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks.",
+      "keywords": [],
+      "battle_behavior": "redberry-bush",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "redberry-bush",
-      "keywords": [],
       "attack": 0,
-      "hp": 3,
-      "battle_behavior": "redberry-bush"
+      "hp": 3
     },
     {
       "id": "IT-061",
-      "number": 61,
       "name": "Tall Grass",
+      "number": 61,
       "rarity": "Uncommon",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "All units gain Ambush.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "tall-grass",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "tall-grass"
+      "battle_behavior": "tall-grass",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-062",
-      "number": 62,
       "name": "Thicket",
+      "number": 62,
       "rarity": "Common",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "Combat damage of less than 2 is ignored.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "thicket",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "thicket"
+      "battle_behavior": "thicket",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-063",
-      "number": 63,
       "name": "Bramble",
+      "number": 63,
       "rarity": "Rare",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "All units with Shield gain Reflect.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "bramble",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "bramble"
+      "battle_behavior": "bramble",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-064",
-      "number": 64,
       "name": "Lobster",
+      "number": 64,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "Shield 2.",
+      "item_id": "lobster",
       "unit_types": [
         "Crustacean"
       ],
-      "rules": "Shield 2.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "lobster",
       "keywords": [
         {
           "id": "shield",
           "value": 2
         }
       ],
+      "battle_behavior": "lobster",
+      "set": "meadow-items",
+      "set_name": "Meadow",
       "attack": 2,
-      "hp": 5,
-      "battle_behavior": "lobster"
+      "hp": 5
     },
     {
       "id": "IT-065",
-      "number": 65,
       "name": "Blue Lobster",
+      "number": 65,
       "rarity": "Rare",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "Shield 2. Ward 1.",
+      "item_id": "blue-lobster",
       "unit_types": [
         "Crustacean"
       ],
-      "rules": "Shield 2. Ward 1.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
-      "item_id": "blue-lobster",
       "keywords": [
         {
           "id": "shield",
@@ -1170,247 +1168,249 @@
           "value": 1
         }
       ],
+      "battle_behavior": "blue-lobster",
+      "set": "meadow-items",
+      "set_name": "Meadow",
       "attack": 2,
-      "hp": 5,
-      "battle_behavior": "blue-lobster"
+      "hp": 5
     },
     {
       "id": "IT-066",
-      "number": 66,
       "name": "Lily Pad",
+      "number": 66,
       "rarity": "Uncommon",
       "card_type": "Spell",
       "subtype": "Spell",
-      "unit_types": [],
       "rules": "Target friendly slot becomes a Lily Pad. Amphibeans on this slot gain +1 Attack.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "lily-pad",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "lily-pad"
+      "battle_behavior": "lily-pad",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-067",
-      "number": 67,
       "name": "Frog",
+      "number": 67,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "When played, you may sacrifice another active friendly Insect unit to gain +2 Attack.",
+      "item_id": "frog",
       "unit_types": [
         "Amphibean"
       ],
-      "rules": "When played, you may sacrifice another active friendly Insect unit to gain +2 Attack.",
+      "keywords": [],
+      "battle_behavior": "frog",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "frog",
-      "keywords": [],
       "attack": 3,
-      "hp": 2,
-      "battle_behavior": "frog"
+      "hp": 2
     },
     {
       "id": "IT-068",
-      "number": 68,
       "name": "Snail",
+      "number": 68,
       "rarity": "Epic",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit.",
+      "item_id": "snail",
       "unit_types": [
         "Crawler"
       ],
-      "rules": "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit.",
+      "keywords": [],
+      "battle_behavior": "snail",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "snail",
-      "keywords": [],
       "attack": 0,
-      "hp": 8,
-      "battle_behavior": "snail"
+      "hp": 8
     },
     {
       "id": "IT-069",
-      "number": 69,
       "name": "Snailshell Necklace",
+      "number": 69,
       "rarity": "Rare",
       "card_type": "Gear",
       "subtype": "Gear",
-      "unit_types": [],
       "rules": "Geared unit gains Ward 3.",
+      "item_id": "snailshell-necklace",
+      "unit_types": [],
+      "keywords": [],
+      "battle_behavior": "snailshell-necklace",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "snailshell-necklace",
-      "keywords": [],
-      "ward_grant": 3,
-      "battle_behavior": "snailshell-necklace"
+      "ward_grant": 3
     },
     {
       "id": "IT-070",
-      "number": 70,
       "name": "Oyster",
+      "number": 70,
       "rarity": "Rare",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Friendly Crustacean units gain Resilient.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "oyster",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "oyster"
+      "battle_behavior": "oyster",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-071",
-      "number": 71,
       "name": "Seashell",
+      "number": 71,
       "rarity": "Common",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever you gear a friendly Crustacean unit, draw a card.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "seashell",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "seashell"
+      "battle_behavior": "seashell",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-072",
-      "number": 72,
       "name": "Sand Dollar",
+      "number": 72,
       "rarity": "Uncommon",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Recycle. Sacrifice this card to return an active unit to its owner’s hand.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "sand-dollar",
+      "unit_types": [],
       "keywords": [
         {
           "id": "recycle",
           "value": 1
         }
       ],
-      "battle_behavior": "sand-dollar"
+      "battle_behavior": "sand-dollar",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-073",
-      "number": 73,
       "name": "Wooden Sign",
+      "number": 73,
       "rarity": "Uncommon",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "At the beginning of your Pre-Combat phase, draw a card, then discard a card.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "wooden-sign",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wooden-sign"
+      "battle_behavior": "wooden-sign",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-074",
-      "number": 74,
       "name": "Simple House",
+      "number": 74,
       "rarity": "Uncommon",
       "card_type": "Battlefield",
       "subtype": "Battlefield",
-      "unit_types": [],
       "rules": "All units may gear 1 additional time.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "simple-house",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "simple-house"
+      "battle_behavior": "simple-house",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-075",
-      "number": 75,
       "name": "Chicken Coop",
+      "number": 75,
       "rarity": "Rare",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "At each of your Pre-Combat phases, summon a Chicken to an empty friendly slot.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "chicken-coop",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "chicken-coop"
+      "battle_behavior": "chicken-coop",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     },
     {
       "id": "IT-076",
-      "number": 76,
       "name": "Chicken",
+      "number": 76,
       "rarity": "Common",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "At the beginning of your Combat phase, flip a coin. Heads: this unit gains Stun 1.",
+      "item_id": "chicken",
       "unit_types": [
         "Bird",
         "Farmling"
       ],
-      "rules": "At the beginning of your Combat phase, flip a coin. Heads: this unit gains Stun 1.",
+      "keywords": [],
+      "battle_behavior": "chicken",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "chicken",
-      "keywords": [],
       "attack": 2,
-      "hp": 1,
-      "battle_behavior": "chicken"
+      "hp": 1
     },
     {
       "id": "IT-077",
-      "number": 77,
       "name": "Rooster",
+      "number": 77,
       "rarity": "Rare",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "While active, friendly Chicken units cannot gain Stun.",
+      "item_id": "rooster",
       "unit_types": [
         "Bird",
         "Farmling"
       ],
-      "rules": "While active, friendly Chicken units cannot gain Stun.",
+      "keywords": [],
+      "battle_behavior": "rooster",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "rooster",
-      "keywords": [],
       "attack": 4,
-      "hp": 2,
-      "battle_behavior": "rooster"
+      "hp": 2
     },
     {
       "id": "IT-078",
-      "number": 78,
       "name": "Firefly",
+      "number": 78,
       "rarity": "Uncommon",
       "card_type": "Unit",
       "subtype": "Unit",
+      "rules": "When played, give all other friendly back rank units +1 Attack.",
+      "item_id": "firefly",
       "unit_types": [
         "Insect"
       ],
-      "rules": "When played, give all other friendly back rank units +1 Attack.",
+      "keywords": [],
+      "battle_behavior": "firefly",
       "set": "meadow-items",
       "set_name": "Meadow",
-      "item_id": "firefly",
-      "keywords": [],
       "attack": 3,
-      "hp": 1,
-      "battle_behavior": "firefly"
+      "hp": 1
     },
     {
       "id": "IT-079",
-      "number": 79,
       "name": "Well",
+      "number": 79,
       "rarity": "Epic",
       "card_type": "Trinket",
       "subtype": "Trinket",
-      "unit_types": [],
       "rules": "Whenever the opponent draws the second card of their turn, draw a card.",
-      "set": "meadow-items",
-      "set_name": "Meadow",
       "item_id": "well",
+      "unit_types": [],
       "keywords": [],
-      "battle_behavior": "well"
+      "battle_behavior": "well",
+      "set": "meadow-items",
+      "set_name": "Meadow"
     }
   ],
   "items": [
@@ -1443,8 +1443,8 @@
       "types": [
         "Carrot"
       ],
-      "stamina_restore": 10,
-      "flavour_text": "Sweet enough to make a long afternoon shorter."
+      "flavour_text": "Sweet enough to make a long afternoon shorter.",
+      "stamina_restore": 10
     },
     {
       "id": "flower",
@@ -1524,8 +1524,8 @@
       "flavour_text": "Pale bark catches the last of the daylight.",
       "solid": true,
       "collision_size": [
-        23.04,
-        23.04
+        23.0400009155273,
+        23.0400009155273
       ]
     },
     {
@@ -1544,8 +1544,8 @@
       "flavour_text": "A hundred seasons held in a single trunk.",
       "solid": true,
       "collision_size": [
-        23.04,
-        23.04
+        23.0400009155273,
+        23.0400009155273
       ]
     },
     {
@@ -1653,8 +1653,7 @@
       "types": [
         "Mattock"
       ],
-      "flavour_text": "Worn smooth by patient hands.",
-      "tool": "till"
+      "flavour_text": "Worn smooth by patient hands."
     },
     {
       "id": "soil",
@@ -1684,10 +1683,9 @@
       "types": [
         "Pressure Plate"
       ],
-      "blocks_placement": false,
       "flavour_text": "An old mechanism waits for a little weight.",
-      "interaction_priority": 3,
       "ground_sprite": true,
+      "blocks_placement": false,
       "interaction_bias": -0.1
     },
     {
@@ -1987,6 +1985,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A proud patrol of every fence and doorstep."
     },
     {
@@ -1999,6 +1998,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Quiet paws and ears that miss nothing."
     },
     {
@@ -2011,6 +2011,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A spotted flash among the green."
     },
     {
@@ -2023,6 +2024,7 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A small kingdom built for curious paws.",
       "solid": true
     },
@@ -2036,6 +2038,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "One leaf can ruin a cat’s composure."
     },
     {
@@ -2048,6 +2051,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "The smallest guest at the evening picnic."
     },
     {
@@ -2060,6 +2064,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A jewel that refuses to sit still."
     },
     {
@@ -2072,6 +2077,7 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A marker for someone the town remembers.",
       "solid": true
     },
@@ -2085,6 +2091,7 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "An opening in the earth, waiting for a story.",
       "solid": true
     },
@@ -2098,6 +2105,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Good soil sometimes hides old secrets."
     },
     {
@@ -2110,6 +2118,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Whiskers feel a path through cloudy water."
     },
     {
@@ -2122,6 +2131,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "An afternoon can disappear at the end of a line."
     },
     {
@@ -2134,6 +2144,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A humble seat for a well-earned rest."
     },
     {
@@ -2146,6 +2157,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Even a broken wheel has another journey."
     },
     {
@@ -2158,6 +2170,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Leather worn soft by the roads behind it."
     },
     {
@@ -2170,6 +2183,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "The smallest piece of a future home."
     },
     {
@@ -2182,6 +2196,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A crisp reward pulled from patient soil.",
       "stamina_restore": 10
     },
@@ -2195,6 +2210,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A little packet of tomorrow’s roots."
     },
     {
@@ -2207,6 +2223,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Summer sweetness beneath a striped shell.",
       "stamina_restore": 20
     },
@@ -2220,6 +2237,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A promise of warm days and patient tending."
     },
     {
@@ -2232,11 +2250,12 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        38.4,
-        38.4
+        38.4000015258789,
+        38.4000015258789
       ]
     },
     {
@@ -2249,6 +2268,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "Quiet company beneath the shade."
     },
     {
@@ -2261,6 +2281,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A bright little taste of the hedgerow.",
       "stamina_restore": 5
     },
@@ -2274,11 +2295,12 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        38.4,
-        38.4
+        38.4000015258789,
+        38.4000015258789
       ]
     },
     {
@@ -2291,6 +2313,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2303,11 +2326,12 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
-        38.4,
-        38.4
+        38.4000015258789,
+        38.4000015258789
       ]
     },
     {
@@ -2320,6 +2344,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2332,6 +2357,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2344,6 +2370,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2356,6 +2383,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2368,6 +2396,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2380,6 +2409,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A patient traveller who never forgets the destination."
     },
     {
@@ -2392,6 +2422,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2404,6 +2435,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2416,6 +2448,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2428,6 +2461,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2440,6 +2474,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2452,6 +2487,7 @@
         3,
         3
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
@@ -2469,6 +2505,7 @@
         3,
         3
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow.",
       "solid": true,
       "collision_size": [
@@ -2486,6 +2523,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2498,6 +2536,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2510,6 +2549,7 @@
         1,
         1
       ],
+      "types": [],
       "flavour_text": "A familiar piece of life around the meadow."
     },
     {
@@ -2522,11 +2562,12 @@
         2,
         2
       ],
+      "types": [],
       "flavour_text": "A cool promise drawn from deep below.",
       "solid": true,
       "collision_size": [
-        38.4,
-        38.4
+        38.4000015258789,
+        38.4000015258789
       ]
     }
   ]

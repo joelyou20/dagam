@@ -1,13 +1,11 @@
 extends WorldCardAction
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 
-func supports(item: String, manager: Node) -> bool:
-	return manager.items[item].get("stamina_restore", 0) > 0
+func supports(card: CardResource) -> bool:
+	return card.stamina_restore > 0
 
-func available(context: RefCounted) -> bool:
-	var state: Dictionary = context.manager.progress.state
+func available(context: WorldCardUseContext) -> bool:
+	return context.stamina < Stamina.MAX_STAMINA and context.food_restored < Stamina.FOOD_DAILY_CAP
 
-	return state.stamina < Stamina.MAX_STAMINA and state.food_restored < Stamina.FOOD_DAILY_CAP
-
-func perform(context: RefCounted) -> Dictionary:
-	return Stamina.new(context.manager.progress.state).eat(context.item_id, context.manager)
+func execute(context: WorldCardUseContext) -> Dictionary:
+	return context.eat.call()

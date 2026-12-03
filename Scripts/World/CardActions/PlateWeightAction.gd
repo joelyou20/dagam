@@ -1,39 +1,37 @@
 extends WorldCardAction
-@export var items: Array[String] = ["rock"]
-@export var plate_item := "pressure-plate"
+@export var cards: Array[CardResource] = []
+@export var plate: CardResource
 
-func supports(item: String, _manager: Node) -> bool:
-	return item in items
+func supports(card: CardResource) -> bool:
+	return cards.any(func(value): return value.id == card.id)
 
-func available(context: RefCounted) -> bool:
+func available(context: WorldCardUseContext) -> bool:
 	if (
 		not context.point.is_finite()
-		or not WorldGrid.can_place(context.point, WorldGrid.footprint(context.item_id))
+		or not context.can_place.call(context.point, context.card.footprint)
 	):
 		return false
 
-	return context.manager.ledger.objects.values().any(
-		func(object):
-			return (
-				object.state == "physical"
-				and object.item == plate_item
-				and object.scene == context.scene
-				and object.position.size() == 2
-				and WorldGrid.overlap(
-					context.point,
-					WorldGrid.footprint(context.item_id),
-					WorldGrid.position_of(object.position),
-					WorldGrid.object_footprint(object)
-				)
-			)
-	)
+	for source in context.sources:
+		if (
+			source.item != plate.world_key
+			or source.state != "physical"
+			or source.position.size() != 2
+		):
+			continue
 
-func perform(context: RefCounted) -> Dictionary:
-	var copies: Array = context.manager.ledger.owned(context.card_id)
+		if WorldGrid.overlap(
+			context.point,
+			context.card.footprint,
+			WorldGrid.position_of(source.position),
+			WorldGrid.object_footprint(source)
+		):
+			return true
 
-	if copies.is_empty():
+	return false
+
+func execute(context: WorldCardUseContext) -> Dictionary:
+	if context.owned_copies.is_empty():
 		return {"ok": false}
 
-	return context.manager.ledger.materialize(
-		copies[0].id, context.point, context.scene, context.manager
-	)
+	return context.materialize.call(context.owned_copies[0].id, context.point, context.scene)

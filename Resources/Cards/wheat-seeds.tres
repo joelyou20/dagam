@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(64, 256, 64, 64)
+used_rect = Rect2i(5, 3, 53, 58)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 256, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-012"
+name = "Wheat Seeds"
+description = "A whole harvest fits in the palm of a hand."
+card_type = "Trinket"
+rarity = "Common"
+subtype = "Trinket"
+rules_text = "Whenever you draw a card, target unit gains +1 Attack until end of turn."
+battle_behavior = "wheat-seeds"
+number = 12
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "wheat-seeds"
+sprite_index = 17
+height = 17.92
+attack = 0
+health = 0
+unit_types = Array[String]([])
+world_types = Array[String](["Wheat Seeds"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

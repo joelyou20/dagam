@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(128, 704, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 704, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-043"
+name = "Dragonfly"
+description = "A jewel that refuses to sit still."
+card_type = "Unit"
+rarity = "Uncommon"
+subtype = "Insect"
+rules_text = "Sprint, Doomed."
+battle_behavior = "dragonfly"
+number = 43
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "dragonfly"
+sprite_index = 46
+height = 30.72
+attack = 5
+health = 1
+unit_types = Array[String](["Insect"])
+world_types = Array[String]([])
+keywords = Array[Dictionary]([{"id": "sprint", "value": 1}, {"id": "doomed", "value": 1}])
+footprint = Vector2i(1, 1)

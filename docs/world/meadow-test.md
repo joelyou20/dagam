@@ -8,7 +8,7 @@ Edit it in Godot using the [level editing guide](editing-levels.md). Layouts are
 generated. The former elevated 3D test area has been replaced by a top-down clearing;
 there are no gravity, ramps or ledge-recovery systems in the 2D overworld.
 
-The meadow preserves the card-study, contextual tool/seed actions, stamina, garden
+The meadow preserves the card-study, contextual card use, stamina, garden
 puzzle, Captain Rowan/Liora quest and shopkeeper. Farmer and the original dialogue
 characters remain available. The house is another saved 2D level reached through
 the home door. Player movement and item footprints share a 32-pixel grid.
@@ -21,4 +21,4 @@ uses the configured encounter reward. The shop keeps its free testing stock.
 before startup, and that native scene save/reload retains painted cells, dragged
 props and scene-local Resources. `Tests/World/Overworld2D.tscn` checks study, stamina,
 save/load, level transitions and entry/return from the 3D battle board. Existing
-quest, shop, movement, collection and farming checks remain enabled.
+quest, shop, movement, collection and world-activity checks remain enabled.

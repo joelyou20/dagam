@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(128, 256, 64, 64)
+used_rect = Rect2i(3, 18, 58, 43)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 256, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-017"
+name = "Pressure Plate"
+description = "An old mechanism waits for a little weight."
+card_type = "Spell"
+rarity = "Uncommon"
+subtype = "Spell"
+rules_text = "Target empty slot becomes a Pressure Plate. When a unit is played on or moved to this slot, deal 10 damage to it."
+battle_behavior = "pressure-plate"
+number = 17
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "pressure-plate"
+sprite_index = 18
+height = 33.28
+ground_sprite = true
+blocks_placement = false
+interaction_priority = 3
+interaction_bias = -0.1
+attack = 0
+health = 0
+unit_types = Array[String]([])
+world_types = Array[String](["Pressure Plate"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(2, 2)

@@ -5,10 +5,10 @@ var scene: Node
 var records: Dictionary
 var definitions: Dictionary
 
-func _init(world: Node, objects_by_id: Dictionary, item_definitions: Dictionary) -> void:
+func _init(world: Node, objects_by_id: Dictionary, card_resources: Dictionary) -> void:
 	scene = world
 	records = objects_by_id
-	definitions = item_definitions
+	definitions = card_resources
 
 func objects() -> Array:
 	if not is_instance_valid(scene):
@@ -64,13 +64,3 @@ func object_footprint(object: Dictionary) -> Vector2i:
 	return (
 		Vector2i(dimensions[0], dimensions[1]) if dimensions.size() == 2 else footprint(object.item)
 	)
-
-func farmable(point: Vector2, _player: CharacterBody2D) -> bool:
-	if not contains(point) or not scene.is_farmable(point):
-		return false
-
-	for node in scene.find_children("*", "Node2D", true, false):
-		if node.is_in_group("unfarmable_area") and node.contains(point):
-			return false
-
-	return true

@@ -10,7 +10,7 @@ enum ActionType {
 
 var _source_slot: int
 var _action_type: ActionType
-var _item: ItemResource = null
+var _item: CardResource = null
 
 func _init(source_slot: int, action_type: ActionType):
 	_source_slot = source_slot
@@ -23,8 +23,8 @@ func get_action_type() -> ActionType:
 	return _action_type
 
 # --- Item-specific methods ---
-func set_item(item: ItemResource):
+func set_item(item: CardResource):
 	_item = item
 
-func get_item() -> ItemResource:
+func get_item() -> CardResource:
 	return _item

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(128, 448, 64, 64)
+used_rect = Rect2i(3, 16, 58, 45)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 448, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-028"
+name = "Ladybug"
+description = "A bright visitor with a useful appetite."
+card_type = "Unit"
+rarity = "Uncommon"
+subtype = "Insect · Beetle"
+rules_text = "When this unit is destroyed, destroy target Trinket."
+battle_behavior = "ladybug"
+number = 28
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "ladybug"
+sprite_index = 30
+height = 30.72
+attack = 1
+health = 3
+unit_types = Array[String](["Insect", "Beetle"])
+world_types = Array[String](["Insect", "Beetle"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

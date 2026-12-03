@@ -17,41 +17,18 @@ func run() -> void:
 
 	await aim(point)
 	await press_interact()
-	var scene: String = SceneManager.current_scene.scene_file_path
-	var plot: String = AlchemyManager.farming.key(point, scene)
-
 	check(
-		AlchemyManager.farming.plots.has(plot),
-		"E tills the ground directly in front of the character"
+		not AlchemyManager.save_collection().has("farm"),
+		"Tools cannot create retired farming state"
 	)
-	check(
-		AlchemyManager.quantity("IT-015") == 1 and HotbarUI.selected == 0,
-		"Tilling keeps the tool selected and reusable"
-	)
-	await press_interact()
-	check(AlchemyManager.farming.plots.size() == 1, "Repeated E cannot duplicate a tilled cell")
+	check(AlchemyManager.quantity("IT-015") == 1, "Unsupported tool action keeps its card")
 	check(not get_tree().root.has_node("PlacementUI"), "There is no placement overlay")
 	HotbarUI.pin(1, "IT-010")
 	HotbarUI.select(1)
 	var before := AlchemyManager.quantity("IT-010")
 
 	await press_interact()
-	check(
-		AlchemyManager.farming.plots[plot].has("planted"),
-		"E plants held seeds on faced tilled soil"
-	)
-	check(
-		AlchemyManager.quantity("IT-010") == before - 1, "Planting consumes exactly one seed card"
-	)
-	await press_interact()
-	check(
-		AlchemyManager.quantity("IT-010") == before - 1,
-		"Occupied soil cannot consume another seed card"
-	)
-	point = free_point()
-	await aim(point)
-	await press_interact()
-	check(AlchemyManager.quantity("IT-010") == before - 1, "Untilled soil cannot consume seeds")
+	check(AlchemyManager.quantity("IT-010") == before, "Seeds have no planting action")
 	HotbarUI.pin(2, "IT-001")
 	HotbarUI.select(2)
 	await press_interact()
@@ -76,23 +53,6 @@ func run() -> void:
 		"Stowing does not add or remove cards"
 	)
 
-	for direction in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]:
-		point = free_point()
-		# Select a clear approach cell for each direction.
-
-		while WorldGrid.occupied(point - direction * WorldGrid.CELL_SIZE, Vector2i.ONE):
-			point.x += WorldGrid.CELL_SIZE
-
-		await aim(point, direction)
-		HotbarUI.select(0)
-		await press_interact()
-		check(
-			AlchemyManager.farming.plots.has(AlchemyManager.farming.key(point, scene)),
-			"Facing direction determines tool target"
-		)
-		HotbarUI.select(0)
-
-	check(AlchemyManager.quantity("IT-015") == 1, "Repeated tool use never spends the Mattock")
 	var snapshot := AlchemyManager.save_collection()
 
 	check(

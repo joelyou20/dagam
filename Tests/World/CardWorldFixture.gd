@@ -44,12 +44,9 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * WorldGrid.CELL_SIZE
 
 			if (
-				WorldGrid.farmable(point)
+				WorldGrid.supported(point, player)
 				and not WorldGrid.occupied(point, Vector2i.ONE)
 				and not WorldGrid.occupied(point + Vector2.DOWN * WorldGrid.CELL_SIZE, Vector2i.ONE)
-				and not AlchemyManager.farming.plots.has(
-					AlchemyManager.farming.key(point, SceneManager.current_scene.scene_file_path)
-				)
 			):
 				return point
 

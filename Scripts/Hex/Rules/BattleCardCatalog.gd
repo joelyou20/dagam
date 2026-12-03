@@ -1,13 +1,13 @@
 class_name HexBattleCardCatalog
 extends RefCounted
 ## Read-only rules identity, adapted once from the authoritative authored Resources.
-const ContentCatalog = preload("res://Scripts/Content/ContentCatalog.gd")
+const CardCatalog = preload("res://Scripts/Content/CardCatalog.gd")
 var errors: Array[String] = []
 var _definitions: Dictionary = {}
 var _by_behavior: Dictionary = {}
 
 func load_catalog() -> bool:
-	var source := ContentCatalog.new()
+	var source := CardCatalog.new()
 
 	if not source.load_catalog():
 		errors.assign(source.errors)

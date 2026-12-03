@@ -2,7 +2,7 @@ extends UIBase
 class_name ChestUI
 
 signal take_all_pressed
-signal slot_clicked(item: ItemResource, index: int)
+signal slot_clicked(item: CardResource, index: int)
 
 @onready var take_all_btn: Button = $Panel/TakeAllButton
 @onready var close_btn: Button = $Panel/CloseButton
@@ -20,7 +20,7 @@ func _ready() -> void:
 	visible = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	
-func populate_loot(loot: Array[ItemResource]):
+func populate_loot(loot: Array[CardResource]):
 	for item in loot:
 		var loot_slot = inventory_slot_scene.instantiate() as InventorySlot
 		

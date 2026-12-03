@@ -25,7 +25,7 @@ func capture(name: String) -> void:
 
 func run() -> void:
 	AlchemyManager.save_path = "user://stamina-test.json"
-	check(AlchemyManager.load_collection({}, false), "Fresh farm loads")
+	check(AlchemyManager.load_collection({}, false), "Fresh collection loads")
 	check(AlchemyManager.progress.state.stamina == 100, "Fresh stamina is full")
 	check(AlchemyManager.progress.state.food_restored == 0, "Food allowance starts unused")
 	world = load("res://Scenes/TerrainTest.tscn").instantiate()
@@ -34,7 +34,6 @@ func run() -> void:
 	await pause(0.4)
 	await check_gestures()
 	await check_food_and_saves()
-	await check_crops()
 	print("Stamina checks passed: ", checks)
 	get_tree().quit()
 
@@ -159,7 +158,7 @@ func check_food_and_saves() -> void:
 	)
 	check(AlchemyManager.save_collection() == before, "Failed save rolls back stamina and card")
 	AlchemyManager.save_path = path
-	check(AlchemyManager.farm_action("sleep").ok, "Sleep succeeds")
+	check(AlchemyManager.world_action("sleep").ok, "Sleep succeeds")
 	check(AlchemyManager.progress.state.stamina == 100, "Sleep restores all stamina")
 	check(AlchemyManager.progress.state.food_restored == 0, "Sleep resets food allowance")
 	check(not AlchemyManager.eat("carrot").ok, "Full stamina cannot waste food")
@@ -170,30 +169,6 @@ func check_food_and_saves() -> void:
 
 	old.progress.erase("stamina")
 	check(not AlchemyManager.load_collection(old, false), "Incomplete current saves are rejected")
-
-func check_crops() -> void:
-	var point := Vector2(656, 720)
-	var scene: String = SceneManager.current_scene.scene_file_path
-	var id := AlchemyManager.farming.key(point, scene)
-
-	AlchemyManager.farming.plots[id] = {
-		"position": [point.x, point.y],
-		"scene": scene,
-		"seed": "carrot-seeds",
-		"planted": AlchemyManager.progress.state.day,
-		"crop": "crop/carrot/stamina"
-	}
-	check(AlchemyManager.farm_action("sleep").ok, "Grow first day")
-	check(AlchemyManager.farm_action("sleep").ok, "Grow second day")
-	AlchemyManager.progress.state.stamina = 0
-	var before := AlchemyManager.save_collection()
-
-	check(not AlchemyManager.harvest_crop(id).ok, "Harvest as card needs stamina")
-	check(AlchemyManager.save_collection() == before, "Failed harvest keeps crop and seeds")
-	check(AlchemyManager.eat("carrot").ok, "Food restores enough to transform")
-	check(AlchemyManager.harvest_crop(id).ok, "Harvest card spends recovered stamina")
-	check(AlchemyManager.progress.state.stamina == 0, "Harvest card uses same cost")
-	await capture("stamina-exhausted")
 
 func _physical_rock(node: Node) -> bool:
 	return (

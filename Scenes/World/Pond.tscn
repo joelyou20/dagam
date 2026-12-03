@@ -1,11 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=3 format=3]
 [ext_resource type="Shader" path="res://Resources/World/pond_2d.gdshader" id="1"]
-[ext_resource type="Script" path="res://Scripts/Farming/UnfarmableArea.gd" id="2"]
 [sub_resource type="ShaderMaterial" id="Water"]
 shader = ExtResource("1")
 shader_parameter/radius = Vector2(80, 48)
-[sub_resource type="RectangleShape2D" id="Unused"]
-size = Vector2(1, 1)
 [node name="Pond" type="Node2D"]
 [node name="Surface" type="Polygon2D" parent="."]
 material = SubResource("Water")
@@ -15,6 +12,3 @@ collision_layer = 1
 collision_mask = 0
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="Bank"]
 polygon = PackedVector2Array(-80, -16, -48, -48, 48, -48, 80, -16, 80, 16, 48, 48, -48, 48, -80, 16)
-[node name="Unfarmable" type="Node2D" parent="." groups=["unfarmable_area"]]
-script = ExtResource("2")
-radius = Vector2(80, 48)

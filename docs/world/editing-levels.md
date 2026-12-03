@@ -8,7 +8,7 @@ Hex battles keep their separate 3D board.
 1. Open `Scenes/Environments/MeadowTest.tscn` in the **2D** workspace.
 2. Select **Ground**, then use the TileMap terrain tools to paint Grass, Dirt,
    Water, Stone or Sand. Tiles are 32 pixels, with matching edge transitions.
-   Water tiles block walking; grass and dirt support the existing tool/seed actions.
+   Water tiles block walking. Farming is not part of the game.
 3. Turn on grid snapping and set the position step to **32 × 32**.
 4. Select and drag objects under **Objects**, NPCs under **Characters**, and puzzle
    pieces under **GardenPuzzle**. Their positions are saved directly in this scene.
@@ -22,7 +22,7 @@ map layouts. `TerrainPainting.tscn` remains available as a painting example.
 ## Reuse objects
 
 Drag scenes from `Scenes/World/Items` into **Objects**. These scenes include the
-sprite, physical collision, interaction sensor and corresponding item definition.
+sprite, physical collision, interaction sensor and corresponding card Resource.
 Sprites and collision previews are visible in the editor.
 
 The optional **Source ID** gives a placement a stable identity across renames.
@@ -31,16 +31,16 @@ you set one explicitly. Studying a source grants its card without removing it.
 Source state is scoped to its saved level, so separate maps cannot share study or
 puzzle completion accidentally.
 
-An item's **Authored Definition** is an immutable Resource reference. Use **Make
+A source's **Card Resource** is an immutable Resource reference. Use **Make
 Unique** before changing appearance or footprint for one placement. Scene-local
-appearance changes and root scaling are honored during play. Base item definitions
-in `Resources/Content/Items` are deterministic exports of the card/item catalog;
-edit the catalog and re-import when changing the shared content definition.
+appearance changes and root scaling are honored during play. Shared card assets in `Resources/Cards` are authored directly
+in Godot. Export their JSON only when updating artwork tool inputs; see
+[card authoring](../content-authoring.md).
 
 Reusable environment pieces include:
 
-- `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon,
-  unfarmable area and a shader for gentle water/fish-shadow movement.
+- `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon and
+  a shader for gentle water/fish-shadow movement.
 - `Scenes/World/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
 - `Scenes/World/PuzzleGate.tscn`: a saved gate and safety area. Assign its puzzle
   Resource; the behavior script only opens/closes the authored geometry.
@@ -64,8 +64,8 @@ reward. A Door's Inspector properties select the destination scene and spawn
 marker. The included house demonstrates a second painted level and return marker.
 To start there, change the starting scene property on the world entry scene.
 
-Ground tiles without custom data are walkable by default. Optional `walkable` and
-`farmable` boolean tile data refine their behavior; an optional solids TileMapLayer
+Ground tiles without custom data are walkable by default. Optional `walkable`
+boolean tile data refines walking; an optional solids TileMapLayer
 can block additional cells. Collision scenes handle physical walls and props.
 
 ## What changed
@@ -73,7 +73,8 @@ can block additional cells. Collision scenes handle physical walls and props.
 The 3D meadow generator and runtime scenery/wall builders were removed, along with
 the JSON placement list. Their replacements are authored scenes. Movement,
 interaction, wildlife, world coordinates, contextual item use and saves now use
-2D. The current collection, stamina, farming, quests, shop and battle return remain.
+2D. The current collection, stamina, quests, shop and battle return remain.
+Farming is removed.
 Pre-2D prototype saves are not migrated.
 
 Texture/tileset and animation-frame compilation tools remain asset tools. They do

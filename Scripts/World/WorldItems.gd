@@ -8,6 +8,8 @@ var _sources: Array[AlchemyItem] = []
 var _dynamic: Dictionary = {}
 
 func _enter_tree() -> void:
+	_sources.clear()
+
 	if authored == null or region == null:
 		return
 
@@ -50,8 +52,8 @@ func _register_sources() -> void:
 			AlchemyManager.ledger.objects[actor.instance_id].position = [point.x, point.y]
 
 		var dimensions := (
-			actor.authored_definition.footprint
-			if actor.authored_definition != null
+			actor.card_resource.footprint
+			if actor.card_resource != null
 			else WorldGrid.footprint(actor.item_id)
 		)
 		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())

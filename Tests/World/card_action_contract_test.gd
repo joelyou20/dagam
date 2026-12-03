@@ -1,0 +1,68 @@
+extends Node
+const Registry = preload("res://Scripts/World/CardActions/CardActionRegistry.gd")
+const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+var checks := 0
+var spent := 0
+
+func _ready() -> void:
+	call_deferred("run")
+
+func check(value: bool, message: String) -> void:
+	checks += 1
+
+	if not value:
+		push_error(message)
+		get_tree().quit(1)
+		assert(value, message)
+
+func run() -> void:
+	var actions := Registry.new()
+	var context := WorldCardUseContext.new()
+
+	context.card = load("res://Resources/Cards/rock.tres")
+	context.scene = "independent-level"
+	context.point = Vector2(16, 16)
+	context.can_place = func(_point, _size): return true
+	context.sources = [{"item": "pressure-plate", "state": "physical", "position": [16, 16]}]
+	context.owned_copies = [{"id": "owned-rock"}]
+	context.materialize = func(id, point, scene):
+		return {
+			"ok": id == "owned-rock" and point == Vector2(16, 16) and scene == "independent-level"
+		}
+	var action := actions.resolve(context)
+
+	check(
+		action != null and action.action_id == "plate_weight",
+		"A pressure plate resolves from explicit target data"
+	)
+	check(action.execute(context).ok, "The action works without an Alchemy manager or player node")
+	context.sources.clear()
+	check(actions.resolve(context) == null, "A Rock has no unrestricted placement action")
+	context.card = load("res://Resources/Cards/mattock.tres")
+	check(actions.resolve(context) == null, "Mattock has no retired tilling action")
+	context.card = load("res://Resources/Cards/carrot-seeds.tres")
+	check(actions.resolve(context) == null, "Seeds have no retired planting action")
+	var state := {"stamina": 5, "food_restored": 25}
+	var stamina := Stamina.new(state)
+	var carrot: CardResource = load("res://Resources/Cards/carrot.tres")
+	var result: Dictionary = stamina.eat(
+		carrot,
+		func():
+			spent += 1
+
+			return true
+	)
+
+	check(result.ok and result.restored == 5, "Food honors the remaining daily allowance")
+	check(
+		spent == 1 and state.stamina == 10 and state.food_restored == 30,
+		"Recovery consumes one card"
+	)
+	check(not stamina.eat(carrot, func(): return true).ok, "Food cannot bypass the daily cap")
+	state.food_restored = 0
+	var before := state.duplicate(true)
+
+	check(not stamina.eat(carrot, func(): return false).ok, "Missing owned cards reject recovery")
+	check(state == before, "A rejected consume does not change stamina")
+	print("Isolated world-card action checks passed: ", checks)
+	get_tree().quit()

@@ -1,7 +1,7 @@
 extends DialogAction
 class_name RewardDialogAction
 
-@export var reward_item: ItemResource
+@export var reward_item: CardResource
 @export var quantity: int = 1
 
 func execute():

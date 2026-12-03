@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(64, 512, 64, 64)
+used_rect = Rect2i(7, 3, 50, 58)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(64, 512, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-031"
+name = "Garbage Can"
+description = "A place for yesterday’s leftovers."
+card_type = "Trinket"
+rarity = "Common"
+subtype = "Trinket"
+rules_text = "Once per turn during your pre-combat or post-combat phase, you may sacrifice a unit to return a card from your discard pile to your hand."
+battle_behavior = "garbage-can"
+number = 31
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "garbage-can"
+sprite_index = 33
+height = 30.72
+attack = 0
+health = 0
+unit_types = Array[String]([])
+world_types = Array[String](["Garbage Can"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)
