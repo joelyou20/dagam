@@ -35,9 +35,9 @@ func _init(definitions: Array = []) -> void:
 			)
 	)
 
-func resolve(context: RefCounted) -> WorldCardAction:
+func resolve(context: WorldCardUseContext) -> WorldCardAction:
 	for action in actions:
-		if action.supports(context.item_id, context.manager) and action.available(context):
+		if action.supports(context.card) and action.available(context):
 			return action
 
 	return null
@@ -50,17 +50,42 @@ func use_card(card_id: String, player: CharacterBody2D, manager: Node = AlchemyM
 	):
 		return false
 
-	var context = load("res://Scripts/World/CardActions/ActionContext.gd").facing(
-		player, manager.cards[card_id], manager
-	)
+	var card: CardResource = manager.catalog.card_resource(card_id)
+
+	if card == null or not is_instance_valid(SceneManager.current_scene):
+		return false
+
+	var context := _context(player, card, manager)
 	var action := resolve(context)
 
 	if action == null:
 		return false
 
-	var result: Dictionary = manager.transact(func(): return action.perform(context))
+	var result: Dictionary = manager.transact(func(): return action.execute(context))
 
 	if result.ok:
 		player.get_node("Animation").play_action("carry", 0.18)
 
-	return true
+	return result.ok
+
+func _context(player: CharacterBody2D, card: CardResource, manager: Node) -> WorldCardUseContext:
+	var context := WorldCardUseContext.new()
+
+	context.card = card
+	context.scene = SceneManager.current_scene.scene_file_path
+	context.sources = manager.ledger.objects.values().filter(
+		func(source): return source.scene == context.scene
+	)
+	context.owned_copies = manager.ledger.owned(card.id)
+	context.stamina = manager.progress.state.stamina
+	context.food_restored = manager.progress.state.food_restored
+	context.can_place = WorldGrid.can_place
+	context.eat = manager.consume_food.bind(card)
+	context.materialize = manager.ledger.materialize.bind(manager)
+	var direction: Vector2 = player.get_node("Movement").facing_direction
+	var ahead := WorldGrid.snap(player.global_position + direction * WorldGrid.CELL_SIZE)
+
+	if WorldGrid.supported(ahead, player):
+		context.point = ahead
+
+	return context

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 1280, 64, 64)
+used_rect = Rect2i(4, 3, 55, 58)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 1280, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-077"
+name = "Rooster"
+description = "A familiar piece of life around the meadow."
+card_type = "Unit"
+rarity = "Rare"
+subtype = "Unit"
+rules_text = "While active, friendly Chicken units cannot gain Stun."
+battle_behavior = "rooster"
+number = 77
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "rooster"
+sprite_index = 80
+height = 32.0
+attack = 4
+health = 2
+unit_types = Array[String](["Bird", "Farmling"])
+world_types = Array[String]([])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

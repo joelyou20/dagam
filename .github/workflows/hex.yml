@@ -140,11 +140,13 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/stamina.log -- res://Tests/Alchemy/Stamina.tscn
       - name: Render stamina interaction
         run: python tools/ci/run_godot.py --render -- res://Tests/Alchemy/Stamina.tscn
-      - name: Card-only farming, days, request and practice
+      - name: Card-only activities, days, requests and puzzles
         run: |
-          python tools/ci/run_godot.py --log /tmp/farm-loop.log -- res://Tests/Alchemy/FarmLoop.tscn
+          python tools/ci/run_godot.py --log /tmp/world-activities.log -- res://Tests/World/Activities.tscn
       - name: Collection discovery and quick-slot bindings
         run: python tools/ci/run_godot.py --log /tmp/collection-grid.log -- res://Tests/Inventory/CollectionGrid.tscn
+      - name: Isolated card Resources and action contracts
+        run: python tools/ci/run_godot.py -- res://Tests/World/CardActions.tscn
       - name: Test reusable world systems
         run: python tools/ci/run_godot.py -- res://Tests/World/ReusableSystems.tscn
       - name: Scene isolation, reconciliation and bounded history
@@ -179,8 +181,8 @@ jobs:
           python tools/ci/run_godot.py --render -- --script res://Tests/Hex/picker_ui_test.gd
       - name: Render Exposure markers and warning
         run: python tools/ci/run_godot.py --render -- --script res://Tests/Hex/exposure_ui_test.gd
-      - name: Render the Alchemy farm loop
-        run: python tools/ci/run_godot.py --render -- res://Tests/Alchemy/FarmLoop.tscn
+      - name: Render world activities and card use
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/Activities.tscn
       - name: Render the compact collection and card preview
         run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/CollectionGrid.tscn
       - name: Render card storage and small layout

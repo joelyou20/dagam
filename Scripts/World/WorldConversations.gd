@@ -20,18 +20,18 @@ static func request() -> void:
 	var state: Dictionary = AlchemyManager.progress.state.flags
 
 	if state.get(AlchemyManager.region.delivery.completion_key, false):
-		show("Mara", "That soup was a triumph. Thank you, farmer.")
+		show("Mara", "That soup was a triumph. Thank you, Collector.")
 	elif not state.get(AlchemyManager.region.delivery.accepted_key, false):
 		show(
 			"Mara",
 			(
 				"I promised everyone carrot soup. Three carrot cards would save my evening. "
-				+ "Could you grow some for the kitchen?"
+				+ "Could you collect some for the kitchen?"
 			),
 			[
 				{
 					"text": "I'll bring them.",
-					"action": func(): AlchemyManager.farm_action("accept")
+					"action": func(): AlchemyManager.world_action("accept")
 				},
 				{"text": "Maybe later.", "action": func(): pass}
 			]
@@ -42,12 +42,12 @@ static func request() -> void:
 			"Have you brought the carrots for the kitchen?",
 			[
 				{"text": "Here are the carrots.", "action": deliver},
-				{"text": "I'm still growing them.", "action": func(): pass}
+				{"text": "I'm still looking for them.", "action": func(): pass}
 			]
 		)
 
 static func deliver() -> void:
-	var result := AlchemyManager.farm_action("deliver")
+	var result := AlchemyManager.world_action("deliver")
 
 	show("Mara", result.get("message", "Thank you."))
 
@@ -66,12 +66,12 @@ static func sleep() -> void:
 		"",
 		"Rest until tomorrow?",
 		[
-			{"text": "Sleep.", "action": func(): AlchemyManager.farm_action("sleep")},
+			{"text": "Sleep.", "action": func(): AlchemyManager.world_action("sleep")},
 			{"text": "Stay up.", "action": func(): pass}
 		]
 	)
 
 static func chest() -> void:
-	var result := AlchemyManager.farm_action("puzzle")
+	var result := AlchemyManager.world_action("puzzle")
 
 	show("", result.get("message", "The chest is empty."))

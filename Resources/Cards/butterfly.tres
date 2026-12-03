@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 320, 64, 64)
+used_rect = Rect2i(3, 22, 58, 39)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 320, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-019"
+name = "Butterfly"
+description = "A moment of colour on the breeze."
+card_type = "Unit"
+rarity = "Common"
+subtype = "Insect"
+rules_text = "When played, draw a card."
+battle_behavior = "butterfly"
+number = 19
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "butterfly"
+sprite_index = 20
+height = 17.92
+attack = 2
+health = 2
+unit_types = Array[String](["Insect"])
+world_types = Array[String](["Insect"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

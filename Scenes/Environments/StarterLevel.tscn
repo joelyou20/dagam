@@ -3,7 +3,6 @@
 [ext_resource type="TileSet" path="res://Resources/Terrain/meadow_pixel_tileset.tres" id="2"]
 [ext_resource type="Resource" path="res://Resources/World/home_region.tres" id="3"]
 [ext_resource type="Script" path="res://Scripts/World/WorldItems.gd" id="4"]
-[ext_resource type="Script" path="res://Scripts/Farming/FarmWorld.gd" id="5"]
 [node name="Level" type="Node2D" node_paths=PackedStringArray("terrain", "spawn")]
 y_sort_enabled = true
 texture_filter = 1
@@ -25,8 +24,6 @@ region = ExtResource("3")
 y_sort_enabled = true
 [node name="Characters" type="Node2D" parent="."]
 y_sort_enabled = true
-[node name="FarmPlots" type="Node2D" parent="."]
-y_sort_enabled = true
-script = ExtResource("5")
+
 [node name="PlayerSpawn" type="Marker2D" parent="."]
 position = Vector2(16, 16)

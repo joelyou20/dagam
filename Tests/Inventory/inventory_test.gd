@@ -22,10 +22,10 @@ func run() -> void:
 	check(AlchemyManager.quantity("IT-010") == 6, "Starting seeds are six cards")
 	check(not AlchemyManager.progress.state.has("seeds"), "No separate seed stock exists")
 	check(AlchemyManager.transform("storage/rock", "rock").ok, "World object becomes one card")
-	var resource := ItemResource.new()
+	var resource := CardResource.new()
 
 	resource.name = "A reward with an independent display name"
-	resource.collection_card_id = "IT-001"
+	resource.id = "IT-001"
 	var original := AlchemyManager.quantity("IT-001")
 
 	check(InventoryManager.add_item(resource), "Existing physical reward APIs grant matching cards")

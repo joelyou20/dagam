@@ -5,7 +5,7 @@ var is_open := false
 var chest_ui_scene := preload("res://Scenes/UI/ChestUI.tscn")
 var chest_ui: ChestUI = null
 
-@export var loot: Array[ItemResource] = []
+@export var loot: Array[CardResource] = []
 
 func _on_interact() -> void:
 	if not is_open:
@@ -39,7 +39,7 @@ func _show_chest_ui() -> void:
 	
 	chest_ui.populate_loot(loot)
 
-func _on_slot_clicked(item: ItemResource, index: int):
+func _on_slot_clicked(item: CardResource, index: int):
 	InventoryManager.add_item(item)
 	loot.remove_at(index)
 	

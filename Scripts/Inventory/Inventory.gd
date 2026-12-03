@@ -8,7 +8,7 @@ func initialize(slot_count: int) -> void:
 	for index in range(slot_count):
 		slots.append(InventorySlotData.new())
 
-func add_item(item: ItemResource, amount: int = 1) -> bool:
+func add_item(item: CardResource, amount: int = 1) -> bool:
 	if item == null or amount <= 0:
 		return false
 
@@ -41,7 +41,7 @@ func add_item(item: ItemResource, amount: int = 1) -> bool:
 
 	return true
 
-func remove_item(item: ItemResource, amount: int = -1) -> bool:
+func remove_item(item: CardResource, amount: int = -1) -> bool:
 	var matching := slots.filter(func(slot): return slot.item == item and not slot.is_empty())
 	var total := 0
 
@@ -67,7 +67,7 @@ func remove_item(item: ItemResource, amount: int = -1) -> bool:
 
 	return true
 
-static func stack_limit(item: ItemResource) -> int:
+static func stack_limit(item: CardResource) -> int:
 	if item is EquipmentResource:
 		return 1
 
@@ -79,7 +79,7 @@ static func stack_limit(item: ItemResource) -> int:
 func get_items() -> Array[InventorySlotData]:
 	return slots.filter(func(slot): return not slot.is_empty())
 
-func has_item(item: ItemResource) -> bool:
+func has_item(item: CardResource) -> bool:
 	return (
 		item != null
 		and slots.any(func(slot): return not slot.is_empty() and slot.item.id == item.id)

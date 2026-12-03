@@ -6,13 +6,12 @@ is retained as a dated explanation of the problems; this file describes the new 
 
 ## Content and class boundaries
 
-- The authoritative item/card JSON exports deterministically into the real typed
-  `Resources/Content/catalog.tres` Resource. It contains 79 card definitions, their
-  world-item definitions and shared sprite definitions. Browse those subresources
-  in Godot; see [content authoring](content-authoring.md) for regeneration.
-- `ContentCatalog` validates definitions and provides isolated snapshots/copies.
-  Mutable instance state is not stored in those definition assets. Animated sprites
-  receive separate atlas-region Resources so they cannot animate another actor.
+- `Resources/Cards/library.tres` references 79 individual `CardResource` assets.
+  Battle rules, world sources and rewards use those same Resources. JSON is exported
+  for artwork tools, not imported over Godot edits. See [card authoring](content-authoring.md).
+- `CardCatalog` validates/indexes shared assets; `CardData` handles boundary conversion.
+  The former separate card/world-item definition classes are removed. Mutable state
+  remains separate. Animated sprites own their AtlasTexture regions.
 - `Scenes/World/AlchemyItem.tscn` composes reusable sensor, visual and collision
   components. `InteractionCharge.tscn` owns charge feedback. Held-item textures bind
   on item changes; atlas policy is no longer duplicated in each consumer.
@@ -51,7 +50,7 @@ the tree and before new actors enter, so fade-out updates cannot mutate the cand
 - `SceneWorldQuery` receives explicit records/definitions/scene context; `WorldGrid`
   remains the application facade over shared geometry conventions. No speculative
   spatial index was introduced.
-- Alchemy actors and farm plots reconcile by ID/stage. Unaffected actors retain their
+- Alchemy actors reconcile by ID. Unaffected actors retain their
   identity instead of being freed during every refresh. Failed commands restore state
   silently, so they do not invalidate the whole scene tree.
 - Shared runtime code no longer removes scenery by display-name prefixes. The old
@@ -108,3 +107,12 @@ RPG enum/dialog adapters and archived rule modules still exist for currently ref
 content/tests. Large legacy implementations are not rewritten solely for line count.
 Further extraction should follow actual feature changes and measured needs, under
 [AGENTS.md](../AGENTS.md), without creating a parallel authoring source or framework.
+
+## Removed farming and action coupling
+
+Farming services, crop Resources, renderers, actions, terrain metadata and save state
+are removed. Generic world sources only study the configured card; they never inspect
+crop identity. Food recovery receives a CardResource and consume callback. World-card
+actions receive explicit target state and narrow callbacks through WorldCardUseContext.
+The registry composes those dependencies at the application boundary. A common
+`execute` method is the action contract; it is not a Godot lifecycle callback.

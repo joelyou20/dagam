@@ -337,7 +337,6 @@ def terrain_metadata():
                 f"{key}/terrain_set = 0",
                 f"{key}/terrain = {center}",
                 f"{key}/custom_data_0 = {'false' if center == 2 else 'true'}",
-                f"{key}/custom_data_1 = {'true' if center in (0, 1) else 'false'}",
             ]
             if center == 2:
                 lines.append(
@@ -352,8 +351,6 @@ def terrain_metadata():
         "physics_layer_0/collision_layer = 1",
         'custom_data_layer_0/name = "walkable"',
         "custom_data_layer_0/type = 1",
-        'custom_data_layer_1/name = "farmable"',
-        "custom_data_layer_1/type = 1",
         "terrain_set_0/mode = 1",
     ]
     for index, name in enumerate(["Grass", "Dirt", "Water", "Stone", "Sand"]):

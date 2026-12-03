@@ -285,7 +285,7 @@ static func item_path(value: Variant) -> bool:
 		value is String
 		and value.begins_with("res://")
 		and ResourceLoader.exists(value)
-		and load(value) is ItemResource
+		and load(value) is CardResource
 	)
 
 static func equipment_path(value: Variant) -> bool:

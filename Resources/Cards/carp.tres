@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 128, 64, 64)
+used_rect = Rect2i(3, 33, 58, 28)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 128, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-005"
+name = "Carp"
+description = "An unhurried flash of gold beneath the ripples."
+card_type = "Unit"
+rarity = "Common"
+subtype = "Fish"
+rules_text = "Gain Shield 1 whenever another friendly Fish unit is played."
+battle_behavior = "carp"
+number = 5
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "carp"
+sprite_index = 8
+height = 15.36
+attack = 1
+health = 3
+unit_types = Array[String](["Fish"])
+world_types = Array[String](["Fish"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

@@ -120,7 +120,7 @@ func _finish_load(match_loaded: bool, path: String) -> bool:
 		return false
 
 	AlchemyManager.state_restored.emit()
-	AlchemyManager.reconcile_farm_quest()
+	AlchemyManager.reconcile_world_quests()
 	last_error = ""
 	print("Game loaded from " + path)
 

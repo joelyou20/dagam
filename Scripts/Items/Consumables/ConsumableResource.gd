@@ -1,4 +1,4 @@
-extends ItemResource
+extends CardResource
 class_name ConsumableResource
 
 @export var stackable: bool = false

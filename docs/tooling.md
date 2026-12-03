@@ -23,8 +23,8 @@ to this exception list. Vendor code in `addons` is not project-owned GDScript.
 group (`terrain`, `cards`, `runtime`, `content`). It runs the generators and fails
 on changed, deleted or new outputs, including the card keyword-region sidecar.
 Commit generator inputs and regenerated outputs together. A new generator or
-sidecar must be registered in that manifest. The typed content export needs a
-Godot editor import first so custom Resource classes are registered.
+sidecar must be registered in that manifest. The content export reads the authored CardResource library and writes JSON for
+artwork tooling. Run a Godot editor import first so custom Resource classes are registered.
 
 ## Godot checks
 

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(128, 512, 64, 64)
+used_rect = Rect2i(4, 12, 57, 49)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 512, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-032"
+name = "Black Fly"
+description = "A tiny traveller with very few standards."
+card_type = "Unit"
+rarity = "Common"
+subtype = "Insect"
+rules_text = "Recycle\nExpendable"
+battle_behavior = "black-fly"
+number = 32
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "black-fly"
+sprite_index = 34
+height = 30.72
+attack = 1
+health = 1
+unit_types = Array[String](["Insect"])
+world_types = Array[String](["Insect"])
+keywords = Array[Dictionary]([{"id": "recycle", "value": 1}, {"id": "expendable", "value": 1}])
+footprint = Vector2i(1, 1)

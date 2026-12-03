@@ -1,13 +1,17 @@
+class_name QuestRewardCards
 extends QuestReward
-## grant() participates in an existing transaction; apply_reward() owns one.
-@export var item_id := "carrot-seeds"
+## grant() participates in the caller's transaction; apply_reward() owns one.
+@export var card: CardResource
 @export var amount := 1
 
 func valid_reward() -> bool:
-	return amount > 0 and not AlchemyManager.card_for_item(item_id).is_empty()
+	return card != null and amount > 0 and AlchemyManager.cards.has(card.id)
 
 func apply_reward() -> bool:
 	return AlchemyManager.transact(func(): return grant(AlchemyManager)).ok
 
 func grant(manager: Node) -> Dictionary:
-	return {"ok": amount > 0 and manager.ledger.grant(item_id, amount, manager)}
+	if card == null or amount <= 0 or not manager.cards.has(card.id):
+		return {"ok": false, "message": "Card reward is not configured."}
+
+	return {"ok": manager.ledger.grant(card.world_key, amount, manager)}

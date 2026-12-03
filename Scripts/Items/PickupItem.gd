@@ -2,7 +2,7 @@
 extends Interactable
 class_name PickupItem
 
-@export var item: ItemResource
+@export var item: CardResource
 @export var quantity: int = 1
 
 var moving_to_player := false

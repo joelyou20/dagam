@@ -73,9 +73,6 @@ static func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
 static func contains(point: Vector2) -> bool:
 	return query().contains(point)
 
-static func farmable(point: Vector2) -> bool:
-	return query().farmable(point, PlayerManager.get_player_node())
-
 static func query() -> RefCounted:
 	return load("res://Scripts/World/SceneWorldQuery.gd").new(
 		SceneManager.current_scene, AlchemyManager.ledger.objects, AlchemyManager.items

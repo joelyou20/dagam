@@ -3,7 +3,7 @@
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_delivery.tres" id="2"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_puzzle.tres" id="3"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_rival_reward.tres" id="4"]
-[ext_resource type="Resource" path="res://Resources/Quests/farm_carrots.tres" id="5"]
+[ext_resource type="Resource" path="res://Resources/Quests/carrots_for_kitchen.tres" id="5"]
 [resource]
 script = ExtResource("1")
 delivery_quest = ExtResource("5")

@@ -1,20 +1,20 @@
 @tool
 extends Sprite2D
-@export var item_definition: AlchemyWorldItemDefinition:
+@export var card_resource: CardResource:
 	set(value):
-		item_definition = value
+		card_resource = value
 
 		if value != null and is_node_ready():
 			configure(value, WorldGrid.CELL_SIZE)
 
 func _ready() -> void:
-	if item_definition != null:
-		configure(item_definition, WorldGrid.CELL_SIZE)
+	if card_resource != null:
+		configure(card_resource, WorldGrid.CELL_SIZE)
 
 
 ## Scene preview and live actors use the same immutable sprite definition.
 
-func configure(definition: AlchemyWorldItemDefinition, cell_size: float) -> float:
+func configure(definition: CardResource, cell_size: float) -> float:
 	var appearance := definition.visual
 
 	texture = appearance.texture()

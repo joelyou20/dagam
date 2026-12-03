@@ -1,0 +1,15 @@
+[gd_resource type="Resource" load_steps=5 format=3]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+[ext_resource type="Script" path="res://Scripts/Quests/WorldFlagObjective.gd" id="objective"]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="base"]
+[sub_resource type="Resource" id="Delivery"]
+script = ExtResource("objective")
+id = "three_carrot_cards"
+flag_key = "request_done"
+description = "Bring three carrot cards to Mara at the market. Reward: three carrot seeds."
+[resource]
+script = ExtResource("quest")
+id = "CARROTS_FOR_KITCHEN"
+title = "Carrots for the Kitchen"
+description = "Mara needs carrots for the town's soup. Study carrots around the meadow and bring their cards to her."
+objectives = Array[ExtResource("base")]([SubResource("Delivery")])

@@ -51,11 +51,6 @@ func is_walkable(point: Vector2) -> bool:
 
 	return tile != null and _terrain_flag(tile, "walkable", true)
 
-func is_farmable(point: Vector2) -> bool:
-	var tile := terrain.get_cell_tile_data(terrain.local_to_map(terrain.to_local(point)))
-
-	return is_walkable(point) and tile != null and _terrain_flag(tile, "farmable", false)
-
 func _terrain_flag(tile: TileData, key: String, fallback: bool) -> bool:
 	for layer in range(terrain.tile_set.get_custom_data_layers_count()):
 		if terrain.tile_set.get_custom_data_layer_name(layer) == key:

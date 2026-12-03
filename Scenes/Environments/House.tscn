@@ -6,7 +6,7 @@
 [ext_resource type="Script" path="res://Scripts/World/WorldItems.gd" id="4_m3r6h"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Items/Bed.tscn" id="5_qcma1"]
 [ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyItem.gd" id="6_otj45"]
-[ext_resource type="Resource" path="res://Resources/Content/Items/bed.tres" id="7_8cwi5"]
+[ext_resource type="Resource" path="res://Resources/Cards/bed.tres" id="7_8cwi5"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Wall.tscn" id="8_g1103"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Door.tscn" id="9_n3vmy"]
 [ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="10_41xer"]
@@ -36,7 +36,7 @@ y_sort_enabled = true
 position = Vector2(624, 128)
 script = ExtResource("6_otj45")
 source_id = "home-bed"
-authored_definition = ExtResource("7_8cwi5")
+card_resource = ExtResource("7_8cwi5")
 
 [node name="Walls" type="Node2D" parent="." unique_id=2010254201]
 y_sort_enabled = true

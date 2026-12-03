@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(192, 448, 64, 64)
+used_rect = Rect2i(3, 11, 58, 50)
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(192, 448, 64, 64)
+[resource]
+script = ExtResource("card_script")
+icon = SubResource("icon")
+visual = SubResource("appearance")
+id = "IT-029"
+name = "Seagull"
+description = "The riverbank’s loudest critic."
+card_type = "Unit"
+rarity = "Common"
+subtype = "Bird"
+rules_text = "When played, you may remove a Fish unit from your discard pile from the game. If you do, this unit gains +2 Attack."
+battle_behavior = "seagull"
+number = 29
+set_id = "meadow-items"
+set_name = "Meadow"
+world_key = "seagull"
+sprite_index = 31
+height = 30.72
+attack = 1
+health = 3
+unit_types = Array[String](["Bird"])
+world_types = Array[String](["Bird"])
+keywords = Array[Dictionary]([])
+footprint = Vector2i(1, 1)

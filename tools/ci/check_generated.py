@@ -13,10 +13,10 @@ GROUPS = {
                 "tools/ci/run_godot.py",
                 "--",
                 "--script",
-                "res://tools/content/import_catalog.gd",
+                "res://tools/content/export_catalog.gd",
             ]
         ],
-        ["Resources/Content/catalog.tres", "Resources/Content/Items"],
+        ["Resources/Alchemy/catalog.json"],
     ),
     "terrain": (
         [["tools/terrain/build_pixel_meadow.py"]],
