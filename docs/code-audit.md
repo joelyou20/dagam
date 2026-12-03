@@ -1,3 +1,7 @@
+> Historical audit snapshot. Several named files below have since been deleted.
+> The current cleanup and boundaries are documented in [card-effects.md](card-effects.md)
+> and [hex-maintenance.md](hex-maintenance.md). Do not restore retired systems from this report.
+
 # Code and architecture audit
 
 > Implementation follow-up: [refactor status and ownership](refactor-status.md).

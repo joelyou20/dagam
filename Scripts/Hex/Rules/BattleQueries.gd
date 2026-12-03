@@ -57,10 +57,16 @@ func card(uid: String) -> Variant:
 
 	return null
 
-func trinkets(side: int, behavior: String) -> Array:
-	return _match.data.players[side].artifacts.filter(
-		func(entry): return _catalog.has_behavior(entry, behavior)
-	)
+func effect_sources(side: int, key: String) -> Array:
+	var sources: Array = units(side) + _match.data.players[side].artifacts
+
+	for card in units(side):
+		sources.append_array(gear(card))
+
+	if _match.data.field != null:
+		sources.append(_match.data.field)
+
+	return sources.filter(func(card): return card != null and _catalog.has_effect(card, key))
 
 func gear(card: Dictionary) -> Array:
 	var result: Array = card.get("itemGear", []).duplicate()
@@ -82,8 +88,8 @@ func alone_in_lane(card: Dictionary) -> bool:
 func lane(slot: int) -> int:
 	return slot % _rules.columns
 
-func field_is(behavior: String) -> bool:
-	return _catalog.has_behavior(_match.data.field, behavior)
+func field_has_effect(behavior: String) -> bool:
+	return _catalog.has_effect(_match.data.field, behavior)
 
 func original_owner(card: Dictionary) -> int:
 	var owner = card.get("originalOwner")
@@ -118,18 +124,21 @@ func keyword(card: Dictionary, key: String) -> int:
 		if grant.id == key and grant.until >= _match.data.turn:
 			value = maxi(value, int(grant.get("value", 1)))
 
-	if key == "ambush" and field_is("tall-grass") and _catalog.is_type(card, "Creature"):
-		value = maxi(value, 1)
-
-	if key == "reflect" and field_is("bramble") and card.get("shield", 0) > 0:
+	if key == "ambush" and field_has_effect("field-ambush") and _catalog.is_type(card, "Creature"):
 		value = maxi(value, 1)
 
 	if (
-		key == "resilient"
-		and _catalog.has_type(card, "Crustacean")
-		and not trinkets(card.owner, "oyster").is_empty()
+		key == "reflect"
+		and field_has_effect("field-shielded-reflect")
+		and card.get("shield", 0) > 0
 	):
 		value = maxi(value, 1)
+
+	if key == "resilient":
+		for source in effect_sources(card.owner, "ally-type-resilient"):
+			for effect in _catalog.matching_effects(source, "ally-type-resilient"):
+				if _catalog.has_type(card, effect.unit_type):
+					value = maxi(value, effect.amount)
 
 	return value
 

@@ -20,8 +20,7 @@ var progress = Progress.new()
 var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
 
-var legacy_catalog_enabled := false
-var save_path := "user://dagam-cards-v6.json"
+var save_path := "user://dagam-cards-v7.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
 var wildlife: Dictionary = {"rolls": {}}
@@ -93,7 +92,7 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 6,
+		"version": 7,
 		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
@@ -111,7 +110,7 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		var defaults = Decks.new()
 
 		data = {
-			"version": 6,
+			"version": 7,
 			"decks": defaults.save(),
 			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
 			"progress": Progress.fresh(),
@@ -228,9 +227,6 @@ func mark_seen(item_id: String) -> void:
 	)
 
 func transact(action: Callable, refresh_world := true) -> Dictionary:
-	if HexManager.is_battle_open():
-		return {"ok": false, "message": "Finish your battle first."}
-
 	var previous := save_collection()
 	var result: Dictionary = action.call()
 
@@ -282,10 +278,9 @@ func seed_wildlife(scene: String) -> void:
 func world_action(action: String) -> Dictionary:
 	var actions := Activities.commands(
 		region,
-		progress.state.flags,
+		FlagManager,
 		_advance_day,
-		func(): return region.delivery.complete(self, progress.state.flags),
-		func(): return region.puzzle.claim(self, progress.state.flags)
+		func(): return region.delivery.complete(self, FlagManager)
 	)
 
 	if not actions.has(action):
@@ -316,13 +311,12 @@ func _advance_day() -> Dictionary:
 	return {"ok": true}
 
 func reconcile_world_quests() -> void:
-	if not legacy_catalog_enabled:
-		Activities.reconcile(
-			region,
-			progress.state.flags,
-			QuestManager.accept_quest_id,
-			QuestManager.validate_active_quest_objectives
-		)
+	Activities.reconcile(
+		region,
+		FlagManager,
+		QuestManager.accept_quest_id,
+		QuestManager.validate_active_quest_objectives
+	)
 
 func eat(definition: String) -> Dictionary:
 	return transact(consume_food.bind(catalog.source_card(definition)))

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,21 @@ used_rect = Rect2i(3, 5, 58, 56)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(128, 192, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 25
+amount = 2
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("effect_type")
+kind = 31
+amount = 1
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("effect_type")
+kind = 45
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +36,7 @@ name = "Crate"
 description = "Someone has packed and unpacked a life in this."
 card_type = "Unit"
 rarity = "Common"
-subtype = "Object"
 rules_text = "Expendable, Inanimate. When this unit is destroyed, draw 2 cards."
-battle_behavior = "crate"
 number = 13
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -34,5 +48,5 @@ attack = 0
 health = 1
 unit_types = Array[String](["Object"])
 world_types = Array[String](["Object"])
-keywords = Array[Dictionary]([{"id": "expendable", "value": 1}, {"id": "inanimate", "value": 1}])
 footprint = Vector2i(1, 1)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0"), SubResource("Effect_1"), SubResource("Effect_2")])

@@ -7,7 +7,7 @@ and icon Resource pattern. There is no separate item definition to synchronize.
 The Inspector groups contain:
 
 - Basic identity: stable card ID, name, description and icon.
-- Battle: type, rarity, rules text, stats, unit types, keywords and behavior ID.
+- Battle: type, rarity, rules text, stats, unit types and configured effect Resources.
 - Print: card number and set metadata.
 - World: source key, sprite Resource, height, footprint, collision, interaction
   settings and optional stamina recovery.
@@ -34,11 +34,17 @@ source of content. CI checks export drift and card image drift independently.
 Do not run the removed JSON-to-Resource importer.
 
 To add a card, create a CardResource asset, set its sprite and rules fields, and add
-it to the library. A new battle behavior still needs a rules handler; sharing an
-existing behavior is supported. Place a reusable world-source scene and assign the
+it to the library. A new mechanic needs an effect handler; cards reuse existing
+mechanics through their effect arrays. Place a reusable world-source scene and assign the
 card Resource. See [editing levels](world/editing-levels.md).
 
 Run `Tests/Content/catalog_test.gd` and `Tests/World/CardActions.tscn` through the
 Godot test wrapper to verify authored content and isolated action contracts.
 Farming, crop Resources, tilling and planting are removed. Seeds and tools remain
 cards with their existing battle behavior; they have no farming action in the world.
+
+## Battle effects
+
+Configure each card’s `effects` Resource array using the mechanic enum and relevant
+parameters. `subtype` is no longer an authored field; unit types supply its display
+text. See [effect architecture](card-effects.md) for handlers and composition.

@@ -100,7 +100,7 @@ func _normal_play_options(side: int, card: Dictionary) -> Array:
 	return result
 
 func _provided_spell_options(side: int, card: Dictionary) -> Array:
-	var behavior := _catalog.behavior(card)
+	var behavior := "effects"
 
 	if not _spell_options.has(behavior):
 		return []
@@ -380,7 +380,7 @@ func _resolve_play(job: Dictionary) -> void:
 		_resolution.execute_task(
 			{
 				"kind": "spell",
-				"op": _catalog.behavior(card),
+				"op": "effects",
 				"owner": job.owner,
 				"card": card,
 				"option": job.option

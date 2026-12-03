@@ -31,10 +31,7 @@ func total() -> int:
 func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
-	check(not AlchemyManager.legacy_catalog_enabled, "Old catalog must default to archived")
 	check(AlchemyManager.cards.size() == 79, "Exactly 79 item cards are active")
-	check(not HexManager.initialize(), "Archived battle engine must stay inactive")
-	check(not ShopManager.buy_booster("first-light").ok, "Archived boosters must be unavailable")
 
 	var reachable := {}
 
@@ -114,9 +111,9 @@ func check_ui() -> void:
 
 	check(mysteries == 34, "Only the collected Rock and starting seeds are revealed")
 	check(not AlchemyManager.transform("unit/modal", "rock").ok, "Modal UI blocks collection")
-	menu.open_root(MenuTabs.Tab.HEX)
+	menu.open_root(MenuTabs.Tab.COLLECTION)
 	check(ui.visible and not HexManager.initialized, "Old Hex hotkey leads to Collection")
-	MenuManager.set_menu(true, MenuTabs.Tab.HEX)
+	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	check(not ui.visible, "Pressing the same old hotkey must also close Collection")
 	MenuManager.hide_menu(true)
 	check(not InteractionHandler.is_blocked(), "Collection releases world input")
@@ -205,20 +202,12 @@ func check_world() -> void:
 		not AlchemyManager.transform(item_id, "rock").ok, "Reload cannot duplicate a study reward"
 	)
 	check(AlchemyManager.save_collection() == before_repeat, "Repeated study spends nothing")
-	var archived := {"version": 1, "decks": [{"id": "old"}], "active": ["legacy"]}
 
-	check(HexManager.load_decks(archived), "Old decks must be preserved as archival data")
-	check(HexManager.save_decks() == archived, "Archived deck data round-trips unchanged")
 	await capture("alchemy-world")
 	MenuManager.menu_ui.open_root(MenuTabs.Tab.COLLECTION)
 	await capture("alchemy-collection")
 	MenuManager.hide_menu(true)
 
-	var rival = meadow.get_node("Characters/Rival")
-
-	rival._on_body_entered(PlayerManager.get_player_node())
-	await frames()
-	check(not HexManager.is_battle_open(), "Rival cannot start archived-card battles")
 	world.queue_free()
 	MenuManager.menu_ui.queue_free()
 	await get_tree().create_timer(0.2).timeout

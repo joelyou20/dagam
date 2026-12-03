@@ -1,13 +1,9 @@
 [gd_resource type="Resource" load_steps=6 format=3]
 [ext_resource type="Script" path="res://Scripts/World/WorldRegion.gd" id="1"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_delivery.tres" id="2"]
-[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_puzzle.tres" id="3"]
-[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_rival_reward.tres" id="4"]
 [ext_resource type="Resource" path="res://Resources/Quests/carrots_for_kitchen.tres" id="5"]
 [resource]
 script = ExtResource("1")
 delivery_quest = ExtResource("5")
 delivery = ExtResource("2")
-puzzle = ExtResource("3")
-rival_reward = ExtResource("4")
 renewable_items = Array[String](["rock", "flower", "lily", "carp", "sturgeon", "squirrel"])

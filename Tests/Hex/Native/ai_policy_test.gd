@@ -45,7 +45,7 @@ func _card(table: HexBattleTable, behavior: String, side: int) -> Dictionary:
 	game.serial += 1
 
 	return {
-		"id": table.catalog.id_for_behavior(behavior),
+		"id": table.catalog.id_for_world_key(behavior),
 		"uid": "hc-%d" % game.serial,
 		"owner": side,
 		"originalOwner": side,

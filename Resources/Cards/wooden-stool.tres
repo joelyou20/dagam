@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,11 @@ used_rect = Rect2i(3, 3, 57, 58)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(0, 832, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 39
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +26,7 @@ name = "Wooden Stool"
 description = "A humble seat for a well-earned rest."
 card_type = "Gear"
 rarity = "Common"
-subtype = "Gear"
 rules_text = "Geared unit gains Ward 1."
-battle_behavior = "wooden-stool"
 number = 49
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -31,8 +35,7 @@ sprite_index = 52
 height = 25.6
 attack = 0
 health = 0
-ward_grant = 1
 unit_types = Array[String]([])
 world_types = Array[String]([])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(1, 1)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

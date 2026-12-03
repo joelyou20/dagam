@@ -10,10 +10,10 @@ const TIMED := {
 	"zeroAttackUntil": ["zero-attack", "Attack suppressed", "Attack is reduced to zero."]
 }
 const STACK_DESCRIPTIONS := {
-	"hearty": "Increases Turnip Shield and Turnip Seeds healing.",
-	"scratch": "Cat Tree can consume a stack to ignore an enemy Spell targeting a friendly Cat.",
-	"berry": "Sacrifice Redberry Bush to grant its lane partner this much Attack.",
-	"inevitable": "Spend 3 to destroy Snail’s marked enemy."
+	"hearty": "Can increase Shield or healing through configured stack effects.",
+	"scratch": "Spell protection effects can consume these stacks.",
+	"berry": "A stored lane-partner Attack bonus.",
+	"inevitable": "Accumulates toward the marked-target ability."
 }
 var _match: HexBattleMatchState
 var _catalog: HexBattleCardCatalog
@@ -142,8 +142,8 @@ func active(card: Dictionary, statuses: Array) -> void:
 	if card.get("townCatnipDue") != null:
 		statuses.append(
 			{
-				"id": "catnip",
-				"name": "Catnip",
+				"id": "double-attack-then-stun",
+				"name": "Delayed stun",
 				"value": 0,
 				"description": "Will gain Stun at end of turn."
 			}
@@ -167,7 +167,7 @@ func _unit_statuses(card: Dictionary, statuses: Array) -> void:
 	var webbed := _queries.units(1 - int(card.owner)).any(
 		func(unit):
 			return (
-				_catalog.has_behavior(unit, "orb-weaver")
+				_catalog.has_effect(unit, "restrict-enemy-lane")
 				and _queries.lane(unit.slot) == _queries.lane(card.slot)
 			)
 	)
@@ -204,7 +204,7 @@ func _unit_statuses(card: Dictionary, statuses: Array) -> void:
 			}
 		)
 
-	if _catalog.has_behavior(card, "tarantula"):
+	if _catalog.has_effect(card, "large"):
 		statuses.append(
 			{
 				"id": "large",
@@ -214,7 +214,7 @@ func _unit_statuses(card: Dictionary, statuses: Array) -> void:
 			}
 		)
 
-	if _catalog.has_behavior(card, "black-fly"):
+	if _catalog.has_effect(card, "expendable"):
 		statuses.append(
 			{
 				"id": "expendable",
@@ -225,7 +225,7 @@ func _unit_statuses(card: Dictionary, statuses: Array) -> void:
 		)
 
 func _append_mark(card: Dictionary, statuses: Array) -> void:
-	if _catalog.has_behavior(card, "snail"):
+	if _catalog.has_effect(card, "mark-and-destroy"):
 		var marked = _queries.unit(card.get("shoreMark", ""))
 
 		if marked != null:
@@ -234,7 +234,7 @@ func _append_mark(card: Dictionary, statuses: Array) -> void:
 					"id": "shore-mark",
 					"name": "Marked: " + _queries.name_of(marked),
 					"value": 0,
-					"description": "This is Snail’s selected enemy for its Inevitable ability."
+					"description": "This is the selected enemy for the marked-target ability."
 				}
 			)
 

@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,11 @@ used_rect = Rect2i(3, 19, 58, 42)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(0, 512, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 51
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +26,7 @@ name = "Trash"
 description = "Even discarded things have another story."
 card_type = "Battlefield"
 rarity = "Common"
-subtype = "Battlefield"
 rules_text = "At each player's draw phase, put the top card of their deck into their discard pile before they draw."
-battle_behavior = "trash"
 number = 30
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -33,5 +37,5 @@ attack = 0
 health = 0
 unit_types = Array[String]([])
 world_types = Array[String](["Trash"])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(1, 1)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

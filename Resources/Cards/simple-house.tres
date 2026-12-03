@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,11 @@ used_rect = Rect2i(3, 11, 58, 50)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(64, 1216, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 34
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +26,7 @@ name = "Simple House"
 description = "A familiar piece of life around the meadow."
 card_type = "Battlefield"
 rarity = "Uncommon"
-subtype = "Battlefield"
 rules_text = "All units may gear 1 additional time."
-battle_behavior = "simple-house"
 number = 74
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -34,6 +38,6 @@ attack = 0
 health = 0
 unit_types = Array[String]([])
 world_types = Array[String]([])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(3, 3)
 collision_size = Vector2(64.0, 64.0)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

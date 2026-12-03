@@ -65,16 +65,16 @@ func run() -> void:
 	)
 	check(GameStateManager.snapshot() == snapshot, "Invalid subsystem does not partially restore")
 	malformed = snapshot.duplicate(true)
-	malformed.player.current_hp = malformed.player.max_hp + 1
+	malformed.player.experience = -1
 	check(
 		not Validator.validate(malformed, GameStateManager.validation_context()),
-		"Invalid cross-field HP state is rejected"
+		"Invalid player progress is rejected"
 	)
 	malformed = snapshot.duplicate(true)
-	malformed.companions = [{"id": "fake"}]
+	malformed.flags = {"bad": "not a boolean"}
 	check(
 		not Validator.validate(malformed, GameStateManager.validation_context()),
-		"Invalid companion resource references are rejected"
+		"Invalid flag values are rejected"
 	)
 	check(DirAccess.make_dir_absolute(path + ".tmp") == OK, "Block the temporary destination")
 	check(not GameStateManager.save_game_to_file(path), "A failed temporary write rejects saving")
@@ -92,20 +92,20 @@ func run() -> void:
 
 	probe.mutate = func():
 		write.ran = true
-		AlchemyManager.progress.state.flags["stale-actor-write"] = true
+		FlagManager.set_flag("stale-actor-write")
 
 	SceneManager.current_scene.add_child(probe)
-	PlayerManager.player.current_hp = 1
+	PlayerManager.player.experience = 1
 	check(
 		await GameStateManager.load_game_from_file(path), "Validated snapshot restores successfully"
 	)
 	check(
-		PlayerManager.player.current_hp == snapshot.player.current_hp,
+		PlayerManager.player.experience == snapshot.player.experience,
 		"Player state restores with the other domains"
 	)
 	check(write.ran, "The old actor actually updates during fade-out")
 	check(
-		not AlchemyManager.progress.state.flags.get("stale-actor-write", false),
+		not FlagManager.is_flag_set("stale-actor-write"),
 		"Old actor updates cannot alter the newly restored snapshot"
 	)
 	check(GameStateManager.snapshot() == snapshot, "The entire snapshot round-trips coherently")

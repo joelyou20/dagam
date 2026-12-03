@@ -62,7 +62,7 @@ func _init(
 	_resolution = resolution
 
 func discard(card: Dictionary) -> void:
-	if card.get("itemRecycled", false) or _queries.field_is("empty-grave"):
+	if card.get("itemRecycled", false) or _queries.field_has_effect("exile-discards-field"):
 		exile(card)
 
 		return

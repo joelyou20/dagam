@@ -4,7 +4,8 @@ extends RefCounted
 const CardCatalog = preload("res://Scripts/Content/CardCatalog.gd")
 var errors: Array[String] = []
 var _definitions: Dictionary = {}
-var _by_behavior: Dictionary = {}
+var _effects: Dictionary = {}
+var _by_world_key: Dictionary = {}
 
 func load_catalog() -> bool:
 	var source := CardCatalog.new()
@@ -18,7 +19,8 @@ func load_catalog() -> bool:
 
 func install(cards: Array) -> bool:
 	var definitions := {}
-	var behaviors := {}
+	var effects := {}
+	var sources := {}
 
 	errors.clear()
 
@@ -28,12 +30,21 @@ func install(cards: Array) -> bool:
 
 			continue
 
-		if not card.get("battle_behavior") is String or card.battle_behavior.is_empty():
-			errors.append("Missing battle behavior for " + card.id)
-
+		if not card.get("effects") is Array or not card.effects.all(CardEffect.valid_data):
+			errors.append("Invalid card effects for " + card.id)
 			continue
 
 		var definition: Dictionary = card.duplicate(true)
+
+		definition.keywords = []
+
+		for data in card.effects:
+			var configured := CardEffect.from_data(data)
+			var keyword := configured.keyword_id()
+
+			if not keyword.is_empty():
+				definition.keywords.append({"id": keyword, "value": configured.amount})
+
 		var display_type: String = definition.card_type
 
 		definition.display_type = display_type
@@ -47,14 +58,15 @@ func install(cards: Array) -> bool:
 		)
 		definitions[definition.id] = definition
 
-		if not behaviors.has(definition.battle_behavior):
-			behaviors[definition.battle_behavior] = definition.id
+		effects[card.id] = card.effects.map(func(data): return CardEffect.from_data(data))
+		sources[card.get("item_id", card.id)] = card.id
 
 	if not errors.is_empty():
 		return false
 
 	_definitions = definitions
-	_by_behavior = behaviors
+	_effects = effects
+	_by_world_key = sources
 
 	return true
 
@@ -66,14 +78,35 @@ func definition(card: Variant) -> Dictionary:
 
 	return _definitions.get(id, {}).duplicate(true)
 
-func behavior(card: Variant) -> String:
-	return definition(card).get("battle_behavior", "") if card != null else ""
+func effects(card: Variant) -> Array:
+	if card == null:
+		return []
 
-func has_behavior(card: Variant, key: String) -> bool:
-	return card != null and behavior(card) == key
+	var id: String = card if card is String else card.get("id", "")
 
-func id_for_behavior(key: String) -> String:
-	return _by_behavior.get(key, "")
+	return _effects.get(id, [])
+
+func matching_effects(card: Variant, key: String) -> Array:
+	return effects(card).filter(func(value): return value.key() == key)
+
+func effect(card: Variant, key: String) -> CardEffect:
+	var matches := matching_effects(card, key)
+
+	return matches[0] if not matches.is_empty() else null
+
+func has_effect(card: Variant, key: String) -> bool:
+	return effect(card, key) != null
+
+func amount(card: Variant, key: String) -> int:
+	var total := 0
+
+	for value in matching_effects(card, key):
+		total += value.amount
+
+	return total
+
+func id_for_world_key(key: String) -> String:
+	return _by_world_key.get(key, "")
 
 func is_type(card: Variant, type: String) -> bool:
 	return card != null and definition(card).get("card_type") == type

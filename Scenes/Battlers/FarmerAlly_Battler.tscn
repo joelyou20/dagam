@@ -1,8 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://djka3nauciahy"]
-
-[ext_resource type="Texture2D" uid="uid://y0kswnh5xqr2" path="res://Assets/Sprites/Farmer.png" id="1_8ke63"]
-
-[node name="Sprite" type="Sprite3D"]
-pixel_size = 0.02
-billboard = 1
-texture = ExtResource("1_8ke63")

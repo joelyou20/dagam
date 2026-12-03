@@ -13,6 +13,8 @@ func _ready() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	PlayerManager.player.experience = 0
+	PlayerManager.player.xp_to_next_level = 100
 	AlchemyManager.save_path = "user://reward-transactions.json"
 	AlchemyManager.load_collection({}, false)
 	QuestManager.load_quests({})

@@ -1,75 +1,19 @@
-# Hex and exploration maintenance
+# Hex maintenance
 
-> Historical migration notes. Menu, progression and compatibility descriptions below
-> are not current requirements. Follow [AGENTS.md](../AGENTS.md) for new changes and
-> [the current prototype guide](alchemy.md) for implementation context. In particular,
-> do not retain obsolete systems or saves solely because this guide once required it.
+The native GDScript battle engine is the only battle implementation. Standard
+matches use the current card Resource library and tactical AI. The overworld is
+native 2D; the battle board renders its own 3D viewport.
 
-The exploration menu contains Adventure, Decks, Inventory, Journal and Options.
-Adventure shows the player’s duelist level, XP and selected deck. Journal keeps
-quests and recruited story companions. Inventory retains consumables and older
-items; older equipment is presented as a keepsake without equip controls.
-Encounter victory awards all XP to the player. Level progression does not change
-card stats.
+The former RPG battle, party, equipment, carried-item inventory, old menus,
+compatibility adapters and training table have been removed. The compact Collection,
+Quests and Settings sheets remain. Their common widgets live in `Scripts/UI`.
+All carried ownership belongs to the Alchemy card ledger, including free test-shop
+stock. Player progression stores identity, level and experience only.
 
-## Compatibility boundary
+`BattleEncounterResource` configures an encounter. `BattleManager` coordinates
+freezing/restoring exploration and transactional rewards. No enemy adapter or
+training interface is involved. Full game saves own the current encounter and
+match; explicit battle pause saves the whole game.
 
-`Scripts/Compatibility` retains the old autoload names and serialized resource
-contracts so existing scenes and saves can still load. Party, equipment, unit
-placement and speed-based turns no longer participate in live battles. All live
-encounters use Hex through BattleManager. Legacy scenes and resource classes
-remain on disk for compatibility; do not attach them to the active menu.
-
-CompanionManager records story recruitment without creating combat units or
-granting starting equipment. Farmer’s existing PartyJoinDialogAction still works
-and recruitment is idempotent. Saves write companion records and the legacy party
-key; old party-only saves migrate when loaded. Recruitment state loads before the
-world scene so loading a checkpoint from before recruitment restores Farmer.
-
-## Formatting and lint
-
-Install the pinned tools once:
-
-```sh
-python -m pip install -r requirements-dev.txt
-```
-
-Check the maintained GDScript and Python tools:
-
-```sh
-python tools/check_code_style.py
-```
-
-Apply formatting:
-
-```sh
-python tools/check_code_style.py --fix
-```
-
-Battle rules now live in native GDScript services under `Scripts/Hex/Rules`.
-There is no JavaScript bundle or C runtime build. GDScript uses gdtoolkit lint
-plus the AST-aware spacing pass in tools/gd_spacing.py.
-Use one blank line between functions. Inside functions, separate declaration groups,
-control-flow blocks and final returns with a blank line. Short single-step functions
-remain compact. The physical file limit is 1,200 lines to accommodate readable
-whitespace; all other gdtoolkit defaults remain enabled.
-HexBattleEffects owns visual effect choreography; HexBattleController owns input
-and battle presentation. Board shaders live in Resources/Hex/Shaders.
-
-## Verification
-
-The Hex GitHub workflow runs formatting/lint, Godot imports and battle/world
-regressions. Tests/Hex/RpgTCG.tscn covers Farmer’s dialogue action, recruitment,
-old/new saves, earlier checkpoints, inventory, menu navigation and solo XP.
-`Tests/Hex/Native` covers the current 79-card roster, frozen behavior traces,
-AI decisions, public views, validation and seeded full matches.
-
-## Creature status presentation
-
-The native bridge exports a read-only `statuses` list for each creature. Both the
-hex-frame symbols and hover descriptions use that same list, including current
-Ward/Shield counts and active timers. Expired modifiers and grants are excluded.
-HexStatusIcon draws resolution-independent symbols; HexStatusDisplay owns the
-borderless translucent hover list and wrapped symbol rows. Update the bridge
-metadata when adding a new persistent effect. `Tests/Hex/status_test.gd` covers
-live counts, effect expiry, symbols, hover placement and transparent styling.
+See [card effects](card-effects.md), [native battle verification](native-battle-migration.md)
+and [content authoring](content-authoring.md). Follow `AGENTS.md` before changes.

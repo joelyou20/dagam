@@ -103,7 +103,6 @@ static func _project_choice(choice: Variant) -> Variant:
 
 	return {
 		"player": choice.player,
-		"label": choice.label,
 		"required": choice.required,
 		"options": choice.options.map(_project_option)
 	}
@@ -112,10 +111,24 @@ static func _project_option(option: Dictionary) -> Dictionary:
 	var task: Dictionary = option.get("task", option)
 
 	return {
-		"label": option.label,
 		"preview": option.get("preview"),
 		"kind": task.kind,
 		"op": task.get("op"),
 		"target": task.get("target", task.get("uid", task.get("take", task.get("discard")))),
 		"slot": task.get("slot")
 	}
+
+static func recorded_projection(value: Dictionary) -> Dictionary:
+	var result: Dictionary = value.duplicate(true)
+
+	if result.choice != null:
+		result.choice.erase("label")
+
+		for option in result.choice.options:
+			option.erase("label")
+
+	result.tasks = result.tasks.map(
+		func(kind): return "effect" if kind in ["item", "town", "shore"] else kind
+	)
+
+	return result

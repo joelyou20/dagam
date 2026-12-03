@@ -43,7 +43,7 @@ func run() -> void:
 		"Using Rock on the faced pressure plate spends one card"
 	)
 	check(
-		AlchemyManager.region.puzzle.pressed(AlchemyManager),
+		FlagManager.is_flag_set("garden_gate_open"),
 		"The physical Rock presses the plate without a selection menu"
 	)
 	check(HotbarUI.held_card().id == "IT-001", "Another owned copy remains selected")

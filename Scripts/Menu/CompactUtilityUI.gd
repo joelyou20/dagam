@@ -1,5 +1,5 @@
 extends UIBase
-const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
 const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 @export var page_kind := "Quests"

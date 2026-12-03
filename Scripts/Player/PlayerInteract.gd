@@ -25,7 +25,7 @@ func check_input() -> void:
 		return
 
 	if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed(interact_input):
-		if not AlchemyManager.legacy_catalog_enabled and HotbarUI.use_facing(player):
+		if HotbarUI.use_facing(player):
 			return
 
 		if not is_instance_valid(current_target):

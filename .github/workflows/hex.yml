@@ -96,9 +96,11 @@ jobs:
         run: python tools/ci/check_generated.py runtime
       - name: Import project
         run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Reusable trigger and flag output
+        run: python tools/ci/run_godot.py -- res://Tests/World/TriggerArea.tscn
       - name: Native GDScript migration parity
         run: |
-          for test in seed_parity read_rules opening_flow damage_lifecycle card_traces ai_queries ai_policy session view; do
+          for test in effect_composition seed_parity read_rules opening_flow damage_lifecycle card_traces ai_queries ai_policy session view; do
             python tools/ci/run_godot.py -- --script "res://Tests/Hex/Native/${test}_test.gd"
           done
       - name: Native GDScript self-play across all current cards
@@ -124,7 +126,7 @@ jobs:
         run: python tools/ci/run_godot.py --render --log /tmp/town-ui.log -- --script res://Tests/Hex/town_ui_test.gd
       - name: Item-world interaction and wildlife checks
         run: python tools/ci/run_godot.py --log /tmp/item-world.log -- res://Tests/World/ItemWorld.tscn
-      - name: Item cards, archive migration and collection persistence
+      - name: Current cards, collection and persistence
         run: python tools/ci/run_godot.py --log /tmp/alchemy.log -- res://Tests/Alchemy/Collection.tscn
       - name: Authored 2D world, study, persistence and battle return
         run: python tools/ci/run_godot.py --log /tmp/overworld-2d.log -- res://Tests/World/Overworld2D.tscn
@@ -144,7 +146,7 @@ jobs:
         run: |
           python tools/ci/run_godot.py --log /tmp/world-activities.log -- res://Tests/World/Activities.tscn
       - name: Collection discovery and quick-slot bindings
-        run: python tools/ci/run_godot.py --log /tmp/collection-grid.log -- res://Tests/Inventory/CollectionGrid.tscn
+        run: python tools/ci/run_godot.py --log /tmp/collection-grid.log -- res://Tests/UI/CollectionGrid.tscn
       - name: Isolated card Resources and action contracts
         run: python tools/ci/run_godot.py -- res://Tests/World/CardActions.tscn
       - name: Test reusable world systems
@@ -152,9 +154,9 @@ jobs:
       - name: Scene isolation, reconciliation and bounded history
         run: python tools/ci/run_godot.py -- res://Tests/World/WorldArchitecture.tscn
       - name: Test shared menu layout and collection deck
-        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/MenuSystems.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/MenuSystems.tscn
       - name: Card-only storage, menus and persistence
-        run: python tools/ci/run_godot.py --log /tmp/inventory.log -- res://Tests/Inventory/Inventory.tscn
+        run: python tools/ci/run_godot.py --log /tmp/inventory.log -- res://Tests/UI/Inventory.tscn
       - name: Card hotbar assignment and facing interactions
         run: python tools/ci/run_godot.py --log /tmp/hotbar-grid.log -- res://Tests/World/HotbarGrid.tscn
       - name: Existing world, menu and shared-save integration
@@ -163,12 +165,8 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/encounter.log -- res://Tests/Hex/Encounter.tscn
       - name: Animated opening and mulligan flow
         run: python tools/ci/run_godot.py --log /tmp/opening.log -- res://Tests/Hex/Opening.tscn
-      - name: RPG-TCG menus and Farmer save compatibility
-        run: python tools/ci/run_godot.py --log /tmp/rpg-tcg.log -- res://Tests/Hex/RpgTCG.tscn
       - name: Player directional animation and movement
         run: python tools/ci/run_godot.py --log /tmp/player-animation.log -- --script res://Tests/Player/player_animation_test.gd
-      - name: Terrain autotile edges and editor painting
-        run: python tools/ci/run_godot.py --log /tmp/terrain-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd
       - name: Meadow NPC quest and once-only rewards
         run: python tools/ci/run_godot.py --log /tmp/meadow-quest.log -- res://Tests/Quests/MeadowQuest.tscn
       - name: Free shop interaction, stock and collection persistence
@@ -184,9 +182,9 @@ jobs:
       - name: Render world activities and card use
         run: python tools/ci/run_godot.py --render -- res://Tests/World/Activities.tscn
       - name: Render the compact collection and card preview
-        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/CollectionGrid.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/CollectionGrid.tscn
       - name: Render card storage and small layout
-        run: python tools/ci/run_godot.py --render -- res://Tests/Inventory/Inventory.tscn
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/Inventory.tscn
       - name: Render card hotbar and contextual world use
         run: python tools/ci/run_godot.py --render -- res://Tests/World/HotbarGrid.tscn
       - uses: actions/upload-artifact@v4

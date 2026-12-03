@@ -9,8 +9,7 @@ world interactions and collection controls.
 
 The current roster contains 79 item cards. Earlier sets, their artwork and card
 frame templates remain archived. Cards play freely without Power or terrain
-requirements. Decks contain 20 cards, with a two-copy limit. Training supplies
-starter copies when the collection deck is incomplete. The enemy uses the tactical
+requirements. Decks contain 20 cards, with a two-copy limit. Incomplete collection decks are filled from the starter definition. The enemy uses the tactical
 AI. There are no live Blitz, tournament or Legend modes.
 
 Battles begin with a seeded coin flip and five-card opening hand. Mulliganing
@@ -26,7 +25,7 @@ share a displayed round number. A match draws after 60 complete rounds.
 - `Scripts/Hex/Rules/BattleTable.gd` composes native GDScript domain services.
   Queries, legality, stats, drawing, damage, lifecycle, turns, effects and AI each
   have their own responsibility. Domain code has no scene-tree or autoload dependency.
-- Card packs register explicit handlers with ordered task/event registries. There
+- Card Resources select explicit mechanic handlers with ordered task/event registries. There
   is no evaluation of JavaScript or parsing of printed card text into mechanics.
 - `BattleView` provides the UI contract, including legal actions, pending choices,
   statuses and visual events. Presentation does not decide outcomes.

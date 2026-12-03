@@ -9,14 +9,11 @@ extends Resource
 @export_group("Battle")
 @export_enum("Unit", "Spell", "Trinket", "Gear", "Battlefield") var card_type := "Spell"
 @export_enum("Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic") var rarity := "Common"
-@export var subtype := ""
 @export_multiline var rules_text := ""
 @export var attack := 0
 @export var health := 0
 @export var unit_types: Array[String] = []
-@export var keywords: Array[Dictionary] = []
-@export var battle_behavior := ""
-@export var ward_grant := 0
+@export var effects: Array[CardEffect] = []
 @export_group("Print")
 @export var number := 0
 @export var set_id := "meadow-items"

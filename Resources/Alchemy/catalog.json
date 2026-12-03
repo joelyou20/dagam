@@ -12,7 +12,15 @@
       "item_id": "rock",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "rock",
+      "effects": [
+        {
+          "kind": 16,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -27,7 +35,15 @@
       "item_id": "carrot",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "carrot",
+      "effects": [
+        {
+          "kind": 40,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -42,7 +58,15 @@
       "item_id": "flower",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "flower",
+      "effects": [
+        {
+          "kind": 69,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -65,7 +89,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "lily",
+      "effects": [
+        {
+          "kind": 62,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 45,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -84,7 +123,15 @@
         "Fish"
       ],
       "keywords": [],
-      "battle_behavior": "carp",
+      "effects": [
+        {
+          "kind": 75,
+          "amount": 1,
+          "unit_type": "Fish",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -103,7 +150,15 @@
         "Fish"
       ],
       "keywords": [],
-      "battle_behavior": "sturgeon",
+      "effects": [
+        {
+          "kind": 73,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -127,7 +182,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "birch",
+      "effects": [
+        {
+          "kind": 5,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 45,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -151,7 +221,15 @@
           "value": 1
         }
       ],
-      "battle_behavior": "oak",
+      "effects": [
+        {
+          "kind": 45,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -175,7 +253,15 @@
           "value": 1
         }
       ],
-      "battle_behavior": "squirrel",
+      "effects": [
+        {
+          "kind": 81,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -192,7 +278,15 @@
       "item_id": "carrot-seeds",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "carrot-seeds",
+      "effects": [
+        {
+          "kind": 42,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -207,7 +301,15 @@
       "item_id": "wheat",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wheat",
+      "effects": [
+        {
+          "kind": 6,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -222,7 +324,15 @@
       "item_id": "wheat-seeds",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wheat-seeds",
+      "effects": [
+        {
+          "kind": 9,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -248,7 +358,29 @@
           "value": 1
         }
       ],
-      "battle_behavior": "crate",
+      "effects": [
+        {
+          "kind": 25,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 31,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 45,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -265,7 +397,15 @@
       "item_id": "bed",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "bed",
+      "effects": [
+        {
+          "kind": 77,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -280,7 +420,15 @@
       "item_id": "mattock",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "mattock",
+      "effects": [
+        {
+          "kind": 37,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -295,7 +443,15 @@
       "item_id": "soil",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "soil",
+      "effects": [
+        {
+          "kind": 33,
+          "amount": 1,
+          "unit_type": "Insect",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -310,7 +466,15 @@
       "item_id": "pressure-plate",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "pressure-plate",
+      "effects": [
+        {
+          "kind": 78,
+          "amount": 10,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -327,7 +491,15 @@
         "Crawler"
       ],
       "keywords": [],
-      "battle_behavior": "worm",
+      "effects": [
+        {
+          "kind": 66,
+          "amount": 1,
+          "unit_type": "Fish",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -346,7 +518,15 @@
         "Insect"
       ],
       "keywords": [],
-      "battle_behavior": "butterfly",
+      "effects": [
+        {
+          "kind": 27,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -366,7 +546,22 @@
         "Flower"
       ],
       "keywords": [],
-      "battle_behavior": "lily-sprite",
+      "effects": [
+        {
+          "kind": 11,
+          "amount": 1,
+          "unit_type": "Flower",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 76,
+          "amount": 1,
+          "unit_type": "Flower",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -390,7 +585,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "crow",
+      "effects": [
+        {
+          "kind": 12,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 1,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -407,7 +617,15 @@
       "item_id": "log",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "log",
+      "effects": [
+        {
+          "kind": 71,
+          "amount": 1,
+          "unit_type": "Insect",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -424,7 +642,15 @@
         "Arachnid"
       ],
       "keywords": [],
-      "battle_behavior": "wolf-spider",
+      "effects": [
+        {
+          "kind": 19,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -448,7 +674,15 @@
           "value": 1
         }
       ],
-      "battle_behavior": "tarantula",
+      "effects": [
+        {
+          "kind": 48,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 6,
@@ -467,7 +701,15 @@
         "Arachnid"
       ],
       "keywords": [],
-      "battle_behavior": "orb-weaver",
+      "effects": [
+        {
+          "kind": 63,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -486,7 +728,7 @@
         "Arachnid"
       ],
       "keywords": [],
-      "battle_behavior": "spiderling",
+      "effects": [],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -508,7 +750,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "maggot",
+      "effects": [
+        {
+          "kind": 6,
+          "amount": -3,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 56,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -526,7 +783,15 @@
         "Beetle"
       ],
       "keywords": [],
-      "battle_behavior": "ladybug",
+      "effects": [
+        {
+          "kind": 20,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -545,7 +810,15 @@
         "Bird"
       ],
       "keywords": [],
-      "battle_behavior": "seagull",
+      "effects": [
+        {
+          "kind": 30,
+          "amount": 2,
+          "unit_type": "Fish",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -562,7 +835,15 @@
       "item_id": "trash",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "trash",
+      "effects": [
+        {
+          "kind": 51,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -577,7 +858,15 @@
       "item_id": "garbage-can",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "garbage-can",
+      "effects": [
+        {
+          "kind": 65,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -603,7 +892,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "black-fly",
+      "effects": [
+        {
+          "kind": 56,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 31,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -620,7 +924,15 @@
       "item_id": "book",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "book",
+      "effects": [
+        {
+          "kind": 24,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -635,7 +947,15 @@
       "item_id": "backpack",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "backpack",
+      "effects": [
+        {
+          "kind": 38,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -650,7 +970,15 @@
       "item_id": "ale",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "ale",
+      "effects": [
+        {
+          "kind": 7,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -667,7 +995,15 @@
         "Cat"
       ],
       "keywords": [],
-      "battle_behavior": "alley-cat",
+      "effects": [
+        {
+          "kind": 10,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -686,7 +1022,15 @@
         "Cat"
       ],
       "keywords": [],
-      "battle_behavior": "tomcat",
+      "effects": [
+        {
+          "kind": 82,
+          "amount": 1,
+          "unit_type": "Cat",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -710,7 +1054,15 @@
           "value": 1
         }
       ],
-      "battle_behavior": "lynx",
+      "effects": [
+        {
+          "kind": 3,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 5,
@@ -729,7 +1081,15 @@
         "Cat"
       ],
       "keywords": [],
-      "battle_behavior": "ocelot",
+      "effects": [
+        {
+          "kind": 18,
+          "amount": 1,
+          "unit_type": "Cat",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 4,
@@ -746,7 +1106,15 @@
       "item_id": "cat-tree",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "cat-tree",
+      "effects": [
+        {
+          "kind": 83,
+          "amount": 3,
+          "unit_type": "Cat",
+          "stack_name": "scratch",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -761,7 +1129,15 @@
       "item_id": "catnip",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "catnip",
+      "effects": [
+        {
+          "kind": 23,
+          "amount": 1,
+          "unit_type": "Cat",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -778,7 +1154,15 @@
         "Insect"
       ],
       "keywords": [],
-      "battle_behavior": "mosquito",
+      "effects": [
+        {
+          "kind": 41,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -806,7 +1190,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "dragonfly",
+      "effects": [
+        {
+          "kind": 81,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 22,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 5,
@@ -823,7 +1222,15 @@
       "item_id": "tombstone",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "tombstone",
+      "effects": [
+        {
+          "kind": 17,
+          "amount": 3,
+          "unit_type": "",
+          "stack_name": "rip",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -838,7 +1245,15 @@
       "item_id": "empty-grave",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "empty-grave",
+      "effects": [
+        {
+          "kind": 29,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -853,7 +1268,15 @@
       "item_id": "shovel",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "shovel",
+      "effects": [
+        {
+          "kind": 55,
+          "amount": 1,
+          "unit_type": "Insect",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -871,7 +1294,22 @@
         "Fish"
       ],
       "keywords": [],
-      "battle_behavior": "catfish",
+      "effects": [
+        {
+          "kind": 8,
+          "amount": 2,
+          "unit_type": "Cat",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 74,
+          "amount": 2,
+          "unit_type": "Fish",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 1,
@@ -888,7 +1326,15 @@
       "item_id": "fishing-pole",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "fishing-pole",
+      "effects": [
+        {
+          "kind": 64,
+          "amount": 1,
+          "unit_type": "Fish",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -903,10 +1349,17 @@
       "item_id": "wooden-stool",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wooden-stool",
+      "effects": [
+        {
+          "kind": 39,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
-      "set_name": "Meadow",
-      "ward_grant": 1
+      "set_name": "Meadow"
     },
     {
       "id": "IT-050",
@@ -919,7 +1372,15 @@
       "item_id": "wagon-wheel",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wagon-wheel",
+      "effects": [
+        {
+          "kind": 59,
+          "amount": 5,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -934,7 +1395,15 @@
       "item_id": "saddle",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "saddle",
+      "effects": [
+        {
+          "kind": 80,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -949,7 +1418,15 @@
       "item_id": "brick",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "brick",
+      "effects": [
+        {
+          "kind": 70,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -964,7 +1441,15 @@
       "item_id": "turnip",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "turnip",
+      "effects": [
+        {
+          "kind": 84,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "hearty",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -979,7 +1464,15 @@
       "item_id": "turnip-seeds",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "turnip-seeds",
+      "effects": [
+        {
+          "kind": 43,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "hearty",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -994,7 +1487,15 @@
       "item_id": "melon",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "melon",
+      "effects": [
+        {
+          "kind": 86,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1009,7 +1510,15 @@
       "item_id": "melon-seeds",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "melon-seeds",
+      "effects": [
+        {
+          "kind": 46,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1024,7 +1533,15 @@
       "item_id": "wooden-fence",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wooden-fence",
+      "effects": [
+        {
+          "kind": 21,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1039,7 +1556,15 @@
       "item_id": "brown-mushroom",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "brown-mushroom",
+      "effects": [
+        {
+          "kind": 14,
+          "amount": 3,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1054,7 +1579,15 @@
       "item_id": "redberry",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "redberry",
+      "effects": [
+        {
+          "kind": 13,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1064,14 +1597,22 @@
       "number": 60,
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Plant",
       "rules": "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks.",
       "item_id": "redberry-bush",
       "unit_types": [
         "Plant"
       ],
       "keywords": [],
-      "battle_behavior": "redberry-bush",
+      "effects": [
+        {
+          "kind": 0,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "berry",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -1088,7 +1629,15 @@
       "item_id": "tall-grass",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "tall-grass",
+      "effects": [
+        {
+          "kind": 32,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1103,7 +1652,15 @@
       "item_id": "thicket",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "thicket",
+      "effects": [
+        {
+          "kind": 44,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1118,7 +1675,15 @@
       "item_id": "bramble",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "bramble",
+      "effects": [
+        {
+          "kind": 35,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1128,7 +1693,7 @@
       "number": 64,
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Crustacean",
       "rules": "Shield 2.",
       "item_id": "lobster",
       "unit_types": [
@@ -1140,7 +1705,15 @@
           "value": 2
         }
       ],
-      "battle_behavior": "lobster",
+      "effects": [
+        {
+          "kind": 72,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -1152,7 +1725,7 @@
       "number": 65,
       "rarity": "Rare",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Crustacean",
       "rules": "Shield 2. Ward 1.",
       "item_id": "blue-lobster",
       "unit_types": [
@@ -1168,7 +1741,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "blue-lobster",
+      "effects": [
+        {
+          "kind": 72,
+          "amount": 2,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 88,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -1185,7 +1773,15 @@
       "item_id": "lily-pad",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "lily-pad",
+      "effects": [
+        {
+          "kind": 79,
+          "amount": 1,
+          "unit_type": "Amphibean",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1195,14 +1791,22 @@
       "number": 67,
       "rarity": "Common",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Amphibean",
       "rules": "When played, you may sacrifice another active friendly Insect unit to gain +2 Attack.",
       "item_id": "frog",
       "unit_types": [
         "Amphibean"
       ],
       "keywords": [],
-      "battle_behavior": "frog",
+      "effects": [
+        {
+          "kind": 68,
+          "amount": 2,
+          "unit_type": "Insect",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -1214,14 +1818,22 @@
       "number": 68,
       "rarity": "Epic",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Crawler",
       "rules": "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit.",
       "item_id": "snail",
       "unit_types": [
         "Crawler"
       ],
       "keywords": [],
-      "battle_behavior": "snail",
+      "effects": [
+        {
+          "kind": 50,
+          "amount": 3,
+          "unit_type": "",
+          "stack_name": "inevitable",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 0,
@@ -1238,10 +1850,17 @@
       "item_id": "snailshell-necklace",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "snailshell-necklace",
+      "effects": [
+        {
+          "kind": 39,
+          "amount": 3,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
-      "set_name": "Meadow",
-      "ward_grant": 3
+      "set_name": "Meadow"
     },
     {
       "id": "IT-070",
@@ -1254,7 +1873,15 @@
       "item_id": "oyster",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "oyster",
+      "effects": [
+        {
+          "kind": 2,
+          "amount": 1,
+          "unit_type": "Crustacean",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1269,7 +1896,15 @@
       "item_id": "seashell",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "seashell",
+      "effects": [
+        {
+          "kind": 28,
+          "amount": 1,
+          "unit_type": "Crustacean",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1289,7 +1924,22 @@
           "value": 1
         }
       ],
-      "battle_behavior": "sand-dollar",
+      "effects": [
+        {
+          "kind": 67,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        },
+        {
+          "kind": 56,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1304,7 +1954,15 @@
       "item_id": "wooden-sign",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "wooden-sign",
+      "effects": [
+        {
+          "kind": 49,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1319,7 +1977,15 @@
       "item_id": "simple-house",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "simple-house",
+      "effects": [
+        {
+          "kind": 34,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1334,7 +2000,15 @@
       "item_id": "chicken-coop",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "chicken-coop",
+      "effects": [
+        {
+          "kind": 87,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": "IT-076"
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     },
@@ -1344,7 +2018,7 @@
       "number": 76,
       "rarity": "Common",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Bird · Farmling",
       "rules": "At the beginning of your Combat phase, flip a coin. Heads: this unit gains Stun 1.",
       "item_id": "chicken",
       "unit_types": [
@@ -1352,7 +2026,15 @@
         "Farmling"
       ],
       "keywords": [],
-      "battle_behavior": "chicken",
+      "effects": [
+        {
+          "kind": 15,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 2,
@@ -1364,7 +2046,7 @@
       "number": 77,
       "rarity": "Rare",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Bird · Farmling",
       "rules": "While active, friendly Chicken units cannot gain Stun.",
       "item_id": "rooster",
       "unit_types": [
@@ -1372,7 +2054,15 @@
         "Farmling"
       ],
       "keywords": [],
-      "battle_behavior": "rooster",
+      "effects": [
+        {
+          "kind": 53,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": "IT-076"
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 4,
@@ -1384,14 +2074,22 @@
       "number": 78,
       "rarity": "Uncommon",
       "card_type": "Unit",
-      "subtype": "Unit",
+      "subtype": "Insect",
       "rules": "When played, give all other friendly back rank units +1 Attack.",
       "item_id": "firefly",
       "unit_types": [
         "Insect"
       ],
       "keywords": [],
-      "battle_behavior": "firefly",
+      "effects": [
+        {
+          "kind": 4,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow",
       "attack": 3,
@@ -1408,7 +2106,15 @@
       "item_id": "well",
       "unit_types": [],
       "keywords": [],
-      "battle_behavior": "well",
+      "effects": [
+        {
+          "kind": 26,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
       "set": "meadow-items",
       "set_name": "Meadow"
     }

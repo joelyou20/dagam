@@ -165,18 +165,15 @@
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Liora.tscn" id="163_bdhs4"]
 [ext_resource type="PackedScene" path="res://Scenes/Shopkeeper.tscn" id="164_jxm3e"]
 [ext_resource type="Script" path="res://Scripts/Shop/Shopkeeper.gd" id="165_72utq"]
-[ext_resource type="PackedScene" path="res://Scenes/World/RivalStation.tscn" id="166_txira"]
+[ext_resource type="PackedScene" path="res://Scenes/Encounters/Rival.tscn" id="166_txira"]
 [ext_resource type="Script" path="res://Scripts/World/ConversationStation.gd" id="167_djqjb"]
-[ext_resource type="PackedScene" path="res://Scenes/Characters/Farmer.tscn" id="168_af647"]
-[ext_resource type="PackedScene" path="res://Scenes/Characters/Greg.tscn" id="169_d7fgl"]
-[ext_resource type="PackedScene" path="res://Scenes/Characters/GregsDog.tscn" id="170_4v1ey"]
-[ext_resource type="PackedScene" path="res://Scenes/Characters/DoorGuy.tscn" id="171_c0u42"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Wall.tscn" id="172_uua6l"]
-[ext_resource type="PackedScene" path="res://Scenes/World/PuzzleGate.tscn" id="173_nqlll"]
-[ext_resource type="Script" path="res://Scripts/World/PuzzleGate.gd" id="174_lccjq"]
-[ext_resource type="Resource" path="res://Resources/Alchemy/meadow_puzzle.tres" id="175_sj4w3"]
+[ext_resource type="PackedScene" path="res://Scenes/World/FlagDoor.tscn" id="173_nqlll"]
+[ext_resource type="Script" path="res://Scripts/World/FlagDoor.gd" id="174_lccjq"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Chest.tscn" id="176_pgq1h"]
 
+[ext_resource type="PackedScene" path="res://Scenes/World/TriggerArea.tscn" id="plate_sensor"]
+[ext_resource type="Script" path="res://Scripts/Triggers/FlagOutput.gd" id="plate_output"]
 [node name="MeadowTest" type="Node2D" unique_id=1320195047 node_paths=PackedStringArray("terrain", "spawn")]
 y_sort_enabled = true
 texture_filter = 1
@@ -764,33 +761,13 @@ display_name = "Liora"
 position = Vector2(400, 752)
 script = ExtResource("165_72utq")
 
-[node name="Rival" type="Node2D" parent="Characters" unique_id=334647553 groups=["grid_obstacle"] instance=ExtResource("166_txira")]
+[node name="Rival" parent="Characters" unique_id=334647553 groups=["grid_obstacle"] instance=ExtResource("166_txira")]
 position = Vector2(880, 304)
-script = ExtResource("167_djqjb")
 
-[node name="farmer" type="Node2D" parent="Characters" unique_id=1597824650 groups=["NPC", "grid_obstacle"] instance=ExtResource("168_af647")]
-position = Vector2(624, 784)
-script = ExtResource("162_tysi8")
-id = "farmer"
-display_name = "Farmer"
 
-[node name="greg" type="Node2D" parent="Characters" unique_id=256156440 groups=["NPC", "grid_obstacle"] instance=ExtResource("169_d7fgl")]
-position = Vector2(336, 688)
-script = ExtResource("162_tysi8")
-id = "greg"
-display_name = "Greg"
 
-[node name="gregsDog" type="Node2D" parent="Characters" unique_id=1219944155 groups=["NPC", "grid_obstacle"] instance=ExtResource("170_4v1ey")]
-position = Vector2(272, 688)
-script = ExtResource("162_tysi8")
-id = "gregs_dog"
-display_name = "Greg’s Dog"
 
-[node name="door_guy" type="Node2D" parent="Characters" unique_id=1576746043 groups=["NPC", "grid_obstacle"] instance=ExtResource("171_c0u42")]
-position = Vector2(368, 816)
-script = ExtResource("162_tysi8")
-id = "door_guy"
-display_name = "Door Guy"
+
 
 [node name="HomeExit" type="Marker2D" parent="." unique_id=1208043621]
 position = Vector2(368, 944)
@@ -886,7 +863,7 @@ collision_mask = 0
 position = Vector2(528, 496)
 collision_mask = 0
 script = ExtResource("174_lccjq")
-puzzle = ExtResource("175_sj4w3")
+flag_key = "garden_gate_open"
 safety = NodePath("Safety")
 
 [node name="GardenChest" type="Node2D" parent="GardenPuzzle" unique_id=1521775595 groups=["grid_obstacle"] instance=ExtResource("176_pgq1h")]
@@ -897,3 +874,9 @@ conversation = "chest"
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1409742931]
 position = Vector2(784, 784)
+
+[node name="Trigger" parent="Objects/item_pressure_plate" instance=ExtResource("plate_sensor")]
+[node name="Output" type="Node" parent="Objects/item_pressure_plate" node_paths=PackedStringArray("trigger")]
+script = ExtResource("plate_output")
+trigger = NodePath("../Trigger")
+flag_key = "garden_gate_open"

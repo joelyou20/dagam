@@ -40,7 +40,7 @@ func validate(job: Variant) -> bool:
 			(
 				job.get("card") is Dictionary
 				and _cards.validate(job.card)
-				and _catalog.behavior(job.card) == job.op
+				and job.op == "effects"
 				and job.get("option") is Dictionary
 			),
 			"Invalid pending Spell"
@@ -115,11 +115,7 @@ func _play(job: Dictionary) -> bool:
 			valid = Schema.slot(option.get("slot"))
 		"Spell":
 			var spell := {
-				"kind": "spell",
-				"op": _catalog.behavior(card),
-				"owner": job.owner,
-				"card": card,
-				"option": option
+				"kind": "spell", "op": "effects", "owner": job.owner, "card": card, "option": option
 			}
 
 			valid = (

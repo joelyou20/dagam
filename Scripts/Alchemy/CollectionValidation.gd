@@ -25,7 +25,7 @@ func eligible_cards(item_id: String) -> Array:
 	return [] if card.is_empty() else [card]
 
 func valid(data: Dictionary) -> bool:
-	if data.get("version") != 6 or not _valid_quick_slots(data.get("quick_slots")):
+	if data.get("version") != 7 or not _valid_quick_slots(data.get("quick_slots")):
 		return false
 
 	if data.has("story") and not Story.valid(data.story):

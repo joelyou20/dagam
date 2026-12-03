@@ -1,6 +1,7 @@
 extends SceneTree
 const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
 const BattleProjection = preload("res://Tests/Hex/Native/support/BattleProjection.gd")
+const RecordedCommands = preload("res://Tests/Hex/Native/support/RecordedEffectCommands.gd")
 var _failures: Array[String] = []
 var _checks := 0
 var _evidence := []
@@ -13,7 +14,10 @@ func _run() -> void:
 		FileAccess.get_file_as_string("res://Tests/Hex/Native/fixtures/card_traces.json")
 	)
 
-	for fixture in cases:
+	for recorded in cases:
+		var fixture: Dictionary = RecordedCommands.translate(recorded)
+
+		fixture.expected = BattleProjection.recorded_projection(fixture.expected)
 		var table := Table.new()
 
 		if not table.initialize(fixture.initial):

@@ -22,28 +22,16 @@ func corners(index: int) -> Array:
 	return result
 
 func run() -> void:
-	var pixel := "--pixel" in OS.get_cmdline_user_args()
+	tile_size = 32
+	var image = load("res://Assets/Sprites/MeadowPixel/autotiles.png").get_image()
+	var tileset = load("res://Resources/Terrain/meadow_pixel_tileset.tres") as TileSet
 
-	tile_size = 32 if pixel else 128
-	var atlas := (
-		"res://Assets/Sprites/MeadowPixel/autotiles.png"
-		if pixel
-		else "res://Assets/Sprites/Terrain/test_area_autotiles.png"
-	)
-	var image = load(atlas).get_image()
-	var path := (
-		"res://Resources/Terrain/meadow_pixel_tileset.tres"
-		if pixel
-		else "res://Resources/Terrain/test_area_tileset.tres"
-	)
-	var tileset = load(path) as TileSet
-
-	assert(image.get_size() == (Vector2i(256, 384) if pixel else Vector2i(1024, 1024)))
+	assert(image.get_size() == Vector2i(256, 384))
 	assert(tileset.get_terrains_count(0) == 5)
 	assert(tileset.get_terrain_set_mode(0) == TileSet.TERRAIN_MODE_MATCH_CORNERS)
 	var matched_edges = 0
 
-	for first in range(96 if pixel else 64):
+	for first in range(96):
 		var a = Vector2i(first % 8, first / 8) * tile_size
 		var first_corners = corners(first)
 		var tile = tileset.get_source(0).get_tile_data(Vector2i(first % 8, first / 8), 0)
@@ -51,7 +39,7 @@ func run() -> void:
 		for corner in range(4):
 			assert(tile.get_terrain_peering_bit(CORNERS[corner]) == first_corners[corner])
 
-		for second in range(96 if pixel else 64):
+		for second in range(96):
 			var b = Vector2i(second % 8, second / 8) * tile_size
 			var second_corners = corners(second)
 

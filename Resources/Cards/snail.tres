@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,12 @@ used_rect = Rect2i(3, 21, 58, 40)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(192, 1088, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 50
+amount = 3
+stack_name = "inevitable"
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +27,7 @@ name = "Snail"
 description = "A patient traveller who never forgets the destination."
 card_type = "Unit"
 rarity = "Epic"
-subtype = "Unit"
 rules_text = "When played, select an enemy unit. At the beginning of your Combat phase, gain an Inevitable stack. You may consume 3 stacks to destroy the selected unit. If the selected unit is destroyed, select another enemy unit."
-battle_behavior = "snail"
 number = 68
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -33,5 +38,5 @@ attack = 0
 health = 8
 unit_types = Array[String](["Crawler"])
 world_types = Array[String]([])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(1, 1)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

@@ -1,11 +1,9 @@
 extends Node
 
 const COMPACT_UI_SCENE = preload("res://Scenes/UI/Menus/CompactMenuUI.tscn")
-const MENU_UI_SCENE = preload("res://Scenes/UI/Menus/MenuUI.tscn")
 
-var menu_ui: MenuUI = null
+var menu_ui: CompactMenuUI = null
 var current_tab: MenuTabs.Tab = MenuTabs.Tab.UNSET
-var current_party_member_menu_index: int = 0
 
 func hide_menu(force: bool = false):
 	if HexManager.is_encounter() and not force:
@@ -13,9 +11,6 @@ func hide_menu(force: bool = false):
 
 	if menu_ui != null:
 		menu_ui.close_menu()
-
-func set_current_party_member_menu_index(index: int):
-	current_party_member_menu_index = index
 
 func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 	if HexManager.is_battle_open() or ShopManager.is_open():
@@ -31,9 +26,6 @@ func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 
 		return
 
-	if not AlchemyManager.legacy_catalog_enabled:
-		tab = MenuTabs.compact_tab(tab)
-
 	ensure_menu_ui()
 	var change_tab = current_tab == MenuTabs.Tab.UNSET or current_tab != tab
 
@@ -46,7 +38,7 @@ func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
 
 func ensure_menu_ui():
 	if menu_ui == null:
-		var scene = MENU_UI_SCENE if AlchemyManager.legacy_catalog_enabled else COMPACT_UI_SCENE
+		var scene = COMPACT_UI_SCENE
 
 		menu_ui = scene.instantiate()
 		menu_ui.visible = false

@@ -37,12 +37,16 @@ func choice_score(option: Dictionary) -> float:
 	return 0.0 if task.get("kind") == "bottomOne" else 1.0
 
 func spell_score(side: int, card: Dictionary, option: Dictionary) -> float:
-	var behavior := _catalog.behavior(card)
+	var total := 0.0
 
-	if not _spells.has(behavior):
-		return 0.0
+	for effect in _catalog.effects(card):
+		if _spells.has(effect.key()):
+			total += _invoke(
+				_spells[effect.key()],
+				{"owner": side, "card": card, "option": option, "effect": effect}
+			)
 
-	return _invoke(_spells[behavior], {"owner": side, "card": card, "option": option})
+	return total
 
 func card_value(card: Dictionary) -> float:
 	var definition := _catalog.definition(card)
