@@ -28,10 +28,10 @@ func _init(
 
 func install() -> bool:
 	return (
-		_resolution.register_task("start", self, "_start")
-		and _resolution.register_task("fieldStart", self, "_field_start")
+		_resolution.register_task("start", self, "_start", {"owner": "side", "uid": "string"})
+		and _resolution.register_task("fieldStart", self, "_field_start", {"owner": "side"})
 		and _resolution.register_task("endTurn", self, "_end")
-		and _resolution.register_task("bottomOne", self, "_bottom")
+		and _resolution.register_task("bottomOne", self, "_bottom", {"owner": "side"})
 	)
 
 func _start(job: Dictionary) -> void:

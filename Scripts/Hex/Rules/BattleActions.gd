@@ -31,7 +31,17 @@ func _init(
 	_resolution = resolution
 
 func install() -> bool:
-	return _resolution.register_task("play", self, "_resolve_play")
+	return (
+		_resolution.register_task(
+			"play",
+			self,
+			"_resolve_play",
+			{"owner": "side", "card": "dictionary", "option": "dictionary"}
+		)
+		and _resolution.register_task(
+			"discardArtifact", self, "_discard_artifact", {"owner": "side", "source": "string"}
+		)
+	)
 
 func register_spell_options(behavior: String, recipient: Object, method: StringName) -> bool:
 	if _spell_options.has(behavior) or not recipient.has_method(method):
@@ -195,6 +205,16 @@ func active_options(side: int) -> Array:
 
 	var request := {"owner": side, "options": []}
 
+	if game.phase in ["pre", "post"]:
+		for card in game.players[side].artifacts:
+			if card != null:
+				request.options.append(
+					{
+						"label": "Discard " + _queries.name_of(card),
+						"task": {"kind": "discardArtifact", "owner": side, "source": card.uid}
+					}
+				)
+
 	_resolution.notify("active_options", request)
 
 	return request.options
@@ -205,7 +225,7 @@ func activate(side: int, index: int) -> bool:
 	if index < 0 or index >= options.size():
 		return false
 
-	_resolution.enqueue(options[index].task, true)
+	_resolution.enqueue(options[index].task)
 
 	return _resolution.pump()
 
@@ -249,6 +269,14 @@ func enter(side: int, card: Dictionary, slot: int) -> bool:
 	_events.log_message(_events.owner_label(side) + " played " + _queries.name_of(card) + ".")
 	_resolution.notify("refresh")
 
+	entry_effects(card)
+
+	if _queries.unit(card.uid) != null:
+		_resolution.queue_response({"kind": "creatureEntered", "actor": side, "target": card.uid})
+
+	return true
+
+func entry_effects(card: Dictionary) -> void:
 	var ward := _catalog.printed_keyword(card, "ward")
 	var shield := _catalog.printed_keyword(card, "shield")
 
@@ -258,10 +286,25 @@ func enter(side: int, card: Dictionary, slot: int) -> bool:
 	if shield > 0:
 		_status.shield(card, shield)
 
-	_resolution.notify("unit_entered", {"card": card})
-
 	if _queries.unit(card.uid) != null:
-		_resolution.queue_response({"kind": "creatureEntered", "actor": side, "target": card.uid})
+		_resolution.notify("unit_entered", {"card": card})
+
+func swap(side: int, first: int, second: int) -> bool:
+	if not _legality.can_swap(side, first, second):
+		return false
+
+	var board: Array = _match.data.players[side].board
+	var a = board[first]
+	var b = board[second]
+
+	if a == null or b == null:
+		return false
+
+	board[first] = b
+	board[second] = a
+	a.slot = second
+	b.slot = first
+	_resolution.notify("refresh")
 
 	return true
 
@@ -279,7 +322,9 @@ func summon(side: int, id: String, slot: int) -> Variant:
 		"summoned": true
 	}
 
-	return card if enter(side, card, slot) else null
+	_resolution.execute({"kind": "play", "owner": side, "card": card, "option": {"slot": slot}})
+
+	return _queries.unit(card.uid)
 
 func _hand_card(side: int, uid: String) -> Variant:
 	for card in _match.data.players[side].hand:
@@ -332,7 +377,7 @@ func _resolve_play(job: Dictionary) -> void:
 		return
 
 	if _catalog.is_type(card, "Spell"):
-		_resolution.execute(
+		_resolution.execute_task(
 			{
 				"kind": "spell",
 				"op": _catalog.behavior(card),
@@ -341,6 +386,7 @@ func _resolve_play(job: Dictionary) -> void:
 				"option": job.option
 			}
 		)
+		_events.log_message(_queries.name_of(card) + " resolved.")
 		_lifecycle.discard(card)
 
 		return
@@ -409,3 +455,13 @@ func _equip(job: Dictionary) -> void:
 	visual.merge({"text": "Geared", "positive": true})
 	_events.append("status", visual)
 	_resolution.notify("refresh")
+
+func _discard_artifact(job: Dictionary) -> void:
+	var card = _queries.artifact(job.source)
+
+	if card != null:
+		var player: Dictionary = _match.data.players[card.owner]
+		var slot: int = player.artifacts.find(card)
+
+		player.artifacts[slot] = null
+		_lifecycle.discard(card)

@@ -37,7 +37,7 @@ func install(cards: Array) -> bool:
 		var display_type: String = definition.card_type
 
 		definition.display_type = display_type
-		definition.number = 1000 + int(definition.number)
+		definition.number = 1000 + int(definition.get("number", 0))
 		definition.types = definition.unit_types.duplicate()
 		definition.card_type = {"Unit": "Creature", "Gear": "Item", "Trinket": "Item"}.get(
 			display_type, display_type

@@ -20,11 +20,13 @@ func _init(
 	_legality = legality
 	_events = events
 
-func register_task(kind: String, recipient: Object, method: StringName) -> bool:
+func register_task(
+	kind: String, recipient: Object, method: StringName, fields: Dictionary = {}
+) -> bool:
 	if _tasks.has(kind) or kind.is_empty() or not recipient.has_method(method):
 		return false
 
-	_tasks[kind] = {"recipient": weakref(recipient), "method": method}
+	_tasks[kind] = {"recipient": weakref(recipient), "method": method, "fields": fields.duplicate()}
 
 	return true
 
@@ -155,16 +157,6 @@ func pass_response(side: int) -> bool:
 	return pump()
 
 func execute(job: Dictionary) -> bool:
-	var kind: String = job.kind
-
-	if job.has("op"):
-		kind += "/" + str(job.op)
-
-	if not _tasks.has(kind):
-		error = "Unsupported native battle task: " + kind
-
-		return false
-
 	var game := _match.data
 	var previous = game.get("effectSource")
 	var source = job.get("source")
@@ -181,13 +173,50 @@ func execute(job: Dictionary) -> bool:
 
 	var batch := _events.begin_batch()
 
-	_invoke(_tasks[kind], job)
+	execute_task(job)
 	_events.end_batch(batch)
 
 	if previous != null:
 		game.effectSource = previous
 	else:
 		game.erase("effectSource")
+
+	return error.is_empty()
+
+func supports_task(job: Dictionary) -> bool:
+	if not job.get("kind") is String:
+		return false
+
+	var key: String = job.kind
+
+	if job.has("op"):
+		if not job.op is String:
+			return false
+
+		key += "/" + job.op
+
+	return _tasks.has(key)
+
+func task_schema(job: Dictionary) -> Dictionary:
+	var key: String = job.kind
+
+	if job.has("op"):
+		key += "/" + str(job.op)
+
+	return _tasks.get(key, {}).get("fields", {}).duplicate()
+
+func execute_task(job: Dictionary) -> bool:
+	var kind: String = job.kind
+
+	if job.has("op"):
+		kind += "/" + str(job.op)
+
+	if not _tasks.has(kind):
+		error = "Unsupported native battle task: " + kind
+
+		return false
+
+	_invoke(_tasks[kind], job)
 
 	return error.is_empty()
 

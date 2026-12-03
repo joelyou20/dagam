@@ -86,7 +86,12 @@ func field_is(behavior: String) -> bool:
 	return _catalog.has_behavior(_match.data.field, behavior)
 
 func original_owner(card: Dictionary) -> int:
-	var owner = card.get("originalOwner", card.get("control", {}).get("owner", card.owner))
+	var owner = card.get("originalOwner")
+
+	if owner == null:
+		var control = card.get("control")
+
+		owner = control.get("owner", card.owner) if control is Dictionary else card.owner
 
 	return int(owner) if owner == 0 or owner == 1 else int(card.owner)
 
@@ -101,15 +106,10 @@ func ward_remaining(card: Dictionary) -> int:
 	)
 
 func sleep_remaining(card: Dictionary) -> int:
-	return clampi(
-		(
-			int(card.get("itemSleep", {}).get("until", -1))
-			- int(_match.data.players[card.owner].turns)
-			+ 1
-		),
-		0,
-		2
-	)
+	var sleep = card.get("itemSleep")
+	var until: int = sleep.get("until", -1) if sleep is Dictionary else -1
+
+	return clampi(until - int(_match.data.players[card.owner].turns) + 1, 0, 2)
 
 func keyword(card: Dictionary, key: String) -> int:
 	var value := _catalog.printed_keyword(card, key)

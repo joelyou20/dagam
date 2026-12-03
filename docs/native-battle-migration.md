@@ -17,9 +17,9 @@ JavaScript, interpret JavaScript syntax, or infer mechanics from rules text.
 - Damage, shield, Ward charges, Resilient, reflection, Saddle and Thicket.
 - Simultaneous losses, original-owner discard, Summon removal and recycled cards.
 
-Card ability registration, AI, the public battle view/command adapter, save
-validation and the final runtime switch are still in progress. The action service
-is scaffolding for that work, not a completed replacement for the production session.
+All current card abilities are registered through native handlers. AI, the public
+battle view/command adapter, save validation and the final runtime switch are
+still in progress; the production session has not switched backends.
 Do not remove the current runtime or claim the game is migrated until the full
 card behavior, AI, scene and UI checks pass against the replacement.
 
@@ -28,7 +28,8 @@ card behavior, AI, scene and UI checks pass against the replacement.
 Run `node tools/hex/native_reference.cjs` to regenerate the migration fixtures from
 the existing rules. This is a temporary development oracle, not a runtime dependency.
 The fixtures cover five setup seeds, all current definitions, 79 read-rule
-scenarios, ten opening flows and 68 damage/lifecycle scenarios.
+scenarios, ten opening flows, 68 damage/lifecycle scenarios and 318 recorded card behavior
+traces from the current four card packs.
 
 After importing the project, run each standalone Godot test through the error-aware
 runner:
@@ -38,6 +39,7 @@ python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/seed_parity_test
 python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/read_rules_test.gd
 python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/opening_flow_test.gd
 python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/damage_lifecycle_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/card_traces_test.gd
 ```
 
 Setup and opening checks compare complete saved state. Read-rule checks compare

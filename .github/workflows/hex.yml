@@ -129,9 +129,11 @@ jobs:
         run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
       - name: Native GDScript migration parity
         run: |
-          for test in seed_parity read_rules opening_flow damage_lifecycle; do
+          for test in seed_parity read_rules opening_flow damage_lifecycle card_traces ai_queries ai_policy; do
             python tools/ci/run_godot.py -- --script "res://Tests/Hex/Native/${test}_test.gd"
           done
+      - name: Native GDScript self-play across all current cards
+        run: python tools/ci/run_godot.py --timeout 300 -- --script res://Tests/Hex/Native/self_play_test.gd
       - name: Validated native session boundaries
         run: python tools/ci/run_godot.py -- --script res://Tests/Hex/session_boundary_test.gd
       - name: Targeting lifetime and isolation

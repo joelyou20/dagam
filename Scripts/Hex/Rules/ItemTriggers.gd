@@ -1,5 +1,28 @@
 class_name HexItemTriggers
 extends RefCounted
+const SUPPORTED_BEHAVIORS := [
+	"rock",
+	"carrot",
+	"flower",
+	"lily",
+	"carp",
+	"sturgeon",
+	"birch",
+	"oak",
+	"squirrel",
+	"carrot-seeds",
+	"wheat",
+	"wheat-seeds",
+	"crate",
+	"bed",
+	"mattock",
+	"soil",
+	"pressure-plate",
+	"worm",
+	"butterfly",
+	"lily-sprite",
+	"crow"
+]
 var _match: HexBattleMatchState
 var _catalog: HexBattleCardCatalog
 var _queries: HexBattleQueries
@@ -12,10 +35,14 @@ var _events: HexBattleEvents
 var _choices: HexAbilityChoices
 
 func _init(
-	match_state: HexBattleMatchState, catalog: HexBattleCardCatalog,
-	queries: HexBattleQueries, draw_service: HexBattleDrawService,
-	status: HexBattleStatusService, lifecycle: HexBattleLifecycle,
-	damage_service: HexBattleDamageService, resolution: HexBattleResolution,
+	match_state: HexBattleMatchState,
+	catalog: HexBattleCardCatalog,
+	queries: HexBattleQueries,
+	draw_service: HexBattleDrawService,
+	status: HexBattleStatusService,
+	lifecycle: HexBattleLifecycle,
+	damage_service: HexBattleDamageService,
+	resolution: HexBattleResolution,
 	events: HexBattleEvents
 ) -> void:
 	_match = match_state
@@ -30,10 +57,15 @@ func _init(
 	_choices = HexAbilityChoices.new(queries, resolution)
 
 func install() -> bool:
-	var tasks := {"heal": "_heal", "buff": "_buff", "clean": "_clean", "worm": "_worm"}
+	var tasks := {
+		"heal": ["_heal", {"target": "string", "amount": "int"}],
+		"buff": ["_buff", {"target": "string", "amount": "int"}],
+		"clean": ["_clean", {"target": "string"}],
+		"worm": ["_worm", {"source": "string", "targetCard": "string"}]
+	}
 
 	for key in tasks:
-		if not _resolution.register_task("item/" + key, self, tasks[key]):
+		if not _resolution.register_task("item/" + key, self, tasks[key][0], tasks[key][1]):
 			return false
 
 	return (
@@ -58,7 +90,9 @@ func _entry(event: Dictionary) -> void:
 				_status.shield(ally, 2)
 
 	if _catalog.has_behavior(card, "lily"):
-		var options := _choices.unit_options(card.owner, "item", "clean", card, Callable(), {"amount": 0})
+		var options := _choices.unit_options(
+			card.owner, "item", "clean", card, Callable(), {"amount": 0}
+		)
 
 		_resolution.ask(card.owner, "Lily · restore a unit", options)
 
@@ -74,13 +108,22 @@ func _flower(event: Dictionary) -> void:
 
 	var top: Dictionary = player.deck[0]
 
-	_resolution.ask(card.owner, "Flower · " + _queries.name_of(top), [
-		{"label": "Leave on top", "task": {"kind": "noop", "owner": card.owner}, "preview": top.id},
-		{
-			"label": "Put on bottom", "task": {"kind": "bottomOne", "owner": card.owner},
-			"preview": top.id
-		}
-	])
+	_resolution.ask(
+		card.owner,
+		"Flower · " + _queries.name_of(top),
+		[
+			{
+				"label": "Leave on top",
+				"task": {"kind": "noop", "owner": card.owner},
+				"preview": top.id
+			},
+			{
+				"label": "Put on bottom",
+				"task": {"kind": "bottomOne", "owner": card.owner},
+				"preview": top.id
+			}
+		]
+	)
 
 func _death(event: Dictionary) -> void:
 	var card: Dictionary = event.unit
@@ -95,13 +138,19 @@ func _active(event: Dictionary) -> void:
 
 		for fish in _match.data.players[event.owner].discard:
 			if _catalog.has_type(fish, "Fish"):
-				event.options.append({
-					"label": "Sacrifice Worm · return " + _queries.name_of(fish),
-					"task": {
-						"kind": "item", "owner": event.owner, "op": "worm",
-						"source": worm.uid, "targetCard": fish.uid
+				event.options.append(
+					{
+						"label": "Sacrifice Worm · return " + _queries.name_of(fish),
+						"task":
+						{
+							"kind": "item",
+							"owner": event.owner,
+							"op": "worm",
+							"source": worm.uid,
+							"targetCard": fish.uid
+						}
 					}
-				})
+				)
 
 func _heal(job: Dictionary) -> void:
 	var target = _queries.unit(job.target)
@@ -159,9 +208,7 @@ func _plates(_event: Dictionary) -> void:
 		positions[card.uid] = position
 
 		if plate != null and previous.get(card.uid) != position:
-			hits.append({
-				"target": card.uid, "amount": 10, "source": plate.source, "special": true
-			})
+			hits.append({"target": card.uid, "amount": 10, "source": plate.source, "special": true})
 
 	game.itemPositions = positions
 

@@ -25,12 +25,14 @@ func _init(
 
 func install() -> bool:
 	return (
-		_resolution.register_task("finishTurn", self, "_finish_turn")
-		and _resolution.register_task("phase", self, "_phase")
-		and _resolution.register_task("planeReset", self, "_plane_reset")
-		and _resolution.register_task("draw", self, "_draw_turn")
+		_resolution.register_task("finishTurn", self, "_finish_turn", {"owner": "side"})
+		and _resolution.register_task("phase", self, "_phase", {"phase": "phase"})
+		and _resolution.register_task("planeReset", self, "_plane_reset", {"owner": "side"})
+		and _resolution.register_task("draw", self, "_draw_turn", {"owner": "side"})
 		and _resolution.register_task("noop", self, "_noop")
-		and _resolution.register_task("prompt", self, "_prompt")
+		and _resolution.register_task(
+			"prompt", self, "_prompt", {"owner": "side", "label": "string", "options": "array"}
+		)
 	)
 
 func call_coin(call: String) -> bool:
@@ -82,7 +84,7 @@ func mulligan(side: int) -> bool:
 	if side == 0:
 		begin_turn()
 
-	return _resolution.pump() if side == 0 else true
+	return _resolution.error.is_empty()
 
 func keep() -> bool:
 	if _match.data.phase != "opening":
@@ -90,7 +92,7 @@ func keep() -> bool:
 
 	begin_turn()
 
-	return _resolution.pump()
+	return _resolution.error.is_empty()
 
 func begin_turn() -> void:
 	var game := _match.data
@@ -136,6 +138,7 @@ func begin_turn() -> void:
 	_resolution.enqueue({"kind": "draw", "owner": game.active, "skip": game.turn == 1})
 	_resolution.enqueue({"kind": "planeReset", "owner": game.active})
 	_resolution.enqueue({"kind": "phase", "phase": "pre"})
+	_resolution.pump()
 
 func next_phase(side: int) -> bool:
 	var game := _match.data

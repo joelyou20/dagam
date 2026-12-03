@@ -67,7 +67,9 @@ func _create_player(
 		var locked := false
 
 		if layout.size() > side and layout[side].size() > slot:
-			locked = bool(layout[side][slot].get("locked", false))
+			var terrain = layout[side][slot]
+
+			locked = bool(terrain.get("locked", false)) if terrain is Dictionary else false
 
 		planes.append({"types": [], "level": 0, "locked": locked})
 

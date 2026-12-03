@@ -63,5 +63,8 @@ func _stalwart(card: Dictionary, result: Dictionary) -> void:
 func _lily_pad(card: Dictionary, result: Dictionary) -> void:
 	var pads: Array = _match.data.get("shoreLilyPads", [[], []])
 
-	if pads[card.owner].has(card.slot) and _catalog.has_type(card, "Amphibean"):
+	if (
+		pads[card.owner].any(func(slot): return slot == card.slot)
+		and _catalog.has_type(card, "Amphibean")
+	):
 		result.attack += 1

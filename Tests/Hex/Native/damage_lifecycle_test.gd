@@ -1,28 +1,6 @@
 extends SceneTree
-const Table = preload("res://Tests/Hex/Native/support/NativeTable.gd")
-const VISIBLE_FIELDS := [
-	"uid",
-	"id",
-	"owner",
-	"originalOwner",
-	"slot",
-	"hp",
-	"maxHp",
-	"shield",
-	"attackBonus",
-	"mods",
-	"spent",
-	"summoned",
-	"itemRecycled",
-	"wardRemaining",
-	"townWardGear",
-	"itemSleep",
-	"grants",
-	"scars",
-	"stunUntil",
-	"eq",
-	"itemGear"
-]
+const BattleProjection = preload("res://Tests/Hex/Native/support/BattleProjection.gd")
+const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
 var _failures: Array[String] = []
 var _checks := 0
 var _evidence := []
@@ -42,7 +20,9 @@ func _run() -> void:
 
 		for step in fixture.steps:
 			var accepted := _act(table, step.command)
-			var actual = JSON.parse_string(JSON.stringify(_project(table.match_state.data)))
+			var actual = JSON.parse_string(
+				JSON.stringify(BattleProjection.project(table.match_state.data))
+			)
 			var label: String = fixture.label + "/" + step.command.op
 
 			if actual != step.expected:
@@ -50,7 +30,8 @@ func _run() -> void:
 
 			_check(accepted == step.accepted, label + " acceptance")
 			_check(
-				actual == step.expected, label + " outcomes: " + _differences(actual, step.expected)
+				actual == step.expected,
+				label + " outcomes: " + BattleProjection.differences(actual, step.expected)
 			)
 			_check(table.resolution.error.is_empty(), label + " resolves")
 
@@ -116,61 +97,8 @@ func _act(table: RefCounted, command: Dictionary) -> bool:
 
 	return true
 
-func _project(game: Dictionary) -> Dictionary:
-	return {
-		"phase": game.phase,
-		"winner": game.winner,
-		"active": game.active,
-		"turn": game.turn,
-		"players": game.players.map(_project_player),
-		"fx": game.fx,
-		"log": game.log,
-		"choice":
-		{"player": game.choice.player, "label": game.choice.label} if game.choice != null else null,
-		"tasks": game.tasks.map(func(task): return task.kind),
-		"stack": game.stack.map(_project_frame)
-	}
-
-func _project_player(player: Dictionary) -> Dictionary:
-	var result := {"losses": player.losses, "exposure": player.exposure, "turns": player.turns}
-
-	for zone in ["hand", "deck", "board", "artifacts", "discard", "exile"]:
-		result[zone] = player.get(zone, []).map(_project_card)
-
-	return result
-
-func _project_card(card: Variant) -> Variant:
-	if card == null:
-		return null
-
-	var result := {}
-
-	for key in VISIBLE_FIELDS:
-		if card.has(key):
-			result[key] = card[key]
-
-	if card.get("eq") != null:
-		result.eq = _project_card(card.eq)
-
-	if card.has("itemGear"):
-		result.itemGear = card.itemGear.map(_project_card)
-
-	return result
-
-func _differences(actual: Dictionary, expected: Dictionary) -> String:
-	var keys := actual.keys()
-
-	for key in expected:
-		if not keys.has(key):
-			keys.append(key)
-
-	return str(keys.filter(func(key): return actual.get(key) != expected.get(key)))
-
 func _check(condition: bool, message: String) -> void:
 	_checks += 1
 
 	if not condition:
 		_failures.append(message)
-
-func _project_frame(frame: Dictionary) -> Dictionary:
-	return {"event": frame.event, "priority": frame.priority, "passes": frame.passes}

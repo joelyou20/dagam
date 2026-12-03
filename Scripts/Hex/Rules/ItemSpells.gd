@@ -10,10 +10,14 @@ var _resolution: HexBattleResolution
 var _events: HexBattleEvents
 
 func _init(
-	match_state: HexBattleMatchState, catalog: HexBattleCardCatalog,
-	queries: HexBattleQueries, status: HexBattleStatusService,
-	damage_service: HexBattleDamageService, actions: HexBattleActions,
-	resolution: HexBattleResolution, events: HexBattleEvents
+	match_state: HexBattleMatchState,
+	catalog: HexBattleCardCatalog,
+	queries: HexBattleQueries,
+	status: HexBattleStatusService,
+	damage_service: HexBattleDamageService,
+	actions: HexBattleActions,
+	resolution: HexBattleResolution,
+	events: HexBattleEvents
 ) -> void:
 	_match = match_state
 	_catalog = catalog
@@ -34,7 +38,13 @@ func install() -> bool:
 	}
 
 	for key in spells:
-		if not _resolution.register_task("spell/" + key, self, spells[key][0]):
+		var fields := (
+			{"option.side": "side", "option.slot": "slot"}
+			if key == "pressure-plate"
+			else {"option.target": "string"}
+		)
+
+		if not _resolution.register_task("spell/" + key, self, spells[key][0], fields):
 			return false
 
 		if not _actions.register_spell_options(key, self, spells[key][1]):
@@ -60,10 +70,14 @@ func _empty_options(side: int, _card: Dictionary) -> Array:
 
 		for slot in range(board.size()):
 			if board[slot] == null:
-				result.append({
-					"side": owner, "slot": slot,
-					"label": "%s empty slot %d" % ["Your" if owner == side else "Enemy", slot + 1]
-				})
+				result.append(
+					{
+						"side": owner,
+						"slot": slot,
+						"label":
+						"%s empty slot %d" % ["Your" if owner == side else "Enemy", slot + 1]
+					}
+				)
 
 	return result
 
@@ -90,8 +104,11 @@ func _bed(job: Dictionary) -> void:
 		return
 
 	target.itemSleep = {
-		"until": game.players[target.owner].turns
-		+ (1 if game.active == target.owner and game.phase == "pre" else 2)
+		"until":
+		(
+			game.players[target.owner].turns
+			+ (1 if game.active == target.owner and game.phase == "pre" else 2)
+		)
 	}
 
 	var visual: Dictionary = _queries.visual_card(target)
@@ -111,11 +128,14 @@ func _pressure_plate(job: Dictionary) -> void:
 			[null, null, null, null, null, null], [null, null, null, null, null, null]
 		]
 
-	game.itemPlates[option.side][option.slot] = {"owner": job.owner, "source": job.card.duplicate(true)}
+	game.itemPlates[option.side][option.slot] = {
+		"owner": job.owner, "source": job.card.duplicate(true)
+	}
 
 	var visual: Dictionary = _queries.visual_card(job.card)
 
-	visual.merge({
-		"text": "Pressure Plate", "positive": false, "slot": option.slot, "owner": option.side
-	}, true)
+	visual.merge(
+		{"text": "Pressure Plate", "positive": false, "slot": option.slot, "owner": option.side},
+		true
+	)
 	_events.append("status", visual)

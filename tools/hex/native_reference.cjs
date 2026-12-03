@@ -195,7 +195,7 @@ write("opening_flow.json", flowCases);
 vm.runInContext(
   `
 globalThis.damageCases=[];
-const visibleFields=["uid","id","owner","originalOwner","slot","hp","maxHp","shield","attackBonus","mods","spent","summoned","itemRecycled","wardRemaining","townWardGear","itemSleep","grants","scars","stunUntil","eq","itemGear"];
+const visibleFields=["uid","id","owner","originalOwner","slot","hp","maxHp","shield","attackBonus","mods","spent","summoned","itemRecycled","wardRemaining","townWardGear","itemSleep","grants","scars","stunUntil","eq","itemGear","itemStacks","shoreMark","shoreMarkPending","sacrificeAtEnd","itemFlowerCount","townCatnipDue","townCountedTurn","itemGarbageTurn","shoreUsed","burn","reflectUntil","tauntUntil","noShieldUntil","tempShield","tempShieldUntil","invisibleUntil","lastSource"];
 function projectCard(c) {
  if(!c) return null;
  const result={};
@@ -206,7 +206,8 @@ function projectCard(c) {
 }
 function project(g) {
  return {
-  phase:g.phase,winner:g.winner,active:g.active,turn:g.turn,
+  phase:g.phase,winner:g.winner,active:g.active,turn:g.turn,seed:g.seed,serial:g.serial,
+  pressurePlates:g.itemPlates||[[],[]],lilyPads:g.shoreLilyPads||[[],[]],townSpells:g.townSpells||null,
   players:g.players.map(p=>({
    hand:p.hand.map(projectCard),deck:p.deck.map(projectCard),
    board:p.board.map(projectCard),artifacts:p.artifacts.map(projectCard),
@@ -214,7 +215,10 @@ function project(g) {
    losses:p.losses,exposure:p.exposure,turns:p.turns
   })),
   fx:g.fx,log:g.log,
-  choice:g.choice?{player:g.choice.player,label:g.choice.label}:null,
+  choice:g.choice?{player:g.choice.player,label:g.choice.label,required:g.choice.required,options:g.choice.options.map(o=>{
+   const t=o.task||o;
+   return {label:o.label,preview:o.preview??null,kind:t.kind,op:t.op??null,target:t.target??t.uid??t.take??t.discard??null,slot:t.slot??null};
+  })}:null,
   tasks:g.tasks.map(t=>t.kind),stack:g.stack.map(f=>({event:f.event,priority:f.priority,passes:f.passes}))
  };
 }
@@ -361,3 +365,73 @@ for(let seed=1;seed<=48;seed++) {
 );
 write("damage_lifecycle.json", read("damageCases"));
 console.log("Native damage/lifecycle reference scenarios: " + read("damageCases.length"));
+
+for (const name of ["battle_profile", "expansion_profile", "town_profile", "shore_profile"]) {
+  vm.runInContext(fs.readFileSync(path.join(root, "Tests/Alchemy", name + ".js"), "utf8"), context);
+}
+vm.runInContext(
+  `
+globalThis.ruleTraces=[];
+let traceDepth=0;
+let tracePack="";
+const tracedNames=["hexRefresh","hexEntry","hexDraw","hexExecute","hexExecuteTask","hexChoose","hexPass","hexPlay","hexActivate","hexPump","hexReturn","hexDamage","hexNext","hexSwap","hexStun","hexStartEffect","hexAbilityDamage","hexDeaths"];
+for(const name of ["hexNewGame",...tracedNames]) {
+ const original=globalThis[name];
+ globalThis[name]=function(g,...args) {
+  const capture=traceDepth===0 && name!=="hexNewGame" && g?.players?.length===2 && g.context?.alchemy;
+  const initial=capture?JSON.parse(JSON.stringify(g)):null;
+  const recordedArgs=capture?JSON.parse(JSON.stringify(args)):null;
+  traceDepth++;
+  let result;
+  try {result=original(g,...args);} finally {traceDepth--;}
+  if(capture) ruleTraces.push({
+   label:tracePack+"/"+ruleTraces.length+"/"+name,action:name,args:recordedArgs,initial,
+   accepted:typeof result==="boolean"?result:null,
+   expected:JSON.parse(JSON.stringify(project(g)))
+  });
+  return result;
+ };
+}
+tracePack="meadow";
+AlchemyBattleTests.regressions();
+tracePack="expansion";
+ItemExpansionTests.regressions();
+tracePack="town";
+TownCardTests.regressions();
+tracePack="shore";
+ShoreCardTests.regressions();
+`,
+  context,
+);
+write("card_traces.json", read("ruleTraces"));
+console.log("Native card behavior traces: " + read("ruleTraces.length"));
+
+vm.runInContext(`
+globalThis.aiQueries=ruleTraces.map(trace=>{
+ const g=JSON.parse(JSON.stringify(trace.initial));
+ const cards=hexAll(g).concat(...g.players.map(p=>p.hand));
+ return {
+  label:trace.label,game:g,
+  values:[hexAscendedValue(g,0),hexAscendedValue(g,1)],
+  cards:cards.map(c=>({uid:c.uid,value:hexBotCardValue(g,c)})),
+  choices:(g.choice?.options||[]).map(o=>hexBotChoiceScore(g,o)),
+  active:[0,1].map(p=>hexActiveOptions(g,p).map(o=>hexBotChoiceScore(g,o))),
+  candidates:[0,1].map(p=>hexAscendedActions(g,p))
+ };
+});
+`, context);
+write("ai_queries.json", read("aiQueries"));
+console.log("Native AI query scenarios: "+read("aiQueries.length"));
+
+vm.runInContext(`
+traceDepth++;
+globalThis.publicViews=ruleTraces.slice().map(trace=>{
+ const input=JSON.parse(JSON.stringify(trace.initial));
+ input.context.playerDeck=[...Hex.starter];
+ const loaded=Hex.dispatch({op:"load",game:input});
+ return {label:trace.label,game:JSON.parse(JSON.stringify(Hex.dispatch({op:"save"}).game)),state:loaded.state};
+});
+traceDepth--;
+`,context);
+write("public_views.json",read("publicViews"));
+console.log("Native public view scenarios: "+read("publicViews.length"));

@@ -28,11 +28,21 @@ func _init(
 func install() -> bool:
 	return (
 		_resolution.register_task("combat", self, "_combat")
-		and _resolution.register_task("strike", self, "_combat")
+		and _resolution.register_task("strike", self, "_combat", {"attack": "string"})
 		and _resolution.register_task("afterStrike", self, "_after_strike")
-		and _resolution.register_task("attackTrigger", self, "_attack_trigger")
-		and _resolution.register_task("combatHit", self, "_combat_hit")
-		and _resolution.register_task("postEffects", self, "_post_effects")
+		and _resolution.register_task(
+			"attackTrigger",
+			self,
+			"_attack_trigger",
+			{"attacker": "string", "target": "string", "attack": "string"}
+		)
+		and _resolution.register_task(
+			"combatHit",
+			self,
+			"_combat_hit",
+			{"source": "dictionary", "target": "string", "actual": "int"}
+		)
+		and _resolution.register_task("postEffects", self, "_post_effects", {"owner": "side"})
 	)
 
 func declare(side: int, attacker_uid: String, target_uid: String) -> bool:
