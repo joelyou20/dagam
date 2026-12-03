@@ -4,6 +4,22 @@ const Output = preload("res://Scripts/Triggers/FlagOutput.gd")
 func run() -> void:
 	AlchemyManager.save_path = "user://trigger-flags.json"
 	check(AlchemyManager.load_collection({}, false), "Collection initializes")
+	var empty := TriggerArea.new()
+
+	add_child(empty)
+	FlagManager.set_flag("test/stale")
+	var empty_output := Output.new()
+
+	empty_output.trigger = empty
+	empty_output.flag_key = "test/stale"
+	add_child(empty_output)
+	await pause(.25)
+	check(
+		not FlagManager.is_flag_set("test/stale"),
+		"Empty initial condition clears a stale non-latched flag"
+	)
+	empty_output.queue_free()
+	empty.queue_free()
 	var first := TriggerArea.new()
 	var second := TriggerArea.new()
 	var first_shape := CollisionShape2D.new()

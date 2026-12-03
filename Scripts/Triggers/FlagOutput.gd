@@ -1,24 +1,27 @@
 extends Node
-signal write_failed(message: String)
+## Scene adapter: writes a condition into the flag service. Full saves own persistence.
 @export var trigger: TriggerArea
 @export var flag_key := ""
 @export var latch := false
 
 func _ready() -> void:
-	if trigger != null:
-		trigger.condition_changed.connect(_update_flag)
-
-func _update_flag(active: bool) -> void:
-	if flag_key.is_empty() or (latch and not active) or FlagManager.is_flag_set(flag_key) == active:
+	if trigger == null:
 		return
 
-	var result: Dictionary = AlchemyManager.transact(
-		func():
-			FlagManager.set_flag(flag_key, active)
+	trigger.condition_changed.connect(_update_flag)
+	_synchronize.call_deferred()
 
-			return {"ok": true},
-		false
-	)
+func _synchronize() -> void:
+	# Let authored/placed physics participants enter before synchronizing an empty area.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 
-	if not result.ok:
-		write_failed.emit(result.get("message", "Could not update flag"))
+	if is_instance_valid(trigger):
+		_update_flag(trigger.active)
+
+func _update_flag(active: bool) -> void:
+	if flag_key.is_empty() or (latch and not active):
+		return
+
+	if FlagManager.is_flag_set(flag_key) != active:
+		FlagManager.set_flag(flag_key, active)

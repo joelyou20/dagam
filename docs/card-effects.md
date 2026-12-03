@@ -52,6 +52,8 @@ minimum count. It emits `condition_changed(bool)` for qualifying bodies or areas
 It does not know about doors, rewards or quests.
 
 A separate `FlagOutput` node references the area, a flag key and optional latch.
+It writes only to FlagManager; full-game saves own persistence. Initial synchronization
+waits for physics participants so stale non-latched flags are cleared on scene entry.
 A separate `FlagDoor` references that key and controls its saved collision/visual
 nodes. Its safety area prevents closing through a player. Several outputs or doors
 can connect to the same condition without changing the sensor. Use distinct flag
