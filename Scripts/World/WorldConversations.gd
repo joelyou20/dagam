@@ -17,11 +17,11 @@ static func show(speaker: String, text: String, choices: Array = []) -> void:
 	DialogManager.dialog_ui.show_dialog("world-conversation", [text], speaker, options)
 
 static func request() -> void:
-	var state: Dictionary = AlchemyManager.progress.state.flags
+	var state := FlagManager
 
-	if state.get(AlchemyManager.region.delivery.completion_key, false):
+	if state.is_flag_set(AlchemyManager.region.delivery.completion_key):
 		show("Mara", "That soup was a triumph. Thank you, Collector.")
-	elif not state.get(AlchemyManager.region.delivery.accepted_key, false):
+	elif not state.is_flag_set(AlchemyManager.region.delivery.accepted_key):
 		show(
 			"Mara",
 			(
@@ -54,9 +54,16 @@ static func deliver() -> void:
 static func rival() -> void:
 	show(
 		"Rival",
-		"Ready to see what your collecting has taught you? I'll lend any cards you're missing.",
+		"Ready to see what your collecting has taught you? Let's put your cards to the test.",
 		[
-			{"text": "Let's play.", "action": func(): HexManager.training.start()},
+			{
+				"text": "Let's play.",
+				"action":
+				func():
+					BattleManager.start_encounter(
+						load("res://Resources/Encounters/meadow_rival.tres")
+					)
+			},
 			{"text": "Not yet.", "action": func(): pass}
 		]
 	)
@@ -72,6 +79,4 @@ static func sleep() -> void:
 	)
 
 static func chest() -> void:
-	var result := AlchemyManager.world_action("puzzle")
-
-	show("", result.get("message", "The chest is empty."))
+	show("", "The old chest is empty.")

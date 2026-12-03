@@ -4,10 +4,6 @@ const DIALOG_UI_SCENE = preload("res://Scenes/UI/DialogUI.tscn")
 var dialog_ui: DialogUI = null
 
 var dialog_registry := {
-	"greg": preload("res://Resources/Dialog/npc_greg.tres"),
-	"gregsDog": preload("res://Resources/Dialog/npc_gregs_dog.tres"),
-	"farmer": preload("res://Resources/Dialog/npc_farmer.tres"),
-	"door_guy": preload("res://Resources/Dialog/npc_door_guy.tres"),
 	"CaptainRowan": preload("res://Resources/Dialog/npc_captain_rowan.tres"),
 	"Liora": preload("res://Resources/Dialog/npc_liora.tres")
 }

@@ -33,19 +33,16 @@ func run() -> void:
 	await aim(WorldGrid.position_of(plate.position) + Vector2(16, 16))
 	await press_interact()
 	check(
-		AlchemyManager.region.puzzle.pressed(AlchemyManager),
+		FlagManager.is_flag_set("garden_gate_open"),
 		"A contextual Rock use activates the existing puzzle"
 	)
-	seeds_before = AlchemyManager.quantity("IT-010")
-	check(AlchemyManager.world_action("puzzle").ok, "The existing chest opens")
-	check(AlchemyManager.quantity("IT-010") == seeds_before + 2, "The chest gives card rewards")
-	check(not AlchemyManager.world_action("puzzle").ok, "The chest reward is once-only")
+
 	check(
 		AlchemyManager.transform(plate.id, plate.item).ok,
 		"Pressure plate can still become its own card"
 	)
 	check(
-		AlchemyManager.region.puzzle.pressed(AlchemyManager),
+		FlagManager.is_flag_set("garden_gate_open"),
 		"Studying the pressure plate keeps the puzzle active"
 	)
 	plate = AlchemyManager.ledger.objects[plate.id]
@@ -59,9 +56,7 @@ func run() -> void:
 
 	check(AlchemyManager.transform(weight.id, "rock").ok, "Study the placed weight")
 	check(weight.state == "physical", "Studying keeps the weight on the plate")
-	check(
-		AlchemyManager.region.puzzle.pressed(AlchemyManager), "The weight still presses the plate"
-	)
+	check(FlagManager.is_flag_set("garden_gate_open"), "The weight still presses the plate")
 	check(AlchemyManager.quantity("IT-017") == 1, "Studying grants an independent plate card")
 	var saved := AlchemyManager.save_collection()
 

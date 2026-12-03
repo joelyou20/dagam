@@ -71,7 +71,6 @@ func set_battle_active(active: bool) -> void:
 		visual_effects.cancel()
 		ai_timer.stop()
 		_close()
-		HexManager.save_match()
 		music.stop()
 		stage.set_active(false)
 		opening.dismiss()
@@ -630,7 +629,6 @@ func _command(command: Dictionary) -> void:
 
 	selected = ""
 	stage.select_attacker("", [])
-	HexManager.save_match()
 	_refresh()
 	_effects(engine.state.get("fx", []), rects)
 	engine.request({"op": "ack"})
@@ -672,7 +670,6 @@ func _ai_tick() -> void:
 	if result.is_empty():
 		return
 
-	HexManager.save_match()
 	_refresh()
 	_effects(engine.state.get("fx", []), rects)
 	engine.request({"op": "ack"})
@@ -937,7 +934,7 @@ func _pause() -> void:
 	ai_timer.stop()
 	notice.text = (
 		"Game saved. You can close the window safely."
-		if HexManager.save_match()
+		if GameStateManager.save_game_to_file()
 		else "Unable to save the match."
 	)
 	_refresh()

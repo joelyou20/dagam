@@ -46,6 +46,7 @@ func _ready() -> void:
 
 	display_height = visual.configure(card, WorldGrid.CELL_SIZE)
 	body.configure(card, WorldGrid.CELL_SIZE)
+	$Weight.configure(card.collision_dimensions(WorldGrid.CELL_SIZE), card.solid)
 	resting_position = visual.position
 	resting_rotation = visual.rotation
 	interaction_priority = card.interaction_priority
@@ -141,6 +142,9 @@ func _update_visuals() -> void:
 	if card_resource != null and has_node("Visual"):
 		$Visual.configure(card_resource, WorldGrid.CELL_SIZE)
 		$Body.configure(card_resource, WorldGrid.CELL_SIZE)
+		$Weight.configure(
+			card_resource.collision_dimensions(WorldGrid.CELL_SIZE), card_resource.solid
+		)
 
 func refresh_presentation() -> void:
 	card = (card_resource if card_resource != null else AlchemyManager.catalog.source_card(item_id))
@@ -148,3 +152,4 @@ func refresh_presentation() -> void:
 	if card != null:
 		display_height = $Visual.configure(card, WorldGrid.CELL_SIZE)
 		$Body.configure(card, WorldGrid.CELL_SIZE)
+		$Weight.configure(card.collision_dimensions(WorldGrid.CELL_SIZE), card.solid)

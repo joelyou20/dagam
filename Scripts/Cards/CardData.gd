@@ -9,12 +9,12 @@ static func rules(card: CardResource) -> Dictionary:
 		"number": card.number,
 		"rarity": card.rarity,
 		"card_type": card.card_type,
-		"subtype": card.subtype,
+		"subtype": " · ".join(card.unit_types) if card.card_type == "Unit" else card.card_type,
 		"rules": card.rules_text,
 		"item_id": card.world_key,
 		"unit_types": card.unit_types.duplicate(),
-		"keywords": card.keywords.duplicate(true),
-		"battle_behavior": card.battle_behavior,
+		"keywords": keywords(card),
+		"effects": card.effects.map(func(effect): return effect.snapshot()),
 		"set": card.set_id,
 		"set_name": card.set_name
 	}
@@ -22,9 +22,6 @@ static func rules(card: CardResource) -> Dictionary:
 	if card.card_type == "Unit":
 		result.attack = card.attack
 		result.hp = card.health
-
-	if card.ward_grant > 0:
-		result.ward_grant = card.ward_grant
 
 	return result
 
@@ -60,5 +57,16 @@ static func world(card: CardResource) -> Dictionary:
 
 	if card.stamina_restore > 0:
 		result.stamina_restore = card.stamina_restore
+
+	return result
+
+static func keywords(card: CardResource) -> Array:
+	var result := []
+
+	for effect in card.effects:
+		var key := effect.keyword_id()
+
+		if not key.is_empty():
+			result.append({"id": key, "value": effect.amount})
 
 	return result

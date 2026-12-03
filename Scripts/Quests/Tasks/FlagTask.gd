@@ -1,18 +1,13 @@
-extends Task
 class_name FlagTask
-
+extends Task
 @export var flag: FlagData
+var flag_manager: Node
 
-var flag_manager : FlagManager
-
-func validate_task():
-	if flag_manager == null:
-		flag_manager = FlagManager
-		
-	var result: bool = true
-
-	var flag_get_result = flag_manager.get_flag(flag.key)
-	if not flag_get_result or flag_get_result.value != flag.value:
-		result = false
-		
-	return result
+func validate_task() -> bool:
+	return (
+		flag != null
+		and (
+			(flag_manager if flag_manager != null else FlagManager).is_flag_set(flag.key)
+			== flag.value
+		)
+	)

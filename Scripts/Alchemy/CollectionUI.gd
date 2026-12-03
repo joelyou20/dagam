@@ -1,6 +1,6 @@
 extends UIBase
 const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
-const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 const Slot = preload("res://Scripts/Alchemy/CollectionSlot.gd")
 const Card = preload("res://Scripts/Hex/HexCardUI.gd")

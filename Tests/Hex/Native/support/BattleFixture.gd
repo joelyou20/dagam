@@ -26,7 +26,7 @@ static func card(table: HexBattleTable, behavior: String, side := 0) -> Dictiona
 	game.serial += 1
 
 	return {
-		"id": table.catalog.id_for_behavior(behavior),
+		"id": table.catalog.id_for_world_key(behavior),
 		"uid": "hc-%d" % game.serial,
 		"owner": side,
 		"originalOwner": side,

@@ -13,7 +13,6 @@ const SAVE := "user://dagam-hex-match-v2.dat"
 var state: Dictionary = {}
 var catalog: Dictionary = {}
 var last_error := ""
-var alchemy_mode := true
 var _definitions: HexBattleCardCatalog
 var _decks: HexBattleDeckCatalog
 var _keywords: HexBattleKeywordCatalog
@@ -21,8 +20,7 @@ var _table: HexBattleTable
 var _view: HexBattleView
 var _policy := Policy.new()
 
-func initialize(alchemy := true) -> bool:
-	alchemy_mode = alchemy
+func initialize() -> bool:
 	clear()
 	_definitions = null
 	_decks = null
@@ -123,16 +121,13 @@ func _live_command(command: Dictionary) -> Dictionary:
 	return {"ok": accepted, "state": state.duplicate(true)}
 
 func save_match() -> bool:
-	if alchemy_mode:
-		return true
-
 	if _table == null:
 		return false
 
 	return SaveFile.write(SAVE, {"version": 1, "game": _table.match_state.snapshot()})
 
 func load_match() -> bool:
-	if alchemy_mode or not FileAccess.file_exists(SAVE):
+	if not FileAccess.file_exists(SAVE):
 		return false
 
 	var result: Dictionary = SaveFile.read(SAVE)

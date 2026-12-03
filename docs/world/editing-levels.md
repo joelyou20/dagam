@@ -42,8 +42,8 @@ Reusable environment pieces include:
 - `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon and
   a shader for gentle water/fish-shadow movement.
 - `Scenes/World/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
-- `Scenes/World/PuzzleGate.tscn`: a saved gate and safety area. Assign its puzzle
-  Resource; the behavior script only opens/closes the authored geometry.
+- `Scenes/World/FlagDoor.tscn`: a saved door and safety area. Assign a flag key;
+  connect an independent TriggerArea through FlagOutput when needed.
 - `Scenes/World/Chest.tscn` and `Door.tscn`: reusable interaction scenes.
 - `Scenes/Characters`: the existing NPCs as 2D scenes with sprite animations and
   interaction areas.
@@ -80,3 +80,5 @@ Pre-2D prototype saves are not migrated.
 Texture/tileset and animation-frame compilation tools remain asset tools. They do
 not own level layouts. See `Tests/World/EditorAuthoring.tscn` for scene save/reload
 checks and `Tests/World/Overworld2D.tscn` for gameplay integration.
+
+See [reusable triggers and effect Resources](../card-effects.md) for signal wiring.

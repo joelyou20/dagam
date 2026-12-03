@@ -1,2 +1,0 @@
-extends UIBase
-class_name SkillsMenuUI

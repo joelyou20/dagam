@@ -1,6 +1,14 @@
-extends MenuUI
+class_name CompactMenuUI
+extends UIBase
 ## Each compact sheet manages its own input blocking.
+const TAB_TO_KEY := {
+	MenuTabs.Tab.COLLECTION: "Collection",
+	MenuTabs.Tab.JOURNAL: "Journal",
+	MenuTabs.Tab.OPTIONS: "Options"
+}
+var content_uis: Dictionary = {}
 var switching := false
+var _menu_stack: Array[String] = []
 
 func _ready() -> void:
 	participates_in_ui_stack = false
@@ -15,7 +23,7 @@ func open_root(tab: MenuTabs.Tab) -> void:
 	if HexManager.is_battle_open() or ShopManager.is_open():
 		return
 
-	var canonical := MenuTabs.compact_tab(tab)
+	var canonical := tab
 	var key: String = TAB_TO_KEY[canonical]
 
 	switching = true

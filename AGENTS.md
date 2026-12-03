@@ -122,6 +122,10 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Runtime code may reconcile persistent/dynamic actors from saved `PackedScene`
   definitions and animate them. It must preserve authored object identity and
   scene-local appearance/size overrides rather than rebuilding the level.
+- A trigger area detects a condition and emits a signal. Outputs consume that signal
+  separately. Doors consume flags rather than inspecting a particular plate, reward
+  or map. Author signal/output wiring in scenes; use unique flags for independent
+  instances. Do not restore a bespoke Puzzles or TrainingTable subsystem.
 - Use the shared 32-pixel grid and `Vector2` for world coordinates. Resource helpers
   called by editor previews must support `@tool`; verify opening the actual level
   in the editor, not only running the game.
@@ -147,6 +151,12 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   Godot UI owns rendering and input presentation. Send structured
   commands and render structured results/events. Do not duplicate legality in UI as
   a second authority or infer game outcomes from animation completion.
+- Cards own an `Array[CardEffect]` in their Resource. Use the predetermined mechanic
+  enum and configured parameters; handlers, AI and status/targeting queries must not
+  dispatch on a card name, ID or world key. See [effect authoring](docs/card-effects.md).
+- Generic state operations emit events; observers implement consequences. Stack
+  mutation must not contain healing rules for a particular trinket. Test assigning
+  the same mechanic to a different card and composing multiple effects.
 - Add effects through explicit handlers/registries with defined ordering and inputs.
   Do not add another layer of global function monkey-patching or numeric ID switches.
 - Separate immutable card definitions from mutable card instances and rendered views.

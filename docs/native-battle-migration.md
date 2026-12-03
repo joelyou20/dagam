@@ -12,10 +12,9 @@ battle flow, tactical AI, public views/events, interactive choices and validated
 match persistence. Earlier sets are archived content, not a second playable engine.
 Their art, templates and metadata remain available. Retired resource rules and old
 archetype/deck-builder menu tests have been removed; the current Collection deck
-builder is covered by `Tests/Inventory/MenuSystems.tscn` and collection tests.
+builder is covered by `Tests/UI/MenuSystems.tscn` and collection tests.
 
-Services keep authored definitions separate from mutable instances. Card packs
-register handlers explicitly. Task schemas validate suspended abilities before
+Services keep authored definitions separate from mutable instances. Card Resources select reusable effect handlers explicitly. Task schemas validate suspended abilities before
 loading; definitions, owners, instance identity, zones, clocks, modifiers, attachment
 limits and pending interactions are validated before a candidate becomes live.
 `clear()` removes both authoritative and presented state. Views are detached copies.
@@ -32,7 +31,7 @@ Do not regenerate expected results from the new implementation merely to pass a 
 The baselines cover five seeded setups, 79 definition/read-rule scenarios, ten
 opening flows, 68 damage/lifecycle scenarios, 318 card-action traces, and matching
 AI queries and public views. Public-view comparison normalizes JSON numeric types,
-redundant source metadata and description prose; rule outcomes remain compared.
+redundant source metadata, retired command names and presentation wording; rule outcomes remain compared.
 The damage projection excludes bookkeeping used only by retired sets.
 
 ## Checks
@@ -57,3 +56,7 @@ UI tests now use structured native state and current cards: Lily healing,
 Pressure Plate targeting, Ocelot deck search, Garbage Can and Recycle. Opening,
 Exposure, 3D board and status tests also use the production native session. CI
 loads the GDScript session on Linux, Windows and macOS without compiling an extension.
+
+The effect cleanup is described in [card-effects.md](card-effects.md). The historical
+fixture command adapter is test-only; runtime saves do not carry compatibility code
+for the removed content-batch effect classes.

@@ -21,14 +21,8 @@ static func valid(data: Variant) -> bool:
 	if not data.get("flags") is Dictionary or not data.get("player_progress") is Dictionary:
 		return false
 
-	var known_flags := FlagManager.save_flags()
-
-	if data.flags.size() != known_flags.size():
+	if not FlagManager.valid_flags(data.flags):
 		return false
-
-	for id in data.flags:
-		if not known_flags.has(id) or not data.flags[id] is bool:
-			return false
 
 	return _valid_player_progress(data.player_progress)
 

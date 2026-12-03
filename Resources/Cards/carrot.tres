@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,11 @@ used_rect = Rect2i(12, 3, 40, 58)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(128, 64, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 40
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +26,7 @@ name = "Carrot"
 description = "Sweet enough to make a long afternoon shorter."
 card_type = "Spell"
 rarity = "Common"
-subtype = "Spell"
 rules_text = "Heal target unit 1 HP."
-battle_behavior = "carrot"
 number = 2
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -34,5 +38,5 @@ attack = 0
 health = 0
 unit_types = Array[String]([])
 world_types = Array[String](["Carrot"])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(1, 1)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

@@ -1,3 +1,0 @@
-[gd_scene load_steps=2 format=3 uid="uid://d3m7gv82kgk8t"]
-[ext_resource type="PackedScene" path="res://Scenes/Environments/MeadowTest.tscn" id="1"]
-[node name="Test" instance=ExtResource("1")]

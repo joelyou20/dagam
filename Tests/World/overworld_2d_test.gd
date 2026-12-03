@@ -114,7 +114,12 @@ func run() -> void:
 		),
 		"A named return marker positions the player"
 	)
-	check(HexManager.training.start(42), "2D world can enter the existing Hex battle")
+	check(
+		BattleManager.start_encounter(
+			load("res://Resources/Encounters/meadow_rival.tres"), "overworld-test", 42
+		),
+		"2D world can enter the existing Hex battle"
+	)
 	await frames()
 	check(
 		not player.visible and HexManager.battle_ui.battle.stage.viewport != null,
@@ -123,7 +128,10 @@ func run() -> void:
 	HexManager.session.request({"op": "concede"})
 	BattleManager.end_battle()
 	await frames()
-	DialogManager.dialog_ui.hide_ui()
+
+	if is_instance_valid(DialogManager.dialog_ui):
+		DialogManager.dialog_ui.hide_ui()
+
 	check(player.visible and player.is_physics_processing(), "Battle return restores 2D controls")
 
 	if DisplayServer.get_name() != "headless":

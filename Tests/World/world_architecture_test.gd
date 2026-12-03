@@ -1,7 +1,6 @@
 extends Node
 const Query = preload("res://Scripts/World/SceneWorldQuery.gd")
 const History = preload("res://Scripts/World/WorldHistory.gd")
-const Puzzle = preload("res://Scripts/Puzzles/PressurePlateReward.gd")
 var checks := 0
 
 func _ready() -> void:
@@ -48,32 +47,6 @@ func run() -> void:
 	check(
 		query.objects().all(func(object): return object.scene == first.scene_file_path),
 		"Occupancy query reads only its scene"
-	)
-	var point := Vector2(16, 16)
-	var puzzle := Puzzle.new()
-
-	manager.ledger.objects["other/plate"] = {
-		"id": "other/plate",
-		"item": "pressure-plate",
-		"state": "physical",
-		"scene": second.scene_file_path,
-		"position": [point.x, point.y]
-	}
-	manager.ledger.objects["other/weight"] = {
-		"id": "other/weight",
-		"item": "rock",
-		"state": "physical",
-		"scene": second.scene_file_path,
-		"position": [point.x, point.y],
-		"placed": true
-	}
-	check(
-		not puzzle.pressed(manager, first.scene_file_path),
-		"Another scene's weight cannot satisfy this puzzle"
-	)
-	check(
-		puzzle.pressed(manager, second.scene_file_path),
-		"Puzzle accepts a pressed plate in its own scene"
 	)
 	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns level bounds")
 	check(not first.contains_point(Vector2(-16, -16)), "Empty space outside the map is unsupported")

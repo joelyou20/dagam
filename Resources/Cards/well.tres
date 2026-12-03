@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,11 @@ used_rect = Rect2i(5, 3, 54, 58)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(128, 1280, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 26
+amount = 1
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +26,7 @@ name = "Well"
 description = "A cool promise drawn from deep below."
 card_type = "Trinket"
 rarity = "Epic"
-subtype = "Trinket"
 rules_text = "Whenever the opponent draws the second card of their turn, draw a card."
-battle_behavior = "well"
 number = 79
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -34,6 +38,6 @@ attack = 0
 health = 0
 unit_types = Array[String]([])
 world_types = Array[String]([])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(2, 2)
 collision_size = Vector2(38.4, 38.4)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

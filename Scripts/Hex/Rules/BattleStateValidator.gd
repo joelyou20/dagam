@@ -84,6 +84,7 @@ func _header(game: Dictionary) -> bool:
 		(
 			game.get("players") is Array
 			and game.players.size() == 2
+			and game.get("log") is Array
 			and game.log.all(func(line): return line is String)
 		),
 		"Invalid players or match log"
@@ -308,6 +309,29 @@ func _slot_effects(game: Dictionary) -> bool:
 		for row in game.shoreLilyPads:
 			if not _check(row is Array and row.all(Schema.slot), "Invalid Lily Pad slot"):
 				return false
+
+	if game.has("slotTypeEffects"):
+		if not _check(
+			game.slotTypeEffects is Array and game.slotTypeEffects.size() == 2,
+			"Invalid slot effects"
+		):
+			return false
+
+		for row in game.slotTypeEffects:
+			if not _check(row is Dictionary, "Invalid slot effect row"):
+				return false
+
+			for key in row:
+				if not _check(
+					(
+						key is String
+						and key.is_valid_int()
+						and Schema.slot(int(key), _rules.slots)
+						and CardEffect.valid_data(row[key])
+					),
+					"Invalid slot effect"
+				):
+					return false
 
 	return not game.has("itemPlates") or _plates(game.itemPlates)
 

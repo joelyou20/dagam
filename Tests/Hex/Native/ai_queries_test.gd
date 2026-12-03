@@ -1,5 +1,6 @@
 extends SceneTree
 const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const RecordedCommands = preload("res://Tests/Hex/Native/support/RecordedEffectCommands.gd")
 const Policy = preload("res://Scripts/Hex/Rules/BattleAI.gd")
 const Simulation = preload("res://Scripts/Hex/Rules/BattleSimulation.gd")
 var _checks := 0
@@ -16,7 +17,8 @@ func _run() -> void:
 
 	_check(catalog.load_catalog(), "Catalog loads")
 
-	for fixture in fixtures:
+	for recorded in fixtures:
+		var fixture: Dictionary = RecordedCommands.translate(recorded)
 		var table := Table.new()
 		var policy := Policy.new()
 		var state := Simulation.new()
@@ -86,7 +88,7 @@ func _check_observation(catalog: HexBattleCardCatalog, game: Dictionary) -> void
 	_check(visible.table.match_state.data.seed == 173, "Planning does not reveal live RNG")
 	_check(
 		visible.table.match_state.data.players[0].hand.all(
-			func(card): return card.id == catalog.id_for_behavior("rock")
+			func(card): return card.id == catalog.id_for_world_key("rock")
 		),
 		"Opponent hand identities are concealed"
 	)

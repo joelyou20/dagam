@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardResource" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
@@ -11,6 +12,12 @@ used_rect = Rect2i(3, 9, 58, 52)
 [sub_resource type="AtlasTexture" id="icon"]
 atlas = ExtResource("atlas")
 region = Rect2(192, 960, 64, 64)
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 0
+amount = 1
+stack_name = "berry"
+
 [resource]
 script = ExtResource("card_script")
 icon = SubResource("icon")
@@ -20,9 +27,7 @@ name = "Redberry Bush"
 description = "A familiar piece of life around the meadow."
 card_type = "Unit"
 rarity = "Uncommon"
-subtype = "Unit"
 rules_text = "At each of your Draw Phases, gain a Berry stack. During your pre-combat or post-combat phase, you may sacrifice this unit to grant the other friendly unit in this lane +X Attack, where X is its Berry stacks."
-battle_behavior = "redberry-bush"
 number = 60
 set_id = "meadow-items"
 set_name = "Meadow"
@@ -34,6 +39,6 @@ attack = 0
 health = 3
 unit_types = Array[String](["Plant"])
 world_types = Array[String]([])
-keywords = Array[Dictionary]([])
 footprint = Vector2i(2, 2)
 collision_size = Vector2(38.4, 38.4)
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

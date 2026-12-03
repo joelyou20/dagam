@@ -7,8 +7,8 @@ const CardReward = preload("res://Scripts/Quests/Rewards/QuestReward.Cards.gd")
 @export var reward: CardReward
 @export var success_message := "Delivery complete."
 
-func complete(manager: Node, progress: Dictionary) -> Dictionary:
-	if progress.get(completion_key, false) or not progress.get(accepted_key, false):
+func complete(manager: Node, progress: Node) -> Dictionary:
+	if progress.is_flag_set(completion_key) or not progress.is_flag_set(accepted_key):
 		return {"ok": false, "message": "There is no delivery waiting."}
 
 	if card == null or not manager.ledger.spend(card.id, manager, amount):
@@ -17,7 +17,7 @@ func complete(manager: Node, progress: Dictionary) -> Dictionary:
 			"message": "Bring %d %s cards." % [amount, card.name if card != null else "requested"]
 		}
 
-	progress[completion_key] = true
+	progress.set_flag(completion_key)
 
 	if reward != null:
 		var granted: Dictionary = reward.grant(manager)

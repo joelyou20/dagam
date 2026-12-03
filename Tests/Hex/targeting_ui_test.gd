@@ -17,7 +17,6 @@ func check(value: bool, message: String) -> void:
 func run() -> void:
 	var manager := root.get_node("HexManager")
 
-	manager.training_mode = true
 	check(manager.initialize(), "Native battle initializes")
 	var table := Fixture.empty()
 	var target := Fixture.unit(table, "carp")

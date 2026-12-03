@@ -20,7 +20,6 @@ func _run() -> void:
 			return
 
 func prepare_battle() -> bool:
-	root.get_node("AlchemyManager").legacy_catalog_enabled = true
 	game = load("res://Scenes/Hex/HexBattle.tscn").instantiate()
 	root.add_child(game)
 	await process_frame

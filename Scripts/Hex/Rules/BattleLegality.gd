@@ -5,6 +5,7 @@ var _match: HexBattleMatchState
 var _catalog: HexBattleCardCatalog
 var _queries: HexBattleQueries
 var _rules: HexStandardRules
+var _ambush: WeakRef
 
 func _init(
 	match_state: HexBattleMatchState,
@@ -41,7 +42,7 @@ func targets(attacker: Dictionary) -> Array:
 	var webbed := enemies.any(
 		func(card):
 			return (
-				_catalog.has_behavior(card, "orb-weaver")
+				_catalog.has_effect(card, "restrict-enemy-lane")
 				and _queries.lane(card.slot) == _queries.lane(attacker.slot)
 			)
 	)
@@ -78,19 +79,17 @@ func fits(card: Dictionary, side: int, slot: int) -> bool:
 			return (
 				other.uid != card.get("uid")
 				and _queries.lane(other.slot) == _queries.lane(slot)
-				and (
-					_catalog.has_behavior(card, "tarantula")
-					or _catalog.has_behavior(other, "tarantula")
-				)
+				and (_catalog.has_effect(card, "large") or _catalog.has_effect(other, "large"))
 			)
 	)
 
 func gear_capacity(equipment: Array) -> int:
-	return (
-		1
-		+ 2 * equipment.filter(func(card): return _catalog.has_behavior(card, "backpack")).size()
-		+ int(_queries.field_is("simple-house"))
-	)
+	var capacity := 1 + _catalog.amount(_match.data.field, "field-gear-capacity")
+
+	for card in equipment:
+		capacity += _catalog.amount(card, "gear-capacity")
+
+	return capacity
 
 func can_swap(side: int, first: int, second: int) -> bool:
 	var game := _match.data
@@ -111,7 +110,7 @@ func can_swap(side: int, first: int, second: int) -> bool:
 	board[second] = card
 
 	for slot in range(board.size()):
-		if not _catalog.has_behavior(board[slot], "tarantula"):
+		if not _catalog.has_effect(board[slot], "large"):
 			continue
 
 		for other in range(board.size()):
@@ -124,23 +123,10 @@ func can_swap(side: int, first: int, second: int) -> bool:
 
 	return true
 
+func set_ambush_handler(handler: RefCounted) -> void:
+	_ambush = weakref(handler)
+
 func ambush_options(card: Dictionary, side: int, frame: Dictionary) -> Array:
-	var game := _match.data
+	var handler = _ambush.get_ref() if _ambush != null else null
 
-	if (
-		game.winner != null
-		or card.get("blockedUntil", -1) >= game.turn
-		or _queries.keyword(card, "ambush") == 0
-		or frame.event.kind != "combatStart"
-		or frame.event.actor == side
-	):
-		return []
-
-	var result := []
-	var board: Array = game.players[side].board
-
-	for slot in range(board.size()):
-		if board[slot] == null and fits(card, side, slot):
-			result.append({"label": "Ambush · slot %d" % (slot + 1), "slot": slot})
-
-	return result
+	return handler.options(card, side, frame) if handler != null else []

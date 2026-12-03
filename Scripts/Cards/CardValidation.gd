@@ -16,12 +16,8 @@ static func errors_for(card: CardResource) -> Array[String]:
 	if not card.rarity in ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]:
 		errors.append("Unsupported rarity: " + card.rarity)
 
-	if (
-		card.battle_behavior.is_empty()
-		or card.attack < 0
-		or (card.card_type == "Unit" and card.health < 1)
-	):
-		errors.append("Invalid battle behavior or printed stats")
+	if card.attack < 0 or (card.card_type == "Unit" and card.health < 1):
+		errors.append("Invalid printed stats")
 
 	if card.icon == null or card.visual == null or card.visual.atlas == null:
 		errors.append("Card requires an icon and world sprite")
@@ -50,8 +46,8 @@ static func errors_for(card: CardResource) -> Array[String]:
 	):
 		errors.append("Invalid interaction or food values")
 
-	for keyword in card.keywords:
-		if not keyword.get("id") is String or keyword.id.is_empty():
-			errors.append("Keyword requires a stable ID")
+	for effect in card.effects:
+		if effect == null or not CardEffect.valid_data(effect.snapshot()):
+			errors.append("Invalid card effect Resource")
 
 	return errors

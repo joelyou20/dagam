@@ -7,7 +7,7 @@ const Events = preload("res://Scripts/Hex/Rules/BattleEvents.gd")
 const Resolution = preload("res://Scripts/Hex/Rules/BattleResolution.gd")
 const DrawService = preload("res://Scripts/Hex/Rules/BattleDrawService.gd")
 const TurnFlow = preload("res://Scripts/Hex/Rules/BattleTurnFlow.gd")
-const DrawRules = preload("res://Scripts/Hex/Rules/ItemDrawRules.gd")
+const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
 var _failures: Array[String] = []
 var _checks := 0
 
@@ -24,20 +24,12 @@ func _run() -> void:
 	_check(catalog.load_catalog(), "Catalog loads")
 
 	for fixture in cases:
-		var match_state := MatchState.new()
+		var table := Table.new()
 
-		match_state.data = fixture.initial.duplicate(true)
+		_check(table.initialize(fixture.initial, catalog), fixture.label + " installs")
 
-		var queries := Queries.new(match_state, catalog, rules)
-		var legality := Legality.new(match_state, catalog, queries, rules)
-		var events := Events.new(match_state)
-		var resolution := Resolution.new(match_state, queries, legality, events)
-		var draw_service := DrawService.new(match_state, events, resolution)
-		var turn_flow := TurnFlow.new(match_state, rules, catalog, draw_service, events, resolution)
-		var draw_rules := DrawRules.new(match_state, catalog, queries, resolution, events)
-
-		_check(turn_flow.install(), fixture.label + " core tasks install")
-		_check(draw_rules.install(), fixture.label + " draw rules install")
+		var match_state := table.match_state
+		var turn_flow := table.turns
 
 		for step in fixture.steps:
 			var accepted := _dispatch(turn_flow, step.command)

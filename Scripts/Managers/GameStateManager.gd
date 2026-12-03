@@ -13,14 +13,10 @@ func snapshot() -> Dictionary:
 	var data := {
 		"alchemy": AlchemyManager.save_collection(),
 		"hex": HexManager.save_hex(),
-		"shop": ShopManager.save_shop(),
-		"hex_decks": HexManager.save_decks(),
 		"dialogs": DialogManager.save_dialogs(),
 		"flags": FlagManager.save_flags(),
 		"quests": QuestManager.save_quests(),
 		"player": PlayerManager.save_player(),
-		"companions": CompanionManager.save_companions(),
-		"party": PartyManager.save_party(),
 		"player_scene":
 		(  # Older saves/readers still recognize this key.
 			SceneManager.current_scene.scene_file_path
@@ -29,9 +25,6 @@ func snapshot() -> Dictionary:
 		),
 		"player_position": player_node.global_position
 	}
-
-	if AlchemyManager.legacy_catalog_enabled:
-		data["inventory"] = InventoryManager.save_inventory()
 
 	return data
 
@@ -93,7 +86,7 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 
 	# Only committed loads dismiss current interaction surfaces.
 
-	BattleManager.abort_training()
+	BattleManager.abort_encounter()
 	HotbarUI.selected = -1
 	ShopManager.close_shop()
 	HexManager.close_battle(true)
@@ -121,6 +114,7 @@ func _finish_load(match_loaded: bool, path: String) -> bool:
 
 	AlchemyManager.state_restored.emit()
 	AlchemyManager.reconcile_world_quests()
+	BattleManager.resume_encounter()
 	last_error = ""
 	print("Game loaded from " + path)
 
@@ -130,18 +124,14 @@ func _restore_domains(data: Dictionary) -> bool:
 	if data.is_empty() or not AlchemyManager.restore_snapshot(data.alchemy, false):
 		return false
 
-	if not QuestManager.load_quests(data.quests) or not ShopManager.load_shop(data.shop, false):
+	if not QuestManager.load_quests(data.quests):
 		return false
 
 	DialogManager.load_dialogs(data.dialogs)
 	FlagManager.load_flags(data.flags)
 	PlayerManager.load_player(data.player)
-	CompanionManager.load_companions(data.companions)
 
-	if AlchemyManager.legacy_catalog_enabled:
-		InventoryManager.load_inventory(data.inventory, false)
-
-	return HexManager.load_decks(data.hex_decks, false)
+	return true
 
 func validation_context() -> Dictionary:
 	return {
@@ -149,5 +139,4 @@ func validation_context() -> Dictionary:
 		"quests": QuestManager,
 		"dialogs": DialogManager,
 		"flags": FlagManager,
-		"shop": ShopManager
 	}

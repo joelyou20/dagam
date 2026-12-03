@@ -2,21 +2,21 @@ class_name HexBattleSimulation
 extends RefCounted
 ## A forward model owns its own table; catalog and rule Resources remain shared.
 const Hints = preload("res://Scripts/Hex/Rules/BattleAIHints.gd")
-const ItemHints = preload("res://Scripts/Hex/Rules/ItemAIHints.gd")
+const EffectHints = preload("res://Scripts/Hex/Rules/EffectAIHints.gd")
 var table: HexBattleTable
 var hints: HexBattleAIHints
 var observer: int
-var _item_hints: HexItemAIHints
+var _effect_hints: HexEffectAIHints
 
 func initialize(source: HexBattleTable, perspective: int) -> bool:
 	table = source
 	observer = perspective
 	hints = Hints.new(table.match_state, table.catalog, table.queries, observer)
-	_item_hints = ItemHints.new(
+	_effect_hints = EffectHints.new(
 		table.match_state, table.catalog, table.queries, table.stats, table.legality, hints
 	)
 
-	return _item_hints.install()
+	return _effect_hints.install()
 
 func fork() -> HexBattleSimulation:
 	return _from_data(table.match_state.snapshot())
@@ -38,7 +38,7 @@ func visible_copy(side: int) -> HexBattleSimulation:
 		for index in range(data.players[1 - side][zone].size()):
 			concealed.append(
 				{
-					"id": table.catalog.id_for_behavior("rock"),
+					"id": table.catalog.cards()[0].id,
 					"uid": "unknown-%s-%d" % [zone, index],
 					"owner": 1 - side,
 					"spent": {}

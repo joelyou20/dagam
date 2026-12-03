@@ -1,4 +1,5 @@
 extends SceneTree
+const RecordedCommands = preload("res://Tests/Hex/Native/support/RecordedEffectCommands.gd")
 const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
 const View = preload("res://Scripts/Hex/Rules/BattleView.gd")
 var _checks := 0
@@ -21,7 +22,8 @@ func _run() -> void:
 		FileAccess.get_file_as_string("res://Tests/Hex/Native/fixtures/public_views.json")
 	)
 
-	for fixture in cases:
+	for recorded in cases:
+		var fixture: Dictionary = RecordedCommands.translate(recorded)
 		var table := Table.new()
 
 		_check(table.initialize(fixture.game, definitions), fixture.label + " composes")
@@ -55,7 +57,7 @@ func _normalize(value: Variant) -> Variant:
 		var result := {}
 
 		for key in value:
-			if key != "description":
+			if key not in ["description", "label"]:
 				result[key] = _normalize(value[key])
 
 		# The native task adds an explicit source UID where the old task supplied

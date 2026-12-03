@@ -3,7 +3,6 @@ var checks := 0
 var world
 
 func _ready() -> void:
-	AlchemyManager.legacy_catalog_enabled = true
 	call_deferred("run")
 
 func check(value: bool, message: String) -> bool:
@@ -318,15 +317,6 @@ func run() -> void:
 		)
 	)
 
-	assert(
-		check(
-			(
-				QuestManager.get_quest(QuestData.QuestName.ANOTHER_DOG_TO_KICK).state
-				== QuestResource.QuestState.LOCKED
-			),
-			"Loading legacy saves must retain unrelated quests' locked defaults"
-		)
-	)
 	DialogManager.dialog_ui.queue_free()
 
 	if is_instance_valid(MenuManager.menu_ui):

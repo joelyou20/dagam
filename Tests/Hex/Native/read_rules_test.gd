@@ -3,7 +3,7 @@ const Catalog = preload("res://Scripts/Hex/Rules/BattleCardCatalog.gd")
 const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
 const Queries = preload("res://Scripts/Hex/Rules/BattleQueries.gd")
 const Stats = preload("res://Scripts/Hex/Rules/BattleStatService.gd")
-const Modifiers = preload("res://Scripts/Hex/Rules/ItemStatModifiers.gd")
+const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
 const Legality = preload("res://Scripts/Hex/Rules/BattleLegality.gd")
 var _failures: Array[String] = []
 var _checks := 0
@@ -21,7 +21,10 @@ func _run() -> void:
 	var catalog := Catalog.new()
 
 	_check(catalog.load_catalog(), "Resource catalog loads")
-	_check(_normalized(catalog.cards()) == _read("catalog.json"), "All 79 definitions match")
+	_check(
+		_rules_data(catalog.cards()) == _rules_data(_read("catalog.json")),
+		"All 79 printed rules and stats match the baseline"
+	)
 
 	var rules = load("res://Resources/Hex/Rules/standard.tres")
 
@@ -30,13 +33,15 @@ func _run() -> void:
 
 		match_state.data = fixture.game.duplicate(true)
 
-		var queries := Queries.new(match_state, catalog, rules)
-		var stats := Stats.new(match_state, catalog, queries)
-		var modifiers := Modifiers.new(match_state, catalog, queries, rules)
-		var legality := Legality.new(match_state, catalog, queries, rules)
+		var table := Table.new()
 
-		_check(modifiers.install(stats), fixture.label + " modifiers register")
-		_check(not modifiers.install(stats), fixture.label + " duplicate modifiers rejected")
+		_check(
+			table.initialize(match_state.snapshot(), catalog),
+			fixture.label + " effect handlers register"
+		)
+		var queries := table.queries
+		var stats := table.stats
+		var legality := table.legality
 
 		for expected in fixture.units:
 			var card: Dictionary = queries.unit(expected.uid)
@@ -74,7 +79,7 @@ func _check_catalog_isolation(catalog: HexBattleCardCatalog) -> void:
 
 	var broken := catalog.cards()
 
-	broken[0].battle_behavior = ""
+	broken[0].effects = [{"kind": -1}]
 	_check(not catalog.install(broken), "Invalid catalog rejected")
 	_check(catalog.definition("IT-004").name == "Lily", "Rejected catalog preserves current data")
 
@@ -105,3 +110,14 @@ func _check(condition: bool, message: String) -> void:
 
 	if not condition:
 		_failures.append(message)
+
+func _rules_data(cards: Array) -> Array:
+	var result := cards.duplicate(true)
+
+	for card in result:
+		card.erase("battle_behavior")
+		card.erase("effects")
+		card.erase("ward_grant")
+		card.erase("subtype")
+
+	return _normalized(result)

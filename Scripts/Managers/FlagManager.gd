@@ -1,66 +1,40 @@
 extends Node
+signal changed(key: String, value: bool)
+signal restored
+var _values: Dictionary = {}
 
-@export var flags := preload("res://Resources/flags.tres")  # Array of FlagData
+func _ready() -> void:
+	var defaults = load("res://Resources/flags.tres")
 
-# Set a flag by key
+	for flag in defaults.flags:
+		_values[str(flag.key)] = flag.value
 
-func set_flag(flag_name: FlagData.FlagName, value: bool = true):
-	for flag in flags.flags:
-		if flag.key == flag_name:
-			flag.value = value
+func set_flag(key: Variant, value := true) -> void:
+	var id := str(key)
 
-			return
+	if _values.get(id, false) == value:
+		return
 
+	_values[id] = value
+	changed.emit(id, value)
 
-# Get whether a flag is set
+func is_flag_set(key: Variant) -> bool:
+	return _values.get(str(key), false)
 
-func is_flag_set(flag_name: FlagData.FlagName) -> bool:
-	for flag in flags.flags:
-		if flag.key == flag_name:
-			return flag.value
-
-	return false
-
-
-# Toggle a flag's value
-
-func toggle_flag(flag_name: FlagData.FlagName):
-	set_flag(flag_name, !is_flag_set(flag_name))
-
-
-# Get the full FlagData object (if needed)
-
-func get_flag(flag_name: FlagData.FlagName) -> FlagData:
-	for flag in flags.flags:
-		if flag.key == flag_name:
-			return flag
-
-	return null
-
-
-# Save all flags as a Dictionary { "flag_key": true/false }
+func toggle_flag(key: Variant) -> void:
+	set_flag(key, not is_flag_set(key))
 
 func save_flags() -> Dictionary:
-	var result := {}
+	return _values.duplicate()
 
-	for flag in flags.flags:
-		result[str(flag.key)] = flag.value
+func load_flags(data: Dictionary) -> void:
+	_values = data.duplicate()
+	restored.emit()
 
-	return result
-
-
-# Load flag values from a Dictionary
-
-func load_flags(data: Dictionary):
-	for flag in flags.flags:
-		flag.value = bool(data.get(str(flag.key), false))
-
-
-# Optional: Check if a flag exists
-
-func has_flag(flag_name: FlagData.FlagName) -> bool:
-	for flag in flags.flags:
-		if flag.key == flag_name:
-			return true
-
-	return false
+func valid_flags(data: Variant) -> bool:
+	return (
+		data is Dictionary
+		and data.keys().all(
+			func(key): return key is String and not key.is_empty() and data[key] is bool
+		)
+	)

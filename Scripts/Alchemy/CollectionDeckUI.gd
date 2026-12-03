@@ -1,7 +1,7 @@
 extends VBoxContainer
 signal inspected(card_id: String)
 signal preview_exited
-const Appearance = preload("res://Scripts/Inventory/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
 var picker: OptionButton
 var actions: MenuButton
 var rename_dialog: ConfirmationDialog

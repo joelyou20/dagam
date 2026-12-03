@@ -20,7 +20,6 @@ func frames() -> void:
 func run() -> void:
 	var manager := root.get_node("HexManager")
 
-	manager.training_mode = true
 	check(manager.initialize(), "Active item battle runtime initializes")
 	var fixture = JSON.parse_string(
 		FileAccess.get_file_as_string("res://Tests/Hex/Native/fixtures/town_ui.json")
@@ -161,7 +160,6 @@ func run() -> void:
 
 	game.queue_free()
 	await frames()
-	manager.training_mode = false
 	print("Town battle interaction checks passed: ", checks)
 	quit()
 
