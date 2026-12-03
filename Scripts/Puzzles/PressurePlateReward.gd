@@ -56,9 +56,9 @@ func pressed(manager: Node, scene_path := "") -> bool:
 
 			if WorldGrid.overlap(
 				WorldGrid.position_of(plate.position),
-				WorldGrid.footprint(plate.item),
+				WorldGrid.object_footprint(plate),
 				WorldGrid.position_of(object.position),
-				WorldGrid.footprint(object.item)
+				WorldGrid.object_footprint(object)
 			):
 				return true
 

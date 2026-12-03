@@ -58,7 +58,7 @@ func run() -> void:
 	check(AlchemyManager.quantity("IT-001") == 2, "Rock cannot be placed on arbitrary ground")
 	var plate: Dictionary = physical("pressure-plate")
 
-	point = WorldGrid.position_of(plate.position) + Vector3(.125, 0, .125)
+	point = WorldGrid.position_of(plate.position) + Vector2(16, 16)
 	await aim(point)
 	await press_interact()
 	check(
@@ -80,8 +80,8 @@ func run() -> void:
 		point = free_point()
 		# Select a clear approach cell for each direction.
 
-		while WorldGrid.occupied(point - Vector3(direction.x, 0, direction.y) * .25, Vector2i.ONE):
-			point.x += .25
+		while WorldGrid.occupied(point - direction * WorldGrid.CELL_SIZE, Vector2i.ONE):
+			point.x += WorldGrid.CELL_SIZE
 
 		await aim(point, direction)
 		HotbarUI.select(0)

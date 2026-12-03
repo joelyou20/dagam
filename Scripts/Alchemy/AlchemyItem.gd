@@ -4,7 +4,6 @@ extends Interactable
 const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 ## Authored and dynamic world objects share the same interaction and sprite scenes.
-var item_id := "rock"
 @export var source_id := ""
 @export var authored_definition: AlchemyWorldItemDefinition:
 	set(value):
@@ -15,8 +14,8 @@ var item_id := "rock"
 
 		if is_node_ready():
 			_update_visuals()
+var item_id := "rock"
 var instance_id := ""
-
 var converting := false
 var visual: Sprite2D
 var display_height := 0.0
@@ -34,7 +33,11 @@ func _ready() -> void:
 		return
 
 	add_to_group("alchemy_item")
-	definition = AlchemyManager.catalog.item_definition(item_id)
+	definition = (
+		authored_definition
+		if authored_definition != null
+		else AlchemyManager.catalog.item_definition(item_id)
+	)
 
 	if definition == null:
 		push_error("Missing world-item definition: " + item_id)
@@ -42,9 +45,8 @@ func _ready() -> void:
 
 		return
 
-	_ensure_component("Area2D", "res://Scenes/World/InteractionSensor.tscn")
-	visual = _ensure_component("Visual", "res://Scenes/World/WorldItemVisual.tscn")
-	var body := _ensure_component("Body", "res://Scenes/World/WorldItemCollision.tscn")
+	visual = $Visual
+	var body := $Body
 
 	display_height = visual.configure(definition, WorldGrid.CELL_SIZE)
 	body.configure(definition, WorldGrid.CELL_SIZE)
@@ -63,16 +65,6 @@ func is_interactable() -> bool:
 
 func _calculate_height() -> float:
 	return display_height
-
-func _ensure_component(title: String, scene: String) -> Node:
-	var component := get_node_or_null(title)
-
-	if component == null:
-		component = load(scene).instantiate()
-		component.name = title
-		add_child(component)
-
-	return component
 
 func show_action_bubble() -> void:
 	AlchemyManager.mark_seen(item_id)
@@ -165,7 +157,11 @@ func _update_visuals() -> void:
 		$Body.configure(authored_definition, WorldGrid.CELL_SIZE)
 
 func refresh_definition() -> void:
-	definition = AlchemyManager.catalog.item_definition(item_id)
+	definition = (
+		authored_definition
+		if authored_definition != null
+		else AlchemyManager.catalog.item_definition(item_id)
+	)
 
 	if definition != null:
 		display_height = $Visual.configure(definition, WorldGrid.CELL_SIZE)

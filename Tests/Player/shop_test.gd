@@ -58,9 +58,10 @@ func run() -> void:
 
 func check_interaction() -> bool:
 	var player = PlayerManager.get_player_node()
-	var vendor = SceneManager.current_scene.get_node("Market/Shopkeeper")
+	var vendor = SceneManager.current_scene.get_node("Characters/Mara")
 
-	player.global_position = vendor.global_position + Vector3(0, 0, 0.25)
+	player.global_position = vendor.global_position + Vector2(0, 32)
+	player.get_node("Animation").face_point(vendor.global_position)
 	await get_tree().create_timer(0.1).timeout
 
 	if not check(

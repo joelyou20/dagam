@@ -1,3 +1,4 @@
+@tool
 class_name AlchemyWorldItemDefinition
 extends Resource
 ## Placement and mutable source identity are deliberately absent from definitions.

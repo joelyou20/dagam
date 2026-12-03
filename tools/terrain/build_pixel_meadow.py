@@ -340,7 +340,9 @@ def terrain_metadata():
                 f"{key}/custom_data_1 = {'true' if center in (0, 1) else 'false'}",
             ]
             if center == 2:
-                lines.append(f"{key}/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)")
+                lines.append(
+                    f"{key}/physics_layer_0/polygon_0/points = PackedVector2Array(-16, -16, 16, -16, 16, 16, -16, 16)"
+                )
             for corner, value in zip(corners, edges):
                 lines.append(f"{key}/terrains_peering_bit/{corner} = {value}")
     lines += [
@@ -348,9 +350,9 @@ def terrain_metadata():
         "[resource]",
         "tile_size = Vector2i(32, 32)",
         "physics_layer_0/collision_layer = 1",
-        "custom_data_layer_0/name = \"walkable\"",
+        'custom_data_layer_0/name = "walkable"',
         "custom_data_layer_0/type = 1",
-        "custom_data_layer_1/name = \"farmable\"",
+        'custom_data_layer_1/name = "farmable"',
         "custom_data_layer_1/type = 1",
         "terrain_set_0/mode = 1",
     ]

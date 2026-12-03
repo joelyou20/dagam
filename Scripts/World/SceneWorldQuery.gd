@@ -36,7 +36,7 @@ func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
 			and definitions.get(object.item, {}).get("blocks_placement", true)
 			and object.position.size() == 2
 			and WorldGrid.overlap(
-				point, size, WorldGrid.position_of(object.position), footprint(object.item)
+				point, size, WorldGrid.position_of(object.position), object_footprint(object)
 			)
 		):
 			return true
@@ -57,6 +57,13 @@ func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
 
 func supported(point: Vector2, _player: CharacterBody2D) -> bool:
 	return contains(point) and scene.is_walkable(point)
+
+func object_footprint(object: Dictionary) -> Vector2i:
+	var dimensions: Array = object.get("footprint", [])
+
+	return (
+		Vector2i(dimensions[0], dimensions[1]) if dimensions.size() == 2 else footprint(object.item)
+	)
 
 func farmable(point: Vector2, _player: CharacterBody2D) -> bool:
 	if not contains(point) or not scene.is_farmable(point):

@@ -195,7 +195,22 @@ func _valid_metadata(object: Dictionary) -> bool:
 			func(key): return object.get(key, false) is bool
 		)
 		and (day is int or day is float)
+		and object.get("source_id", "") is String
+		and _valid_footprint(object.get("footprint", [1, 1]))
 		and is_finite(float(day))
 		and day >= 0
 		and day == floorf(float(day))
 	)
+
+func _valid_footprint(value: Variant) -> bool:
+	if not value is Array or value.size() != 2:
+		return false
+
+	for number in value:
+		if not (number is int or number is float) or not is_finite(float(number)):
+			return false
+
+		if number < 1 or number > 64 or number != int(number):
+			return false
+
+	return true

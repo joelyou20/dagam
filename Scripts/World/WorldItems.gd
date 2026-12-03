@@ -11,7 +11,7 @@ func _enter_tree() -> void:
 	if authored == null or region == null:
 		return
 
-	for child in authored.get_children():
+	for child in authored.find_children("*", "Node2D", true, false):
 		if child is AlchemyItem:
 			_sources.append(child)
 
@@ -20,7 +20,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	AlchemyManager.state_restored.connect(refresh)
 	AlchemyManager.world_changed.connect(refresh)
-	refresh()
+	call_deferred("refresh")
 
 func _register_sources() -> void:
 	var scene := get_parent().scene_file_path
@@ -48,6 +48,17 @@ func _register_sources() -> void:
 			}
 		else:
 			AlchemyManager.ledger.objects[actor.instance_id].position = [point.x, point.y]
+
+		var dimensions := (
+			actor.authored_definition.footprint
+			if actor.authored_definition != null
+			else WorldGrid.footprint(actor.item_id)
+		)
+		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())
+
+		AlchemyManager.ledger.objects[actor.instance_id].footprint = [
+			maxi(1, size.x), maxi(1, size.y)
+		]
 
 func refresh() -> void:
 	_register_sources()
@@ -92,7 +103,7 @@ func refresh() -> void:
 
 			actor.instance_id = id
 			actor.item_id = object.item
-			actor.position = WorldGrid.position_of(object.position)
+			actor.position = to_local(WorldGrid.position_of(object.position))
 			add_child(actor)
 			_dynamic[id] = actor
 

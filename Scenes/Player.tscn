@@ -15,6 +15,7 @@ collision_mask = 1
 motion_mode = 1
 y_sort_enabled = true
 [node name="Sprite" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
 position = Vector2(0, -16)
 scale = Vector2(0.25, 0.25)
 sprite_frames = ExtResource("2")

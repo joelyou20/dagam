@@ -23,7 +23,7 @@ func refresh() -> void:
 		if not _views.has(id):
 			var view := PLOT.instantiate()
 
-			view.position = WorldGrid.position_of(plot.position)
+			view.position = to_local(WorldGrid.position_of(plot.position))
 			add_child(view)
 			_views[id] = view
 

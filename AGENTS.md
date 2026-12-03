@@ -108,8 +108,20 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 
 ## World and scene boundaries
 
-- Region/scene definitions supply bounds, spawn/checkpoint, fall recovery and
-  placements. Shared movement, farming, alchemy and puzzle code must not contain
+- The overworld is native 2D. Author levels in saved scenes with `TileMapLayer`,
+  `Marker2D`, reusable prop/NPC scenes and editable collision shapes. Keep the Hex
+  board's 3D rendering isolated from overworld physics and coordinates.
+- Scene files own terrain cells, object transforms, walls, water boundaries and
+  spawn points. Never recreate authored level layouts in `_ready`, a map-specific
+  builder script, JSON placement tables or a generator that overwrites scene edits.
+- Runtime code may reconcile persistent/dynamic actors from saved `PackedScene`
+  definitions and animate them. It must preserve authored object identity and
+  scene-local appearance/size overrides rather than rebuilding the level.
+- Use the shared 32-pixel grid and `Vector2` for world coordinates. Resource helpers
+  called by editor previews must support `@tool`; verify opening the actual level
+  in the editor, not only running the game.
+
+- Scene definitions supply terrain bounds, spawn markers and placements. Shared movement, farming, alchemy and puzzle code must not contain
   Meadow coordinates, concrete NPC names, test-scene paths or content-specific flags.
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy

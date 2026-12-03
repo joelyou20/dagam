@@ -1,3 +1,4 @@
+@tool
 class_name ItemSpriteDefinition
 extends Resource
 ## Shared appearance data. Each animated actor gets its own mutable atlas region.

@@ -10,11 +10,16 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _ready() -> void:
-	var region = load("res://Scripts/World/WorldRegion.gd").new()
+	var level = load("res://Scenes/Environments/MeadowTest.tscn").instantiate()
 
-	region.placement_bounds = Rect2(100, 100, 20, 20)
-	check(region.contains(Vector3(105, 0, 105)), "World bounds support coordinates outside Meadow")
-	check(not region.contains(Vector3.ZERO), "Each region supplies its own limits")
+	level.position = Vector2(2048, 2048)
+	add_child(level)
+	check(
+		level.contains_point(Vector2(2064, 2064)),
+		"Level queries respect an authored transform outside Meadow coordinates"
+	)
+	check(not level.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
+	level.free()
 	var crop = load("res://Scripts/Farming/CropDefinition.gd").new()
 
 	crop.item_id = "wheat"
@@ -24,11 +29,11 @@ func _ready() -> void:
 
 	crop.seed_item_id = "test-seed"
 	farm.definitions.append(crop)
-	var point := Vector3(105.125, 0.02, 105.125)
+	var point := Vector2(2064, 2064)
 	var id: String = farm.key(point, "another-world")
 
 	farm.plots[id] = {
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"scene": "another-world",
 		"planted": 1,
 		"seed": "test-seed",

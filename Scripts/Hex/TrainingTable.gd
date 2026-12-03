@@ -48,12 +48,15 @@ func build_deck() -> Array:
 func finish(outcome: String, show_message := true) -> void:
 	manager.training_mode = false
 	manager.session.clear()
-	var result := AlchemyManager.transact(
-		func():
-			return AlchemyManager.region.rival_reward.claim(
-				AlchemyManager.progress.state.flags, outcome == "victory"
-			)
-	)
+	var result := {"ok": true}
+
+	if AlchemyManager.region.rival_reward != null:
+		result = AlchemyManager.transact(
+			func():
+				return AlchemyManager.region.rival_reward.claim(
+					AlchemyManager.progress.state.flags, outcome == "victory"
+				)
+		)
 
 	if show_message:
 		load("res://Scripts/World/WorldConversations.gd").show(

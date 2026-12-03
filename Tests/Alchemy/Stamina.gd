@@ -45,8 +45,8 @@ func check_gestures() -> void:
 	var item = items.filter(func(node): return node.item_id == "rock")[0]
 	var id: String = item.instance_id
 
-	player.global_position = item.global_position + Vector3(0, 0.14, 0.25)
-	interaction.last_input_vector = Vector3.FORWARD
+	player.global_position = item.global_position + Vector2(0, 32)
+	interaction.last_input_vector = Vector2.UP
 	await pause(0.3)
 	check(interaction.current_target == item, "World item is selected for interaction")
 	Input.action_press("Interact")
@@ -64,7 +64,7 @@ func check_gestures() -> void:
 	await pause(0.3)
 	items = get_tree().get_nodes_in_group("alchemy_item")
 	item = items.filter(func(node): return node.instance_id == id)[0]
-	var original: Vector3 = item.global_position
+	var original: Vector2 = item.global_position
 
 	Input.action_press("Interact")
 	await pause(0.42)
@@ -110,8 +110,8 @@ func check_food_and_saves() -> void:
 
 	var source_id: String = source.instance_id
 
-	player.global_position = source.global_position + Vector3(0, 0.14, 0.25)
-	player.get_node("Interact").last_input_vector = Vector3.FORWARD
+	player.global_position = source.global_position + Vector2(0, 32)
+	player.get_node("Interact").last_input_vector = Vector2.UP
 	await pause(0.25)
 	Input.action_press("Interact")
 	await pause(0.4)
@@ -172,12 +172,12 @@ func check_food_and_saves() -> void:
 	check(not AlchemyManager.load_collection(old, false), "Incomplete current saves are rejected")
 
 func check_crops() -> void:
-	var point := Vector3(-0.875, 0.02, 1.125)
+	var point := Vector2(656, 720)
 	var scene: String = SceneManager.current_scene.scene_file_path
 	var id := AlchemyManager.farming.key(point, scene)
 
 	AlchemyManager.farming.plots[id] = {
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"scene": scene,
 		"seed": "carrot-seeds",
 		"planted": AlchemyManager.progress.state.day,

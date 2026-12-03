@@ -132,26 +132,26 @@ func check_world() -> void:
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout
 	var meadow = SceneManager.current_scene
-	var objects = meadow.get_node("Collectibles")
+	var objects = meadow.get_node("Objects")
 
 	var initial_ids: Array = objects.get_children().map(func(node): return node.instance_id)
 
 	check(initial_ids.size() >= 51, "All collectible placements must spawn")
 
 	for object in objects.get_children():
-		if object.item_id in ["birch-tree", "oak-tree"]:
-			var body = object.get_children().filter(func(child): return child is StaticBody3D)[0]
+		if object.item_id in ["birch", "oak"]:
+			var body = object.get_children().filter(func(child): return child is StaticBody2D)[0]
 			var collider = body.get_child(0)
 
-			check(collider.shape.size.x <= 0.2, "Trees use narrow trunk collision")
+			check(collider.shape.size.x <= WorldGrid.CELL_SIZE, "Trees use narrow trunk collision")
 
 	var item = objects.get_children().filter(func(node): return node.item_id == "rock")[0]
 	var item_id: String = item.instance_id
 	var player = PlayerManager.get_player_node()
 
-	player.global_position = item.global_position + Vector3(0, 0.1, 0.25)
+	player.global_position = item.global_position + Vector2(0, 32)
 	player.get_node("Movement").facing_direction = Vector2.UP
-	player.interaction.last_input_vector = Vector3.FORWARD
+	player.interaction.last_input_vector = Vector2.UP
 	await get_tree().create_timer(0.15).timeout
 	check(player.interaction.nearby_targets.has(item), "Item must register proximity interaction")
 	check(player.interaction.current_target == item, "Facing rock selects it before holding")
@@ -194,7 +194,7 @@ func check_world() -> void:
 	await GameStateManager.load_game_from_file("user://alchemy-world.dat")
 	await frames()
 	meadow = SceneManager.current_scene
-	objects = meadow.get_node("Collectibles")
+	objects = meadow.get_node("Objects")
 	check(
 		AlchemyManager.save_collection() == snapshot,
 		"Shared save restores collection and discoveries"
@@ -219,7 +219,7 @@ func check_world() -> void:
 	await capture("alchemy-collection")
 	MenuManager.hide_menu(true)
 
-	var rival = meadow.get_node("Rival")
+	var rival = meadow.get_node("Characters/Rival")
 
 	rival._on_body_entered(PlayerManager.get_player_node())
 	await frames()

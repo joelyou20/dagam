@@ -115,6 +115,7 @@ func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 
 	if is_instance_valid(player) and spawn_point is Node2D:
 		player.global_position = spawn_point.global_position
+		player.get_node("Movement").stop()
 		var camera := player.get_node_or_null("Camera2D") as Camera2D
 
 		if camera != null:

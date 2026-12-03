@@ -3,7 +3,8 @@ var _stage := ""
 
 func configure(plot: Dictionary) -> void:
 	var mature := AlchemyManager.farming.ready(
-		AlchemyManager.farming.key(position, plot.scene), AlchemyManager.progress.state.day
+		AlchemyManager.farming.key(WorldGrid.position_of(plot.position), plot.scene),
+		AlchemyManager.progress.state.day
 	)
 	var stage := str(plot.get("seed", "")) + str(mature)
 
@@ -16,6 +17,8 @@ func configure(plot: Dictionary) -> void:
 
 	if not plot.has("planted"):
 		return
+
+	add_to_group("grid_obstacle")
 
 	var item: String = AlchemyManager.farming.crop_for_seed(plot.seed).item_id
 

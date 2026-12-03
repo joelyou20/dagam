@@ -12,6 +12,11 @@ static func footprint(definition: String) -> Vector2i:
 static func cell(point: Vector2) -> Vector2i:
 	return Vector2i(floori(point.x / CELL_SIZE), floori(point.y / CELL_SIZE))
 
+static func object_footprint(object: Dictionary) -> Vector2i:
+	var size: Array = object.get("footprint", [])
+
+	return Vector2i(size[0], size[1]) if size.size() == 2 else footprint(object.item)
+
 static func snap(point: Vector2, size := ONE) -> Vector2:
 	var origin := Vector2i(
 		floori(point.x / CELL_SIZE - size.x * 0.5 + 0.5),

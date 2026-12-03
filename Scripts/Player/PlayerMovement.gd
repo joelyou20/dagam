@@ -8,11 +8,14 @@ var _preferred_axis := 0
 var _cell_target: Variant = null
 @onready var player: CharacterBody2D = get_parent()
 
+func stop() -> void:
+	input_direction = Vector2.ZERO
+	_cell_target = null
+	player.velocity = Vector2.ZERO
+
 func move(delta: float) -> void:
 	if InteractionHandler.is_movement_blocked(interaction_handler):
-		input_direction = Vector2.ZERO
-		player.velocity = Vector2.ZERO
-		_cell_target = null
+		stop()
 
 		return
 

@@ -25,8 +25,8 @@ func run() -> void:
 	get_tree().root.add_child(first)
 	get_tree().root.add_child(second)
 	await get_tree().process_frame
-	var a: AlchemyItem = first.get_node("Collectibles").get_child(0)
-	var b: AlchemyItem = second.get_node("Collectibles").get_child(0)
+	var a: AlchemyItem = first.get_node("Objects").get_child(0)
+	var b: AlchemyItem = second.get_node("Objects").get_child(0)
 
 	check(a.instance_id != b.instance_id, "Authored scenes namespace identical placement IDs")
 	check(
@@ -40,7 +40,7 @@ func run() -> void:
 	manager.world_changed.emit()
 	await get_tree().process_frame
 	check(
-		first.get_node("Collectibles").get_child(0) == a,
+		first.get_node("Objects").get_child(0) == a,
 		"Unchanged actor identity survives committed world reconciliation"
 	)
 	var query := Query.new(first, manager.ledger.objects, manager.items)
@@ -49,23 +49,22 @@ func run() -> void:
 		query.objects().all(func(object): return object.scene == first.scene_file_path),
 		"Occupancy query reads only its scene"
 	)
-	var point := Vector3(0.125, -9.98, 0.125)
+	var point := Vector2(16, 16)
 	var puzzle := Puzzle.new()
 
-	puzzle.position = point
 	manager.ledger.objects["other/plate"] = {
 		"id": "other/plate",
 		"item": "pressure-plate",
 		"state": "physical",
 		"scene": second.scene_file_path,
-		"position": [point.x, point.y, point.z]
+		"position": [point.x, point.y]
 	}
 	manager.ledger.objects["other/weight"] = {
 		"id": "other/weight",
 		"item": "rock",
 		"state": "physical",
 		"scene": second.scene_file_path,
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"placed": true
 	}
 	check(
@@ -76,33 +75,14 @@ func run() -> void:
 		puzzle.pressed(manager, second.scene_file_path),
 		"Puzzle accepts a pressed plate in its own scene"
 	)
-	_check_recovery(first)
+	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns level bounds")
+	check(not first.contains_point(Vector2(-16, -16)), "Empty space outside the map is unsupported")
 	_check_history()
 	first.queue_free()
 	second.queue_free()
 	await get_tree().process_frame
 	print("World architecture checks passed: ", checks)
 	get_tree().quit()
-
-func _check_recovery(scene: Node) -> void:
-	var scenes = get_tree().root.get_node("SceneManager")
-	var previous = scenes.current_scene
-	var player := CharacterBody3D.new()
-	var movement = load("res://Scripts/Player/PlayerMovement.gd").new()
-
-	player.add_child(movement)
-	scene.add_child(player)
-	scenes.current_scene = scene
-	player.position = Vector3(0, -10, 0)
-	movement._recover_fall()
-	check(player.position.y == -10, "Below-origin authored terrain is not a fall")
-	player.position.y = -21
-	movement._recover_fall()
-	check(
-		player.position.is_equal_approx(Vector3(1, -9.72, 1)),
-		"Region checkpoint supplies recovery location"
-	)
-	scenes.current_scene = previous
 
 func _check_history() -> void:
 	var objects := {

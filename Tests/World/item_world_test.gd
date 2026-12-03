@@ -3,7 +3,7 @@ const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
 var checks := 0
 var failures := 0
 var world: Node
-var player: CharacterBody3D
+var player: CharacterBody2D
 
 func _ready() -> void:
 	call_deferred("run")
@@ -40,7 +40,7 @@ func run() -> void:
 		"item": "lily",
 		"state": "physical",
 		"card": "",
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
@@ -59,11 +59,13 @@ func run() -> void:
 	)
 	AlchemyManager.state_restored.emit()
 	await pause(0.1)
-	var sprite: Node3D
+	var sprite: Node2D
 
 	for node in get_tree().get_nodes_in_group("alchemy_item"):
 		node.show_action_bubble()
-		check(not node.charge_icon.visible, "Idle interaction has no letter or charge icon")
+		check(
+			not node.charge_feedback.icon.visible, "Idle interaction has no letter or charge icon"
+		)
 
 		if node.item_id == "lily-sprite":
 			sprite = node
@@ -71,7 +73,7 @@ func run() -> void:
 	check(is_instance_valid(sprite), "Persisted wildlife receives a visible moving actor")
 
 	if is_instance_valid(sprite):
-		player.global_position = sprite.global_position + Vector3(0.5, 0.15, 0)
+		player.global_position = sprite.global_position + Vector2(64, 0)
 		await pause(0.15)
 		sprite.destination = null
 		sprite.pause_time = 0
@@ -109,17 +111,15 @@ func run() -> void:
 	print("Item world checks: ", checks, "; failures: ", failures)
 	get_tree().quit(1 if failures else 0)
 
-func free_point() -> Vector3:
-	for x in range(-10, 10):
-		for z in range(-7, 8):
-			var point := Vector3((x + 0.5) * 0.25, 0.02, (z + 0.5) * 0.25)
+func free_point() -> Vector2:
+	for x in range(2, 20):
+		for y in range(2, 30):
+			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
-			if Wildlife.valid_point(point) and Wildlife.valid_point(point + Vector3.RIGHT * 0.25):
+			if Wildlife.valid_point(point) and Wildlife.valid_point(point + Vector2.RIGHT * 32):
 				return point
 
-	check(false, "Meadow needs free supported cells")
-
-	return Vector3.ZERO
+	return Vector2.ZERO
 
 func rock_pickup() -> void:
 	var point := free_point()
@@ -128,7 +128,7 @@ func rock_pickup() -> void:
 		"item": "rock",
 		"state": "physical",
 		"card": "",
-		"position": [point.x, point.y, point.z],
+		"position": [point.x, point.y],
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 

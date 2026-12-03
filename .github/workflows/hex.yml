@@ -92,7 +92,7 @@ jobs:
           python-version: '3.12'
       - name: Install Godot
         run: python tools/ci/install_godot.py
-      - name: Validate generated animation and scene base
+      - name: Validate generated animation assets
         run: python tools/ci/check_generated.py runtime
       - name: Import project
         run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
@@ -126,14 +126,16 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/item-world.log -- res://Tests/World/ItemWorld.tscn
       - name: Item cards, archive migration and collection persistence
         run: python tools/ci/run_godot.py --log /tmp/alchemy.log -- res://Tests/Alchemy/Collection.tscn
-      - name: Grid ledge landing and movement while carrying
-        run: python tools/ci/run_godot.py --log /tmp/grid-ledge.log -- res://Tests/World/LedgeRecovery.tscn
+      - name: Authored 2D world, study, persistence and battle return
+        run: python tools/ci/run_godot.py --log /tmp/overworld-2d.log -- res://Tests/World/Overworld2D.tscn
       - name: Pixel terrain corners and editor painting
         run: python tools/ci/run_godot.py --log /tmp/pixel-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd -- --pixel
-      - name: Meadow controls, action sprites, sky, water and fall recovery
-        run: python tools/ci/run_godot.py --log /tmp/meadow-polish.log -- res://Tests/World/MeadowPolish.tscn
-      - name: Render meadow, carried items and dialogue
-        run: python tools/ci/run_godot.py --render -- res://Tests/World/MeadowPolish.tscn
+      - name: Native scene editing and terrain persistence
+        run: python tools/ci/run_godot.py --log /tmp/editor-authoring.log -- res://Tests/World/EditorAuthoring.tscn
+      - name: Open the authored meadow in the Godot editor
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor res://Scenes/Environments/MeadowTest.tscn --quit-after 5
+      - name: Render the 2D world and carried items
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/Overworld2D.tscn
       - name: Stamina and hold interaction regression
         run: python tools/ci/run_godot.py --log /tmp/stamina.log -- res://Tests/Alchemy/Stamina.tscn
       - name: Render stamina interaction
@@ -165,8 +167,6 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/player-animation.log -- --script res://Tests/Player/player_animation_test.gd
       - name: Terrain autotile edges and editor painting
         run: python tools/ci/run_godot.py --log /tmp/terrain-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd
-      - name: Meadow elevation and rival collision encounter
-        run: python tools/ci/run_godot.py --log /tmp/meadow.log -- res://Tests/Player/Meadow.tscn
       - name: Meadow NPC quest and once-only rewards
         run: python tools/ci/run_godot.py --log /tmp/meadow-quest.log -- res://Tests/Quests/MeadowQuest.tscn
       - name: Free shop interaction, stock and collection persistence

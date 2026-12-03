@@ -94,7 +94,7 @@ func run() -> void:
 		"Broken item/card references are rejected"
 	)
 	invalid = source.duplicate(true)
-	invalid.items[0].collision_size = [1, -1, 1]
+	invalid.items[0].collision_size = [1, -1]
 	check(
 		catalog.import_data(invalid, first.atlas) == null,
 		"Invalid collider dimensions are rejected"
@@ -107,12 +107,12 @@ func run() -> void:
 	await process_frame
 	check(actor.visual.texture != null, "Reusable actor scene binds its visual component")
 	check(
-		actor.has_node("Area3D") and actor.has_node("Body/CollisionShape3D"),
+		actor.has_node("Area2D") and actor.has_node("Body/CollisionShape2D"),
 		"Actor composes sensor and collider components"
 	)
 	check(
 		(
-			actor.get_node("Body/CollisionShape3D").shape.size
+			actor.get_node("Body/CollisionShape2D").shape.size
 			== catalog.item_definition("rock").collision_dimensions(
 				load("res://Scripts/World/WorldGrid.gd").CELL_SIZE
 			)
@@ -121,7 +121,7 @@ func run() -> void:
 	)
 	actor.show_action_bubble()
 	check(
-		actor.charge_icon != null and actor.progress_ring != null,
+		actor.charge_feedback.icon != null and actor.progress_ring != null,
 		"Charge presentation component is reusable"
 	)
 	actor.queue_free()

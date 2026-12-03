@@ -23,7 +23,7 @@ func available(context: RefCounted) -> bool:
 					context.point,
 					WorldGrid.footprint(context.item_id),
 					WorldGrid.position_of(object.position),
-					WorldGrid.footprint(plate_item)
+					WorldGrid.object_footprint(object)
 				)
 			)
 	)

@@ -1,11 +1,11 @@
 extends SceneTree
-const TILE_SIZE := 128
 const CORNERS = [
 	TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
 ]
+var tile_size := 128
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -23,6 +23,8 @@ func corners(index: int) -> Array:
 
 func run() -> void:
 	var pixel := "--pixel" in OS.get_cmdline_user_args()
+
+	tile_size = 32 if pixel else 128
 	var atlas := (
 		"res://Assets/Sprites/MeadowPixel/autotiles.png"
 		if pixel
@@ -36,13 +38,13 @@ func run() -> void:
 	)
 	var tileset = load(path) as TileSet
 
-	assert(image.get_size() == Vector2i(1024, 1536 if pixel else 1024))
+	assert(image.get_size() == (Vector2i(256, 384) if pixel else Vector2i(1024, 1024)))
 	assert(tileset.get_terrains_count(0) == 5)
 	assert(tileset.get_terrain_set_mode(0) == TileSet.TERRAIN_MODE_MATCH_CORNERS)
 	var matched_edges = 0
 
 	for first in range(96 if pixel else 64):
-		var a = Vector2i(first % 8, first / 8) * TILE_SIZE
+		var a = Vector2i(first % 8, first / 8) * tile_size
 		var first_corners = corners(first)
 		var tile = tileset.get_source(0).get_tile_data(Vector2i(first % 8, first / 8), 0)
 
@@ -50,14 +52,14 @@ func run() -> void:
 			assert(tile.get_terrain_peering_bit(CORNERS[corner]) == first_corners[corner])
 
 		for second in range(96 if pixel else 64):
-			var b = Vector2i(second % 8, second / 8) * TILE_SIZE
+			var b = Vector2i(second % 8, second / 8) * tile_size
 			var second_corners = corners(second)
 
 			if first_corners[1] == second_corners[0] and first_corners[3] == second_corners[2]:
-				for offset in range(TILE_SIZE):
+				for offset in range(tile_size):
 					assert(
 						(
-							image.get_pixelv(a + Vector2i(TILE_SIZE - 1, offset))
+							image.get_pixelv(a + Vector2i(tile_size - 1, offset))
 							== image.get_pixelv(b + Vector2i(0, offset))
 						),
 						"Horizontal edge mismatch"
@@ -66,10 +68,10 @@ func run() -> void:
 				matched_edges += 1
 
 			if first_corners[2] == second_corners[0] and first_corners[3] == second_corners[1]:
-				for offset in range(TILE_SIZE):
+				for offset in range(tile_size):
 					assert(
 						(
-							image.get_pixelv(a + Vector2i(offset, TILE_SIZE - 1))
+							image.get_pixelv(a + Vector2i(offset, tile_size - 1))
 							== image.get_pixelv(b + Vector2i(offset, 0))
 						),
 						"Vertical edge mismatch"
