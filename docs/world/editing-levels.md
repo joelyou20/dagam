@@ -6,8 +6,8 @@ Hex battles keep their separate 3D board.
 ## Edit the meadow
 
 1. Open `Scenes/Environments/MeadowTest.tscn` in the **2D** workspace.
-2. Select **Ground**, then use the TileMap terrain tools to paint Grass, Dirt,
-   Water, Stone or Sand. Tiles are 32 pixels, with matching edge transitions.
+2. Select **Ground**, then use the TileMap terrain tools to paint Grass, Dirt, Mud,
+   Water, Rock or Sand. Tiles are 32 pixels, with matching edge transitions.
    Water tiles block walking. Farming is not part of the game.
 3. Turn on grid snapping and set the position step to **32 × 32**.
 4. Select and drag objects under **Objects**, NPCs under **Characters**, and puzzle
@@ -19,13 +19,11 @@ Hex battles keep their separate 3D board.
 There is no level generation command to run. CI does not regenerate or overwrite
 map layouts. `TerrainPainting.tscn` remains available as a painting example.
 
-## Additional terrain collections
+## Accepted terrain artwork
 
-The [five biome tilesets](../terrain/biome-tilesets.md) provide beach/dock, bright
-forest, town, house interior and cave entrance terrain, plus matching scenery.
-Load their saved TileSets on new TileMapLayers; existing maps retain their current
-assets. The guide distinguishes the native32 paintable atlases from the larger
-illustration studies.
+The [painted terrain guide](../terrain/biome-tilesets.md) covers the accepted ground
+and cliff images, the saved TileSet and normal Godot painting. The rejected
+procedural collections are removed. Scenery uses existing card-linked object scenes.
 
 ## Reuse objects
 

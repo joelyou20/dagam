@@ -15,8 +15,10 @@ The active pipeline uses:
 - `cards/build_item_cards.py`, opacity helpers and frame utilities: card rendering
   and validation. Older set render/import utilities retain the reusable art pipeline.
 - `player/`: SpriteFrames generation from source sheets.
-- `terrain/build_pixel_meadow.py`: pixel textures and TileSet metadata. It does not
-  build or overwrite scene layouts.
+- `cards/pack_world_sprites.py`: packing of the existing card-linked object sprites.
+- `terrain/slice_approved.gd` and its CLI: Godot cropping/assembly of the accepted
+  ground and cliff artwork. TileSet metadata and map layouts are authored Resources
+  and scenes, not generator outputs.
 
 The one-time Meadow quest writer was removed. Edit its saved quest/dialogue
 Resources in Godot. Do not add scripts that regenerate authored maps or overwrite

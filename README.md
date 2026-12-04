@@ -17,8 +17,8 @@ The overworld uses native Godot 2D scenes. Open `Scenes/Environments/MeadowTest.
 to paint terrain and move props or NPCs directly. See [editing levels](docs/world/editing-levels.md)
 for the reusable level template and object scenes. Hex battles keep their 3D board.
 
-The [biome tileset guide](docs/terrain/biome-tilesets.md) covers five additional
-32px terrain/scenery collections and Godot terrain painting.
+The [painted terrain guide](docs/terrain/biome-tilesets.md) covers the accepted
+ground/cliff TileSet and Godot terrain painting. Scenery uses existing card sprites.
 
 The [arrival area guide](docs/world/arrival-areas.md) covers the dock, forest route,
 cottage garden, home and cellar. `Scenes/TerrainTest.tscn` retains the meadow

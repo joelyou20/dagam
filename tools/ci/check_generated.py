@@ -18,16 +18,27 @@ GROUPS = {
         ],
         ["Resources/Alchemy/catalog.json"],
     ),
-    "terrain": (
-        [["tools/terrain/build_pixel_meadow.py"]],
-        ["Assets/Sprites/MeadowPixel", "Resources/Terrain/meadow_pixel_tileset.tres"],
-    ),
-    "biomes": (
+    "world_sprites": (
+        [["tools/cards/pack_world_sprites.py"]],
         [
-            ["tools/terrain/build_biome_terrain.py"],
-            ["tools/terrain/build_biome_props.py"],
+            "Assets/Sprites/MeadowPixel/forms.png",
+            "Assets/Sprites/MeadowPixel/items.png",
         ],
-        ["Assets/Sprites/TerrainCollections", "Resources/Terrain/Collections"],
+    ),
+    "terrain": (
+        [
+            [
+                "tools/ci/run_godot.py",
+                "--",
+                "--script",
+                "res://tools/terrain/slice_approved_cli.gd",
+            ]
+        ],
+        [
+            "Assets/Sprites/ApprovedTerrain/ground.png",
+            "Assets/Sprites/ApprovedTerrain/cliffs.png",
+            "Assets/Sprites/ApprovedTerrain/connections.png",
+        ],
     ),
     "cards": (
         [["tools/cards/build_item_cards.py"]],

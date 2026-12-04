@@ -1,89 +1,73 @@
-# Biome tilesets
+# Accepted ground and cliff tiles
 
-Five additive tile collections use the same 32 × 32 world grid. Existing maps and
-their TileSets are unchanged. These assets do not create levels at runtime.
+Use `Resources/Terrain/Approved/landscape_connected.tres` with a 32px
+TileMapLayer. This contains the accepted painted ground and cliff artwork, not
+procedurally drawn replacement textures. The rejected TerrainCollections assets,
+illustration studies, duplicate object sprites and their generators are removed.
 
-| Collection | Ground materials | Matching scenery |
+## Artwork and atlas sources
+
+| Source ID | Texture | Purpose |
 | --- | --- | --- |
-| `beach_dock` | Dry sand, damp sand, shallows, sea, boardwalk, coastal grass | Dock fittings, coastal plants, rocks and boat pieces |
-| `bright_forest` | Sunlit grass, moss, woodland path, leaf loam, creek, pale stone | Trees, logs, flowers, mushrooms and trail details |
-| `town` | Limestone, cobblestones, warm brick, village grass, slate, timber | Walls, roof pieces, doors, windows and street furniture |
-| `house_interior` | Honey boards, chestnut boards, cream plaster, indigo weave, terracotta, hearth stone | Furniture, fireplace, shelves and household details |
-| `cave_entrance` | Blue stone, cave earth, gravel, cave moss, still water, dark recess | Rock entrances, roots, crystals, fungi and mine supports |
+| 0 | `Assets/Sprites/ApprovedTerrain/ground.png` | Cropped cells of the accepted ground sheet, available for manual painting |
+| 1 | `Assets/Sprites/ApprovedTerrain/cliffs.png` | Cliff rims, faces, feet and side pieces |
+| 2 | Existing `Assets/Sprites/MeadowPixel/wood.png` | Existing wooden floor and jetty texture |
+| 3 | `Assets/Sprites/ApprovedTerrain/connections.png` | Ground connections arranged by four-corner mask |
 
-## Paint a level in Godot
+The unchanged accepted originals are `Assets/Sprites/ApprovedTerrain/Sources/ground.png`
+and `cliffs.png`. This source directory is excluded from Godot's runtime imports.
+These are the actual source images used for the sliced atlases.
 
-1. Inherit `Scenes/Environments/StarterLevel.tscn` and save your new level.
-   Select its empty **Ground** TileMapLayer.
-2. Assign
-   `Resources/Terrain/Collections/<collection>.tres` to **Tile Set**.
-   If you create a replacement ground layer, assign it to the level root's
-   exported **Terrain** property: this reference supplies world bounds and tile
-   walkability. Make the layer's **Texture Filter** `Nearest` and leave its scale at `(1, 1)`.
-3. Open the **TileMap** bottom panel, choose **Terrains**, select a named material
-   from terrain set 0 and use **Connect** to paint. Start with a base material,
-   then paint paths, shorelines or patches over it on that same layer.
-4. Add a separate TileMapLayer for scenery and assign
-   `Resources/Terrain/Collections/<collection>_props.tres`. Use its ordinary tile
-   palette. Props can cover several atlas cells; select the registered whole tile.
-   Their saved texture origins align the ground footprint to the grid.
-   Leave the level root's **Solids** reference empty for this mixed scenery layer;
-   that reference treats every occupied cell as blocked, including decoration.
-   Solid props already have physical collision.
-5. Use 32-pixel position snapping for other scene objects. Save the level normally.
+`tools/terrain/slice_approved.gd` crops the sheets, trims chart separators and scales
+cells to the existing 32px world grid. It uses Godot Image regions, never draws noise,
+paints surfaces, changes palettes or generates object art. The source had missing
+concave orientations: `connections.png` completes them by copying/mirroring quarters
+of its accepted corner and straight-edge artwork. This assembly is deliberately
+recorded here; it is not a claim that every generated source cell was already correct.
 
-Transitions require neighboring materials to be on the **same terrain layer**.
-A grass layer underneath a separate path layer cannot make these corner connections.
-The six material indices belong to their particular collection; substituting a
-TileSet on a painted layer changes what those indices mean. Use separate layers
-for decorative overlays instead of replacing an authored map's TileSet blindly.
-Keep one primary Ground reference for the level's bounds and walkability queries.
+Ground rows cover Grass/Dirt, Grass/Mud, Grass/Rock, Dirt/Mud, Dirt/Rock, Mud/Rock,
+Grass/Water and Sand/Water. The connected source has 16 corner masks per pair. Ground
+materials are Grass, Dirt, Mud, Rock, Sand and Water. The source images still contain
+some repetition and edge differences; this integration does not assert perfect
+pixel-equal or visually invisible joins.
 
-Each collection supplies all 1,296 four-corner combinations of its six materials,
-plus four additional pure tiles per material: 1,320 tiles total, with five pure
-surface variants. Terrain alternatives support the Godot terrain solver and outer
-map boundaries. Matching corner signatures use identical boundary pixels.
+## Painting in Godot
 
-Water and dark recess materials have static collision on layer 1 and `walkable`
-custom data set to false. Other ground materials are walkable. Scenery Resources
-include ground-footprint collision for solid props. Decorative scenery alone does
-not register an interactable world card; use a reusable world-object scene for that.
-Entrance props have side colliders so the opening remains clear. They do not
-create portals or imply a second elevation level.
+1. Open a saved area or `Scenes/Environments/StarterLevel.tscn` in the 2D editor.
+2. Select Ground, assign the connected TileSet and keep nearest texture filtering.
+3. Use the Terrains/Connect brush for ground; source3 supplies the connection pieces.
+4. Paint cliffs from source1 on a separate TileMapLayer. Stack a top rim, middle
+   wall sections and a foot; select appropriate side and corner pieces manually.
+5. Keep collision on cliff faces and water. Water defaults to blocked; other
+   ground materials are walkable. The saved-area collision alternatives have zero
+   brush probability and preserve the existing physical boundary while maps are
+   reskinned. They are not random terrain variants.
 
-## Files and artwork
+The level's exported Terrain reference must point to Ground for world bounds and
+walkability. Decorative layers do not belong in its Solids reference. Use authored
+colliders for buildings. Current cliffs are physical barriers, not a new elevation
+or climbing system.
 
-- `Assets/Sprites/TerrainCollections/<collection>_terrain.png`: native32 terrain atlas.
-- `<collection>_surfaces.png`: quick overview of the six surfaces and five variants.
-- `<collection>/props.png`: transparent scenery atlas.
-- `<collection>_terrain.json` and `props_manifest.json`: generated atlas metadata.
-- `props-preview.png`: enlarged overview of the scenery collections.
-- `Artwork/TerrainCollections/Studies/<collection>.png`: original generated
-  illustration studies, preserved unchanged. These larger sheets show art direction;
-  they are **not** the native32 terrain atlases and cannot be dropped directly into
-  the terrain painter. The native tiles are separately drawn pixel assets.
+All scenery objects in the rebuilt arrival areas use existing card Resources and
+world-object scenes. Trees, flowers, mushrooms, crates, furniture and the cottage
+appearance use their existing card-linked sprites. No new decorative sprite family
+is introduced. Author placements in the saved scenes; no generator owns their layout.
 
-Use the `.tres` files above for painting; no atlas setup is required. You may edit
-collision and terrain settings in the Inspector, but these Resources are generated:
-commit permanent changes in their owning tools and regenerate so CI preserves them.
-Authored `.tscn` map cells are never outputs of those tools.
+## Re-slice and verify
 
-## Rebuild and verify
-
-`tools/terrain/build_biome_terrain.py` owns native ground textures, material palettes,
-corner metadata and ground TileSets. `tools/terrain/build_biome_props.py` owns prop
-textures, footprints, collision and prop TileSets. Neither reads or modifies the
-illustration studies or writes map layouts.
+Run `tools/terrain/slice_approved.gd` as an EditorScript, or:
 
 ```sh
-python tools/terrain/build_biome_terrain.py
-python tools/terrain/build_biome_props.py
+python tools/ci/run_godot.py -- --script res://tools/terrain/slice_approved_cli.gd
 python tools/ci/run_godot.py -- --editor --import --quit
-python tools/ci/run_godot.py -- --script res://Tests/Player/biome_tilesets_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Player/terrain_tiles_test.gd
+python tools/ci/run_godot.py -- res://Tests/World/ArrivalAreas.tscn
 ```
 
-After committing generated files, `python tools/ci/check_generated.py biomes`
-checks reproducibility. CI checks corner coverage, exact matching edge pixels,
-pure-tile variation, actual Godot terrain painting, collision metadata and prop
-bounds/padding. This does not claim that the high-resolution illustration studies
-have seamless native32 edges.
+The TileSet is an authored Resource; Inspector changes are saved normally. The
+slicing script owns only the three normalized PNGs. The `terrain` CI drift group
+checks those outputs, while `world_sprites` repacks existing card-linked atlases.
+The terrain test pins the accepted source images and checks atlas coverage,
+connection metadata and physical defaults. The arrival test checks actual player
+clearance, transitions, inscription, key/rest/save behavior. Rendered review remains
+necessary for judging the artwork.
