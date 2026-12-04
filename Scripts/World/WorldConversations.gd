@@ -16,6 +16,13 @@ static func show(speaker: String, text: String, choices: Array = []) -> void:
 
 	DialogManager.dialog_ui.show_dialog("world-conversation", [text], speaker, options)
 
+static func show_text(passage: WorldText) -> void:
+	if passage == null or passage.lines.is_empty():
+		return
+
+	DialogManager.ensure_dialog_ui()
+	DialogManager.dialog_ui.show_dialog(passage.resource_path, passage.lines, passage.speaker)
+
 static func sleep() -> void:
 	show(
 		"",

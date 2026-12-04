@@ -11,6 +11,9 @@ func _ready() -> void:
 	trigger.condition_changed.connect(_update_flag)
 	_synchronize.call_deferred()
 
+func activate() -> void:
+	_update_flag(true)
+
 func _synchronize() -> void:
 	# Let authored/placed physics participants enter before synchronizing an empty area.
 	await get_tree().physics_frame
