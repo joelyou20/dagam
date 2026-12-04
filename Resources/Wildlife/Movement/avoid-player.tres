@@ -1,0 +1,9 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://Scripts/Wildlife/Movement/AvoidThreatMovement.gd" id="1"]
+[resource]
+script = ExtResource("1")
+walk_speed = 15.0
+escape_speed = 26.0
+alert_distance = 115.0
+roam_radius = 3
+pause_seconds = 0.8

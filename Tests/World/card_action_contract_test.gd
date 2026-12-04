@@ -42,9 +42,32 @@ func run() -> void:
 	check(actions.resolve(context) == null, "Mattock has no retired tilling action")
 	context.card = load("res://Resources/Cards/carrot-seeds.tres")
 	check(actions.resolve(context) == null, "Seeds have no retired planting action")
+	var food_action = load("res://Scripts/World/CardActions/EatAction.gd").new()
+
+	var carrot: CardResource = load("res://Resources/Cards/carrot.tres")
+
+	context.card = carrot
+	context.stamina = Stamina.MAX_STAMINA
+	context.food_restored = 0
+	check(
+		food_action.applies_to_card(context.card),
+		"Applicability identifies the card independently of current stamina"
+	)
+	check(
+		not food_action.can_execute(context),
+		"Execution eligibility rejects food when stamina is full"
+	)
+	context.stamina = 1
+	check(
+		food_action.can_execute(context),
+		"The same applicable card becomes executable when recovery is possible"
+	)
+	check(
+		context.stamina == 1 and context.food_restored == 0,
+		"Predicate checks never consume cards or mutate recovery state"
+	)
 	var state := {"stamina": 5, "food_restored": 25}
 	var stamina := Stamina.new(state)
-	var carrot: CardResource = load("res://Resources/Cards/carrot.tres")
 	var result: Dictionary = stamina.eat(
 		carrot,
 		func():

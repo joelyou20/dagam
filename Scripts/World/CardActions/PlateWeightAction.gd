@@ -2,10 +2,10 @@ extends WorldCardAction
 @export var cards: Array[CardResource] = []
 @export var plate: CardResource
 
-func supports(card: CardResource) -> bool:
+func applies_to_card(card: CardResource) -> bool:
 	return cards.any(func(value): return value.id == card.id)
 
-func available(context: WorldCardUseContext) -> bool:
+func can_execute(context: WorldCardUseContext) -> bool:
 	if (
 		not context.point.is_finite()
 		or not context.can_place.call(context.point, context.card.footprint)

@@ -9,7 +9,7 @@ const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
-const Wildlife = preload("res://Scripts/Alchemy/ItemWildlife.gd")
+const Wildlife = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
 const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
 const Progress = preload("res://Scripts/World/WorldProgress.gd")
@@ -264,13 +264,15 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 		. ok
 	)
 
-func seed_wildlife(scene: String) -> void:
-	var spawner = Wildlife
+func seed_wildlife(level: Node2D) -> void:
+	var spawner := Wildlife.create_spawner(
+		level, ledger.objects, items, wildlife.rolls, random, progress.state.day
+	)
 
-	if not spawner.needs_seed(self, scene):
+	if not spawner.needs_spawns():
 		return
 
-	var result := transact(func(): return spawner.seed(self, scene), false)
+	var result := transact(func(): return {"ok": true, "spawned": spawner.spawn_for_scene()}, false)
 
 	if result.ok and result.spawned > 0:
 		state_restored.emit()
@@ -339,4 +341,4 @@ func _record_encounters() -> void:
 		seen_items[item_id] = true
 
 func _valid_data(data: Dictionary) -> bool:
-	return Validation.new(cards, items, deck, ledger, progress).valid(data)
+	return Validation.new(cards, items, deck, ledger, progress, Wildlife.definitions()).valid(data)

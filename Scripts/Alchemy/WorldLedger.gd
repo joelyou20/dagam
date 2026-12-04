@@ -212,3 +212,20 @@ func _valid_footprint(value: Variant) -> bool:
 			return false
 
 	return true
+
+func move_wildlife(id: String, point: Vector2, scene: String) -> bool:
+	var record: Dictionary = objects.get(id, {})
+
+	if (
+		record.is_empty()
+		or not record.get("wildlife", false)
+		or record.state != "physical"
+		or record.scene != scene
+		or not point.is_finite()
+		or not WorldGrid.aligned(point, WorldGrid.object_footprint(record))
+	):
+		return false
+
+	record.position = [point.x, point.y]
+
+	return true

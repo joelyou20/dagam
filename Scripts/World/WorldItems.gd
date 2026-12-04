@@ -31,6 +31,9 @@ func _register_sources() -> void:
 		if actor.source_id.is_empty():
 			actor.source_id = str(authored.get_path_to(actor))
 
+		if actor is WildlifeActor:
+			actor.world_query = _wildlife_query()
+
 		var entry := {"id": actor.source_id, "item": actor.item_id}
 
 		actor.instance_id = AlchemyManager.progress.natural_id(entry, region.renewable_items, scene)
@@ -103,6 +106,12 @@ func refresh() -> void:
 				else ITEM.instantiate()
 			)
 
+			if actor == null:
+				continue
+
+			if actor is WildlifeActor:
+				actor.world_query = _wildlife_query()
+
 			actor.instance_id = id
 			actor.item_id = object.item
 			actor.position = to_local(WorldGrid.position_of(object.position))
@@ -112,4 +121,13 @@ func refresh() -> void:
 	call_deferred("_seed_wildlife")
 
 func _seed_wildlife() -> void:
-	AlchemyManager.seed_wildlife(get_parent().scene_file_path)
+	AlchemyManager.seed_wildlife(get_parent())
+
+func _wildlife_query() -> SceneWorldQuery:
+	var query := SceneWorldQuery.new(
+		get_parent(), AlchemyManager.ledger.objects, AlchemyManager.items
+	)
+
+	query.record_source = func(): return AlchemyManager.ledger.objects
+
+	return query

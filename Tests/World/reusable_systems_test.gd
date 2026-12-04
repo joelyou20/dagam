@@ -25,12 +25,15 @@ func _ready() -> void:
 	var butterfly = factory.create("butterfly")
 	var sprite = factory.create("lily-sprite")
 
-	check(not worm.can_roam(), "Worm specializes shared wildlife without a central item switch")
+	check(not worm.can_roam(), "Worm remains stationary through its Resource configuration")
 	check(
 		butterfly.can_roam() and sprite.can_roam(),
 		"Butterfly and Lily Sprite inherit shared movement"
 	)
-	check(butterfly.get_script() != sprite.get_script(), "Species are distinct extensible scripts")
+	check(
+		butterfly.definition != sprite.definition and butterfly.get_script() == sprite.get_script(),
+		"Species configure a shared actor without empty subclasses"
+	)
 	worm.free()
 	butterfly.free()
 	sprite.free()

@@ -1,0 +1,23 @@
+# Build and maintenance tools
+
+This folder contains development utilities, not gameplay scripts. Godot normally
+hides Python files, which made its subdirectories appear empty. `.gdignore` now
+hides the whole folder in the Godot filesystem dock. The files remain available to
+normal editors, the command line and CI.
+
+The active pipeline uses:
+
+- `check_code_style.py` and `gd_spacing.py`: formatting and linting.
+- `ci/`: Godot installation/error-aware test running, generated-file checks and
+  their unit tests.
+- `content/export_catalog.gd`: command-line export of authored card Resources for
+  artwork tools. `.gdignore` does not prevent this explicit script command.
+- `cards/build_item_cards.py`, opacity helpers and frame utilities: card rendering
+  and validation. Older set render/import utilities retain the reusable art pipeline.
+- `player/`: SpriteFrames generation from source sheets.
+- `terrain/build_pixel_meadow.py`: pixel textures and TileSet metadata. It does not
+  build or overwrite scene layouts.
+
+The one-time Meadow quest writer was removed. Edit its saved quest/dialogue
+Resources in Godot. Do not add scripts that regenerate authored maps or overwrite
+Inspector-edited content.
