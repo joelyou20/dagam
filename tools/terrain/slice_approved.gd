@@ -56,13 +56,19 @@ static func _cell(image: Image, column: int, row: int) -> Image:
 static func _connections(ground: Image) -> void:
 	# Complete missing corner orientations by reusing quarters of the accepted art.
 	# This assembles existing pixels; it does not paint replacement surfaces.
-	var result := Image.create(512, 256, false, Image.FORMAT_RGBA8)
+	var result := Image.create(512, 288, false, Image.FORMAT_RGBA8)
 	var straight := {3: 3, 12: 2, 5: 5, 10: 4}
 
 	for row in range(8):
 		var first := _cell(ground, 0, row)
 		var second := _cell(ground, 0, 3) if row == 0 else _cell(ground, 1, row)
 		var outside := _cell(ground, 8, row).get_region(Rect2i(16, 16, 16, 16))
+		# Shoreline bends sit in the top-left quarter of the accepted arch tile.
+		# Its bottom-right quarter is solid water and creates square protrusions.
+
+		if row >= 6:
+			outside = _cell(ground, 6, row).get_region(Rect2i(0, 0, 16, 16))
+
 		var inside := second.duplicate()
 
 		inside.blit_rect(_cell(ground, 6, row), Rect2i(0, 0, 16, 16), Vector2i.ZERO)
@@ -76,6 +82,15 @@ static func _connections(ground: Image) -> void:
 				tile = second.duplicate()
 			elif straight.has(mask):
 				tile = _cell(ground, straight[mask], row)
+			elif row >= 6 and mask in [1, 2, 4, 8]:
+				tile = outside.duplicate()
+				tile.resize(32, 32, Image.INTERPOLATE_NEAREST)
+
+				if mask in [1, 4]:
+					tile.flip_x()
+
+				if mask in [1, 2]:
+					tile.flip_y()
 			elif mask in [7, 11, 13, 14]:
 				tile = inside.duplicate()
 
@@ -100,5 +115,21 @@ static func _connections(ground: Image) -> void:
 					tile.blit_rect(quarter, Rect2i(0, 0, 16, 16), Vector2i(bit % 2, bit / 2) * 16)
 
 			result.blit_rect(tile, Rect2i(0, 0, 32, 32), Vector2i(mask, row) * 32)
+
+	# Reuse the existing grass shoreline silhouette with the accepted sand surface.
+
+	var sand := _cell(ground, 0, 7)
+
+	for mask in range(16):
+		var tile := _cell(result, mask, 6)
+
+		for y in range(32):
+			for x in range(32):
+				var pixel := tile.get_pixel(x, y)
+
+				if pixel.b > pixel.r * 1.1 and pixel.g > pixel.r * 1.1:
+					tile.set_pixel(x, y, sand.get_pixel(x, y))
+
+		result.blit_rect(tile, Rect2i(0, 0, 32, 32), Vector2i(mask, 8) * 32)
 
 	assert(result.save_png(ROOT + "connections.png") == OK)

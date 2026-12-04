@@ -26,7 +26,9 @@ of its accepted corner and straight-edge artwork. This assembly is deliberately
 recorded here; it is not a claim that every generated source cell was already correct.
 
 Ground rows cover Grass/Dirt, Grass/Mud, Grass/Rock, Dirt/Mud, Dirt/Rock, Mud/Rock,
-Grass/Water and Sand/Water. The connected source has 16 corner masks per pair. Ground
+Grass/Water, Sand/Water and Grass/Sand. Grass/Sand reuses the grass shoreline
+silhouette with the accepted sand pixels replacing water. The connected source has
+16 corner masks per pair. Ground
 materials are Grass, Dirt, Mud, Rock, Sand and Water. The source images still contain
 some repetition and edge differences; this integration does not assert perfect
 pixel-equal or visually invisible joins.
