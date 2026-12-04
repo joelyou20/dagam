@@ -22,6 +22,13 @@ GROUPS = {
         [["tools/terrain/build_pixel_meadow.py"]],
         ["Assets/Sprites/MeadowPixel", "Resources/Terrain/meadow_pixel_tileset.tres"],
     ),
+    "biomes": (
+        [
+            ["tools/terrain/build_biome_terrain.py"],
+            ["tools/terrain/build_biome_props.py"],
+        ],
+        ["Assets/Sprites/TerrainCollections", "Resources/Terrain/Collections"],
+    ),
     "cards": (
         [["tools/cards/build_item_cards.py"]],
         ["Assets/Hex/cards/IT-*.hextex", "Resources/Hex/item_keyword_regions.json"],

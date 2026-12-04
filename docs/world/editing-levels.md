@@ -19,6 +19,14 @@ Hex battles keep their separate 3D board.
 There is no level generation command to run. CI does not regenerate or overwrite
 map layouts. `TerrainPainting.tscn` remains available as a painting example.
 
+## Additional terrain collections
+
+The [five biome tilesets](../terrain/biome-tilesets.md) provide beach/dock, bright
+forest, town, house interior and cave entrance terrain, plus matching scenery.
+Load their saved TileSets on new TileMapLayers; existing maps retain their current
+assets. The guide distinguishes the native32 paintable atlases from the larger
+illustration studies.
+
 ## Reuse objects
 
 Drag scenes from `Scenes/World/Items` into **Objects**. These scenes include the

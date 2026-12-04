@@ -16,3 +16,6 @@ The [refactor implementation guide](docs/refactor-status.md) describes current o
 The overworld uses native Godot 2D scenes. Open `Scenes/Environments/MeadowTest.tscn`
 to paint terrain and move props or NPCs directly. See [editing levels](docs/world/editing-levels.md)
 for the reusable level template and object scenes. Hex battles keep their 3D board.
+
+The [biome tileset guide](docs/terrain/biome-tilesets.md) covers five additional
+32px terrain/scenery collections and Godot terrain painting.

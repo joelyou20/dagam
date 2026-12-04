@@ -20,7 +20,7 @@ to this exception list. Vendor code in `addons` is not project-owned GDScript.
 ## Generated content
 
 `tools/ci/check_generated.py` declares generation commands and all outputs for each
-group (`terrain`, `cards`, `runtime`, `content`). It runs the generators and fails
+group (`terrain`, `biomes`, `cards`, `runtime`, `content`). It runs the generators and fails
 on changed, deleted or new outputs, including the card keyword-region sidecar.
 Commit generator inputs and regenerated outputs together. A new generator or
 sidecar must be registered in that manifest. The content export reads the authored CardResource library and writes JSON for
