@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="WorldText" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/WorldText.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+speaker = ""
+lines = Array[String](["To-do: trim the hedges, bring Henry some new fish bait, find that dang key to the cellar… dropped it somewhere in the garden last week, I think."])

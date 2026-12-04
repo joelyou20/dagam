@@ -135,6 +135,8 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/alchemy.log -- res://Tests/Alchemy/Collection.tscn
       - name: Authored 2D world, study, persistence and battle return
         run: python tools/ci/run_godot.py --log /tmp/overworld-2d.log -- res://Tests/World/Overworld2D.tscn
+      - name: Arrival areas, physical routes and cottage cellar
+        run: python tools/ci/run_godot.py --log /tmp/arrival-areas.log -- res://Tests/World/ArrivalAreas.tscn
       - name: Pixel terrain corners and editor painting
         run: python tools/ci/run_godot.py --log /tmp/pixel-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd -- --pixel
       - name: Biome terrain seams, painting and scenery assets

@@ -18,7 +18,7 @@ their TileSets are unchanged. These assets do not create levels at runtime.
 2. Assign
    `Resources/Terrain/Collections/<collection>.tres` to **Tile Set**.
    If you create a replacement ground layer, assign it to the level root's
-   exported **Ground** property: this reference supplies world bounds and tile
+   exported **Terrain** property: this reference supplies world bounds and tile
    walkability. Make the layer's **Texture Filter** `Nearest` and leave its scale at `(1, 1)`.
 3. Open the **TileMap** bottom panel, choose **Terrains**, select a named material
    from terrain set 0 and use **Connect** to paint. Start with a base material,
