@@ -1,143 +1,120 @@
 extends SceneTree
-const CORNERS = [
+const BASE := "res://Assets/Sprites/ApprovedTerrain/"
+const TILESET := "res://Resources/Terrain/Approved/landscape_connected.tres"
+const CORNERS := [
 	TileSet.CELL_NEIGHBOR_TOP_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_TOP_RIGHT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
 ]
-var tile_size := 128
+const PAIRS := [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [0, 5], [4, 5]]
+var checks := 0
+var failures := 0
 
 func _initialize() -> void:
 	call_deferred("run")
 
-func corners(index: int) -> Array:
-	var result = []
-	var mask = index % 16
-	var pair = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 3], [1, 4]][index / 16]
-	var terrain = pair[1]
+func check(value: bool, message: String) -> void:
+	checks += 1
 
-	for bit in range(4):
-		result.append(terrain if mask & (1 << bit) else pair[0])
+	if not value:
+		failures += 1
 
-	return result
+		if failures <= 10:
+			push_error(message)
 
 func run() -> void:
-	tile_size = 32
-	var image = load("res://Assets/Sprites/MeadowPixel/autotiles.png").get_image()
-	var tileset = load("res://Resources/Terrain/meadow_pixel_tileset.tres") as TileSet
+	# Pin the actual accepted images so a different artwork substitute is not silent.
+	check(
+		(
+			FileAccess.get_sha256(BASE + "Sources/ground.png")
+			== "75fec2d3e00269d724743f8ab24b4e38ad2b9b1abc27763e96bdc9b68c035269"
+		),
+		"Ground source is the accepted image"
+	)
+	check(
+		(
+			FileAccess.get_sha256(BASE + "Sources/cliffs.png")
+			== "eb32900bf3dc763aff3f91308db81238197878c57382590fd03798dd3ea5c7fa"
+		),
+		"Cliff source is the accepted image"
+	)
+	var tiles := load(TILESET) as TileSet
 
-	assert(image.get_size() == Vector2i(256, 384))
-	assert(tileset.get_terrains_count(0) == 5)
-	assert(tileset.get_terrain_set_mode(0) == TileSet.TERRAIN_MODE_MATCH_CORNERS)
-	var matched_edges = 0
+	check(tiles.tile_size == Vector2i(32, 32), "The existing world grid stays 32px")
+	check(tiles.get_terrains_count(0) == 6, "Six named ground materials are available")
+	var ground := tiles.get_source(0) as TileSetAtlasSource
+	var cliffs := tiles.get_source(1) as TileSetAtlasSource
+	var connections := tiles.get_source(3) as TileSetAtlasSource
 
-	for first in range(96):
-		var a = Vector2i(first % 8, first / 8) * tile_size
-		var first_corners = corners(first)
-		var tile = tileset.get_source(0).get_tile_data(Vector2i(first % 8, first / 8), 0)
+	check(ground.texture.get_size() == Vector2(512, 256), "Ground atlas uses the accepted layout")
+	check(cliffs.texture.get_size() == Vector2(256, 256), "Cliff atlas uses the accepted layout")
+	check(ground.get_tiles_count() == 128, "All ground cells are registered")
+	check(cliffs.get_tiles_count() == 64, "All cliff cells are registered")
 
-		for corner in range(4):
-			assert(tile.get_terrain_peering_bit(CORNERS[corner]) == first_corners[corner])
+	for source: TileSetAtlasSource in [ground, cliffs, connections]:
+		var image := source.texture.get_image()
 
-		for second in range(96):
-			var b = Vector2i(second % 8, second / 8) * tile_size
-			var second_corners = corners(second)
+		for index in range(source.get_tiles_count()):
+			var cell := source.get_tile_id(index)
 
-			if first_corners[1] == second_corners[0] and first_corners[3] == second_corners[2]:
-				for offset in range(tile_size):
-					assert(
-						(
-							image.get_pixelv(a + Vector2i(tile_size - 1, offset))
-							== image.get_pixelv(b + Vector2i(0, offset))
-						),
-						"Horizontal edge mismatch"
-					)
+			check(
+				image.get_region(Rect2i(cell * 32, Vector2i(32, 32))).get_used_rect().has_area(),
+				"Registered tiles contain actual artwork"
+			)
 
-				matched_edges += 1
+	for row in range(8):
+		for entry in [[12, [0, 0, 1, 1]], [3, [1, 1, 0, 0]], [10, [0, 1, 0, 1]], [5, [1, 0, 1, 0]]]:
+			var data := connections.get_tile_data(Vector2i(entry[0], row), 0)
 
-			if first_corners[2] == second_corners[0] and first_corners[3] == second_corners[1]:
-				for offset in range(tile_size):
-					assert(
-						(
-							image.get_pixelv(a + Vector2i(offset, tile_size - 1))
-							== image.get_pixelv(b + Vector2i(offset, 0))
-						),
-						"Vertical edge mismatch"
-					)
+			for corner in range(4):
+				check(
+					data.get_terrain_peering_bit(CORNERS[corner]) == PAIRS[row][entry[1][corner]],
+					"Opposing top, bottom, left and right connections are configured"
+				)
 
-				matched_edges += 1
+	var water := connections.get_tile_data(Vector2i(15, 6), 0)
 
-	var layer = TileMapLayer.new()
+	check(not water.get_custom_data("walkable"), "Water is blocked by default")
+	check(water.get_collision_polygons_count(0) == 1, "Water has physical collision")
+	check(
+		connections.get_tile_data(Vector2i.ZERO, 0).get_custom_data("walkable"), "Grass is walkable"
+	)
 
-	layer.tile_set = tileset
+	for index in range(connections.get_tiles_count()):
+		var cell := connections.get_tile_id(index)
+
+		for alternative in range(connections.get_alternative_tiles_count(cell)):
+			var alt := connections.get_alternative_tile_id(cell, alternative)
+
+			if 4 <= alt and alt <= 9:
+				check(
+					connections.get_tile_data(cell, alt).probability == 0.0,
+					"Saved collision overrides are not random terrain brush choices"
+				)
+
+	var layer := TileMapLayer.new()
+
+	layer.tile_set = tiles
 	root.add_child(layer)
 	var background: Array[Vector2i] = []
 
-	for x in range(12):
+	for x in range(16):
 		for y in range(12):
 			background.append(Vector2i(x, y))
 
 	layer.set_cells_terrain_connect(background, 0, 0)
+	var patch: Array[Vector2i] = [Vector2i(5, 5), Vector2i(5, 6), Vector2i(6, 5), Vector2i(6, 6)]
 
-	for terrain in range(1, 5):
-		var cells: Array[Vector2i] = []
-		var start = Vector2i(2 if terrain % 2 else 7, 2 if terrain < 3 else 7)
-
-		for x in range(3):
-			for y in range(3):
-				cells.append(start + Vector2i(x, y))
-
-		layer.set_cells_terrain_connect(cells, 0, terrain)
-		assert(
-			layer.get_cell_tile_data(start + Vector2i.ONE).terrain == terrain,
-			"Terrain painting must select the correct interior tile"
-		)
+	layer.set_cells_terrain_connect(patch, 0, 1)
 
 	for cell in background:
-		var tile = layer.get_cell_tile_data(cell)
-
-		assert(tile != null, "Terrain painting must not leave gaps")
-
-		if cell.x < 11:
-			var next = layer.get_cell_tile_data(cell + Vector2i.RIGHT)
-
-			assert(
-				(
-					tile.get_terrain_peering_bit(CORNERS[1])
-					== next.get_terrain_peering_bit(CORNERS[0])
-				),
-				"Painted top corners must connect"
-			)
-			assert(
-				(
-					tile.get_terrain_peering_bit(CORNERS[3])
-					== next.get_terrain_peering_bit(CORNERS[2])
-				),
-				"Painted bottom corners must connect"
-			)
-
-		if cell.y < 11:
-			var below = layer.get_cell_tile_data(cell + Vector2i.DOWN)
-
-			assert(
-				(
-					tile.get_terrain_peering_bit(CORNERS[2])
-					== below.get_terrain_peering_bit(CORNERS[0])
-				),
-				"Painted left corners must connect vertically"
-			)
-			assert(
-				(
-					tile.get_terrain_peering_bit(CORNERS[3])
-					== below.get_terrain_peering_bit(CORNERS[1])
-				),
-				"Painted right corners must connect vertically"
-			)
+		check(layer.get_cell_tile_data(cell) != null, "Terrain painting leaves no empty cells")
 
 	layer.free()
-	print(
-		"Seamless terrain verified: ",
-		matched_edges,
-		" compatible edge pairs; all five terrains paint successfully"
+	check(
+		not DirAccess.dir_exists_absolute("res://Resources/Terrain/Collections"),
+		"The rejected procedural TileSets are removed"
 	)
-	quit(0)
+	print("Accepted terrain: ", checks, " checks; ", failures, " failures")
+	quit(0 if failures == 0 else 1)

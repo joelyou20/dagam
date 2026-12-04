@@ -32,7 +32,7 @@ This environment pass follows sections 10, 11 and 14 of the supplied
 ordinary welcoming atmosphere, visible discoveries, optional cellar investigation
 and the portrait/cabinet-note environmental clues. It also follows recent project
 decisions: native2D overworld, cards as collectibles, source-preserving Inscription,
-32px grid and authored Godot scenes. The new terrain collections supply the maps.
+32px grid and authored Godot scenes. The accepted painted ground/cliff TileSet supplies the maps.
 
 The document's proposed blank-card economy, three-inscription tutorial gate,
 Mayor following/schedules, axe-clearing interaction, day-one ending sequence,
@@ -44,7 +44,7 @@ uses the existing shopkeeper animation as a temporary visual.
 ## Edit in Godot
 
 Open any location in the 2D editor. Its **Ground** TileMapLayer owns the terrain
-cells; **Scenery** layers/nodes own decoration. **Objects** contains saved reusable
+cells; **Cliffs** layers own cliff pieces. **Objects** contains saved reusable
 card-source scenes with stable local source IDs. Region Resources live under
 `Resources/World/Arrival` and are referenced by both the level and WorldItems.
 The level's exported **Terrain** reference identifies Ground for world bounds and
@@ -52,9 +52,10 @@ walkability. Do not assign decorative tile layers to the optional **Solids** fie
 that field treats every occupied cell as blocked.
 
 Saved markers identify return positions and points of interest. Saved door nodes
-own their destination scene and marker. The cottage exterior is composed from the
+own their destination scene and marker. The cottage exterior uses the existing Simple House card sprite through the
 reusable `Scenes/World/Scenery/Cottage.tscn` visual/collision scene. The rooms have
-editable static collision shapes for their walls. No runtime builder, layout JSON
+editable static collision shapes for their walls. Scenery uses existing card-linked object sprites; the earlier decorative atlases
+and procedural terrain collections are removed. No runtime builder, layout JSON
 or scene generator owns these environments; edit and save the `.tscn` files.
 
 World text lives in `Resources/World/Arrival/Text/*.tres` using `WorldText`.

@@ -13,17 +13,19 @@ Player and NPC sprites use nearest filtering. Menus and dialogue retain MSDF fon
 carry, tired, drop and wave frames; the 2D animation component uses the relevant
 states. Contextual item use follows the facing direction without action menus.
 
-`tools/terrain/build_pixel_meadow.py` compiles the pixel sources in
-`Artwork/MeadowPixel` into the prop atlas and native 32-pixel terrain tiles. The
-TileSet includes matching terrain corners, walkability data and water collision.
-This tool generates assets, never scene layouts. `Scenes/World/Pond.tscn` contains
-editable water/bank polygons and the canvas shader for waves and fish shadows.
+The accepted ground/cliff images are sliced with Godot's image tools. See the
+[painted terrain guide](terrain/biome-tilesets.md) for source images, the TileSet and
+normal editor painting. The previous procedural terrain and duplicate decoration
+atlases are removed. `tools/cards/pack_world_sprites.py` retains packing of existing
+card-linked object art. `Scenes/World/Pond.tscn` retains editable water/bank polygons
+and the canvas shader for waves and fish shadows in the meadow test fixture.
 
 Regenerate asset outputs with:
 
 ```sh
 python tools/player/build_action_frames.py
-python tools/terrain/build_pixel_meadow.py
+python tools/cards/pack_world_sprites.py
+python tools/ci/run_godot.py -- --script res://tools/terrain/slice_approved_cli.gd
 ```
 
 `Tests/Player/player_animation_test.gd` verifies cardinal movement, blocked facing

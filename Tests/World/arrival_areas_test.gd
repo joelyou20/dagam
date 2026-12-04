@@ -51,8 +51,8 @@ func _check_authored_scene(area: String) -> void:
 	check(level.terrain != null and level.spawn != null, area + " assigns terrain and spawn")
 	check(level.terrain.get_used_cells().size() >= 200, area + " contains saved painted terrain")
 	check(
-		level.terrain.tile_set.resource_path.begins_with("res://Resources/Terrain/Collections/"),
-		area + " uses a new biome terrain collection"
+		level.terrain.tile_set.resource_path.begins_with("res://Resources/Terrain/Approved/"),
+		area + " uses the accepted artwork TileSet"
 	)
 	check(level.region != null, area + " has an authored region")
 	check(not _regions.has(level.region.resource_path), area + " owns a distinct region")
