@@ -7,7 +7,7 @@ const CORNERS := [
 	TileSet.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER,
 	TileSet.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
 ]
-const PAIRS := [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [0, 5], [4, 5]]
+const PAIRS := [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3], [0, 5], [4, 5], [0, 4]]
 var checks := 0
 var failures := 0
 
@@ -63,7 +63,7 @@ func run() -> void:
 				"Registered tiles contain actual artwork"
 			)
 
-	for row in range(8):
+	for row in range(PAIRS.size()):
 		for entry in [[12, [0, 0, 1, 1]], [3, [1, 1, 0, 0]], [10, [0, 1, 0, 1]], [5, [1, 0, 1, 0]]]:
 			var data := connections.get_tile_data(Vector2i(entry[0], row), 0)
 
@@ -73,6 +73,20 @@ func run() -> void:
 					"Opposing top, bottom, left and right connections are configured"
 				)
 
+	var dock: Node = load("res://Scenes/Environments/Arrival/Dock.tscn").instantiate()
+	var dock_ground: TileMapLayer = dock.get_node("Ground")
+	var boundaries := {7: 0, 8: 0}
+
+	for cell in dock_ground.get_used_cells():
+		var coordinate := dock_ground.get_cell_atlas_coords(cell)
+
+		if dock_ground.get_cell_source_id(cell) == 3 and coordinate.y in boundaries:
+			if coordinate.x > 0 and coordinate.x < 15:
+				boundaries[coordinate.y] += 1
+
+	check(boundaries[7] > 0, "Dock shoreline uses sand-water edge and corner tiles")
+	check(boundaries[8] > 0, "Dock beach uses grass-sand edge and corner tiles")
+	dock.free()
 	var water := connections.get_tile_data(Vector2i(15, 6), 0)
 
 	check(not water.get_custom_data("walkable"), "Water is blocked by default")
