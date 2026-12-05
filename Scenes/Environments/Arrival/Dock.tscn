@@ -32,6 +32,8 @@
 [ext_resource type="Resource" path="res://Resources/World/Arrival/Text/dock_welcome.tres" id="30_uvs6u"]
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="arrival_mayor"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="player_scene"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o046s"]
 size = Vector2(96, 32)
 
@@ -433,3 +435,6 @@ shape = SubResource("RectangleShape2D_o046s")
 z_index = -5
 tile_map_data = PackedByteArray("AAADAAIAAQAAAAAAAAADAAMAAQAAAAEAAAADAAQAAQAAAAMAAAAEAAIAAQABAAAAAAAEAAMAAQABAAEAAAAEAAQAAQABAAMAAAAFAAIAAQABAAAAAAAFAAMAAQABAAEAAAAFAAQAAQABAAMAAAAGAAIAAQABAAAAAAAGAAMAAQABAAEAAAAGAAQAAQABAAMAAAAHAAIAAQABAAAAAAAHAAMAAQABAAEAAAAHAAQAAQABAAMAAAAIAAIAAQABAAAAAAAIAAMAAQABAAEAAAAIAAQAAQABAAMAAAAJAAIAAQADAAAAAAAJAAMAAQADAAEAAAAJAAQAAQADAAMAAAA=")
 tile_set = ExtResource("3_loppd")
+
+[node name="Player" parent="." instance=ExtResource("player_scene")]
+position = Vector2(720, 784)

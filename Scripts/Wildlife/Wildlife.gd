@@ -8,7 +8,8 @@ var definition: WildlifeDefinition:
 
 		if value != null:
 			card_resource = value.card
-var world_query: SceneWorldQuery
+var level_occupancy: LevelGridOccupancy
+var facing := Vector2.DOWN
 var destination := Vector2.INF
 var pause_time := 0.0
 var age := 0.0
@@ -42,7 +43,7 @@ func _process(delta: float) -> void:
 	age += delta
 	_animate()
 
-	if not can_roam() or world_query == null or not is_instance_valid(world_query.scene):
+	if not can_roam() or level_occupancy == null or not is_instance_valid(level_occupancy.scene):
 		return
 
 	var context := _movement_context(player.global_position)
@@ -60,7 +61,7 @@ func _process(delta: float) -> void:
 			destination = Vector2.INF
 
 			if not AlchemyManager.ledger.move_wildlife(
-				instance_id, global_position, world_query.scene.scene_file_path
+				instance_id, global_position, level_occupancy.scene.scene_file_path
 			):
 				pause_time = definition.movement.pause_seconds
 
@@ -72,8 +73,11 @@ func _process(delta: float) -> void:
 		pause_time = definition.movement.pause_seconds
 		destination = definition.movement.choose_destination(context)
 
-func _movement_context(threat: Vector2) -> WildlifeMovementContext:
-	var context := WildlifeMovementContext.new()
+		if destination.is_finite() and not destination.is_equal_approx(global_position):
+			facing = global_position.direction_to(destination)
+
+func _movement_context(threat: Vector2) -> SpriteMovementContext:
+	var context := SpriteMovementContext.new()
 	var record: Dictionary = AlchemyManager.ledger.objects.get(instance_id, {})
 
 	if record.is_empty() or record.state != "physical":
@@ -81,10 +85,13 @@ func _movement_context(threat: Vector2) -> WildlifeMovementContext:
 
 	context.position = global_position
 	context.anchor = WorldGrid.position_of(record.get("anchor", record.get("position", [0, 0])))
+	context.facing = facing
 	context.threat = threat
 	context.random = _random
-	context.footprint = WorldGrid.object_footprint(record)
-	context.can_enter = world_query.wildlife_position_valid.bind(instance_id, context.footprint)
+	context.size_in_cells = WorldGrid.get_placed_object_size_in_cells(record)
+	context.can_enter = level_occupancy.can_actor_enter_grid_cells.bind(
+		instance_id, context.size_in_cells
+	)
 
 	return context
 

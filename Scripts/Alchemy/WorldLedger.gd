@@ -222,7 +222,7 @@ func move_wildlife(id: String, point: Vector2, scene: String) -> bool:
 		or record.state != "physical"
 		or record.scene != scene
 		or not point.is_finite()
-		or not WorldGrid.aligned(point, WorldGrid.object_footprint(record))
+		or not WorldGrid.aligned(point, WorldGrid.get_placed_object_size_in_cells(record))
 	):
 		return false
 

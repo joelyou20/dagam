@@ -1,6 +1,6 @@
 extends Node
 const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
-const Avoid = preload("res://Scripts/Wildlife/Movement/AvoidThreatMovement.gd")
+const Avoid = preload("res://Scripts/AI/WorldSprite/FleeOnApproachAI.gd")
 var checks := 0
 var failures: Array[String] = []
 
@@ -69,7 +69,7 @@ func _check_spawning() -> void:
 	}
 	var objects := {source.id: source}
 	var rolls := {}
-	var spawner := WildlifeSpawner.new(
+	var spawner := CardSourceSpawner.new(
 		[species], objects, rolls, random, 1, "level-a", func(_point, _ignore, _size): return true
 	)
 
@@ -100,7 +100,7 @@ func _check_spawning() -> void:
 		spawner.try_spawn(other, species) == 0 and random.state == rng_state,
 		"Another scene cannot spawn or consume a roll"
 	)
-	var next_day := WildlifeSpawner.new(
+	var next_day := CardSourceSpawner.new(
 		[species], objects, rolls, random, 2, "level-a", func(_point, _ignore, _size): return false
 	)
 
@@ -114,13 +114,24 @@ func _check_spawning() -> void:
 		),
 		"A blocked placement still records the day's attempt"
 	)
+	var approach := OnPlayerApproach.new()
+
+	approach.radius_pixels = 32.0
+	check(
+		(
+			approach.matches(&"player_approach", Vector2.ZERO, Vector2(16, 0))
+			and not approach.matches(&"player_approach", Vector2.ZERO, Vector2(48, 0))
+			and not approach.matches(&"level_visit", Vector2.ZERO, Vector2(16, 0))
+		),
+		"Approach conditions respond only to proximity events in range"
+	)
 	var large: WildlifeDefinition = species.duplicate()
 
 	large.card = species.card.duplicate()
 	large.card.footprint = Vector2i(2, 2)
 	large.allow_source_cell = true
 	var footprints: Array[Vector2i] = []
-	var large_spawn := WildlifeSpawner.new(
+	var large_spawn := CardSourceSpawner.new(
 		[large],
 		objects,
 		rolls,
@@ -139,7 +150,7 @@ func _check_spawning() -> void:
 	)
 
 func _check_movement() -> void:
-	var context := WildlifeMovementContext.new()
+	var context := SpriteMovementContext.new()
 
 	context.position = Vector2(16, 16)
 	context.anchor = context.position
@@ -157,6 +168,11 @@ func _check_movement() -> void:
 		movement.speed(context) == movement.escape_speed,
 		"Threat proximity selects configured escape speed"
 	)
+	movement.require_vision_cone = true
+	context.facing = Vector2.LEFT
+	check(not movement.is_threatened(context), "An approach from behind does not trigger the cone")
+	context.facing = Vector2.RIGHT
+	check(movement.is_threatened(context), "An approach from the front triggers the cone")
 	context.can_enter = func(point): return point.x >= 16
 	check(movement.choose_destination(context).x >= 16, "Movement respects injected occupancy")
 	context.can_enter = func(_point): return false
@@ -179,15 +195,16 @@ func _check_record_queries() -> void:
 			{"id": "weight", "item": "rock", "scene": "", "state": "physical", "position": [16, 16]}
 		}
 	}
-	var query := SceneWorldQuery.new(level, state.records, {"rock": {"footprint": [1, 1]}})
+	var query := LevelGridOccupancy.new(level, state.records, {"rock": {"footprint": [1, 1]}})
 
 	query.record_source = func(): return state.records
 	check(
-		query.occupied(Vector2(16, 16), Vector2i.ONE), "Scene query sees the current world records"
+		query.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
+		"Scene query sees the current world records"
 	)
 	state.records = {}
 	check(
-		not query.occupied(Vector2(16, 16), Vector2i.ONE),
+		not query.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
 		"Snapshot replacement cannot leave a retained query reading old records"
 	)
 	level.free()

@@ -1,38 +1,25 @@
-# Wildlife Resources
+# World actor spawning and movement
 
-`Resources/Wildlife/library.tres` explicitly lists the active species. Add a
-`WildlifeDefinition` Resource there to introduce another species. No factory switch
-or manager constant is required.
+`Resources/Wildlife/library.tres` lists the card actors that can spawn from world
+objects. Each entry references its CardResource, source cards, actor scene, and
+animation. Shared `Spawner` logic resolves chance and grid placement. The
+`CardSourceSpawner` adapter records the result within the Alchemy transaction.
 
-Each definition references its CardResource, source cards and actor PackedScene.
-It also supplies the spawn event, chance, search radius and whether the source cell
-can be used. Current chances remain 2% for Lily Sprite, 35% for Butterfly and 40%
-for Worm. Pickup remains a distinct event; studying an object does not remove it
-or emit pickup.
+Choose a spawn condition Resource in the Inspector. `OnLevelVisit` supplies the
+daily rolls for Butterfly and Lily Sprite. `OnSourceAction` matches an explicit
+action such as pickup. Studying an object leaves it in the world, so it does not
+emit pickup. `OnPlayerApproach` is available for callers that supply a proximity
+event and the observer position. A failed roll or blocked placement still uses
+the attempt for that source and day.
 
-A nullable movement Resource keeps stationary creatures still. Wandering and
-avoidance are reusable policies under `Scripts/Wildlife/Movement`. Their Inspector
-fields control home radius, walking/escape speed, threat distance and pauses. The
-same policy can be shared, or made unique for a species. Policies receive a
-`WildlifeMovementContext` with coordinates, seeded RNG and a scene-scoped valid-step
-query. They do not access the player, Alchemy singleton or species names.
+Assign a movement Resource from `Scripts/AI/WorldSprite`. `RandomPatrolAI` has
+separate settings for radius, speed and pause duration. `FleeOnApproachAI` adds
+an alert distance, escape speed and optional facing cone. Butterfly uses patrol,
+Lily Sprite uses flee, and Worm stays in place. Enable the cone in the Inspector
+to allow an approach from behind. The actor owns its facing, destination, timers
+and RNG and receives legal destinations through `LevelGridOccupancy`.
 
-Animation uses standard `SpriteFrames`. Butterfly has two authored wing frames;
-other species can supply different frames without another script. Animation data
-is shared and read-only. Each runtime actor owns its clock, destination and RNG.
-
-`WildlifeSpawner` owns spawn decisions over explicitly supplied records, saved
-rolls, RNG, day, scene identity and a placement query. Failed chance/placement
-attempts remain recorded for the day. Another scene cannot consume a roll. Placement
-checks the configured creature footprint across all occupied cells. The application
-factory constructs these dependencies; the Alchemy transaction persists or rolls
-back the operation. Movement updates go through the ledger's command method.
-
-Retained scene queries use a record provider so a restored or rolled-back snapshot
-cannot leave wildlife reading an old dictionary. Grid geometry is shared in
-`WorldGridMath`; application-level grid queries remain in `WorldGrid`.
-
-`Tests/World/WildlifeResources.tscn` checks configurable species, alternate source
-cards, chance validation, duplicate definitions, footprints, scene isolation,
-repeat/failed rolls, movement constraints and query freshness. `ItemWorld.tscn`
-checks spawned actors, fleeing, interaction holds and persistence in the playable map.
+For a playable level, place `Scenes/Player.tscn` on a walkable tile and assign the
+level’s terrain. The Player scene owns its Movement node. The level binds the
+terrain check and sets the camera limits. Scene transitions use the destination
+marker and carry the existing player across.

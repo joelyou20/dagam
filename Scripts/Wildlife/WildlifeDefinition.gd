@@ -4,19 +4,25 @@ extends Resource
 @export var card: CardResource
 @export var actor_scene: PackedScene
 @export var source_cards: Array[CardResource] = []
-@export_enum("nearby", "pickup") var spawn_event := "nearby"
+@export var spawn_condition: SpawnCondition
 @export_range(0.0, 1.0) var spawn_chance := 0.1
 @export_range(0, 12) var spawn_radius := 3
 @export var allow_source_cell := false
-@export var movement: WildlifeMovement
+@export var movement: WorldSpriteAI
 @export var animation: SpriteFrames
 
 func source_key() -> String:
 	return card.world_key if card != null else ""
 
-func matches_source(source: Dictionary, event: String) -> bool:
+func matches_source(
+	source: Dictionary, event: StringName, observer_position := Vector2.INF
+) -> bool:
 	return (
-		event == spawn_event
+		spawn_condition != null
+		and source.get("position", []).size() == 2
+		and spawn_condition.matches(
+			event, WorldGridMath.position_of(source.position), observer_position
+		)
 		and source_cards.any(func(value): return value.world_key == source.item)
 	)
 
@@ -45,7 +51,7 @@ func validation_errors() -> Array[String]:
 		errors.append("Wildlife requires valid source cards")
 
 	if (
-		spawn_event not in ["nearby", "pickup"]
+		spawn_condition == null
 		or not is_finite(spawn_chance)
 		or spawn_chance < 0
 		or spawn_chance > 1

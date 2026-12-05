@@ -2,15 +2,11 @@ class_name WorldGrid
 extends WorldGridMath
 ## Application queries over the shared grid geometry.
 
-static func footprint(definition: String) -> Vector2i:
-	var data: Array = AlchemyManager.items.get(definition, {}).get("footprint", [1, 1])
+static func get_card_size_in_cells(world_key: String) -> Vector2i:
+	return LevelGridOccupancy.get_card_size_in_cells(world_key, AlchemyManager.items)
 
-	return Vector2i(data[0], data[1])
-
-static func object_footprint(object: Dictionary) -> Vector2i:
-	var size: Array = object.get("footprint", [])
-
-	return Vector2i(size[0], size[1]) if size.size() == 2 else footprint(object.item)
+static func get_placed_object_size_in_cells(object: Dictionary) -> Vector2i:
+	return LevelGridOccupancy.get_placed_object_size_in_cells(object, AlchemyManager.items)
 
 static func can_place(point: Vector2, size := ONE, ignore := "") -> bool:
 	var player = PlayerManager.get_player_node()
@@ -24,24 +20,18 @@ static func can_place(point: Vector2, size := ONE, ignore := "") -> bool:
 	):
 		return false
 
-	for index in cells(point, size):
-		var center := (Vector2(index) + Vector2.ONE * 0.5) * CELL_SIZE
+	return level_occupancy().can_actor_enter_grid_cells(point, ignore, size)
 
-		if not contains(center) or not supported(center, player):
-			return false
+static func is_ground_walkable_at(point: Vector2) -> bool:
+	return level_occupancy().is_ground_walkable_at(point)
 
-	return not occupied(point, size, ignore)
+static func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "") -> bool:
+	return level_occupancy().has_placement_obstacle_in_cells(point, size, ignore)
 
-static func supported(point: Vector2, player: CharacterBody2D) -> bool:
-	return query().supported(point, player)
+static func has_ground_tile_at(point: Vector2) -> bool:
+	return level_occupancy().has_ground_tile_at(point)
 
-static func occupied(point: Vector2, size: Vector2i, ignore := "") -> bool:
-	return query().occupied(point, size, ignore)
-
-static func contains(point: Vector2) -> bool:
-	return query().contains(point)
-
-static func query() -> RefCounted:
-	return load("res://Scripts/World/SceneWorldQuery.gd").new(
+static func level_occupancy() -> LevelGridOccupancy:
+	return LevelGridOccupancy.new(
 		SceneManager.current_scene, AlchemyManager.ledger.objects, AlchemyManager.items
 	)

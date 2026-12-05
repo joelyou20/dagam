@@ -85,7 +85,7 @@ func _context(player: CharacterBody2D, card: CardResource, manager: Node) -> Wor
 	var direction: Vector2 = player.get_node("Movement").facing_direction
 	var ahead := WorldGrid.snap(player.global_position + direction * WorldGrid.CELL_SIZE)
 
-	if WorldGrid.supported(ahead, player):
+	if WorldGrid.is_ground_walkable_at(ahead):
 		context.point = ahead
 
 	return context

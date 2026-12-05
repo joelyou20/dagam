@@ -15,21 +15,38 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	var player := PlayerManager.get_player_node() as CharacterBody2D
+	if get_parent() == get_tree().root and _has_authored_player():
+		SceneManager.register_direct_level(self)
+
+	var player := PlayerManager.get_player_node() as PlayerController
 
 	if player != null:
-		player.global_position = spawn.global_position
-		player.get_node("Movement").stop()
-		var camera: Camera2D = player.get_node("Camera2D")
-		var bounds := terrain.get_used_rect()
-		var first := terrain.to_global(Vector2(bounds.position) * WorldGrid.CELL_SIZE)
-		var last := terrain.to_global(Vector2(bounds.end) * WorldGrid.CELL_SIZE)
+		configure_player(player)
 
-		camera.limit_left = floori(first.x)
-		camera.limit_top = floori(first.y)
-		camera.limit_right = ceili(last.x)
-		camera.limit_bottom = ceili(last.y)
-		camera.reset_smoothing()
+func _has_authored_player() -> bool:
+	for child in get_children():
+		if child is PlayerController:
+			return true
+
+	return false
+
+func configure_player(player: PlayerController) -> void:
+	player.movement.set_walkable_ground(is_walkable)
+
+	var camera := player.get_node_or_null("Camera2D") as Camera2D
+
+	if camera == null or terrain == null:
+		return
+
+	var bounds := terrain.get_used_rect()
+	var first := terrain.to_global(Vector2(bounds.position) * WorldGrid.CELL_SIZE)
+	var last := terrain.to_global(Vector2(bounds.end) * WorldGrid.CELL_SIZE)
+
+	camera.limit_left = floori(first.x)
+	camera.limit_top = floori(first.y)
+	camera.limit_right = ceili(last.x)
+	camera.limit_bottom = ceili(last.y)
+	camera.reset_smoothing()
 
 func contains_point(point: Vector2) -> bool:
 	return (

@@ -4,11 +4,16 @@
 [ext_resource type="PackedScene" path="res://Scenes/Wildlife/Wildlife.tscn" id="scene"]
 [ext_resource type="Resource" path="res://Resources/Cards/worm.tres" id="card"]
 [ext_resource type="Resource" path="res://Resources/Cards/rock.tres" id="rock"]
+[ext_resource type="Script" path="res://Scripts/World/Spawning/OnSourceAction.gd" id="spawn_condition"]
+
+[sub_resource type="Resource" id="SpawnCondition"]
+script = ExtResource("spawn_condition")
+
 [resource]
 script = ExtResource("script")
 card = ExtResource("card")
 actor_scene = ExtResource("scene")
 source_cards = Array[ExtResource("card_type")]([ExtResource("rock")])
-spawn_event = "pickup"
+spawn_condition = SubResource("SpawnCondition")
 spawn_chance = 0.4
 allow_source_cell = true

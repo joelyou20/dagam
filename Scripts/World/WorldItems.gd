@@ -32,7 +32,7 @@ func _register_sources() -> void:
 			actor.source_id = str(authored.get_path_to(actor))
 
 		if actor is WildlifeActor:
-			actor.world_query = _wildlife_query()
+			actor.level_occupancy = _level_occupancy()
 
 		var entry := {"id": actor.source_id, "item": actor.item_id}
 
@@ -57,7 +57,7 @@ func _register_sources() -> void:
 		var dimensions := (
 			actor.card_resource.footprint
 			if actor.card_resource != null
-			else WorldGrid.footprint(actor.item_id)
+			else WorldGrid.get_card_size_in_cells(actor.item_id)
 		)
 		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())
 
@@ -110,7 +110,7 @@ func refresh() -> void:
 				continue
 
 			if actor is WildlifeActor:
-				actor.world_query = _wildlife_query()
+				actor.level_occupancy = _level_occupancy()
 
 			actor.instance_id = id
 			actor.item_id = object.item
@@ -123,8 +123,8 @@ func refresh() -> void:
 func _seed_wildlife() -> void:
 	AlchemyManager.seed_wildlife(get_parent())
 
-func _wildlife_query() -> SceneWorldQuery:
-	var query := SceneWorldQuery.new(
+func _level_occupancy() -> LevelGridOccupancy:
+	var query := LevelGridOccupancy.new(
 		get_parent(), AlchemyManager.ledger.objects, AlchemyManager.items
 	)
 

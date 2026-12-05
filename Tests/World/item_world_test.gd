@@ -1,6 +1,6 @@
 extends Node
 const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
-var spawner: WildlifeSpawner
+var spawner: CardSourceSpawner
 var checks := 0
 var failures := 0
 var world: Node
@@ -134,8 +134,10 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
 			if (
-				WorldGrid.query().wildlife_position_valid(point)
-				and WorldGrid.query().wildlife_position_valid(point + Vector2.RIGHT * 32)
+				WorldGrid.level_occupancy().can_actor_enter_grid_cells(point)
+				and WorldGrid.level_occupancy().can_actor_enter_grid_cells(
+					point + Vector2.RIGHT * 32
+				)
 			):
 				return point
 

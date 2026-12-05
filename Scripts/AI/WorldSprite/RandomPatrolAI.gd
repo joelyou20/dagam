@@ -1,13 +1,13 @@
-class_name WildlifeWanderMovement
-extends WildlifeMovement
+class_name RandomPatrolAI
+extends WorldSpriteAI
 @export_range(0, 20) var roam_radius := 3
 
-func candidates(context: WildlifeMovementContext, leave_home := false) -> Array[Vector2]:
+func candidates(context: SpriteMovementContext, leave_home := false) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 
 	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		var point := WorldGridMath.snap(
-			context.position + direction * WorldGridMath.CELL_SIZE, context.footprint
+			context.position + direction * WorldGridMath.CELL_SIZE, context.size_in_cells
 		)
 
 		if (
@@ -21,7 +21,7 @@ func candidates(context: WildlifeMovementContext, leave_home := false) -> Array[
 
 	return result
 
-func choose_destination(context: WildlifeMovementContext) -> Vector2:
+func choose_destination(context: SpriteMovementContext) -> Vector2:
 	var points := candidates(context)
 
 	return (

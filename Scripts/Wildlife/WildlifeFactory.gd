@@ -53,12 +53,12 @@ static func create_spawner(
 	rolls: Dictionary,
 	random: RandomNumberGenerator,
 	day: int
-) -> WildlifeSpawner:
-	var query := SceneWorldQuery.new(level, objects, cards)
+) -> CardSourceSpawner:
+	var query := LevelGridOccupancy.new(level, objects, cards)
 	# Capture the query strongly; a bound RefCounted method alone does not own it.
 	var can_spawn := func(point, ignore, size):
-		return query.wildlife_position_valid(point, ignore, size)
+		return query.can_actor_enter_grid_cells(point, ignore, size)
 
-	return WildlifeSpawner.new(
+	return CardSourceSpawner.new(
 		definitions(), objects, rolls, random, day, level.scene_file_path, can_spawn
 	)

@@ -1,12 +1,12 @@
-class_name WildlifeMovement
+class_name WorldSpriteAI
 extends Resource
 @export_range(0.0, 10.0) var pause_seconds := 0.8
 @export_range(0.1, 200.0) var walk_speed := 15.0
 
-func choose_destination(_context: WildlifeMovementContext) -> Vector2:
+func choose_destination(_context: SpriteMovementContext) -> Vector2:
 	return Vector2.INF
 
-func speed(_context: WildlifeMovementContext) -> float:
+func speed(_context: SpriteMovementContext) -> float:
 	return walk_speed
 
 func validation_errors() -> Array[String]:

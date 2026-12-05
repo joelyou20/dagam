@@ -1,13 +1,27 @@
-extends WildlifeWanderMovement
+extends RandomPatrolAI
 @export_range(0.0, 1000.0) var alert_distance := 115.0
 @export_range(0.1, 200.0) var escape_speed := 26.0
 
-func is_threatened(context: WildlifeMovementContext) -> bool:
-	return (
-		context.threat.is_finite() and context.position.distance_to(context.threat) < alert_distance
-	)
+@export var require_vision_cone := false
+@export_range(1.0, 360.0) var vision_angle_degrees := 120.0
 
-func choose_destination(context: WildlifeMovementContext) -> Vector2:
+func is_threatened(context: SpriteMovementContext) -> bool:
+	if not context.threat.is_finite():
+		return false
+
+	var toward_threat := context.threat - context.position
+
+	if toward_threat.length() >= alert_distance:
+		return false
+
+	if not require_vision_cone or toward_threat.is_zero_approx():
+		return true
+
+	var minimum_dot := cos(deg_to_rad(vision_angle_degrees * 0.5))
+
+	return context.facing.dot(toward_threat.normalized()) >= minimum_dot
+
+func choose_destination(context: SpriteMovementContext) -> Vector2:
 	if not is_threatened(context):
 		return super.choose_destination(context)
 
@@ -20,7 +34,7 @@ func choose_destination(context: WildlifeMovementContext) -> Vector2:
 
 	return points[0] if not points.is_empty() else Vector2.INF
 
-func speed(context: WildlifeMovementContext) -> float:
+func speed(context: SpriteMovementContext) -> float:
 	return escape_speed if is_threatened(context) else walk_speed
 
 func validation_errors() -> Array[String]:

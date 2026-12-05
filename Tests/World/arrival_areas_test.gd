@@ -19,14 +19,14 @@ func run() -> void:
 	for area in AREAS:
 		_check_authored_scene(area)
 
-	world = load("res://Scenes/Root.tscn").instantiate()
-	world.starting_scene_path = AREA_ROOT + "Dock.tscn"
-	world.spawn_point_name = "PlayerSpawn"
+	world = load(AREA_ROOT + "Dock.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(1.2)
 	player = PlayerManager.get_player_node()
-	check(player != null, "Arrival world uses the shared player")
+	check(player != null and player.get_parent() == world, "Dock owns a reusable Player instance")
+	check(SceneManager.current_scene == world, "Dock works when opened directly")
+	await _check_player_step(world, _reachable_cells(world))
 
 	for area in AREAS:
 		await _check_live_area(area)
@@ -35,7 +35,7 @@ func run() -> void:
 	await _check_travel()
 	await _check_inscription_and_rest()
 	await _check_save_return()
-	world.queue_free()
+	SceneManager.current_scene.queue_free()
 	await pause()
 	print("Arrival area navigation and integration checks passed: ", checks)
 	get_tree().quit()

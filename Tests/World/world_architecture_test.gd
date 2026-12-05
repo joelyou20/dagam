@@ -1,5 +1,5 @@
 extends Node
-const Query = preload("res://Scripts/World/SceneWorldQuery.gd")
+const Query = preload("res://Scripts/World/LevelGridOccupancy.gd")
 const History = preload("res://Scripts/World/WorldHistory.gd")
 var checks := 0
 
@@ -45,7 +45,9 @@ func run() -> void:
 	var query := Query.new(first, manager.ledger.objects, manager.items)
 
 	check(
-		query.objects().all(func(object): return object.scene == first.scene_file_path),
+		query.get_level_object_records().all(
+			func(object): return object.scene == first.scene_file_path
+		),
 		"Occupancy query reads only its scene"
 	)
 	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns level bounds")

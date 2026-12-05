@@ -44,9 +44,11 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * WorldGrid.CELL_SIZE
 
 			if (
-				WorldGrid.supported(point, player)
-				and not WorldGrid.occupied(point, Vector2i.ONE)
-				and not WorldGrid.occupied(point + Vector2.DOWN * WorldGrid.CELL_SIZE, Vector2i.ONE)
+				WorldGrid.is_ground_walkable_at(point)
+				and not WorldGrid.has_placement_obstacle_in_cells(point, Vector2i.ONE)
+				and not WorldGrid.has_placement_obstacle_in_cells(
+					point + Vector2.DOWN * WorldGrid.CELL_SIZE, Vector2i.ONE
+				)
 			):
 				return point
 

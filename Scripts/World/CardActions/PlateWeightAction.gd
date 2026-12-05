@@ -24,7 +24,7 @@ func can_execute(context: WorldCardUseContext) -> bool:
 			context.point,
 			context.card.footprint,
 			WorldGrid.position_of(source.position),
-			WorldGrid.object_footprint(source)
+			WorldGrid.get_placed_object_size_in_cells(source)
 		):
 			return true
 

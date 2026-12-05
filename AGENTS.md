@@ -64,10 +64,15 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Keep instance HP, stacks, quantities, study state and positions outside shared
   card assets. World actions receive a typed card, explicit target/read state and
   narrow command callbacks, not an unrestricted manager/controller reference.
-- Wildlife species belong in `Resources/Wildlife/library.tres`. Spawn sources,
-  probability, radius, movement policy and SpriteFrames are Resource configuration.
-  Shared spawning/movement rules accept narrow state/query inputs, never the entire
-  Alchemy manager or species-name switches. Keep runtime clocks/RNG on actors.
+- Compose spawn triggers, spawn placement, actor visuals, and movement independently.
+  The reusable spawner resolves chance and placement. A spawn condition describes
+  timing or eligibility, such as a daily visit, a source action, or an approach.
+  The calling feature owns instantiation and persistence. Keep the shared spawner
+  usable for events and actors of any kind.
+- Reuse Inspector-configurable world sprite AI under `Scripts/AI/WorldSprite`.
+  Name policies for their behaviour, such as `RandomPatrolAI` and
+  `FleeOnApproachAI`. Configure patrol radius, speed, pauses, and detection in
+  Resources. Keep position, facing, timers, destinations, and RNG on each actor.
 - World action predicates are `applies_to_card(card)` and `can_execute(context)`.
   They are side-effect-free; only `execute(context)` changes state. These are domain
   contracts, not Godot callbacks.
@@ -83,7 +88,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   in per-instance runtime state keyed by stable IDs. If a Resource intentionally
   holds per-instance state, explicitly duplicate it or use scene-local ownership;
   do not mutate an asset shared by multiple actors.
-- Existing `QuestResource` composition, `WildlifeDefinition` and
+- Existing `QuestResource` composition and
   `WorldCardAction` implementations are useful patterns. Improve their contracts
   where necessary; do not copy their incidental global dependencies.
 - Validate definitions and registries: unique IDs, correct resource type, required
@@ -142,8 +147,13 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy
   query using another scene's objects.
-- Keep grid math pure. Pass scene-scoped occupancy/support services where physics
-  or world state is needed. Use the project's shared grid/footprint conventions.
+- Keep grid math pure. Name spatial methods for the exact rule they check.
+  `is_ground_walkable_at` checks terrain and `has_placement_obstacle_in_cells`
+  checks whether something blocks placement. Use `size_in_cells` for grid
+  dimensions and `world_position` for global pixel coordinates.
+- Keep input and movement on the reusable Player scene. A level supplies its
+  walkable terrain through an explicit binding. Verify a Player placed directly
+  in an editable level can move when that level is run from Godot.
 - Never delete or select actors by a display-name prefix such as `Tree*` or `Rock*`.
   Use explicit references, typed components, groups with a defined purpose, or IDs.
 - Reusable components work in a newly authored scene through declared configuration.
@@ -183,6 +193,10 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Use descriptive names and explicit types at public/domain boundaries. Raw
   dictionaries are acceptable for JSON/bridge payloads and simple local records;
   validate them once and give repeated shapes a named contract.
+- Name classes for the responsibility they own and methods for their result or
+  action. Name values for the entities and units they represent, such as
+  `cards_by_world_key` and `get_placed_object_size_in_cells`. For boolean checks,
+  name both the subject and condition so callers can tell what was tested.
 - Use **one blank line between functions** and blank lines between logical blocks
   within functions. Keep control flow readable; avoid dense one-liners, needless
   nesting and comments that only restate the code. Explain non-obvious invariants.

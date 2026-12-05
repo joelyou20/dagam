@@ -8,6 +8,13 @@ var current_scene: Node
 var fade_layer: FadeLayer
 var is_loading := false
 
+func register_direct_level(level: OverworldLevel) -> void:
+	if current_scene == level:
+		return
+
+	scene_root = level.get_parent()
+	current_scene = level
+
 func can_load_scene(path: String) -> bool:
 	return (
 		not is_loading
@@ -55,6 +62,8 @@ func load_scene(
 		return false
 
 	var previous := current_scene
+	var player := PlayerManager.get_player_node() as PlayerController
+	var replaces_main_scene := previous != null and get_tree().current_scene == previous
 
 	# Detach the old scene before ready callbacks query the newly committed region.
 
@@ -72,8 +81,22 @@ func load_scene(
 
 		return false
 
+	if player != null:
+		for authored_player in candidate.find_children("*", "CharacterBody2D", true, false):
+			if authored_player is PlayerController:
+				authored_player.free()
+
+		if is_instance_valid(previous) and previous.is_ancestor_of(player):
+			player.owner = null
+			player.get_parent().remove_child(player)
+			candidate.add_child(player)
+
 	current_scene = candidate
 	scene_root.add_child(candidate)
+
+	if replaces_main_scene:
+		get_tree().current_scene = candidate
+
 	_position_player(candidate, spawn_point_name)
 
 	if is_instance_valid(previous):
@@ -111,7 +134,12 @@ func _scene_root() -> Node:
 
 func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 	var player = PlayerManager.get_player_node()
-	var spawn_point := new_scene.get_node_or_null(spawn_point_name)
+	var spawn_point: Node = null
+
+	if not spawn_point_name.is_empty():
+		spawn_point = new_scene.get_node_or_null(spawn_point_name)
+	elif new_scene is OverworldLevel:
+		spawn_point = new_scene.spawn
 
 	if is_instance_valid(player) and spawn_point is Node2D:
 		player.global_position = spawn_point.global_position
