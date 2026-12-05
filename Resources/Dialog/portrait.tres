@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+
+
+[sub_resource type="Resource" id="opening"]
+script = ExtResource("entry")
+id = "opening"
+text = Array[String](["The painting hangs a little crooked. A woman rests a hand on her rounded belly; a man beside her looks away from the painter. Neither face is familiar."])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "portrait"
+npc_name = ""
+entries = Array[ExtResource("entry")]([SubResource("opening")])

@@ -56,7 +56,7 @@ func run() -> void:
 
 	check(not second.active, "A different area cannot satisfy the condition")
 	check(FlagManager.is_flag_set(output.flag_key), "Output sets its configured flag")
-	var door = load("res://Scenes/World/FlagDoor.tscn").instantiate()
+	var door = load("res://Scenes/Interactions/FlagDoor.tscn").instantiate()
 
 	door.flag_key = output.flag_key
 	add_child(door)

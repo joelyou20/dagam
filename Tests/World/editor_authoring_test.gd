@@ -101,8 +101,8 @@ func run() -> void:
 		"The reusable zone template exposes terrain and spawn"
 	)
 	check(
-		starter.get_node("WorldItems").region == starter.region,
-		"The starter zone uses one configured region"
+		starter.get_node("ItemSources").authored == starter.get_node("Objects"),
+		"The starter zone registers its authored objects"
 	)
 	starter.free()
 	print("Editor-native zone authoring checks passed: ", checks)

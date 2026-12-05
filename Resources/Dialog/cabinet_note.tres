@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+
+
+[sub_resource type="Resource" id="opening"]
+script = ExtResource("entry")
+id = "opening"
+text = Array[String](["To-do: trim the hedges, bring Henry some new fish bait, find that dang key to the cellar… dropped it somewhere in the garden last week, I think."])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "cabinet_note"
+npc_name = ""
+entries = Array[ExtResource("entry")]([SubResource("opening")])

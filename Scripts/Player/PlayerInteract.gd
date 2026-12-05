@@ -182,5 +182,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		and current_target.item_id == "bed"
 	):
 		cancel_hold()
-		load("res://Scripts/World/WorldConversations.gd").sleep()
+		_show_rest_prompt()
 		get_viewport().set_input_as_handled()
+
+func _show_rest_prompt() -> void:
+	var action := preload("res://Scripts/Dialog/Actions/CallbackDialogAction.gd").new()
+	var sleep := DialogOption.new()
+	var stay := DialogOption.new()
+
+	action.callback = func(): AlchemyManager.rest()
+	sleep.text = "Sleep."
+	sleep.actions.append(action)
+	stay.text = "Stay up."
+	DialogManager.show_prompt("rest", ["Rest until tomorrow?"], [sleep, stay])

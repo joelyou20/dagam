@@ -3,7 +3,7 @@
 # dagam
 ## Hex
 
-Open the root `project.godot` and run the configured main scene, `Scenes/Arrival.tscn`. The active prototype uses the compact Collection, Quests and Settings menus. Hex shares the project and world encounter flow. The [Hex guide](docs/hex.md) describes its native GDScript rules and UI.
+Open the root `project.godot` and run the configured main scene, `Scenes/Environments/FerryDock.tscn`. The active prototype uses the compact Collection, Quests and Settings menus. Hex shares the project and world encounter flow. The [Hex guide](docs/hex.md) describes its native GDScript rules and UI.
 
 ## Contributing code
 
@@ -20,6 +20,6 @@ for the reusable level template and object scenes. Hex battles keep their 3D boa
 The [painted terrain guide](docs/terrain/biome-tilesets.md) covers the accepted
 ground/cliff TileSet and Godot terrain painting. Scenery uses existing card sprites.
 
-The [arrival area guide](docs/world/arrival-areas.md) covers the dock, forest route,
+The [ferry dock area guide](docs/world/ferry-dock.md) covers the dock, forest route,
 cottage garden, home and cellar. `Scenes/TerrainTest.tscn` retains the meadow
 prototype for focused testing.

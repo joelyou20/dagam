@@ -1,14 +1,14 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://Scenes/World/Readable.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="base"]
 [ext_resource type="SpriteFrames" path="res://Resources/Characters/ferry_captain_frames.tres" id="frames"]
-[ext_resource type="Resource" path="res://Resources/World/Arrival/Text/ferry_captain_arrival.tres" id="words"]
+[ext_resource type="Resource" path="res://Resources/Dialog/ferry_captain.tres" id="words"]
 
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 9.0
 
 [node name="FerryCaptain" groups=["NPC", "grid_obstacle"] instance=ExtResource("base")]
-passage = ExtResource("words")
+dialog = ExtResource("words")
 interaction_priority = 3
 
 [node name="Visual" type="AnimatedSprite2D" parent="."]

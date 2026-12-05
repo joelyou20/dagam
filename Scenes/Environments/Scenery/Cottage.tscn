@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Items/WorldItemVisual.tscn" id="1_a8t58"]
+[ext_resource type="Script" path="res://Scripts/Content/WorldItemVisual.gd" id="2_ers70"]
+[ext_resource type="Resource" path="res://Resources/Cards/simple-house.tres" id="3_gl4bx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a8t58"]
+size = Vector2(176, 96)
+
+[node name="Cottage" type="StaticBody2D" unique_id=743496913]
+texture_filter = 1
+collision_mask = 0
+
+[node name="BuildingFootprint" type="CollisionShape2D" parent="." unique_id=138751664]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_a8t58")
+
+[node name="PlacementFootprint" type="Node2D" parent="." unique_id=234562611 groups=["grid_obstacle"]]
+position = Vector2(0, -16)
+metadata/footprint = Vector2i(6, 4)
+
+[node name="Appearance" type="Node2D" parent="." unique_id=637910464]
+position = Vector2(0, 32)
+scale = Vector2(2, 2)
+
+[node name="Visual" type="Sprite2D" parent="Appearance" unique_id=1265628573 instance=ExtResource("1_a8t58")]
+texture_filter = 1
+script = ExtResource("2_ers70")
+card_resource = ExtResource("3_gl4bx")

@@ -1,7 +1,0 @@
-[gd_resource type="Resource" script_class="WorldRegion" format=3]
-
-[ext_resource type="Script" path="res://Scripts/World/WorldRegion.gd" id="1_lp7cp"]
-
-[resource]
-resource_name = "Cellar region"
-script = ExtResource("1_lp7cp")

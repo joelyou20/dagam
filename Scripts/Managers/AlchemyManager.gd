@@ -5,7 +5,6 @@ signal world_changed
 signal state_restored
 signal transformed(card: Dictionary, source_metadata: Dictionary)
 
-const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
@@ -19,7 +18,6 @@ var catalog = Catalog.new()
 var world_objects := ObjectState.new()
 var card_collection := CollectionState.new()
 var progress = Progress.new()
-var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
 
 var save_path := "user://dagam-cards-v8.json"
@@ -34,7 +32,9 @@ var random := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	random.randomize()
-	QuestManager.configure_transactions(transact, func(reward): return reward.grant(self))
+	QuestManager.configure_transactions(
+		transact, func(reward): return reward.grant(self), spend_cards
+	)
 	call_deferred("_create_toast")
 
 	if not catalog.load_catalog():
@@ -308,7 +308,6 @@ func sprite(item_id: String) -> AtlasTexture:
 
 func _create_toast() -> void:
 	add_child(load("res://Scripts/Alchemy/AlchemyToast.gd").new())
-	reconcile_world_quests()
 
 func mark_seen(item_id: String) -> void:
 	if seen_items.has(item_id):
@@ -360,23 +359,8 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 		. ok
 	)
 
-func world_action(action: String) -> Dictionary:
-	var actions := Activities.commands(
-		region,
-		FlagManager,
-		_advance_day,
-		func(): return region.delivery.complete(self, FlagManager)
-	)
-
-	if not actions.has(action):
-		return {"ok": false, "message": "Unknown interaction."}
-
-	var result := transact(actions[action])
-
-	if result.ok:
-		reconcile_world_quests()
-
-	return result
+func rest() -> Dictionary:
+	return transact(_advance_day)
 
 func _advance_day() -> Dictionary:
 	world_objects.expire_daily_objects()
@@ -388,14 +372,6 @@ func _advance_day() -> Dictionary:
 	Stamina.new(progress.state).reset_day()
 
 	return {"ok": true}
-
-func reconcile_world_quests() -> void:
-	Activities.reconcile(
-		region,
-		FlagManager,
-		QuestManager.accept_quest_id,
-		QuestManager.validate_active_quest_objectives
-	)
 
 func consume_food(card: CardResource) -> Dictionary:
 	return Stamina.new(progress.state).eat(card, func(): return spend_cards(card.id))

@@ -166,7 +166,7 @@ func check_food_and_saves() -> void:
 	)
 	check(AlchemyManager.save_collection() == before, "Failed save rolls back stamina and card")
 	AlchemyManager.save_path = path
-	check(AlchemyManager.world_action("sleep").ok, "Sleep succeeds")
+	check(AlchemyManager.rest().ok, "Sleep succeeds")
 	check(AlchemyManager.progress.state.stamina == 100, "Sleep restores all stamina")
 	check(AlchemyManager.progress.state.food_restored == 0, "Sleep resets food allowance")
 	check(not eat_carrot().ok, "Full stamina cannot waste food")

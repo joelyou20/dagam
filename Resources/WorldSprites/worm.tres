@@ -1,6 +1,6 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://Scripts/World/Sprites/WorldSpriteResource.gd" id="script"]
-[ext_resource type="PackedScene" path="res://Scenes/World/WorldSprite.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/WorldSprite.tscn" id="scene"]
 [ext_resource type="Resource" path="res://Resources/Cards/worm.tres" id="card"]
 [ext_resource type="Script" path="res://Scripts/World/Spawning/OnSourceAction.gd" id="spawn_condition"]
 

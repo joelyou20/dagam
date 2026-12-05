@@ -1,20 +1,21 @@
 [gd_resource type="Resource" script_class="QuestResource" format=3 uid="uid://bxpb7fehy3sgj"]
 
-[ext_resource type="Script" uid="uid://8t3kdf2qhqxh" path="res://Scripts/Quests/QuestRequirement.gd" id="3_2054m"]
-[ext_resource type="Script" uid="uid://1ojy0kv8q1m2" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="4_a238s"]
-[ext_resource type="Script" uid="uid://babkqh1s5chn8" path="res://Scripts/Quests/QuestObjective.gd" id="base"]
-[ext_resource type="Script" uid="uid://6seqrrshbv4f" path="res://Scripts/Quests/WorldFlagObjective.gd" id="objective"]
-[ext_resource type="Script" uid="uid://cx88o17wf8aq3" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="reward"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Cards.gd" id="cards"]
+[ext_resource type="Resource" path="res://Resources/Cards/carrot.tres" id="carrot"]
+[ext_resource type="Resource" path="res://Resources/Cards/carrot-seeds.tres" id="seeds"]
 
-[sub_resource type="Resource" id="Delivery"]
-script = ExtResource("objective")
-flag_key = "request_done"
-id = "three_carrot_cards"
-description = "Bring three carrot cards to Mara at the market. Reward: three carrot seeds."
+[sub_resource type="Resource" id="Seeds"]
+script = ExtResource("cards")
+card = ExtResource("seeds")
+amount = 3
 
 [resource]
 script = ExtResource("quest")
 id = "CARROTS_FOR_KITCHEN"
 title = "Carrots for the Kitchen"
-description = "Mara needs carrots for the town's soup. Study carrots around the meadow and bring their cards to her."
-objectives = Array[ExtResource("base")]([SubResource("Delivery")])
+description = "Mara needs carrots for the town's soup. Bring her three carrot cards in exchange for three carrot seed cards."
+rewards = Array[ExtResource("reward")]([SubResource("Seeds")])
+turn_in_card = ExtResource("carrot")
+turn_in_amount = 3

@@ -2,14 +2,9 @@
 class_name WorldZoneController
 extends Node2D
 ## Composition boundary. Layout, navigation and placements are saved Godot nodes.
-@export var region: WorldRegion
 @export var terrain: TileMapLayer
 @export var solids: TileMapLayer
 @export var spawn: Marker2D
-
-func _enter_tree() -> void:
-	if not Engine.is_editor_hint():
-		AlchemyManager.region = region
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -95,8 +90,5 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 	if spawn == null:
 		warnings.append("Assign a player spawn Marker2D.")
-
-	if region == null:
-		warnings.append("Assign this zone's WorldRegion Resource.")
 
 	return warnings

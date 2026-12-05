@@ -47,7 +47,7 @@ card-name behavior table. UI status/targeting reads the same catalog and match.
 
 ## Trigger an independent output
 
-Instance `Scenes/World/TriggerArea.tscn` and edit its shape, required group and
+Instance `Scenes/Interactions/TriggerArea.tscn` and edit its shape, required group and
 minimum count. It emits `condition_changed(bool)` for qualifying bodies or areas.
 It does not know about doors, rewards or quests.
 

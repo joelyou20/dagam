@@ -77,7 +77,7 @@ func show_action_bubble() -> void:
 	)
 
 func _build_prompt() -> void:
-	charge_feedback = load("res://Scenes/World/InteractionCharge.tscn").instantiate()
+	charge_feedback = load("res://Scenes/Interactions/InteractionCharge.tscn").instantiate()
 	add_child(charge_feedback)
 	charge_feedback.configure(display_height)
 	progress_ring = charge_feedback.ring

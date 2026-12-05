@@ -38,7 +38,7 @@ The pressure plate retains its two-by-two footprint. A Rock placed on it supplie
 - `AlchemyManager` coordinates card ownership, discovery, saved decks, quick-slot bindings and progress. Schema 8 stores card ownership and sprite spawn history. Obsolete dual-inventory saves are rejected.
 - `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionManager` resolves them and builds a `WorldCardUseContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
 - `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
-- `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, footprints and occupancy. Water tiles and saved collision shapes block walking.
+- `WorldGrid` handles support, reach, footprints and occupancy. Water tiles and saved collision shapes block walking.
 - World sprite resources select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered world sprites remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets
