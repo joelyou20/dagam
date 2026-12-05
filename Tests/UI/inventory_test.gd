@@ -34,12 +34,12 @@ func run() -> void:
 		"Physical rewards cannot enter a second carried inventory"
 	)
 	check(
-		AlchemyManager.ledger.spend("IT-001", AlchemyManager),
+		AlchemyManager.spend_cards("IT-001"),
 		"Restore ownership fixture after checking the reward route"
 	)
 	var before := AlchemyManager.save_collection()
 
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause()

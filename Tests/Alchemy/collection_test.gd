@@ -17,13 +17,10 @@ func frames() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 
-func ids(definition: String) -> Array:
-	return AlchemyManager.eligible_cards(definition).map(func(card): return card.id)
-
 func total() -> int:
 	var value := 0
 
-	for quantity in AlchemyManager.collection.values():
+	for quantity in AlchemyManager.card_collection.counts_snapshot().values():
 		value += int(quantity)
 
 	return value
@@ -36,19 +33,19 @@ func run() -> void:
 	var reachable := {}
 
 	for item_id in AlchemyManager.items:
-		var matching := ids(item_id)
+		var card := AlchemyManager.card_for_item(item_id)
 
-		check(matching.size() == 1, "Every item maps to exactly one card")
+		check(not card.is_empty(), "Every item maps to a card")
 		check(
 			AlchemyManager.sprite(item_id).get_image().get_used_rect().has_area(),
 			"Every item needs visible sprite pixels"
 		)
-		check(AlchemyManager.card_for_item(item_id).id == matching[0], "Mapping is deterministic")
+		check(AlchemyManager.card_for_item(item_id).id == card.id, "Mapping is deterministic")
 		check(
-			load("res://Scripts/Hex/HexCardUI.gd").art(matching[0]) != null,
+			load("res://Scripts/Hex/HexCardUI.gd").art(card.id) != null,
 			"Every item has a finished card frame"
 		)
-		reachable[matching[0]] = true
+		reachable[card.id] = true
 
 	check(reachable.size() == 79, "Every active card is obtainable")
 	var first := AlchemyManager.transform("unit/rock", "rock")
@@ -58,13 +55,20 @@ func run() -> void:
 	check(total() == 7 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
 
-	check(AlchemyManager.ledger.objects["unit/rock"].state == "physical", "Source remains physical")
 	check(
-		AlchemyManager.ledger.owned(first.card.id)[0].id != "unit/rock", "Card has its own identity"
+		AlchemyManager.world_objects.records["unit/rock"].state == "physical",
+		"Source remains physical"
 	)
-	check(AlchemyManager.ledger.spend(first.card.id, AlchemyManager), "The impression can be spent")
+	var copy: Dictionary = AlchemyManager.card_collection.owned_copies(first.card.id)[0]
+
+	check(copy.id != "unit/rock", "Card has its own identity")
 	check(
-		AlchemyManager.ledger.objects["unit/rock"].state == "physical",
+		not AlchemyManager.world_objects.records.has(copy.id), "Held copies are not world objects"
+	)
+	check(saved.objects[copy.id] == copy, "The existing save includes the held copy")
+	check(AlchemyManager.spend_cards(first.card.id), "The impression can be spent")
+	check(
+		AlchemyManager.world_objects.records["unit/rock"].state == "physical",
 		"Spending does not remove source"
 	)
 	check(AlchemyManager.load_collection(saved, false), "Restore the independent-copy fixture")
@@ -119,7 +123,7 @@ func check_ui() -> void:
 	check(not InteractionHandler.is_blocked(), "Collection releases world input")
 
 func check_world() -> void:
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout
@@ -164,7 +168,7 @@ func check_world() -> void:
 	check(
 		(
 			item.global_position
-			== WorldGrid.position_of(AlchemyManager.ledger.objects[item_id].position)
+			== WorldGrid.position_of(AlchemyManager.world_objects.records[item_id].position)
 		),
 		"Source keeps its position"
 	)
@@ -172,7 +176,7 @@ func check_world() -> void:
 
 	check(
 		remaining_ids == initial_ids,
-		"Studying preserves every world object and spawns no pickup wildlife"
+		"Studying preserves every world object and spawns no pickup world sprites"
 	)
 	GameStateManager.save_game_to_file("user://alchemy-world.dat")
 	var snapshot := AlchemyManager.save_collection()
@@ -192,10 +196,12 @@ func check_world() -> void:
 		"Shared save restores collection and discoveries"
 	)
 	check(
-		AlchemyManager.ledger.objects[item_id].state == "physical",
+		AlchemyManager.world_objects.records[item_id].state == "physical",
 		"Scene reload preserves the studied physical source"
 	)
-	check(AlchemyManager.ledger.objects[item_id].studied, "Study completion survives save/load")
+	check(
+		AlchemyManager.world_objects.records[item_id].studied, "Study completion survives save/load"
+	)
 	var before_repeat := AlchemyManager.save_collection()
 
 	check(

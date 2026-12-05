@@ -26,9 +26,7 @@ func buy_single(id: String) -> Dictionary:
 	return {"ok": ok}
 
 func return_card(id: String) -> Dictionary:
-	return AlchemyManager.transact(
-		func(): return {"ok": AlchemyManager.ledger.spend(id, AlchemyManager)}
-	)
+	return AlchemyManager.transact(func(): return {"ok": AlchemyManager.spend_cards(id)})
 
 func is_open() -> bool:
 	return is_instance_valid(shop_ui) and shop_ui.visible

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://Scripts/World/Sprites/WorldSpriteResource.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/World/WorldSprite.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Resources/Cards/worm.tres" id="card"]
+[ext_resource type="Script" path="res://Scripts/World/Spawning/OnSourceAction.gd" id="spawn_condition"]
+
+[sub_resource type="Resource" id="SpawnCondition"]
+script = ExtResource("spawn_condition")
+
+[resource]
+script = ExtResource("script")
+sprite_key = "worm"
+inscription_card = ExtResource("card")
+actor_scene = ExtResource("scene")
+trigger_object_keys = PackedStringArray("rock")
+spawn_condition = SubResource("SpawnCondition")
+spawn_chance = 0.4
+allow_source_cell = true

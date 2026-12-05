@@ -25,15 +25,15 @@ static func update(node: Node3D, card: Dictionary) -> void:
 	visual.add_child(badges)
 
 	for index in gear.size():
-		var definition: Dictionary = AlchemyManager.cards.get(gear[index].get("id", ""), {})
+		var card_data: Dictionary = AlchemyManager.cards.get(gear[index].get("id", ""), {})
 
-		if definition.is_empty():
+		if card_data.is_empty():
 			continue
 
 		var badge := MeshInstance3D.new()
 		var plane := PlaneMesh.new()
 		var material := ShaderMaterial.new()
-		var sprite := AlchemyManager.sprite(definition.item_id) as AtlasTexture
+		var sprite := AlchemyManager.sprite(card_data.item_id) as AtlasTexture
 
 		plane.size = Vector2(0.58, 0.58)
 		badge.mesh = plane

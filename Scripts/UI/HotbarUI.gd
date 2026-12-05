@@ -1,6 +1,6 @@
 extends CanvasLayer
 const Slot = preload("res://Scripts/UI/HotbarSlot.gd")
-var actions = preload("res://Scripts/World/CardActions/CardActionRegistry.gd").new()
+var actions = preload("res://Scripts/Managers/CardActionManager.gd").new()
 var row: HBoxContainer
 var panel: PanelContainer
 var selected := -1

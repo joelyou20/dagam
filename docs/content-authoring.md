@@ -36,7 +36,7 @@ Do not run the removed JSON-to-Resource importer.
 To add a card, create a CardResource asset, set its sprite and rules fields, and add
 it to the library. A new mechanic needs an effect handler; cards reuse existing
 mechanics through their effect arrays. Place a reusable world-source scene and assign the
-card Resource. See [editing levels](world/editing-levels.md).
+card Resource. See [editing zones](world/editing-zones.md).
 
 Run `Tests/Content/catalog_test.gd` and `Tests/World/CardActions.tscn` through the
 Godot test wrapper to verify authored content and isolated action contracts.

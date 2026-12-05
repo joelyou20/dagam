@@ -46,15 +46,7 @@ GROUPS = {
     ),
     "runtime": (
         [
-            ["tools/player/build_player_frames.py"],
             ["tools/player/build_action_frames.py"],
-            [
-                "tools/player/build_player_frames.py",
-                "--atlas",
-                "Assets/Sprites/Characters/shopkeeper.png",
-                "--output",
-                "Resources/Characters/shopkeeper_frames.tres",
-            ],
             [
                 "tools/player/build_player_frames.py",
                 "--atlas",
@@ -64,9 +56,7 @@ GROUPS = {
             ],
         ],
         [
-            "Resources/Player/adventurer_frames.tres",
             "Resources/Player/adventurer_actions.tres",
-            "Resources/Characters/shopkeeper_frames.tres",
             "Resources/Characters/rival_frames.tres",
         ],
     ),

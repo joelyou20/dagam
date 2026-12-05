@@ -23,7 +23,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - **Single responsibility:** each class owns one coherent reason to change.
   Managers coordinate services; they must not also build sprites/UI, implement
   content-specific quests, run unrelated simulations and serialize everything.
-- **Open/closed:** add content through definitions, registries and small behavior
+- **Open/closed:** add content through Resources, registries and small behavior
   implementations. Do not extend a central item/card/species switch for every
   new object. Reuse a configurable behavior when the behavior is actually shared.
 - **Liskov substitution:** subclasses honor the base method's inputs, results,
@@ -37,57 +37,65 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   Resolve concrete services at scene/application composition boundaries. Autoloads
   are appropriate for application lifetime, not as an unrestricted service locator.
 - Prefer composition for interchangeable abilities, actions, visuals and sensors.
-  Use inheritance for a genuine shared contract, as with quest actions and wildlife
+  Use inheritance for a genuine shared contract, as with quest actions and world sprites
   movement policies. Do not create a class/interface per data value merely to claim SOLID.
+- Keep world object records separate from owned card copies. `WorldObjectState`
+  tracks placement and study. `CardCollectionState` tracks copies and counts.
+  Actions that affect both go through an `AlchemyManager` transaction.
 - Keep mutation behind the owning system's command methods. UI and render helpers
-  read snapshots/view models and emit intent; they do not edit the ledger, battle
-  state, another controller's selection state or cached definitions directly.
+  read snapshots/view models and emit intent; they do not edit the card collection, battle
+  state, another controller's selection state or cached Resources directly.
 - Document meaningful contracts with types, names and short comments: ownership,
   coordinate space, failure result, lifecycle and event timing. Avoid boolean or
   string modes that secretly turn a method into several unrelated operations.
 
 ## Reusable Godot content and Resources
 
-- Reusable authored objects must have reusable definitions, not just entries in
+- Reusable authored objects must have reusable Resources, not just entries in
   a manager's dictionary and hardcoded construction inside a UI class.
-- Prefer typed custom `Resource` classes and saved `.tres` definitions for content
+- Prefer typed custom `Resource` classes and saved `.tres` files for content
   edited/reused in Godot. Use `PackedScene` for reusable node hierarchies, including
   visuals, collision and interaction components. Keep scene-specific placements
-  separate from the object definition.
+  separate from the object Resource.
 - `CardResource` is the authored content model, following the original name,
   description and icon Resource design. Each card owns its battle fields and world
   presentation settings. Reference that same `.tres` asset from world scenes,
-  rewards and actions; do not introduce a parallel item definition or copied list.
+  rewards and actions; do not introduce a parallel item Resource or copied list.
 - `Resources/Cards/library.tres` is authoritative. JSON for Python artwork tools is
   exported from Resources by `tools/content/export_catalog.gd`. Never reverse this
   direction or silently overwrite Inspector edits with an importer.
 - Keep instance HP, stacks, quantities, study state and positions outside shared
   card assets. World actions receive a typed card, explicit target/read state and
   narrow command callbacks, not an unrestricted manager/controller reference.
-- Wildlife species belong in `Resources/Wildlife/library.tres`. Spawn sources,
-  probability, radius, movement policy and SpriteFrames are Resource configuration.
-  Shared spawning/movement rules accept narrow state/query inputs, never the entire
-  Alchemy manager or species-name switches. Keep runtime clocks/RNG on actors.
+- Compose spawn triggers, spawn placement, actor visuals, and movement independently.
+  The reusable spawner resolves chance and placement. A spawn condition describes
+  timing or eligibility, such as a daily visit, a source action, or an approach.
+  The calling feature owns instantiation and persistence. Keep the shared spawner
+  usable for events and actors of any kind.
+- Reuse Inspector-configurable world sprite AI under `Scripts/AI/WorldSprite`.
+  Name policies for their behaviour, such as `RandomPatrolAI` and
+  `FleeOnApproachAI`. Configure patrol radius, speed, pauses, and detection in
+  Resources. Keep position, facing, timers, destinations, and RNG on each actor.
 - World action predicates are `applies_to_card(card)` and `can_execute(context)`.
   They are side-effect-free; only `execute(context)` changes state. These are domain
   contracts, not Godot callbacks.
 - Farming is retired. Do not add crop checks to generic sources or reintroduce
   tilling, planting, crop state or farm-specific save fields.
 - Use one authoritative content model. The battle engine and Python asset tools may
-  consume deterministic exports of Godot definitions or a deliberately chosen
+  consume deterministic exports of Godot Resources or a deliberately chosen
   validated external schema. Do not maintain independent handwritten card lists
   in `.tres`, JSON, JavaScript, tests and generators. Resource adoption must include
   an explicit import/export boundary rather than another competing source of truth.
-- Treat loaded definition Resources as immutable shared assets. Godot caches them.
+- Treat loaded Resources as immutable shared assets. Godot caches them.
   Keep HP, stacks, ownership, quest completion, positions and inventory quantities
   in per-instance runtime state keyed by stable IDs. If a Resource intentionally
   holds per-instance state, explicitly duplicate it or use scene-local ownership;
   do not mutate an asset shared by multiple actors.
-- Existing `QuestResource` composition, `WildlifeDefinition` and
+- Existing `QuestResource` composition and
   `WorldCardAction` implementations are useful patterns. Improve their contracts
   where necessary; do not copy their incidental global dependencies.
-- Validate definitions and registries: unique IDs, correct resource type, required
-  references, supported behaviors and valid ranges. Report a broken definition
+- Validate Resources and registries: unique IDs, correct resource type, required
+  references, supported behaviors and valid ranges. Report a broken Resource
   clearly instead of substituting unrelated content or silently skipping it.
 - Cache reusable visual assets in an asset/catalog service, not a Button class.
   Do not repeatedly decode files or recreate GPU textures for unchanged content.
@@ -120,30 +128,46 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 
 ## World and scene boundaries
 
-- The overworld is native 2D. Author levels in saved scenes with `TileMapLayer`,
+- The overworld is native 2D. Author zones in saved scenes with `TileMapLayer`,
   `Marker2D`, reusable prop/NPC scenes and editable collision shapes. Keep the Hex
   board's 3D rendering isolated from overworld physics and coordinates.
 - Scene files own terrain cells, object transforms, walls, water boundaries and
-  spawn points. Never recreate authored level layouts in `_ready`, a map-specific
+  spawn points. Never recreate authored zone layouts in `_ready`, a map-specific
   builder script, JSON placement tables or a generator that overwrites scene edits.
 - Runtime code may reconcile persistent/dynamic actors from saved `PackedScene`
-  definitions and animate them. It must preserve authored object identity and
-  scene-local appearance/size overrides rather than rebuilding the level.
+  files and animate them. It must preserve authored object identity and
+  scene-local appearance/size overrides rather than rebuilding the zone.
 - A trigger area detects a condition and emits a signal. Outputs consume that signal
   separately. Doors consume flags rather than inspecting a particular plate, reward
   or map. Author signal/output wiring in scenes; use unique flags for independent
   instances. Do not restore a bespoke Puzzles or TrainingTable subsystem.
 - Use the shared 32-pixel grid and `Vector2` for world coordinates. Resource helpers
-  called by editor previews must support `@tool`; verify opening the actual level
+  called by editor previews must support `@tool`; verify opening the actual zone
   in the editor, not only running the game.
 
-- Scene definitions supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
+- Zone scenes supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
   Meadow coordinates, concrete NPC names, test-scene paths or content-specific flags.
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy
   query using another scene's objects.
-- Keep grid math pure. Pass scene-scoped occupancy/support services where physics
-  or world state is needed. Use the project's shared grid/footprint conventions.
+- Keep grid math pure. Name spatial methods for the exact rule they check.
+  `is_ground_walkable_at` checks terrain and `has_placement_obstacle_in_cells`
+  checks whether something blocks placement. Use `size_in_cells` for grid
+  dimensions and `world_position` for global pixel coordinates.
+- Controllers coordinate the nodes and lifecycle they own. `WorldController`
+  opens the starting zone, `WorldZoneController` owns terrain and refreshes
+  scene spawns, and `PlayerController` coordinates controls, movement and camera
+  setup. Use `WorldPlacement` for space checks against an explicit zone and its
+  records. Keep content selection, grid math, and AI policies in their own classes.
+- Use **zone** for a playable overworld area. `WorldSpriteRegistry` lists authored
+  sprite resources. `CardActionManager` selects and runs actions configured in
+  `Resources/WorldActions`.
+- A `WorldSpriteResource` supplies its own key and grid dimensions for spawning.
+  Assign any card association separately for alchemy. Spawn code uses the sprite
+  key, trigger, grid dimensions and actor scene.
+- Keep input and movement on the reusable Player scene. A zone supplies its
+  walkable terrain through an explicit binding. Verify a Player placed directly
+  in an editable zone can move when that zone is run from Godot.
 - Never delete or select actors by a display-name prefix such as `Tree*` or `Rock*`.
   Use explicit references, typed components, groups with a defined purpose, or IDs.
 - Reusable components work in a newly authored scene through declared configuration.
@@ -166,7 +190,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   the same mechanic to a different card and composing multiple effects.
 - Add effects through explicit handlers/registries with defined ordering and inputs.
   Do not add another layer of global function monkey-patching or numeric ID switches.
-- Separate immutable card definitions from mutable card instances and rendered views.
+- Separate immutable card Resources and catalog data from mutable card instances and rendered views.
   Validate instance UIDs, owners, zones, slots and referenced objects at save/bridge
   boundaries before committing a candidate session.
 - Use a dedicated view/asset service for card imagery and metadata; collection, hand,
@@ -183,6 +207,10 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Use descriptive names and explicit types at public/domain boundaries. Raw
   dictionaries are acceptable for JSON/bridge payloads and simple local records;
   validate them once and give repeated shapes a named contract.
+- Name classes for the responsibility they own and methods for their result or
+  action. Name values for the entities and units they represent, such as
+  `cards_by_world_key` and `get_placed_object_size_in_cells`. For boolean checks,
+  name both the subject and condition so callers can tell what was tested.
 - Use **one blank line between functions** and blank lines between logical blocks
   within functions. Keep control flow readable; avoid dense one-liners, needless
   nesting and comments that only restate the code. Explain non-obvious invariants.
@@ -218,6 +246,6 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Run affected checks from `.github/workflows/hex.yml`; report what actually ran and
   remaining gaps. Compilation is not proof an extension loads on another OS. A
   queued runner is not a failed game test; inspect the specific job/annotation.
-- Keep documentation, content definitions, generated presentations and behavior in
+- Keep documentation, authored Resources, generated presentations and behavior in
   agreement. Mark historical guides explicitly. Do not present audit recommendations
   as implemented fixes or claim that a new rules file enforces architecture by itself.

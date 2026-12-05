@@ -10,17 +10,17 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _ready() -> void:
-	var level = load("res://Scenes/Environments/MeadowTest.tscn").instantiate()
+	var zone = load("res://Scenes/Environments/MeadowTest.tscn").instantiate()
 
-	level.position = Vector2(2048, 2048)
-	add_child(level)
+	zone.position = Vector2(2048, 2048)
+	add_child(zone)
 	check(
-		level.contains_point(Vector2(2064, 2064)),
-		"Level queries respect an authored transform outside Meadow coordinates"
+		zone.contains_point(Vector2(2064, 2064)),
+		"Zone queries respect an authored transform outside Meadow coordinates"
 	)
-	check(not level.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
-	level.free()
-	var factory = load("res://Scripts/Wildlife/WildlifeFactory.gd")
+	check(not zone.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
+	zone.free()
+	var factory = load("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
 	var worm = factory.create("worm")
 	var butterfly = factory.create("butterfly")
 	var sprite = factory.create("lily-sprite")
@@ -31,8 +31,11 @@ func _ready() -> void:
 		"Butterfly and Lily Sprite inherit shared movement"
 	)
 	check(
-		butterfly.definition != sprite.definition and butterfly.get_script() == sprite.get_script(),
-		"Species configure a shared actor without empty subclasses"
+		(
+			butterfly.sprite_resource != sprite.sprite_resource
+			and butterfly.get_script() == sprite.get_script()
+		),
+		"Sprite resources configure a shared actor without empty subclasses"
 	)
 	worm.free()
 	butterfly.free()

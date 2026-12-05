@@ -20,7 +20,7 @@ func close() -> void:
 		window.queue_free()
 		window = null
 
-func show_response(response: Dictionary, definitions: Dictionary) -> void:
+func show_response(response: Dictionary, cards_by_id: Dictionary) -> void:
 	close()
 	window = Window.new()
 	window.title = "Respond to opponent's card"
@@ -55,7 +55,7 @@ func show_response(response: Dictionary, definitions: Dictionary) -> void:
 		_card(column, card, Vector2(180, 260))
 		var button := Button.new()
 
-		button.text = "Use " + definitions.get(card.id, {}).get("name", card.id)
+		button.text = "Use " + cards_by_id.get(card.id, {}).get("name", card.id)
 		column.add_child(button)
 		button.pressed.connect(
 			func():

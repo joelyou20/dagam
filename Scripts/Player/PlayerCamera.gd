@@ -1,5 +1,5 @@
 extends Camera2D
-## Camera limits and zoom are authored on the player scene or overridden per level.
+## Camera limits and zoom are authored on the player scene or overridden per zone.
 @export_range(0, 64, 1) var look_ahead := 12.0
 @export_range(0.1, 20, 0.1) var follow_speed := 5.0
 

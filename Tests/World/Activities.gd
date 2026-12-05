@@ -3,7 +3,7 @@ extends "res://Tests/World/CardWorldFixture.gd"
 func run() -> void:
 	AlchemyManager.save_path = "user://world-activities.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh card collection loads")
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(.5)
@@ -45,11 +45,11 @@ func run() -> void:
 		FlagManager.is_flag_set("garden_gate_open"),
 		"Studying the pressure plate keeps the puzzle active"
 	)
-	plate = AlchemyManager.ledger.objects[plate.id]
+	plate = AlchemyManager.world_objects.records[plate.id]
 	check(plate.state == "physical" and plate.studied, "Plate stays physical after study")
 	var weight: Dictionary = {}
 
-	for object in AlchemyManager.ledger.objects.values():
+	for object in AlchemyManager.world_objects.records.values():
 		if object.item == "rock" and object.state == "physical" and object.get("placed", false):
 			weight = object
 			break

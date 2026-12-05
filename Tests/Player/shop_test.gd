@@ -3,7 +3,7 @@ extends "res://Tests/World/CardWorldFixture.gd"
 func run() -> void:
 	AlchemyManager.save_path = "user://shop-current.json"
 	check(AlchemyManager.load_collection({}, false), "Collection initializes")
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(.4)
@@ -16,7 +16,7 @@ func run() -> void:
 		var quantity: int = AlchemyManager.quantity(id)
 
 		check(ShopManager.buy_single(id).ok, "Every current card is free test stock: " + id)
-		check(AlchemyManager.quantity(id) == quantity + 1, "Purchase uses the collection ledger")
+		check(AlchemyManager.quantity(id) == quantity + 1, "Purchase uses the card collection")
 
 	var after := AlchemyManager.save_collection()
 

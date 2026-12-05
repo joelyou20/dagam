@@ -46,8 +46,8 @@ uses the existing shopkeeper animation as a temporary visual.
 Open any location in the 2D editor. Its **Ground** TileMapLayer owns the terrain
 cells; **Cliffs** layers own cliff pieces. **Objects** contains saved reusable
 card-source scenes with stable local source IDs. Region Resources live under
-`Resources/World/Arrival` and are referenced by both the level and WorldItems.
-The level's exported **Terrain** reference identifies Ground for world bounds and
+`Resources/World/Arrival` and are referenced by both the zone and WorldItems.
+The zone's exported **Terrain** reference identifies Ground for world bounds and
 walkability. Do not assign decorative tile layers to the optional **Solids** field:
 that field treats every occupied cell as blocked.
 

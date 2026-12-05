@@ -4,9 +4,14 @@ extends Node
 var input_direction := Vector2.ZERO
 var facing_direction := Vector2.DOWN
 var interaction_handler := InteractionHandler
+var _can_enter: Callable
 var _preferred_axis := 0
 var _cell_target: Variant = null
 @onready var player: CharacterBody2D = get_parent()
+
+func set_can_enter(check_entry: Callable) -> void:
+	_can_enter = check_entry
+	stop()
 
 func stop() -> void:
 	input_direction = Vector2.ZERO
@@ -36,7 +41,7 @@ func move(delta: float) -> void:
 		var next := WorldGrid.snap(player.global_position) + direction * WorldGrid.CELL_SIZE
 
 		if (
-			WorldGrid.supported(next, player)
+			(not _can_enter.is_valid() or _can_enter.call(next))
 			and not player.test_move(player.global_transform, next - player.global_position)
 		):
 			_cell_target = next

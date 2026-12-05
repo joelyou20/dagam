@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://Scripts/World/OverworldLevel.gd" id="1_0ujcs"]
+[ext_resource type="Script" path="res://Scripts/Controllers/WorldZoneController.gd" id="1_0ujcs"]
 [ext_resource type="Resource" path="res://Resources/World/Arrival/dock_region.tres" id="2_l76mw"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_loppd"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Items/Rock.tscn" id="6_nnlko"]
@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://Scripts/World/Readable.gd" id="29_xkg3w"]
 [ext_resource type="Resource" path="res://Resources/World/Arrival/Text/dock_welcome.tres" id="30_uvs6u"]
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="arrival_mayor"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="player_scene"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o046s"]
 size = Vector2(96, 32)
@@ -433,3 +435,6 @@ shape = SubResource("RectangleShape2D_o046s")
 z_index = -5
 tile_map_data = PackedByteArray("AAADAAIAAQAAAAAAAAADAAMAAQAAAAEAAAADAAQAAQAAAAMAAAAEAAIAAQABAAAAAAAEAAMAAQABAAEAAAAEAAQAAQABAAMAAAAFAAIAAQABAAAAAAAFAAMAAQABAAEAAAAFAAQAAQABAAMAAAAGAAIAAQABAAAAAAAGAAMAAQABAAEAAAAGAAQAAQABAAMAAAAHAAIAAQABAAAAAAAHAAMAAQABAAEAAAAHAAQAAQABAAMAAAAIAAIAAQABAAAAAAAIAAMAAQABAAEAAAAIAAQAAQABAAMAAAAJAAIAAQADAAAAAAAJAAMAAQADAAEAAAAJAAQAAQADAAMAAAA=")
 tile_set = ExtResource("3_loppd")
+
+[node name="Player" parent="." instance=ExtResource("player_scene")]
+position = Vector2(720, 784)

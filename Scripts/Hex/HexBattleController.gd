@@ -6,7 +6,7 @@ var status_display: RefCounted
 var inspector: RefCounted
 var visual_effects: RefCounted
 var engine: RefCounted
-var definitions: Dictionary = {}
+var cards_by_id: Dictionary = {}
 var selected := ""
 var paused := false
 var ai_timer: Timer
@@ -86,7 +86,7 @@ func set_battle_active(active: bool) -> void:
 	stage.set_active(true)
 
 	for c in engine.catalog.cards:
-		definitions[c.id] = c
+		cards_by_id[c.id] = c
 
 	notice.text = (
 		("Encounter · " + str(HexManager.encounter_metadata().get("name", "Enemy")))
@@ -292,7 +292,7 @@ func _layout() -> void:
 	targeting_view.inspection_dismissed.connect(func(): inspection.request_hide())
 	reaction_view = preload("res://Scripts/Hex/HexReactionView.gd").new(self)
 	targeting_ui.reaction_requested.connect(
-		func(response): reaction_view.show_response(response, definitions)
+		func(response): reaction_view.show_response(response, cards_by_id)
 	)
 	reaction_view.response_selected.connect(
 		func(uid): _options("Choose response", engine.state.handOptions.get(uid, []), "play", uid)
@@ -335,7 +335,7 @@ func _layout() -> void:
 	add_child(ai_timer)
 
 func _def(id: String) -> Dictionary:
-	return definitions.get(id.replace("-FA", "").replace("-IR", ""), {})
+	return cards_by_id.get(id.replace("-FA", "").replace("-IR", ""), {})
 
 func _inspect(c: Dictionary) -> void:
 	var rects := _card_rects()
@@ -383,9 +383,9 @@ func _card(parent: Node, c, dest: Dictionary, size := board_card_size, glow := f
 	return button
 
 func _refresh() -> void:
-	inspector.synchronize(definitions, engine.catalog.get("keywords", []))
-	targeting_ui.synchronize(engine.state, definitions)
-	active_abilities.synchronize(engine.state, definitions)
+	inspector.synchronize(cards_by_id, engine.catalog.get("keywords", []))
+	targeting_ui.synchronize(engine.state, cards_by_id)
+	active_abilities.synchronize(engine.state, cards_by_id)
 	var g: Dictionary = engine.state
 
 	if g.is_empty():

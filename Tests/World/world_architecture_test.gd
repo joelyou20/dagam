@@ -1,5 +1,5 @@
 extends Node
-const Query = preload("res://Scripts/World/SceneWorldQuery.gd")
+const Query = preload("res://Scripts/World/WorldPlacement.gd")
 const History = preload("res://Scripts/World/WorldHistory.gd")
 var checks := 0
 
@@ -42,13 +42,15 @@ func run() -> void:
 		first.get_node("Objects").get_child(0) == a,
 		"Unchanged actor identity survives committed world reconciliation"
 	)
-	var query := Query.new(first, manager.ledger.objects, manager.items)
+	var query := Query.new(first, manager.world_objects.records, manager.items)
 
 	check(
-		query.objects().all(func(object): return object.scene == first.scene_file_path),
+		query.get_zone_object_records().all(
+			func(object): return object.scene == first.scene_file_path
+		),
 		"Occupancy query reads only its scene"
 	)
-	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns level bounds")
+	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns zone bounds")
 	check(not first.contains_point(Vector2(-16, -16)), "Empty space outside the map is unsupported")
 	_check_history()
 	first.queue_free()
@@ -75,5 +77,5 @@ func _check_history() -> void:
 	)
 	check(
 		rolls.size() == 1 and rolls.has("source/day-2"),
-		"Compaction retires previous-day wildlife rolls"
+		"Compaction retires previous-day world sprites rolls"
 	)

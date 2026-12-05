@@ -1,6 +1,6 @@
 # Meadow controls and presentation
 
-The overworld now uses native 2D. See [editing levels](world/editing-levels.md) for
+The overworld now uses native 2D. See [editing zones](world/editing-zones.md) for
 Godot authoring and [the meadow guide](world/meadow-test.md) for the playable scene.
 
 Movement uses physical WASD keys, one cardinal grid step at a time. Pressing toward

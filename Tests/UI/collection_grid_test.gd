@@ -19,7 +19,7 @@ func pause() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://card-grid.json"
 	AlchemyManager.load_collection({}, false)
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause()

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" format=3]
+[ext_resource type="Script" path="res://Scripts/World/Sprites/WorldSpriteResource.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/World/WorldSprite.tscn" id="scene"]
+[ext_resource type="Resource" path="res://Resources/Cards/lily-sprite.tres" id="card"]
+[ext_resource type="Resource" path="res://Resources/WorldSprites/Movement/avoid-player.tres" id="movement"]
+[ext_resource type="Script" path="res://Scripts/World/Spawning/OnZoneVisit.gd" id="spawn_condition"]
+
+[sub_resource type="Resource" id="SpawnCondition"]
+script = ExtResource("spawn_condition")
+
+[resource]
+script = ExtResource("script")
+sprite_key = "lily-sprite"
+inscription_card = ExtResource("card")
+actor_scene = ExtResource("scene")
+trigger_object_keys = PackedStringArray("lily")
+spawn_condition = SubResource("SpawnCondition")
+spawn_chance = 0.02
+allow_source_cell = false
+movement = ExtResource("movement")

@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://cjgquo6qftf8g"]
+
+[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/WorldZoneController.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/World/home_region.tres" id="3"]
+[ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_n3rx5"]
+[ext_resource type="Script" uid="uid://cib2plo2fuom1" path="res://Scripts/World/WorldItems.gd" id="4"]
+
+[node name="Zone" type="Node2D" unique_id=2007196366 node_paths=PackedStringArray("terrain", "spawn")]
+y_sort_enabled = true
+texture_filter = 1
+script = ExtResource("1")
+region = ExtResource("3")
+terrain = NodePath("Ground")
+spawn = NodePath("PlayerSpawn")
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1664385719]
+z_index = -10
+tile_set = ExtResource("3_n3rx5")
+
+[node name="Scenery" type="Node2D" parent="." unique_id=466780125]
+y_sort_enabled = true
+
+[node name="WorldItems" type="Node2D" parent="." unique_id=866321540 node_paths=PackedStringArray("authored")]
+y_sort_enabled = true
+script = ExtResource("4")
+authored = NodePath("../Objects")
+region = ExtResource("3")
+
+[node name="Objects" type="Node2D" parent="." unique_id=116927664]
+y_sort_enabled = true
+
+[node name="Characters" type="Node2D" parent="." unique_id=1815617881]
+y_sort_enabled = true
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=49308923]
+position = Vector2(16, 16)

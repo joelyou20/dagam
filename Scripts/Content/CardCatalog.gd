@@ -69,12 +69,12 @@ func card_for_item(key: String) -> Dictionary:
 
 	return CardData.rules(card) if card != null else {}
 
-func sprite_definition(key: String) -> CardSpriteResource:
+func sprite_appearance(key: String) -> CardSpriteResource:
 	var card := source_card(key)
 
 	return card.visual if card != null else null
 
 func sprite(key: String) -> AtlasTexture:
-	var appearance := sprite_definition(key)
+	var appearance := sprite_appearance(key)
 
 	return appearance.texture() if appearance != null else null

@@ -19,7 +19,7 @@ func frames() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://menu-systems.json"
 	AlchemyManager.load_collection({}, false)
-	var world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	var world = load("res://Scenes/Root.tscn").instantiate()
 
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world

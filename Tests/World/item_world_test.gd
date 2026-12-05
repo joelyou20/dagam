@@ -1,6 +1,6 @@
 extends Node
-const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
-var spawner: WildlifeSpawner
+const Factory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+var spawner: WorldSpriteSpawner
 var checks := 0
 var failures := 0
 var world: Node
@@ -22,26 +22,26 @@ func pause(seconds: float) -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://item-world.json"
 	AlchemyManager.load_collection({}, false)
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(0.5)
 	player = PlayerManager.get_player_node()
-	spawner = Factory.create_spawner(
+	spawner = WorldSpriteSpawner.for_zone(
 		SceneManager.current_scene,
-		AlchemyManager.ledger.objects,
+		AlchemyManager.world_objects.records,
 		AlchemyManager.items,
-		AlchemyManager.wildlife.rolls,
+		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
 		AlchemyManager.progress.state.day
 	)
 	check(
 		(
-			Factory.definition("lily-sprite").spawn_chance == 0.02
-			and Factory.definition("worm").spawn_chance == 0.4
-			and Factory.definition("butterfly").spawn_chance == 0.35
+			Factory.sprite_resource("lily-sprite").spawn_chance == 0.02
+			and Factory.sprite_resource("worm").spawn_chance == 0.4
+			and Factory.sprite_resource("butterfly").spawn_chance == 0.35
 		),
-		"Wildlife uses distinct rare/moderate probabilities"
+		"World sprites uses distinct rare and moderate probabilities"
 	)
 	var point := free_point()
 	var source := {
@@ -53,7 +53,7 @@ func run() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.ledger.objects[source.id] = source
+	AlchemyManager.world_objects.records[source.id] = source
 	check(
 		spawner.try_spawn(source, guaranteed("lily-sprite")) == 1,
 		"Lily source spawns a sprite on supported free terrain"
@@ -76,7 +76,7 @@ func run() -> void:
 		if node.item_id == "lily-sprite":
 			sprite = node
 
-	check(is_instance_valid(sprite), "Persisted wildlife receives a visible moving actor")
+	check(is_instance_valid(sprite), "Persisted sprite receives a visible moving actor")
 
 	if is_instance_valid(sprite):
 		player.global_position = sprite.global_position + Vector2(64, 0)
@@ -94,34 +94,32 @@ func run() -> void:
 		var held := sprite.global_position
 
 		sprite._process(0.2)
-		check(sprite.global_position == held, "Charging interaction pauses fleeing wildlife")
+		check(sprite.global_position == held, "Charging an interaction pauses the fleeing sprite")
 		player.get_node("Interact").cancel_hold()
 
 	await rock_pickup()
 	await seeds()
 	var saved := AlchemyManager.save_collection()
 
-	check(AlchemyManager.load_collection(saved, false), "Wildlife and item ownership reload")
+	check(AlchemyManager.load_collection(saved, false), "World sprites and item ownership reload")
 	check(
-		AlchemyManager.wildlife == saved.wildlife,
+		AlchemyManager.sprite_spawn_history == saved.sprite_spawn_history,
 		"Reload preserves successful and failed encounter rolls"
 	)
 	var invalid := saved.duplicate(true)
 
-	invalid.wildlife.rolls["bad"] = 2
-	check(
-		not AlchemyManager.load_collection(invalid, false), "Malformed wildlife rolls are rejected"
-	)
+	invalid.sprite_spawn_history.rolls["bad"] = 2
+	check(not AlchemyManager.load_collection(invalid, false), "Malformed spawn rolls are rejected")
 	invalid = saved.duplicate(true)
-	invalid.objects["test/rock"].wildlife = true
+	invalid.objects["test/rock"].spawned_sprite = true
 	invalid.objects["test/rock"].anchor = invalid.objects["test/rock"].position.duplicate()
 	check(
 		not AlchemyManager.load_collection(invalid, false),
-		"A valid card ID cannot impersonate unregistered wildlife"
+		"A valid card ID cannot impersonate an unregistered sprite"
 	)
 	check(
 		AlchemyManager.save_collection() == saved,
-		"Rejected wildlife saves preserve the current session"
+		"Rejected sprite spawn records preserve the current session"
 	)
 	world.queue_free()
 	await pause(0.2)
@@ -134,8 +132,10 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
 			if (
-				WorldGrid.query().wildlife_position_valid(point)
-				and WorldGrid.query().wildlife_position_valid(point + Vector2.RIGHT * 32)
+				WorldGrid.world_placement().can_actor_enter_grid_cells(point)
+				and WorldGrid.world_placement().can_actor_enter_grid_cells(
+					point + Vector2.RIGHT * 32
+				)
 			):
 				return point
 
@@ -152,23 +152,23 @@ func rock_pickup() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.ledger.objects[source.id] = source
+	AlchemyManager.world_objects.records[source.id] = source
 
 	for seed in range(100):
 		AlchemyManager.random.seed = seed
 
-		if AlchemyManager.random.randf() < Factory.definition("worm").spawn_chance:
+		if AlchemyManager.random.randf() < Factory.sprite_resource("worm").spawn_chance:
 			AlchemyManager.random.seed = seed
 			break
 
 	check(AlchemyManager.transform(source.id, "rock").ok, "Rock pickup succeeds")
-	var key := spawner.roll_key(source.id, Factory.definition("worm"))
+	var key := spawner.roll_key(source.id, Factory.sprite_resource("worm"))
 
-	check(not AlchemyManager.wildlife.rolls.has(key), "Studying is not a rock pickup")
+	check(not AlchemyManager.sprite_spawn_history.rolls.has(key), "Studying is not a rock pickup")
 	check(source.state == "physical", "Studying leaves the rock physical")
 	spawner.on_source_event(source, "pickup")
 	check(
-		AlchemyManager.ledger.objects.has("wildlife/" + key),
+		AlchemyManager.world_objects.records.has("sprite/" + key),
 		"A successful rock pickup reveals a Worm"
 	)
 	check(
@@ -189,9 +189,9 @@ func seeds() -> void:
 	)
 	check(not AlchemyManager.progress.state.has("seeds"), "There is no separate seed inventory")
 
-func guaranteed(species: String) -> WildlifeDefinition:
-	var definition: WildlifeDefinition = Factory.definition(species).duplicate()
+func guaranteed(species: String) -> WorldSpriteResource:
+	var settings: WorldSpriteResource = Factory.sprite_resource(species).duplicate()
 
-	definition.spawn_chance = 1.0
+	settings.spawn_chance = 1.0
 
-	return definition
+	return settings

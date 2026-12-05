@@ -7,7 +7,7 @@ signal hint_requested(message: String)
 signal reaction_requested(response: Dictionary)
 var view: RefCounted
 var state: Dictionary = {}
-var definitions: Dictionary = {}
+var cards_by_id: Dictionary = {}
 var selection: Dictionary = {}
 var picker_factory: Callable
 var revision := 0
@@ -25,13 +25,13 @@ func dispose() -> void:
 	picker_factory = Callable()
 	view = null
 
-func synchronize(snapshot: Dictionary, card_definitions: Dictionary) -> void:
+func synchronize(snapshot: Dictionary, current_cards: Dictionary) -> void:
 	_clear_targeting()
 	state = snapshot.duplicate(true)
-	definitions = card_definitions.duplicate(true)
+	cards_by_id = current_cards.duplicate(true)
 
-func _definition(id: String) -> Dictionary:
-	return definitions.get(id.trim_suffix("-FA").trim_suffix("-IR"), {})
+func _card_data(id: String) -> Dictionary:
+	return cards_by_id.get(id.trim_suffix("-FA").trim_suffix("-IR"), {})
 
 func destination_for(option: Dictionary, op: String, uid: String) -> Dictionary:
 	var task: Dictionary = option.get("task", option)
@@ -57,12 +57,12 @@ func destination_for(option: Dictionary, op: String, uid: String) -> Dictionary:
 		if op == "play":
 			for held in state.players[0].hand:
 				if held.uid == uid:
-					var definition = _definition(held.id)
+					var card_data = _card_data(held.id)
 
-					if definition.get("subtype", "") == "Artifact":
+					if card_data.get("subtype", "") == "Artifact":
 						zone = "artifact"
 
-					if definition.id == "FD-024":
+					if card_data.id == "FD-024":
 						side = 1
 		elif not card.is_empty():
 			side = card.owner

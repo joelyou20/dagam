@@ -2,8 +2,8 @@ class_name HexBattleDeckCatalog
 extends RefCounted
 ## The starter has one JSON authoring source; enemy decks are authored Resources.
 var errors: Array[String] = []
-var _starter: HexBattleDeckDefinition
-var _enemy: HexBattleDeckDefinition
+var _starter: HexBattleDeckResource
+var _enemy: HexBattleDeckResource
 
 func load_catalog(catalog: HexBattleCardCatalog) -> bool:
 	var ids = JSON.parse_string(
@@ -20,7 +20,7 @@ func load_catalog(catalog: HexBattleCardCatalog) -> bool:
 
 	var enemy = load("res://Resources/Hex/Rules/meadow_rival.tres")
 
-	if not enemy is HexBattleDeckDefinition:
+	if not enemy is HexBattleDeckResource:
 		errors.append("Expected an enemy deck Resource")
 
 		return false
@@ -32,7 +32,7 @@ func load_catalog(catalog: HexBattleCardCatalog) -> bool:
 
 		return false
 
-	var starter := HexBattleDeckDefinition.new()
+	var starter := HexBattleDeckResource.new()
 
 	starter.id = "starter"
 	starter.display_name = "Starter deck"

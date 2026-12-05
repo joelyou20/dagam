@@ -39,7 +39,7 @@ func run() -> void:
 	check(HexManager.load_hex({}), "An empty match clears only the match")
 	ui.queue_free()
 	MenuManager.menu_ui.queue_free()
-	world.queue_free()
+	SceneManager.current_scene.queue_free()
 	await pause()
 	print("Native world/battle integration checks passed: ", checks)
 	get_tree().quit()

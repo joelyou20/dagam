@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://Scripts/World/OverworldLevel.gd" id="1_hsg6m"]
+[ext_resource type="Script" path="res://Scripts/Controllers/WorldZoneController.gd" id="1_hsg6m"]
 [ext_resource type="Resource" path="res://Resources/World/Arrival/cottage_region.tres" id="2_si8xg"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_kxi2d"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Items/Bed.tscn" id="6_jxk4k"]

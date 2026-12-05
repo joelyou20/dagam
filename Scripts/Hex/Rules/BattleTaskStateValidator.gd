@@ -106,11 +106,11 @@ func _common(job: Dictionary) -> bool:
 
 func _play(job: Dictionary) -> bool:
 	var card: Dictionary = job.card
-	var definition := _catalog.definition(card)
+	var card_data := _catalog.card_data(card)
 	var option: Dictionary = job.option
 	var valid := true
 
-	match definition.card_type:
+	match card_data.card_type:
 		"Creature":
 			valid = Schema.slot(option.get("slot"))
 		"Spell":
@@ -123,7 +123,7 @@ func _play(job: Dictionary) -> bool:
 				and _required(spell, _resolution.task_schema(spell))
 			)
 		"Item":
-			if definition.subtype == "Equipment":
+			if card_data.subtype == "Equipment":
 				valid = option.get("target") is String and not option.target.is_empty()
 			else:
 				valid = Schema.slot(option.get("slot"), 2)

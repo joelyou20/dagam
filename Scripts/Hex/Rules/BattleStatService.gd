@@ -28,9 +28,9 @@ func register_modifier(id: String, priority: int, modifier: Callable) -> bool:
 	return true
 
 func stats(card: Dictionary) -> Dictionary:
-	var definition := _catalog.definition(card)
-	var attack := int(definition.get("attack", 0)) + int(card.get("attackBonus", 0))
-	var health := int(card.get("baseHp", definition.get("hp", 0)))
+	var card_data := _catalog.card_data(card)
+	var attack := int(card_data.get("attack", 0)) + int(card.get("attackBonus", 0))
+	var health := int(card.get("baseHp", card_data.get("hp", 0)))
 	var minimum_health := 1
 
 	for modifier in card.get("mods", []):

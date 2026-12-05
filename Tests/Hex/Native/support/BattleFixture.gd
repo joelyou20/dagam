@@ -35,13 +35,13 @@ static func card(table: HexBattleTable, behavior: String, side := 0) -> Dictiona
 
 static func unit(table: HexBattleTable, behavior: String, side := 0, slot := 0) -> Dictionary:
 	var instance := card(table, behavior, side)
-	var definition := table.catalog.definition(instance)
+	var card_data := table.catalog.card_data(instance)
 
 	instance.merge(
 		{
 			"slot": slot,
-			"hp": definition.hp,
-			"maxHp": definition.hp,
+			"hp": card_data.hp,
+			"maxHp": card_data.hp,
 			"shield": 0,
 			"mods": [],
 			"attackBonus": 0,

@@ -11,7 +11,7 @@ func apply_reward() -> bool:
 
 func grant(_manager: Node) -> Dictionary:
 	if not valid_reward():
-		return {"ok": false, "message": "Invalid reward definition."}
+		return {"ok": false, "message": "Invalid experience reward."}
 
 	PlayerManager.add_xp(amount)
 

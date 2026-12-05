@@ -20,7 +20,7 @@ card impressions. The older audit is a historical report; `AGENTS.md` governs ch
 - `FlagManager` owns keyed story flags. Quest definition Resources remain immutable;
   runtime quest progress and dialogue state are distinct domains. Regional data
   configures delivery requests and renewable sources, without bespoke puzzle logic.
-- The Alchemy ledger owns carried cards. The current free-stock shop grants through
+- The card collection owns carried cards. The current free-stock shop grants through
   its transaction. There is no separate item inventory, shop collection, party,
   equipment progression or RPG combat adapter. Player progression is identity/XP.
 - `BattleEncounterResource` supplies encounter content. `BattleManager` coordinates
@@ -37,9 +37,9 @@ scene isolation, trigger/door behavior, custom effect assignment and composition
 recorded card outcomes, AI queries, seeded matches and rendered interactions.
 
 See [effect and trigger authoring](card-effects.md), [content authoring](content-authoring.md)
-and [editing levels](world/editing-levels.md). Native standalone match-save APIs
+and [editing zones](world/editing-zones.md). Native standalone match-save APIs
 remain for independent session tooling/tests; the game's pause saves the full game.
 
-Wildlife configuration and reusable movement policies are described in
-[wildlife authoring](wildlife.md). `ConversationStation` and its content switch are
+World sprite configuration and reusable movement policies are described in
+[world sprite authoring](world-sprites.md). `ConversationStation` and its content switch are
 removed; the empty chest is scenery and the rival uses its encounter component.

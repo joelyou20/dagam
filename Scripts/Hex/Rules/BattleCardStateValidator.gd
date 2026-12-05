@@ -218,7 +218,7 @@ func _attachments(card: Dictionary, unique: bool) -> bool:
 func _gear(card: Variant, unique: bool) -> bool:
 	return (
 		validate(card, unique)
-		and _check(_catalog.definition(card).subtype == "Equipment", "Expected a Gear card")
+		and _check(_catalog.card_data(card).subtype == "Equipment", "Expected a Gear card")
 	)
 
 func _check(condition: bool, message: String) -> bool:

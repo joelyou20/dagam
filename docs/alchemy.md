@@ -24,7 +24,7 @@ Press Interact while facing the appropriate grid cell:
 
 Cards without a matching action do nothing in the world. Unsupported terrain, blocked cells and unsuccessful actions never spend cards. Actions use the character's facing direction, not the mouse position, and open no prompts or action-selection menus.
 
-Hold Interact on a world object to shake it, fill its progress circle and create its card impression for 10 stamina. The source stays in the world with its sprite, collision and puzzle role intact. Each object grants one impression; this study state persists across scene changes and saves. The card copy has its own ledger entry and can be spent or placed without changing the source. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
+Hold Interact on a world object to shake it, fill its progress circle and create its card impression for 10 stamina. The source stays in the world with its sprite, collision and puzzle role intact. Each object grants one impression; this study state persists across scene changes and saves. The card copy has its own identity and can be spent or placed without changing the source. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
 
 Farming is removed. Mara accepts collected carrot cards and rewards cards. Encounter Resources configure
 rival rewards. Sleep advances the day and resets stamina. Existing
@@ -34,12 +34,12 @@ The pressure plate retains its two-by-two footprint. A Rock placed on it supplie
 
 ## Runtime structure
 
-- `WorldLedger` tracks objects as physical, card or spent. Its counts and the collection change in one atomic transaction, with rollback if persistence fails.
-- `AlchemyManager` owns the collection, discovery, deck library, quick-slot bindings and progress. Schema 7 stores card ownership without an active inventory save. Obsolete dual-inventory saves are rejected.
-- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionRegistry` resolves them; The registry builds a `WorldCardUseContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
+- `WorldObjectState` tracks scene objects and study progress. `CardCollectionState` tracks owned card copies and counts. `AlchemyManager` saves changes to both together and rolls back if persistence fails. The existing save format still stores both under `objects`.
+- `AlchemyManager` coordinates card ownership, discovery, saved decks, quick-slot bindings and progress. Schema 8 stores card ownership and sprite spawn history. Obsolete dual-inventory saves are rejected.
+- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionManager` resolves them and builds a `WorldCardUseContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/World/CardActions` and register resources in `Resources/WorldActions`.
 - `StaminaSystem` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
 - `WorldRegion` supplies scene configuration. `WorldGrid` handles support, reach, footprints and occupancy. Water tiles and saved collision shapes block walking.
-- Wildlife species select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered wildlife remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
+- World sprite resources select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered world sprites remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets
 

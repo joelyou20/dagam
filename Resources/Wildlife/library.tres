@@ -1,9 +1,0 @@
-[gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://Scripts/Wildlife/WildlifeLibrary.gd" id="1"]
-[ext_resource type="Script" path="res://Scripts/Wildlife/WildlifeDefinition.gd" id="type"]
-[ext_resource type="Resource" path="res://Resources/Wildlife/worm.tres" id="worm"]
-[ext_resource type="Resource" path="res://Resources/Wildlife/butterfly.tres" id="butterfly"]
-[ext_resource type="Resource" path="res://Resources/Wildlife/lily-sprite.tres" id="lily-sprite"]
-[resource]
-script = ExtResource("1")
-species = Array[ExtResource("type")]([ExtResource("worm"), ExtResource("butterfly"), ExtResource("lily-sprite")])

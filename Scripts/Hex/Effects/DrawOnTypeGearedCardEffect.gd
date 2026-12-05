@@ -20,7 +20,7 @@ func install() -> bool:
 	return _resolution.register_trigger("card_played", "draw-on-type-geared", 40, self, "_played")
 
 func _played(job: Dictionary) -> void:
-	if _catalog.definition(job.card).display_type != "Gear":
+	if _catalog.card_data(job.card).display_type != "Gear":
 		return
 
 	var target = _queries.unit(job.option.target)

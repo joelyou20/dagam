@@ -3,7 +3,7 @@ const Progress = preload("res://Scripts/Progression/QuestProgress.gd")
 var active_quests: Dictionary = {}
 var completed_quests: Array[String] = []
 var progress := Progress.new()
-var _definitions: Dictionary = {}
+var _quest_resources: Dictionary = {}
 var _instances: Dictionary = {}
 var _completing := false
 var _transaction: Callable
@@ -70,22 +70,22 @@ func get_quest(quest_enum: QuestData.QuestName) -> QuestResource:
 	return get_quest_by_id(QuestData.QuestName.keys()[quest_enum])
 
 func get_quest_by_id(id: String) -> QuestResource:
-	_register_definitions()
+	_register_quest_resources()
 
-	if not _definitions.has(id):
+	if not _quest_resources.has(id):
 		return null
 
 	if not _instances.has(id):
-		_instances[id] = _definitions[id].duplicate(true)
+		_instances[id] = _quest_resources[id].duplicate(true)
 
 	var instance: QuestResource = _instances[id]
 
-	instance.state = progress.state_of(id, _definitions[id].state)
+	instance.state = progress.state_of(id, _quest_resources[id].state)
 
 	return instance
 
-func _register_definitions() -> void:
-	if not _definitions.is_empty():
+func _register_quest_resources() -> void:
+	if not _quest_resources.is_empty():
 		return
 
 	var files := ResourceLoader.list_directory("res://Resources/Quests/")
@@ -96,13 +96,17 @@ func _register_definitions() -> void:
 		if not file.ends_with(".tres"):
 			continue
 
-		var definition := load("res://Resources/Quests/" + file) as QuestResource
+		var quest_resource := load("res://Resources/Quests/" + file) as QuestResource
 
-		if definition == null or definition.id.is_empty() or _definitions.has(definition.id):
-			push_error("Invalid or duplicate quest definition: " + file)
+		if (
+			quest_resource == null
+			or quest_resource.id.is_empty()
+			or _quest_resources.has(quest_resource.id)
+		):
+			push_error("Invalid or duplicate quest resource: " + file)
 			continue
 
-		_definitions[definition.id] = definition
+		_quest_resources[quest_resource.id] = quest_resource
 
 func is_quest_active(quest: QuestData.QuestName) -> bool:
 	var id: String = QuestData.QuestName.keys()[quest]
@@ -135,7 +139,7 @@ func save_quests() -> Dictionary:
 	return {"active": active_quests.keys(), "completed": completed_quests.duplicate()}
 
 func valid_quests(data: Variant) -> bool:
-	_register_definitions()
+	_register_quest_resources()
 
 	if not data is Dictionary:
 		return false
@@ -149,7 +153,7 @@ func valid_quests(data: Variant) -> bool:
 		var seen := {}
 
 		for id in entries:
-			if not id is String or not _definitions.has(id) or seen.has(id):
+			if not id is String or not _quest_resources.has(id) or seen.has(id):
 				return false
 
 			seen[id] = true
@@ -176,4 +180,4 @@ func load_quests(data: Dictionary) -> bool:
 
 func _sync_views() -> void:
 	for id in _instances:
-		_instances[id].state = progress.state_of(id, _definitions[id].state)
+		_instances[id].state = progress.state_of(id, _quest_resources[id].state)
