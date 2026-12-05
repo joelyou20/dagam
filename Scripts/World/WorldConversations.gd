@@ -21,7 +21,14 @@ static func show_text(passage: WorldText) -> void:
 		return
 
 	DialogManager.ensure_dialog_ui()
-	DialogManager.dialog_ui.show_dialog(passage.resource_path, passage.lines, passage.speaker)
+	DialogManager.dialog_ui.show_dialog(
+		passage.resource_path,
+		passage.lines,
+		passage.speaker,
+		[],
+		passage.portraits,
+		passage.line_expressions
+	)
 
 static func sleep() -> void:
 	show(

@@ -78,7 +78,14 @@ func show_dialog_by_entry_id(entry_id: String, npc_id: String):
 
 func show_dialog(npc_id: String, entry: DialogEntry, npc_name: String):
 	if entry:
-		dialog_ui.show_dialog(npc_id, entry.text, dialog_resource.npc_name, entry.options)
+		dialog_ui.show_dialog(
+			npc_id,
+			entry.text,
+			npc_name,
+			entry.options,
+			dialog_resource.portraits,
+			entry.line_expressions
+		)
 
 		for flag in entry.flags:
 			flag_manager.set_flag(flag)

@@ -2,6 +2,9 @@ extends UIBase
 class_name DialogUI
 
 @onready var dialog_box: Panel = $Panel
+@onready var portrait: TextureRect = $Panel/Portrait
+@onready var name_container: MarginContainer = $Panel/NameContainer
+@onready var dialog_container: MarginContainer = $Panel/DialogContainer
 @onready var dialog_text: Label = $Panel/DialogContainer/DialogText
 @onready var name_text: Label = $Panel/NameContainer/NameText
 @onready var options_container: VBoxContainer = $Panel/DialogOptionsBox/DialogOptionsContainer
@@ -15,6 +18,8 @@ var char_index: int = 0
 var is_typing: bool = false
 var current_text: String = ""
 var _npc_id: String = ""
+var _portraits: DialogPortraits
+var _line_expressions: Array[StringName] = []
 
 var typewriter_timer: Timer = Timer.new()
 
@@ -26,7 +31,14 @@ func _ready():
 	get_viewport().size_changed.connect(_resize_dialog)
 	_resize_dialog()
 
-func show_dialog(id: String, lines: Array, dialog_name: String = "", options: Array[DialogOption] = []):
+func show_dialog(
+	id: String,
+	lines: Array,
+	dialog_name: String = "",
+	options: Array[DialogOption] = [],
+	portraits: DialogPortraits = null,
+	line_expressions: Array[StringName] = []
+) -> void:
 	if lines.size() == 0:
 		return
 
@@ -36,6 +48,8 @@ func show_dialog(id: String, lines: Array, dialog_name: String = "", options: Ar
 		return
 
 	_npc_id = id
+	_portraits = portraits
+	_line_expressions = line_expressions
 	dialog_lines = lines
 	current_index = 0
 	_set_name(dialog_name)
@@ -59,6 +73,7 @@ func _fast_forward_or_next():
 			hide_ui()
 
 func _start_typing(text: String):
+	_update_portrait()
 	dialog_text.text = ""
 	char_index = 0
 	current_text = text
@@ -133,3 +148,22 @@ func _resize_dialog() -> void:
 	dialog_box.size = Vector2(width, height)
 	dialog_options_box.position = Vector2(width * 0.35, -190)
 	dialog_options_box.size = Vector2(width * 0.65, 174)
+
+	_layout_portrait()
+
+func _update_portrait() -> void:
+	portrait.texture = null if _portraits == null else _portraits.for_line(
+		current_index, _line_expressions
+	)
+	_layout_portrait()
+
+func _layout_portrait() -> void:
+	var edge := minf(180.0, minf(dialog_box.size.y - 32.0, dialog_box.size.x * 0.28))
+
+	portrait.visible = portrait.texture != null and edge > 0.0
+	portrait.size = Vector2.ONE * maxf(0.0, edge)
+	portrait.position = Vector2(16.0, (dialog_box.size.y - portrait.size.y) * 0.5)
+	var text_left := 28.0 + edge if portrait.visible else 28.0
+
+	name_container.offset_left = text_left
+	dialog_container.offset_left = text_left

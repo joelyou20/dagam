@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="WorldText" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/WorldText.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/Characters/ferry_captain_portraits.tres" id="portraits"]
+
+[resource]
+script = ExtResource("1")
+speaker = "Ferry Captain"
+lines = Array[String](["Here we are. Mind the gap between the boat and the jetty.", "First time I've had anyone book the midnight ferry with a birthday letter. Go on, then. The Mayor's waiting up the path."])
+portraits = ExtResource("portraits")
+line_expressions = Array[StringName]([&"default", &"laughing"])

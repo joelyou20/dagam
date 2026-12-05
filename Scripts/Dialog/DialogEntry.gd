@@ -8,3 +8,4 @@ class_name DialogEntry
 @export var options: Array[DialogOption]
 @export var flags: Array[FlagData.FlagName]
 @export var actions: Array[DialogAction]
+@export var line_expressions: Array[StringName] = []
