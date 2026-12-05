@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cjgquo6qftf8g"]
 
-[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/World/OverworldLevel.gd" id="1"]
+[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/WorldLevelController.gd" id="1"]
 [ext_resource type="Resource" path="res://Resources/World/home_region.tres" id="3"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_n3rx5"]
 [ext_resource type="Script" uid="uid://cib2plo2fuom1" path="res://Scripts/World/WorldItems.gd" id="4"]

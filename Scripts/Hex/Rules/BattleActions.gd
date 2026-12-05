@@ -53,11 +53,11 @@ func register_spell_options(behavior: String, recipient: Object, method: StringN
 
 func play_options(side: int, card: Dictionary) -> Array:
 	var game := _match.data
-	var definition := _catalog.definition(card)
+	var card_data := _catalog.card_data(card)
 
 	if (
-		definition.get("retired", false)
-		or definition.get("generated_only", false)
+		card_data.get("retired", false)
+		or card_data.get("generated_only", false)
 		or card.get("blockedUntil", -1) >= game.turn
 		or game.winner != null
 	):
@@ -80,10 +80,10 @@ func play_options(side: int, card: Dictionary) -> Array:
 	return _normal_play_options(side, card)
 
 func _normal_play_options(side: int, card: Dictionary) -> Array:
-	var definition := _catalog.definition(card)
+	var card_data := _catalog.card_data(card)
 	var result := []
 
-	match definition.card_type:
+	match card_data.card_type:
 		"Spell":
 			result = _provided_spell_options(side, card)
 		"Creature":
@@ -93,7 +93,7 @@ func _normal_play_options(side: int, card: Dictionary) -> Array:
 		"Item":
 			result = (
 				_gear_options(side, card)
-				if definition.subtype == "Equipment"
+				if card_data.subtype == "Equipment"
 				else _artifact_options(side)
 			)
 
@@ -173,7 +173,7 @@ func play(side: int, uid: String, index := 0) -> bool:
 	if _catalog.is_type(card, "Spell"):
 		_resolution.notify("spell_cast", {"owner": side, "card": card, "option": option})
 
-	var type: String = _catalog.definition(card).subtype
+	var type: String = _catalog.card_data(card).subtype
 
 	if _catalog.is_type(card, "Spell"):
 		type = "Spell"
@@ -260,7 +260,7 @@ func enter(side: int, card: Dictionary, slot: int) -> bool:
 	card.slot = slot
 	card.playedTurn = game.turn
 	card.playedOwnerTurn = player.turns
-	card.hp = int(card.get("baseHp", _catalog.definition(card).hp))
+	card.hp = int(card.get("baseHp", _catalog.card_data(card).hp))
 	card.maxHp = card.hp
 	card.shield = 0
 	card.mods = []
@@ -402,7 +402,7 @@ func _resolve_play(job: Dictionary) -> void:
 
 		game.field = card
 		_events.log_message(_queries.name_of(card) + " is the shared Battlefield.")
-	elif _catalog.definition(card).subtype == "Equipment":
+	elif _catalog.card_data(card).subtype == "Equipment":
 		_equip(job)
 	else:
 		var previous = player.artifacts[job.option.slot]

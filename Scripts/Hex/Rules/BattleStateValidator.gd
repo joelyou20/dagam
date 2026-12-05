@@ -191,7 +191,7 @@ func _zone(cards: Variant, zone: String, side: int) -> bool:
 		if (
 			zone == "artifacts"
 			and not _check(
-				card.owner == side and _catalog.definition(card).subtype == "Artifact",
+				card.owner == side and _catalog.card_data(card).subtype == "Artifact",
 				"Invalid active Trinket"
 			)
 		):

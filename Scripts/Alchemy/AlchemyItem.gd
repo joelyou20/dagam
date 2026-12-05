@@ -53,6 +53,9 @@ func _ready() -> void:
 
 	super._ready()
 
+func size_in_grid_cells() -> Vector2i:
+	return card_resource.footprint if card_resource != null else Vector2i.ONE
+
 func is_interactable() -> bool:
 	return (
 		super.is_interactable()

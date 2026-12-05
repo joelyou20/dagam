@@ -46,6 +46,6 @@ func validation_errors() -> Array[String]:
 		or not is_finite(escape_speed)
 		or escape_speed <= 0
 	):
-		errors.append("Invalid wildlife avoidance settings")
+		errors.append("Invalid sprite avoidance settings")
 
 	return errors

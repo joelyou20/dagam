@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://Scripts/World/OverworldLevel.gd" id="1_8r1o2"]
+[ext_resource type="Script" path="res://Scripts/Controllers/WorldLevelController.gd" id="1_8r1o2"]
 [ext_resource type="Resource" path="res://Resources/World/Arrival/garden_region.tres" id="2_8308v"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_chc6a"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Cottage.tscn" id="6_oe020"]

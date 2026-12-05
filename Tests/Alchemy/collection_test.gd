@@ -172,7 +172,7 @@ func check_world() -> void:
 
 	check(
 		remaining_ids == initial_ids,
-		"Studying preserves every world object and spawns no pickup wildlife"
+		"Studying preserves every world object and spawns no pickup world sprites"
 	)
 	GameStateManager.save_game_to_file("user://alchemy-world.dat")
 	var snapshot := AlchemyManager.save_collection()

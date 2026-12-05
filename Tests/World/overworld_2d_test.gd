@@ -26,7 +26,7 @@ func run() -> void:
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
 	player = PlayerManager.get_player_node()
-	var map: OverworldLevel = SceneManager.current_scene
+	var map: WorldLevelController = SceneManager.current_scene
 
 	check(player != null, "Player uses CharacterBody2D")
 	check(map.terrain is TileMapLayer, "Terrain is an editable TileMapLayer")
@@ -95,7 +95,7 @@ func run() -> void:
 		"The authored house loads as a second 2D level"
 	)
 	await frames()
-	var house: OverworldLevel = SceneManager.current_scene
+	var house: WorldLevelController = SceneManager.current_scene
 
 	check(house.is_walkable(player.global_position), "House spawn is on walkable painted ground")
 	check(

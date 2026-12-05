@@ -5,24 +5,24 @@ var items: Dictionary
 var deck: RefCounted
 var ledger: RefCounted
 var progress: RefCounted
-var _wildlife_keys: Dictionary = {}
+var _spawnable_sprite_keys: Dictionary = {}
 
 func _init(
-	card_definitions: Dictionary,
+	cards_by_id: Dictionary,
 	card_resources: Dictionary,
 	decks: RefCounted,
 	objects: RefCounted,
 	world_progress: RefCounted,
-	wildlife_definitions: Array[WildlifeDefinition]
+	sprite_resources: Array[WorldSpriteResource]
 ) -> void:
-	cards = card_definitions
+	cards = cards_by_id
 	items = card_resources
 	deck = decks
 	ledger = objects
 	progress = world_progress
 
-	for species in wildlife_definitions:
-		_wildlife_keys[species.source_key()] = true
+	for sprite in sprite_resources:
+		_spawnable_sprite_keys[sprite.sprite_key] = true
 
 func eligible_cards(item_id: String) -> Array:
 	var card: Dictionary = cards.get(items.get(item_id, {}).get("card_id", ""), {})
@@ -30,24 +30,24 @@ func eligible_cards(item_id: String) -> Array:
 	return [] if card.is_empty() else [card]
 
 func valid(data: Dictionary) -> bool:
-	if data.get("version") != 7 or not _valid_quick_slots(data.get("quick_slots")):
+	if data.get("version") != 8 or not _valid_quick_slots(data.get("quick_slots")):
 		return false
 
 	if data.has("story") and not Story.valid(data.story):
 		return false
 
-	for key in ["collection", "consumed", "discoveries", "seen_items", "wildlife"]:
+	for key in ["collection", "consumed", "discoveries", "seen_items", "sprite_spawn_history"]:
 		if not data.get(key) is Dictionary:
 			return false
 
 	return (
 		_valid_counts(data)
 		and _valid_seen(data.get("seen_items", {}))
-		and _valid_wildlife(data.wildlife)
+		and _valid_sprite_spawn_history(data.sprite_spawn_history)
 		and _valid_discoveries(data)
 		and deck.valid_library(data.get("decks"), self)
 		and ledger.valid(data, self)
-		and _valid_wildlife_records(data.objects)
+		and _valid_spawned_sprites(data.objects)
 		and progress.valid(data.get("progress"))
 	)
 
@@ -58,7 +58,7 @@ func _valid_quick_slots(data: Variant) -> bool:
 		and data.all(func(id): return id is String and (id.is_empty() or cards.has(id)))
 	)
 
-func _valid_wildlife(data: Dictionary) -> bool:
+func _valid_sprite_spawn_history(data: Dictionary) -> bool:
 	if not data.get("rolls") is Dictionary:
 		return false
 
@@ -71,9 +71,9 @@ func _valid_wildlife(data: Dictionary) -> bool:
 
 	return true
 
-func _valid_wildlife_records(objects: Dictionary) -> bool:
+func _valid_spawned_sprites(objects: Dictionary) -> bool:
 	for object in objects.values():
-		if object.get("wildlife", false) and not _wildlife_keys.has(object.item):
+		if object.get("spawned_sprite", false) and not _spawnable_sprite_keys.has(object.item):
 			return false
 
 	return true

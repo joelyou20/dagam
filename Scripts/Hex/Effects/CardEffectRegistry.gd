@@ -18,8 +18,8 @@ func install(
 	_catalog = catalog
 	_resolution = resolution
 
-	for definition in _scripts():
-		var script: Script = definition.script
+	for entry in _scripts():
+		var script: Script = entry.script
 		var constants := script.get_script_constant_map()
 		var arguments: Array = []
 
@@ -28,7 +28,7 @@ func install(
 
 		var handler: RefCounted = Callable(script, "new").callv(arguments)
 
-		_handlers[definition.key] = handler
+		_handlers[entry.key] = handler
 
 		if handler.has_method("install") and not handler.install():
 			return false

@@ -23,7 +23,7 @@ func load_catalog() -> bool:
 
 	for entry in base:
 		if not entry is Dictionary or not entry.get("id") is String:
-			errors.append("Invalid battle keyword definition")
+			errors.append("Invalid battle keyword card_data")
 
 			return false
 

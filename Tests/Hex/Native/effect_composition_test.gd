@@ -46,7 +46,7 @@ func run() -> void:
 	var table := Fixture.empty()
 
 	check(
-		table.initialize(table.match_state.snapshot(), catalog), "Table composes custom definitions"
+		table.initialize(table.match_state.snapshot(), catalog), "Table composes custom cards_by_id"
 	)
 	var ally := Fixture.unit(table, "oak")
 	var enemy := Fixture.unit(table, "oak", 1)
@@ -104,7 +104,7 @@ func run() -> void:
 
 	invalid[0].effects = [_effect(-1)]
 	check(not catalog.install(invalid), "Invalid effect enum is rejected")
-	check(catalog.contains("TEST-SPELL"), "Rejected definitions preserve the usable catalog")
+	check(catalog.contains("TEST-SPELL"), "Rejected cards_by_id preserve the usable catalog")
 	check(
 		not CardEffect.valid_data(_effect(CardEffect.Kind.HEAL_ON_STACK)),
 		"Missing required stack configuration is rejected"

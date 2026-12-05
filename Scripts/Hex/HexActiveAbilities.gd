@@ -9,7 +9,7 @@ var picker_factory: Callable
 var destination_for: Callable
 var active_options: Array = []
 var discard: Array = []
-var definitions: Dictionary = {}
+var cards_by_id: Dictionary = {}
 var revision := 0
 var held: Button
 var elapsed := 0.0
@@ -100,7 +100,7 @@ func activate_card(card: Dictionary) -> void:
 		command_requested.emit({"op": "active", "index": available[0].index})
 	elif not available.is_empty():
 		options_requested.emit(
-			definitions.get(card.id, {}).get("name", "Ability"), available, "active", card.uid
+			cards_by_id.get(card.id, {}).get("name", "Ability"), available, "active", card.uid
 		)
 
 func activate_discard() -> void:
@@ -145,7 +145,7 @@ func activate_discard() -> void:
 			options_requested.emit("Recycle", placements, "active", uid)
 	)
 
-func synchronize(snapshot: Dictionary, card_definitions: Dictionary) -> void:
+func synchronize(snapshot: Dictionary, current_cards: Dictionary) -> void:
 	revision += 1
 	held = null
 	activation = Callable()
@@ -154,4 +154,4 @@ func synchronize(snapshot: Dictionary, card_definitions: Dictionary) -> void:
 	var players: Array = snapshot.get("players", [])
 
 	discard = [] if players.is_empty() else players[0].get("discard", []).duplicate(true)
-	definitions = card_definitions.duplicate(true)
+	cards_by_id = current_cards.duplicate(true)

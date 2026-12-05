@@ -3,7 +3,7 @@ const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 ## World sources stay physical; collected cards have independent ledger entries.
 var objects: Dictionary = {}
 
-func capture(id: String, definition: String, manager: Node) -> Dictionary:
+func capture(id: String, object_key: String, manager: Node) -> Dictionary:
 	var object: Dictionary = objects.get(id, {})
 
 	if not object.is_empty() and (object.state != "physical" or object.get("studied", false)):
@@ -12,29 +12,29 @@ func capture(id: String, definition: String, manager: Node) -> Dictionary:
 	if object.is_empty():
 		object = {
 			"id": id,
-			"item": definition,
+			"item": object_key,
 			"state": "physical",
 			"card": "",
 			"position": [],
 			"scene": ""
 		}
 
-	if object.item != definition:
-		return failure("The object's definition has changed.")
+	if object.item != object_key:
+		return failure("The object's type has changed.")
 
 	if manager.progress.state.stamina < Stamina.TRANSFORM_COST:
 		return failure("Not enough stamina to transform. Sleep or eat to recover.")
 
-	var card: Dictionary = manager.card_for_item(definition)
+	var card: Dictionary = manager.card_for_item(object_key)
 
 	if card.is_empty():
-		return failure("This object has no card definition yet.")
+		return failure("This object has no matching card yet.")
 
 	Stamina.new(manager.progress.state).spend_transform()
 	object.studied = true
 	objects[id] = object
 	# A copy belongs to the collection; the source keeps its position and collision.
-	grant(definition, 1, manager)
+	grant(object_key, 1, manager)
 
 	return {"ok": true, "card": card, "object": id}
 
@@ -121,7 +121,7 @@ func _valid_object(id: Variant, object: Variant, manager: Object) -> bool:
 	return (
 		(object.state != "card" or card != "")
 		and _valid_metadata(object)
-		and (not object.get("wildlife", false) or _valid_anchor(object.get("anchor")))
+		and (not object.get("spawned_sprite", false) or _valid_anchor(object.get("anchor")))
 		and object.position.size() in [0, 2]
 		and object.position.all(
 			func(value): return (value is int or value is float) and is_finite(float(value))
@@ -191,7 +191,9 @@ func _valid_metadata(object: Dictionary) -> bool:
 	var day = object.get("generation_day", 0)
 
 	return (
-		["studied", "placed", "wildlife"].all(func(key): return object.get(key, false) is bool)
+		["studied", "placed", "spawned_sprite"].all(
+			func(key): return object.get(key, false) is bool
+		)
 		and (day is int or day is float)
 		and object.get("source_id", "") is String
 		and _valid_footprint(object.get("footprint", [1, 1]))
@@ -213,12 +215,12 @@ func _valid_footprint(value: Variant) -> bool:
 
 	return true
 
-func move_wildlife(id: String, point: Vector2, scene: String) -> bool:
+func move_spawned_sprite(id: String, point: Vector2, scene: String) -> bool:
 	var record: Dictionary = objects.get(id, {})
 
 	if (
 		record.is_empty()
-		or not record.get("wildlife", false)
+		or not record.get("spawned_sprite", false)
 		or record.state != "physical"
 		or record.scene != scene
 		or not point.is_finite()

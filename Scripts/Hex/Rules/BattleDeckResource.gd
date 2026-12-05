@@ -1,4 +1,4 @@
-class_name HexBattleDeckDefinition
+class_name HexBattleDeckResource
 extends Resource
 @export var id := ""
 @export var display_name := ""

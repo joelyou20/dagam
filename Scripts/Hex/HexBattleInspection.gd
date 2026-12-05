@@ -2,16 +2,16 @@ extends RefCounted
 ## Card inspection renders snapshots without retaining controller or actor references.
 var preview: TextureRect
 var statuses: RefCounted
-var definitions: Dictionary = {}
+var cards_by_id: Dictionary = {}
 var descriptions: Array = []
 
 func _init(card_preview: TextureRect, status_view: RefCounted) -> void:
 	preview = card_preview
 	statuses = status_view
 
-func synchronize(card_definitions: Dictionary, keyword_definitions: Array) -> void:
-	definitions = card_definitions.duplicate(true)
-	descriptions = keyword_definitions.duplicate(true)
+func synchronize(current_cards: Dictionary, keyword_entries: Array) -> void:
+	cards_by_id = current_cards.duplicate(true)
+	descriptions = keyword_entries.duplicate(true)
 
 func show_card(
 	c: Dictionary, selection: Dictionary, card_rects: Dictionary, bounds: Vector2, pointer: Vector2
@@ -81,7 +81,7 @@ func keywords_for(id: String) -> Array:
 			)
 
 	if result.is_empty():
-		for tag in definitions.get(id.trim_suffix("-FA").trim_suffix("-IR"), {}).get(
+		for tag in cards_by_id.get(id.trim_suffix("-FA").trim_suffix("-IR"), {}).get(
 			"keywords", []
 		):
 			for description in descriptions:

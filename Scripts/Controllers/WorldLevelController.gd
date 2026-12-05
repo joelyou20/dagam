@@ -1,5 +1,5 @@
 @tool
-class_name OverworldLevel
+class_name WorldLevelController
 extends Node2D
 ## Composition boundary. Layout, navigation and placements are saved Godot nodes.
 @export var region: WorldRegion
@@ -21,7 +21,7 @@ func _ready() -> void:
 	var player := PlayerManager.get_player_node() as PlayerController
 
 	if player != null:
-		configure_player(player)
+		player.enter_level(is_walkable, terrain_world_bounds())
 
 func _has_authored_player() -> bool:
 	for child in get_children():
@@ -30,23 +30,35 @@ func _has_authored_player() -> bool:
 
 	return false
 
-func configure_player(player: PlayerController) -> void:
-	player.movement.set_walkable_ground(is_walkable)
+func terrain_world_bounds() -> Rect2:
+	if terrain == null:
+		return Rect2()
 
-	var camera := player.get_node_or_null("Camera2D") as Camera2D
+	var cells := terrain.get_used_rect()
+	var first := terrain.to_global(Vector2(cells.position) * WorldGridMath.CELL_SIZE)
+	var last := terrain.to_global(Vector2(cells.end) * WorldGridMath.CELL_SIZE)
 
-	if camera == null or terrain == null:
+	return Rect2(first, last - first).abs()
+
+func refresh_sprite_spawns() -> void:
+	var spawner := WorldSpriteSpawner.for_level(
+		self,
+		AlchemyManager.ledger.objects,
+		AlchemyManager.items,
+		AlchemyManager.sprite_spawn_history.rolls,
+		AlchemyManager.random,
+		AlchemyManager.progress.state.day
+	)
+
+	if not spawner.needs_spawns():
 		return
 
-	var bounds := terrain.get_used_rect()
-	var first := terrain.to_global(Vector2(bounds.position) * WorldGrid.CELL_SIZE)
-	var last := terrain.to_global(Vector2(bounds.end) * WorldGrid.CELL_SIZE)
+	var result := AlchemyManager.transact(
+		func(): return {"ok": true, "spawned": spawner.spawn_for_scene()}, false
+	)
 
-	camera.limit_left = floori(first.x)
-	camera.limit_top = floori(first.y)
-	camera.limit_right = ceili(last.x)
-	camera.limit_bottom = ceili(last.y)
-	camera.reset_smoothing()
+	if result.ok and result.spawned > 0:
+		AlchemyManager.state_restored.emit()
 
 func contains_point(point: Vector2) -> bool:
 	return (

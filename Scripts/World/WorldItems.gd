@@ -1,7 +1,7 @@
 extends Node2D
 ## Owns source registration and reconciles dynamic actors, never authors map geometry.
 const ITEM = preload("res://Scenes/World/AlchemyItem.tscn")
-const WILDLIFE = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
+const SPRITE_FACTORY = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
 @export var authored: Node2D
 @export var region: WorldRegion
 var _sources: Array[AlchemyItem] = []
@@ -31,8 +31,8 @@ func _register_sources() -> void:
 		if actor.source_id.is_empty():
 			actor.source_id = str(authored.get_path_to(actor))
 
-		if actor is WildlifeActor:
-			actor.level_occupancy = _level_occupancy()
+		if actor is WorldSpriteController:
+			actor.world_placement = _world_placement()
 
 		var entry := {"id": actor.source_id, "item": actor.item_id}
 
@@ -54,11 +54,7 @@ func _register_sources() -> void:
 		else:
 			AlchemyManager.ledger.objects[actor.instance_id].position = [point.x, point.y]
 
-		var dimensions := (
-			actor.card_resource.footprint
-			if actor.card_resource != null
-			else WorldGrid.get_card_size_in_cells(actor.item_id)
-		)
+		var dimensions := actor.size_in_grid_cells()
 		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())
 
 		AlchemyManager.ledger.objects[actor.instance_id].footprint = [
@@ -87,7 +83,7 @@ func refresh() -> void:
 			object.scene == scene
 			and object.state == "physical"
 			and not natural.has(object.id)
-			and (object.get("placed", false) or object.get("wildlife", false))
+			and (object.get("placed", false) or object.get("spawned_sprite", false))
 		):
 			desired[object.id] = object
 
@@ -101,16 +97,16 @@ func refresh() -> void:
 
 		if not _dynamic.has(id):
 			var actor: AlchemyItem = (
-				WILDLIFE.create(object.item)
-				if object.get("wildlife", false)
+				SPRITE_FACTORY.create(object.item)
+				if object.get("spawned_sprite", false)
 				else ITEM.instantiate()
 			)
 
 			if actor == null:
 				continue
 
-			if actor is WildlifeActor:
-				actor.level_occupancy = _level_occupancy()
+			if actor is WorldSpriteController:
+				actor.world_placement = _world_placement()
 
 			actor.instance_id = id
 			actor.item_id = object.item
@@ -118,13 +114,13 @@ func refresh() -> void:
 			add_child(actor)
 			_dynamic[id] = actor
 
-	call_deferred("_seed_wildlife")
+	var level := get_parent() as WorldLevelController
 
-func _seed_wildlife() -> void:
-	AlchemyManager.seed_wildlife(get_parent())
+	if level != null:
+		level.refresh_sprite_spawns.call_deferred()
 
-func _level_occupancy() -> LevelGridOccupancy:
-	var query := LevelGridOccupancy.new(
+func _world_placement() -> WorldPlacement:
+	var query := WorldPlacement.new(
 		get_parent(), AlchemyManager.ledger.objects, AlchemyManager.items
 	)
 

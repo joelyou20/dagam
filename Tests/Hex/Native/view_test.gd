@@ -10,12 +10,12 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var definitions := HexBattleCardCatalog.new()
+	var cards_by_id := HexBattleCardCatalog.new()
 	var decks := HexBattleDeckCatalog.new()
 	var keywords := HexBattleKeywordCatalog.new()
 
-	_check(definitions.load_catalog(), "Definitions load")
-	_check(decks.load_catalog(definitions), "Decks load")
+	_check(cards_by_id.load_catalog(), "Definitions load")
+	_check(decks.load_catalog(cards_by_id), "Decks load")
 	_check(keywords.load_catalog(), "Keywords load")
 
 	var cases: Array = JSON.parse_string(
@@ -26,7 +26,7 @@ func _run() -> void:
 		var fixture: Dictionary = RecordedCommands.translate(recorded)
 		var table := Table.new()
 
-		_check(table.initialize(fixture.game, definitions), fixture.label + " composes")
+		_check(table.initialize(fixture.game, cards_by_id), fixture.label + " composes")
 
 		var view := View.new(table, keywords.by_id(), decks.starter())
 		var actual = JSON.parse_string(JSON.stringify(_normalize(view.snapshot())))

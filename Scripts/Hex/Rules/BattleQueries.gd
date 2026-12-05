@@ -152,4 +152,4 @@ func visual_card(card: Variant) -> Variant:
 	return {"uid": card.uid, "id": card.id, "owner": card.owner, "slot": card.get("slot")}
 
 func name_of(card: Dictionary) -> String:
-	return _catalog.definition(card).name
+	return _catalog.card_data(card).name

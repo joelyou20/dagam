@@ -78,7 +78,7 @@ can block additional cells. Collision scenes handle physical walls and props.
 
 The 3D meadow generator and runtime scenery/wall builders were removed, along with
 the JSON placement list. Their replacements are authored scenes. Movement,
-interaction, wildlife, world coordinates, contextual item use and saves now use
+interaction, world sprites, world coordinates, contextual item use and saves now use
 2D. The current collection, stamina, quests, shop and battle return remain.
 Farming is removed.
 Pre-2D prototype saves are not migrated.

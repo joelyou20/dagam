@@ -1,10 +1,10 @@
 extends RefCounted
-const Factory = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
+const Factory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
 
 static func next_spawn(manager: Node, species: String) -> bool:
-	var definition := Factory.definition(species)
+	var settings := Factory.sprite_resource(species)
 
-	if definition == null or definition.spawn_chance <= 0:
+	if settings == null or settings.spawn_chance <= 0:
 		return false
 
 	var random := RandomNumberGenerator.new()
@@ -12,7 +12,7 @@ static func next_spawn(manager: Node, species: String) -> bool:
 	for candidate in range(100):
 		random.seed = candidate
 
-		if random.randf() < definition.spawn_chance:
+		if random.randf() < settings.spawn_chance:
 			manager.random.seed = candidate
 
 			return true

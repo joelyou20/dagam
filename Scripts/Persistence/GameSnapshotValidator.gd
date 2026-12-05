@@ -55,14 +55,14 @@ static func valid_dialogs(data: Dictionary, dialogs: Node) -> bool:
 		if not dialogs.dialog_registry.has(npc) or not data[npc] is Dictionary:
 			return false
 
-		var definition: DialogResource = dialogs.dialog_registry[npc]
+		var dialog_resource: DialogResource = dialogs.dialog_registry[npc]
 
-		if data[npc].size() != definition.entries.size():
+		if data[npc].size() != dialog_resource.entries.size():
 			return false
 
 		for id in data[npc]:
 			if (
-				not definition.entries.any(func(entry): return entry.id == id)
+				not dialog_resource.entries.any(func(entry): return entry.id == id)
 				or not integer(data[npc][id], DialogState.State.size() - 1)
 			):
 				return false

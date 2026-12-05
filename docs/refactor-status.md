@@ -40,6 +40,6 @@ See [effect and trigger authoring](card-effects.md), [content authoring](content
 and [editing levels](world/editing-levels.md). Native standalone match-save APIs
 remain for independent session tooling/tests; the game's pause saves the full game.
 
-Wildlife configuration and reusable movement policies are described in
-[wildlife authoring](wildlife.md). `ConversationStation` and its content switch are
+World sprite configuration and reusable movement policies are described in
+[world sprite authoring](world-sprites.md). `ConversationStation` and its content switch are
 removed; the empty chest is scenery and the rival uses its encounter component.

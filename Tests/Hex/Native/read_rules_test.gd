@@ -70,18 +70,18 @@ func _run() -> void:
 	quit(0 if _failures.is_empty() else 1)
 
 func _check_catalog_isolation(catalog: HexBattleCardCatalog) -> void:
-	var card := catalog.definition("IT-004")
+	var card := catalog.card_data("IT-004")
 
 	card.name = "Changed"
 	card.types.clear()
-	_check(catalog.definition("IT-004").name == "Lily", "Definition names are isolated")
+	_check(catalog.card_data("IT-004").name == "Lily", "Definition names are isolated")
 	_check(catalog.has_type({"id": "IT-004"}, "Flower"), "Definition arrays are isolated")
 
 	var broken := catalog.cards()
 
 	broken[0].effects = [{"kind": -1}]
 	_check(not catalog.install(broken), "Invalid catalog rejected")
-	_check(catalog.definition("IT-004").name == "Lily", "Rejected catalog preserves current data")
+	_check(catalog.card_data("IT-004").name == "Lily", "Rejected catalog preserves current data")
 
 func _check_decks(catalog: HexBattleCardCatalog) -> void:
 	var starter: Array = JSON.parse_string(

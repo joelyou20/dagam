@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/World/OverworldLevel.gd" id="1_owjfx"]
+[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/WorldLevelController.gd" id="1_owjfx"]
 [ext_resource type="Resource" path="res://Resources/Alchemy/meadow_region.tres" id="2_dkja1"]
 [ext_resource type="TileSet" uid="uid://cknv7ker6mys0" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_vbk2l"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Pond.tscn" id="4_jvg2v"]

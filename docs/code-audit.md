@@ -144,7 +144,7 @@ coordinating several implementations.
 Author shared `SpriteDefinition` Resources with texture/region, trim bounds, pivot
 and intended dimensions. Bind held visuals when the held item changes. Share
 immutable assets; duplicate mutable animation regions where required:
-[Butterfly](../Scripts/Wildlife/Butterfly.gd#L7) changes its texture region.
+The earlier butterfly actor changed its texture region.
 Do not naively cache one mutable `AtlasTexture` for every actor.
 
 ### A09 — Reusable world actors are assembled by one oversized component
@@ -274,7 +274,7 @@ presentation names.
 obstacles for occupancy. [Natural IDs](../Scripts/World/WorldProgress.gd#L17) use
 placement IDs plus day, without a region namespace; the same placement ID reused in
 a second scene can alias the first. Sleeping marks old spawns spent and daily IDs/
-wildlife roll records accumulate indefinitely.
+sprite spawn records accumulate indefinitely.
 
 Namespace IDs, scope world-query services by scene/region, and define which records
 must survive versus which can be compacted. Retain card ownership, study/completion
@@ -366,7 +366,7 @@ This is a target for incremental work, not a description of classes already impl
 | Sprite appearance | `SpriteDefinition` referencing `Texture2D`/`AtlasTexture`/`SpriteFrames`, region, pivot and dimensions | Actor renderer; per-instance copies only for mutated regions/materials |
 | Region | Typed region definition, placements, bounds and checkpoint policy | Scene-scoped world/query service |
 | Quest | Immutable quest definition composing objectives/rewards | Progress records and a transactional completion service |
-| Wildlife/crops/actions | Existing typed definitions, refined contracts and validated registries | Specialized behavior with explicitly supplied context |
+| World sprites/crops/actions | Existing typed definitions, refined contracts and validated registries | Specialized behavior with explicitly supplied context |
 
 Built-in `AtlasTexture`, `SpriteFrames`, `PackedScene` and custom Resources are already
 Resources; their existence is not the issue. Their authoring ownership, reuse and
@@ -389,7 +389,7 @@ be inspectable and validated without creating duplicate handwritten JS/JSON data
 ## Existing practices worth preserving
 
 - Quest requirements/objectives/rewards composed as typed Resources.
-- Species definitions and distinct wildlife behavior classes instead of a giant switch.
+- Sprite Resources and reusable movement policies instead of a giant switch.
 - Resource-configured world actions and crop definitions.
 - JS battle-rule ownership with a structured Godot adapter.
 - Atomic Alchemy temp-file replacement and rollback intent, while correcting its scope

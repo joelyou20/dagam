@@ -1,5 +1,5 @@
 extends Node
-const Query = preload("res://Scripts/World/LevelGridOccupancy.gd")
+const Query = preload("res://Scripts/World/WorldPlacement.gd")
 const History = preload("res://Scripts/World/WorldHistory.gd")
 var checks := 0
 
@@ -77,5 +77,5 @@ func _check_history() -> void:
 	)
 	check(
 		rolls.size() == 1 and rolls.has("source/day-2"),
-		"Compaction retires previous-day wildlife rolls"
+		"Compaction retires previous-day world sprites rolls"
 	)

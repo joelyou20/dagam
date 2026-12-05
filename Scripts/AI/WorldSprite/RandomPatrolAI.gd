@@ -34,6 +34,6 @@ func validation_errors() -> Array[String]:
 	var errors := super.validation_errors()
 
 	if roam_radius < 0 or roam_radius > 20:
-		errors.append("Invalid wildlife roaming radius")
+		errors.append("Invalid sprite roaming radius")
 
 	return errors

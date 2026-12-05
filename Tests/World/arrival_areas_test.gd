@@ -27,6 +27,14 @@ func run() -> void:
 	check(player != null and player.get_parent() == world, "Dock owns a reusable Player instance")
 	check(SceneManager.current_scene == world, "Dock works when opened directly")
 	await _check_player_step(world, _reachable_cells(world))
+	var open_collection := InputEventAction.new()
+
+	open_collection.action = &"toggle_inventory_menu"
+	open_collection.pressed = true
+	Input.parse_input_event(open_collection)
+	await pause()
+	check(MenuManager.menu_ui != null and MenuManager.menu_ui.visible, "Dock player opens the menu")
+	MenuManager.hide_menu(true)
 
 	for area in AREAS:
 		await _check_live_area(area)
@@ -45,7 +53,7 @@ func _check_authored_scene(area: String) -> void:
 	var packed := load(path) as PackedScene
 
 	check(packed != null, area + " is saved as an editable PackedScene")
-	var level := packed.instantiate() as OverworldLevel
+	var level := packed.instantiate() as WorldLevelController
 
 	check(level != null, area + " uses the shared overworld level contract")
 	check(level.terrain != null and level.spawn != null, area + " assigns terrain and spawn")
@@ -109,7 +117,7 @@ func _check_live_area(area: String) -> void:
 		area + " loads through the shared scene manager"
 	)
 	await pause(.15)
-	var level: OverworldLevel = SceneManager.current_scene
+	var level: WorldLevelController = SceneManager.current_scene
 	var reachable := _reachable_cells(level)
 
 	check(not reachable.is_empty(), area + " player spawn has physical clearance")
@@ -146,7 +154,7 @@ func _clear_at(point: Vector2) -> bool:
 
 	return player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
-func _reachable_cells(level: OverworldLevel) -> Dictionary:
+func _reachable_cells(level: WorldLevelController) -> Dictionary:
 	var clear := {}
 
 	for cell in level.terrain.get_used_cells():
@@ -185,7 +193,7 @@ func _reachable_cells(level: OverworldLevel) -> Dictionary:
 
 	return reached
 
-func _check_auto_exit_clearance(level: OverworldLevel, marker: Marker2D) -> void:
+func _check_auto_exit_clearance(level: WorldLevelController, marker: Marker2D) -> void:
 	for node in level.find_children("*", "Node2D", true, false):
 		if node.get("auto_transition") != true:
 			continue
@@ -198,7 +206,7 @@ func _check_auto_exit_clearance(level: OverworldLevel, marker: Marker2D) -> void
 			level.name + " return spawn cannot immediately re-enter " + node.name
 		)
 
-func _can_reach_exit(level: OverworldLevel, reached: Dictionary, exit: Node2D) -> bool:
+func _can_reach_exit(level: WorldLevelController, reached: Dictionary, exit: Node2D) -> bool:
 	var collision := exit.get_node("Area2D").get_child(0) as CollisionShape2D
 	var automatic: bool = exit.auto_transition
 
@@ -211,7 +219,7 @@ func _can_reach_exit(level: OverworldLevel, reached: Dictionary, exit: Node2D) -
 
 	return false
 
-func _check_player_step(level: OverworldLevel, reached: Dictionary) -> void:
+func _check_player_step(level: WorldLevelController, reached: Dictionary) -> void:
 	var first := level.terrain.local_to_map(level.terrain.to_local(player.global_position))
 
 	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:

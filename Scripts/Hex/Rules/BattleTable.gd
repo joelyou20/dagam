@@ -36,11 +36,11 @@ var combat: HexBattleCombatService
 var _effects: HexCardEffectRegistry
 var _turn_effects: HexBattleTurnEffects
 
-func initialize(data: Dictionary, definitions: HexBattleCardCatalog = null) -> bool:
+func initialize(data: Dictionary, card_catalog: HexBattleCardCatalog = null) -> bool:
 	error = ""
 
-	if definitions != null:
-		catalog = definitions
+	if card_catalog != null:
+		catalog = card_catalog
 	elif not catalog.load_catalog():
 		error = "; ".join(catalog.errors)
 

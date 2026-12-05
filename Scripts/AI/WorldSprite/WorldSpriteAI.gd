@@ -18,6 +18,6 @@ func validation_errors() -> Array[String]:
 		or not is_finite(pause_seconds)
 		or pause_seconds < 0
 	):
-		errors.append("Invalid wildlife movement speed or pause")
+		errors.append("Invalid sprite movement speed or pause")
 
 	return errors

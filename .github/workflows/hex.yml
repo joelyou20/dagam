@@ -124,9 +124,9 @@ jobs:
           done
       - name: Town card activation, preview and Recycle interactions
         run: python tools/ci/run_godot.py --render --log /tmp/town-ui.log -- --script res://Tests/Hex/town_ui_test.gd
-      - name: Wildlife Resource, spawn and movement contracts
-        run: python tools/ci/run_godot.py -- res://Tests/World/WildlifeResources.tscn
-      - name: Item-world interaction and wildlife checks
+      - name: World sprites Resource, spawn and movement contracts
+        run: python tools/ci/run_godot.py -- res://Tests/World/WorldSpriteResources.tscn
+      - name: Item-world interaction and world sprites checks
         run: python tools/ci/run_godot.py --log /tmp/item-world.log -- res://Tests/World/ItemWorld.tscn
       - name: Current cards, collection and persistence
         run: python tools/ci/run_godot.py --log /tmp/alchemy.log -- res://Tests/Alchemy/Collection.tscn

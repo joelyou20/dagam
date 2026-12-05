@@ -8,7 +8,7 @@ var current_scene: Node
 var fade_layer: FadeLayer
 var is_loading := false
 
-func register_direct_level(level: OverworldLevel) -> void:
+func register_direct_level(level: WorldLevelController) -> void:
 	if current_scene == level:
 		return
 
@@ -133,21 +133,16 @@ func _scene_root() -> Node:
 	return scene_root
 
 func _position_player(new_scene: Node, spawn_point_name: String) -> void:
-	var player = PlayerManager.get_player_node()
+	var player := PlayerManager.get_player_node() as PlayerController
 	var spawn_point: Node = null
 
 	if not spawn_point_name.is_empty():
 		spawn_point = new_scene.get_node_or_null(spawn_point_name)
-	elif new_scene is OverworldLevel:
+	elif new_scene is WorldLevelController:
 		spawn_point = new_scene.spawn
 
 	if is_instance_valid(player) and spawn_point is Node2D:
-		player.global_position = spawn_point.global_position
-		player.get_node("Movement").stop()
-		var camera := player.get_node_or_null("Camera2D") as Camera2D
-
-		if camera != null:
-			camera.reset_smoothing()
+		player.move_to_spawn(spawn_point.global_position)
 
 func set_black_screen() -> void:
 	initialize_fade_layer()

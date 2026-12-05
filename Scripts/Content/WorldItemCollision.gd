@@ -1,10 +1,10 @@
 @tool
 extends StaticBody2D
 
-func configure(definition: CardResource, cell_size: float) -> void:
+func configure(card_resource: CardResource, cell_size: float) -> void:
 	var collider: CollisionShape2D = $CollisionShape2D
 	var shape := RectangleShape2D.new()
 
-	shape.size = definition.collision_dimensions(cell_size)
+	shape.size = card_resource.collision_dimensions(cell_size)
 	collider.shape = shape
-	collider.set_deferred("disabled", not definition.solid)
+	collider.set_deferred("disabled", not card_resource.solid)

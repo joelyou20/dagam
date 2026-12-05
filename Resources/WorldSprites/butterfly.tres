@@ -1,11 +1,8 @@
 [gd_resource type="Resource" format=3]
-[ext_resource type="Script" path="res://Scripts/Wildlife/WildlifeDefinition.gd" id="script"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_type"]
-[ext_resource type="PackedScene" path="res://Scenes/Wildlife/Wildlife.tscn" id="scene"]
+[ext_resource type="Script" path="res://Scripts/World/Sprites/WorldSpriteResource.gd" id="script"]
+[ext_resource type="PackedScene" path="res://Scenes/World/WorldSprite.tscn" id="scene"]
 [ext_resource type="Resource" path="res://Resources/Cards/butterfly.tres" id="card"]
-[ext_resource type="Resource" path="res://Resources/Cards/flower.tres" id="flower"]
-[ext_resource type="Resource" path="res://Resources/Cards/lily.tres" id="lily"]
-[ext_resource type="Resource" path="res://Resources/Wildlife/Movement/butterfly-patrol.tres" id="movement"]
+[ext_resource type="Resource" path="res://Resources/WorldSprites/Movement/butterfly-patrol.tres" id="movement"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" path="res://Scripts/World/Spawning/OnLevelVisit.gd" id="spawn_condition"]
 
@@ -22,9 +19,10 @@ region = Rect2(192, 320, 64, 64)
 animations = [{"frames": [{"duration": 1.0, "texture": SubResource("wing0")}, {"duration": 1.0, "texture": SubResource("wing1")}], "loop": true, "name": &"default", "speed": 6.0}]
 [resource]
 script = ExtResource("script")
-card = ExtResource("card")
+sprite_key = "butterfly"
+inscription_card = ExtResource("card")
 actor_scene = ExtResource("scene")
-source_cards = Array[ExtResource("card_type")]([ExtResource("flower"), ExtResource("lily")])
+trigger_object_keys = PackedStringArray("flower", "lily")
 spawn_condition = SubResource("SpawnCondition")
 spawn_chance = 0.35
 allow_source_cell = false

@@ -3,13 +3,13 @@ extends Node
 signal changed
 signal world_changed
 signal state_restored
-signal transformed(card: Dictionary, definition: Dictionary)
+signal transformed(card: Dictionary, source_metadata: Dictionary)
 
 const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
-const Wildlife = preload("res://Scripts/Wildlife/WildlifeFactory.gd")
+const SpriteFactory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
 const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
 const Progress = preload("res://Scripts/World/WorldProgress.gd")
@@ -20,10 +20,10 @@ var progress = Progress.new()
 var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
 
-var save_path := "user://dagam-cards-v7.json"
+var save_path := "user://dagam-cards-v8.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
-var wildlife: Dictionary = {"rolls": {}}
+var sprite_spawn_history: Dictionary = {"rolls": {}}
 var collection: Dictionary = {}
 var quick_slots: Array[String] = ["", "", "", "", "", "", "", "", "", ""]
 var consumed: Dictionary = {}
@@ -92,11 +92,11 @@ func card_known(card_id: String) -> bool:
 
 func save_collection() -> Dictionary:
 	return {
-		"version": 7,
+		"version": 8,
 		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
-		"wildlife": wildlife.duplicate(true),
+		"sprite_spawn_history": sprite_spawn_history.duplicate(true),
 		"collection": collection.duplicate(true),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
@@ -110,11 +110,11 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 		var defaults = Decks.new()
 
 		data = {
-			"version": 7,
+			"version": 8,
 			"decks": defaults.save(),
 			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
 			"progress": Progress.fresh(),
-			"wildlife": {"rolls": {}},
+			"sprite_spawn_history": {"rolls": {}},
 			"collection": {},
 			"consumed": {},
 			"discoveries": {},
@@ -163,7 +163,7 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 	if not _valid_data(data):
 		return false
 
-	wildlife = data.wildlife.duplicate(true)
+	sprite_spawn_history = data.sprite_spawn_history.duplicate(true)
 	collection = data.collection.duplicate(true)
 	quick_slots.assign(data.quick_slots)
 	consumed = data.consumed.duplicate(true)
@@ -264,19 +264,6 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 		. ok
 	)
 
-func seed_wildlife(level: Node2D) -> void:
-	var spawner := Wildlife.create_spawner(
-		level, ledger.objects, items, wildlife.rolls, random, progress.state.day
-	)
-
-	if not spawner.needs_spawns():
-		return
-
-	var result := transact(func(): return {"ok": true, "spawned": spawner.spawn_for_scene()}, false)
-
-	if result.ok and result.spawned > 0:
-		state_restored.emit()
-
 func world_action(action: String) -> Dictionary:
 	var actions := Activities.commands(
 		region,
@@ -299,14 +286,14 @@ func _advance_day() -> Dictionary:
 	for object in ledger.objects.values():
 		if (
 			object.state == "physical"
-			and (object.get("generation_day", 0) > 0 or object.get("wildlife", false))
+			and (object.get("generation_day", 0) > 0 or object.get("spawned_sprite", false))
 			and not object.get("placed", false)
 		):
 			object.state = "spent"
 
 	progress.state.day += 1
 	load("res://Scripts/World/WorldHistory.gd").compact(
-		ledger.objects, wildlife.rolls, progress.state.day
+		ledger.objects, sprite_spawn_history.rolls, progress.state.day
 	)
 	Stamina.new(progress.state).reset_day()
 
@@ -320,8 +307,8 @@ func reconcile_world_quests() -> void:
 		QuestManager.validate_active_quest_objectives
 	)
 
-func eat(definition: String) -> Dictionary:
-	return transact(consume_food.bind(catalog.source_card(definition)))
+func eat(object_key: String) -> Dictionary:
+	return transact(consume_food.bind(catalog.source_card(object_key)))
 
 func consume_food(card: CardResource) -> Dictionary:
 	return Stamina.new(progress.state).eat(card, func(): return ledger.spend(card.id, self))
@@ -341,4 +328,8 @@ func _record_encounters() -> void:
 		seen_items[item_id] = true
 
 func _valid_data(data: Dictionary) -> bool:
-	return Validation.new(cards, items, deck, ledger, progress, Wildlife.definitions()).valid(data)
+	return (
+		Validation
+		. new(cards, items, deck, ledger, progress, SpriteFactory.sprite_resources())
+		. valid(data)
+	)

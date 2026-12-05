@@ -3,7 +3,7 @@ extends RefCounted
 ## Read-only rules identity, adapted once from the authoritative authored Resources.
 const CardCatalog = preload("res://Scripts/Content/CardCatalog.gd")
 var errors: Array[String] = []
-var _definitions: Dictionary = {}
+var _cards_by_id: Dictionary = {}
 var _effects: Dictionary = {}
 var _by_world_key: Dictionary = {}
 
@@ -18,14 +18,14 @@ func load_catalog() -> bool:
 	return install(source.card_snapshots().values())
 
 func install(cards: Array) -> bool:
-	var definitions := {}
+	var cards_by_id := {}
 	var effects := {}
 	var sources := {}
 
 	errors.clear()
 
 	for card in cards:
-		if not card is Dictionary or not card.get("id") is String or definitions.has(card.id):
+		if not card is Dictionary or not card.get("id") is String or cards_by_id.has(card.id):
 			errors.append("Missing or duplicate battle card ID")
 
 			continue
@@ -34,29 +34,29 @@ func install(cards: Array) -> bool:
 			errors.append("Invalid card effects for " + card.id)
 			continue
 
-		var definition: Dictionary = card.duplicate(true)
+		var card_data: Dictionary = card.duplicate(true)
 
-		definition.keywords = []
+		card_data.keywords = []
 
 		for data in card.effects:
 			var configured := CardEffect.from_data(data)
 			var keyword := configured.keyword_id()
 
 			if not keyword.is_empty():
-				definition.keywords.append({"id": keyword, "value": configured.amount})
+				card_data.keywords.append({"id": keyword, "value": configured.amount})
 
-		var display_type: String = definition.card_type
+		var display_type: String = card_data.card_type
 
-		definition.display_type = display_type
-		definition.number = 1000 + int(definition.get("number", 0))
-		definition.types = definition.unit_types.duplicate()
-		definition.card_type = {"Unit": "Creature", "Gear": "Item", "Trinket": "Item"}.get(
+		card_data.display_type = display_type
+		card_data.number = 1000 + int(card_data.get("number", 0))
+		card_data.types = card_data.unit_types.duplicate()
+		card_data.card_type = {"Unit": "Creature", "Gear": "Item", "Trinket": "Item"}.get(
 			display_type, display_type
 		)
-		definition.subtype = {"Gear": "Equipment", "Trinket": "Artifact"}.get(
-			display_type, definition.subtype
+		card_data.subtype = {"Gear": "Equipment", "Trinket": "Artifact"}.get(
+			display_type, card_data.subtype
 		)
-		definitions[definition.id] = definition
+		cards_by_id[card_data.id] = card_data
 
 		effects[card.id] = card.effects.map(func(data): return CardEffect.from_data(data))
 		sources[card.get("item_id", card.id)] = card.id
@@ -64,19 +64,19 @@ func install(cards: Array) -> bool:
 	if not errors.is_empty():
 		return false
 
-	_definitions = definitions
+	_cards_by_id = cards_by_id
 	_effects = effects
 	_by_world_key = sources
 
 	return true
 
 func contains(id: String) -> bool:
-	return _definitions.has(id)
+	return _cards_by_id.has(id)
 
-func definition(card: Variant) -> Dictionary:
+func card_data(card: Variant) -> Dictionary:
 	var id: String = card if card is String else card.get("id", "")
 
-	return _definitions.get(id, {}).duplicate(true)
+	return _cards_by_id.get(id, {}).duplicate(true)
 
 func effects(card: Variant) -> Array:
 	if card == null:
@@ -109,10 +109,10 @@ func id_for_world_key(key: String) -> String:
 	return _by_world_key.get(key, "")
 
 func is_type(card: Variant, type: String) -> bool:
-	return card != null and definition(card).get("card_type") == type
+	return card != null and card_data(card).get("card_type") == type
 
 func types(card: Dictionary) -> Array:
-	var result: Array = definition(card).get("types", []).duplicate()
+	var result: Array = card_data(card).get("types", []).duplicate()
 
 	if card.get("summoned", false) and not result.has("Summon"):
 		result.append("Summon")
@@ -123,14 +123,14 @@ func has_type(card: Dictionary, type: String) -> bool:
 	return types(card).has(type)
 
 func printed_keyword(card: Dictionary, key: String) -> int:
-	for keyword in definition(card).get("keywords", []):
+	for keyword in card_data(card).get("keywords", []):
 		if keyword.id == key:
 			return int(keyword.get("value", 1))
 
 	return 0
 
 func cards() -> Array:
-	return _definitions.values().duplicate(true)
+	return _cards_by_id.values().duplicate(true)
 
 func check_deck(cards: Variant, draft := false) -> Dictionary:
 	var failures: Array[String] = []
@@ -148,7 +148,7 @@ func check_deck(cards: Variant, draft := false) -> Dictionary:
 
 			continue
 
-		var card := definition(id)
+		var card := card_data(id)
 		var base: String = card.get("baseId", id)
 
 		counts[base] = counts.get(base, 0) + 1

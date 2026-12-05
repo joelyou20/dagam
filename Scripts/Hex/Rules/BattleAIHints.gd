@@ -49,18 +49,18 @@ func spell_score(side: int, card: Dictionary, option: Dictionary) -> float:
 	return total
 
 func card_value(card: Dictionary) -> float:
-	var definition := _catalog.definition(card)
+	var card_data := _catalog.card_data(card)
 	var value := 3.0
 
-	if definition.card_type == "Creature":
+	if card_data.card_type == "Creature":
 		value = (
-			float(definition.attack) * 1.5
-			+ float(definition.hp)
+			float(card_data.attack) * 1.5
+			+ float(card_data.hp)
 			+ (3.0 if _queries.units(_observer).size() < 3 else 0.0)
 		)
-	elif definition.subtype == "Equipment":
+	elif card_data.subtype == "Equipment":
 		value = 5.0
-	elif definition.subtype == "Artifact":
+	elif card_data.subtype == "Artifact":
 		value = 4.0
 
 	return value

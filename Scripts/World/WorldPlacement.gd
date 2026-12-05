@@ -1,4 +1,4 @@
-class_name LevelGridOccupancy
+class_name WorldPlacement
 extends RefCounted
 ## Terrain and occupancy queries use only the explicitly supplied level.
 var scene: Node
@@ -19,7 +19,7 @@ func get_level_object_records() -> Array:
 
 	return current.values().filter(func(object): return object.scene == scene.scene_file_path)
 
-static func get_card_size_in_cells(world_key: String, cards: Dictionary) -> Vector2i:
+static func _configured_object_size_in_cells(world_key: String, cards: Dictionary) -> Vector2i:
 	var size: Array = cards.get(world_key, {}).get("footprint", [1, 1])
 
 	return Vector2i(size[0], size[1])
@@ -70,7 +70,7 @@ static func get_placed_object_size_in_cells(object: Dictionary, cards: Dictionar
 	return (
 		Vector2i(dimensions[0], dimensions[1])
 		if dimensions.size() == 2
-		else get_card_size_in_cells(object.item, cards)
+		else _configured_object_size_in_cells(object.item, cards)
 	)
 
 func can_actor_enter_grid_cells(point: Vector2, ignore := "", size := Vector2i.ONE) -> bool:

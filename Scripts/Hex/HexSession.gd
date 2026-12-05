@@ -13,7 +13,7 @@ const SAVE := "user://dagam-hex-match-v2.dat"
 var state: Dictionary = {}
 var catalog: Dictionary = {}
 var last_error := ""
-var _definitions: HexBattleCardCatalog
+var _card_catalog: HexBattleCardCatalog
 var _decks: HexBattleDeckCatalog
 var _keywords: HexBattleKeywordCatalog
 var _table: HexBattleTable
@@ -22,31 +22,31 @@ var _policy := Policy.new()
 
 func initialize() -> bool:
 	clear()
-	_definitions = null
+	_card_catalog = null
 	_decks = null
 	_keywords = null
 	catalog = {}
 	last_error = ""
 
-	var definitions := HexBattleCardCatalog.new()
+	var card_catalog := HexBattleCardCatalog.new()
 	var decks := Decks.new()
 	var keywords := Keywords.new()
 
-	if not definitions.load_catalog():
-		_fail("Battle content: " + "; ".join(definitions.errors))
+	if not card_catalog.load_catalog():
+		_fail("Battle content: " + "; ".join(card_catalog.errors))
 
 		return false
 
-	if not decks.load_catalog(definitions) or not keywords.load_catalog():
-		_fail("Battle definitions: " + "; ".join(decks.errors + keywords.errors))
+	if not decks.load_catalog(card_catalog) or not keywords.load_catalog():
+		_fail("Battle deck or keyword resources: " + "; ".join(decks.errors + keywords.errors))
 
 		return false
 
-	_definitions = definitions
+	_card_catalog = card_catalog
 	_decks = decks
 	_keywords = keywords
 	catalog = {
-		"cards": definitions.cards(),
+		"cards": card_catalog.cards(),
 		"keywords": keywords.entries(),
 		"archetypes": [],
 		"starter": decks.starter(),
@@ -61,7 +61,7 @@ func clear() -> void:
 	state = {}
 
 func request(command: Dictionary) -> Dictionary:
-	if _definitions == null:
+	if _card_catalog == null:
 		return _fail("Battle session is not initialized.")
 
 	if not Schema.json_tree(command) or not command.get("op") is String:
@@ -82,7 +82,7 @@ func _metadata_command(command: Dictionary) -> Dictionary:
 		"catalog":
 			return catalog.duplicate(true)
 		"deckcheck":
-			return _definitions.check_deck(
+			return _card_catalog.check_deck(
 				command.get("cards"), command.get("draft", false) == true
 			)
 		"developdeck":
@@ -150,7 +150,7 @@ func _new_match(command: Dictionary) -> Dictionary:
 		return _fail("Unknown opponent deck.")
 
 	var deck = command.get("deck", _decks.starter())
-	var checked := _definitions.check_deck(deck)
+	var checked := _card_catalog.check_deck(deck)
 
 	if not checked.valid:
 		return _fail(" ".join(checked.errors))
@@ -196,10 +196,10 @@ func _valid_practice(data: Variant) -> bool:
 
 	var candidate := Table.new()
 
-	if not candidate.initialize(data, _definitions):
+	if not candidate.initialize(data, _card_catalog):
 		return false
 
-	var validation := Validator.new(_definitions, candidate.rules)
+	var validation := Validator.new(_card_catalog, candidate.rules)
 
 	return validation.validate(candidate) and not data.context.has("practice_game")
 
@@ -209,7 +209,7 @@ func _load_match(data: Variant) -> Dictionary:
 
 	var candidate := Table.new()
 
-	if not candidate.initialize(data, _definitions):
+	if not candidate.initialize(data, _card_catalog):
 		return _fail(
 			(
 				candidate.error
@@ -218,7 +218,7 @@ func _load_match(data: Variant) -> Dictionary:
 			)
 		)
 
-	var validation := Validator.new(_definitions, candidate.rules)
+	var validation := Validator.new(_card_catalog, candidate.rules)
 
 	if not validation.validate(candidate):
 		return _fail(validation.error)
@@ -299,7 +299,7 @@ func _apply(command: Dictionary) -> bool:
 func _develop_deck(cards: Variant) -> Dictionary:
 	if (
 		not cards is Array
-		or not cards.all(func(id): return id is String and _definitions.contains(id))
+		or not cards.all(func(id): return id is String and _card_catalog.contains(id))
 	):
 		return _fail("Invalid deck cards.")
 
