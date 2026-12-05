@@ -10,12 +10,14 @@ const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
 const SpriteFactory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
-const Ledger = preload("res://Scripts/Alchemy/WorldLedger.gd")
+const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
+const CollectionState = preload("res://Scripts/Alchemy/CardCollectionState.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
 const Progress = preload("res://Scripts/World/WorldProgress.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 var catalog = Catalog.new()
-var ledger = Ledger.new()
+var world_objects := ObjectState.new()
+var card_collection := CollectionState.new()
 var progress = Progress.new()
 var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
 var deck = Decks.new()
@@ -24,7 +26,6 @@ var save_path := "user://dagam-cards-v8.json"
 var cards: Dictionary = {}
 var items: Dictionary = {}
 var sprite_spawn_history: Dictionary = {"rolls": {}}
-var collection: Dictionary = {}
 var quick_slots: Array[String] = ["", "", "", "", "", "", "", "", "", ""]
 var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
@@ -54,11 +55,6 @@ func _ready() -> void:
 
 	_record_encounters()
 
-func eligible_cards(item_id: String) -> Array:
-	var card := card_for_item(item_id)
-
-	return [] if card.is_empty() else [card]
-
 func card_for_item(item_id: String) -> Dictionary:
 	return catalog.card_for_item(item_id)
 
@@ -69,12 +65,88 @@ func transform(instance_id: String, item_id: String) -> Dictionary:
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := transact(ledger.capture.bind(instance_id, item_id, self), false)
+	var result := transact(_study_source.bind(instance_id, item_id), false)
 
 	if result.ok:
 		transformed.emit(result.card, items[item_id])
 
 	return result
+
+func _study_source(instance_id: String, item_id: String) -> Dictionary:
+	var error := world_objects.study_error(instance_id, item_id)
+
+	if not error.is_empty():
+		return {"ok": false, "message": error}
+
+	if progress.state.stamina < Stamina.TRANSFORM_COST:
+		return {"ok": false, "message": "Not enough stamina to transform. Sleep or eat to recover."}
+
+	var card := card_for_item(item_id)
+
+	if card.is_empty():
+		return {"ok": false, "message": "This object has no matching card yet."}
+
+	Stamina.new(progress.state).spend_transform()
+	world_objects.mark_studied(instance_id, item_id)
+	grant_cards_for_object(item_id, 1)
+
+	return {"ok": true, "card": card, "object": instance_id}
+
+
+## Used by actions already running in a transaction.
+
+func grant_cards_for_object(item_id: String, amount: int) -> bool:
+	var card := card_for_item(item_id)
+
+	if card.is_empty() or amount < 0:
+		return false
+
+	for index in range(amount):
+		progress.state.serial += 1
+		var id := "card/grant/%d" % int(progress.state.serial)
+
+		card_collection.add_copy(
+			{
+				"id": id,
+				"item": item_id,
+				"state": "card",
+				"card": card.id,
+				"position": [],
+				"scene": ""
+			}
+		)
+
+	discoveries[item_id] = [card.id]
+	seen_items[item_id] = true
+
+	return true
+
+
+## Used by actions already running in a transaction.
+
+func spend_cards(card_id: String, amount := 1) -> bool:
+	var spent := card_collection.take_copies(card_id, amount)
+
+	if spent.is_empty():
+		return false
+
+	world_objects.remember_spent_objects(spent)
+
+	return true
+
+
+## Transfers an owned copy into the level during a world action transaction.
+
+func materialize_card(id: String, point: Vector2, scene: String) -> Dictionary:
+	var copy := card_collection.take_copy(id)
+
+	if copy.is_empty():
+		return {"ok": false, "message": "This object is not in your collection."}
+
+	world_objects.place_object(copy, point, scene)
+	consumed.erase(id)
+
+	return {"ok": true, "object": id}
 
 func grant_resource(item: CardResource, amount := 1) -> bool:
 	if item == null or amount < 1 or not cards.has(item.id):
@@ -82,10 +154,10 @@ func grant_resource(item: CardResource, amount := 1) -> bool:
 
 	var card: Dictionary = cards[item.id]
 
-	return transact(func(): return {"ok": ledger.grant(card.item_id, amount, self)}).ok
+	return transact(func(): return {"ok": grant_cards_for_object(card.item_id, amount)}).ok
 
 func quantity(card_id: String) -> int:
-	return int(collection.get(card_id, 0))
+	return card_collection.quantity(card_id)
 
 func card_known(card_id: String) -> bool:
 	return quantity(card_id) > 0 or discoveries.values().any(func(ids): return card_id in ids)
@@ -97,13 +169,38 @@ func save_collection() -> Dictionary:
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
 		"sprite_spawn_history": sprite_spawn_history.duplicate(true),
-		"collection": collection.duplicate(true),
+		"collection": card_collection.counts_snapshot(),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
 		"seen_items": seen_items.duplicate(true),
-		"objects": ledger.objects.duplicate(true),
+		"objects": _saved_object_records(),
 		"progress": progress.state.duplicate(true)
 	}
+
+
+## The save format stores world objects and card copies in the same table.
+
+func _saved_object_records() -> Dictionary:
+	var records := world_objects.records.duplicate(true)
+
+	records.merge(card_collection.copies_snapshot())
+
+	return records
+
+func _restore_object_records(saved_records: Dictionary) -> void:
+	var objects := {}
+	var copies := {}
+
+	for id in saved_records:
+		var record: Dictionary = saved_records[id]
+
+		if record.state == "card":
+			copies[id] = record
+		else:
+			objects[id] = record.duplicate(true)
+
+	world_objects.records = objects
+	card_collection.restore(copies)
 
 func load_collection(data: Dictionary, persist := true) -> bool:
 	if data.is_empty():
@@ -164,12 +261,11 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 		return false
 
 	sprite_spawn_history = data.sprite_spawn_history.duplicate(true)
-	collection = data.collection.duplicate(true)
 	quick_slots.assign(data.quick_slots)
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	seen_items = data.seen_items.duplicate(true)
-	ledger.restore(data, self)
+	_restore_object_records(data.objects)
 	progress.state = data.progress.duplicate(true)
 	deck.restore(data.decks)
 
@@ -283,17 +379,11 @@ func world_action(action: String) -> Dictionary:
 	return result
 
 func _advance_day() -> Dictionary:
-	for object in ledger.objects.values():
-		if (
-			object.state == "physical"
-			and (object.get("generation_day", 0) > 0 or object.get("spawned_sprite", false))
-			and not object.get("placed", false)
-		):
-			object.state = "spent"
+	world_objects.expire_daily_objects()
 
 	progress.state.day += 1
 	load("res://Scripts/World/WorldHistory.gd").compact(
-		ledger.objects, sprite_spawn_history.rolls, progress.state.day
+		world_objects.records, sprite_spawn_history.rolls, progress.state.day
 	)
 	Stamina.new(progress.state).reset_day()
 
@@ -307,19 +397,19 @@ func reconcile_world_quests() -> void:
 		QuestManager.validate_active_quest_objectives
 	)
 
-func eat(object_key: String) -> Dictionary:
-	return transact(consume_food.bind(catalog.source_card(object_key)))
-
 func consume_food(card: CardResource) -> Dictionary:
-	return Stamina.new(progress.state).eat(card, func(): return ledger.spend(card.id, self))
+	return Stamina.new(progress.state).eat(card, func(): return spend_cards(card.id))
 
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
 
 func _record_encounters() -> void:
-	for object in ledger.objects.values():
-		if object.state == "card" or (object.get("placed", false)):
+	for object in world_objects.records.values():
+		if object.get("placed", false):
 			seen_items[object.item] = true
+
+	for item_id in card_collection.owned_object_keys():
+		seen_items[item_id] = true
 
 	for item_id in consumed.values():
 		seen_items[item_id] = true
@@ -328,8 +418,6 @@ func _record_encounters() -> void:
 		seen_items[item_id] = true
 
 func _valid_data(data: Dictionary) -> bool:
-	return (
-		Validation
-		. new(cards, items, deck, ledger, progress, SpriteFactory.sprite_resources())
-		. valid(data)
+	return Validation.new(cards, items, deck, progress, SpriteFactory.sprite_resources()).valid(
+		data
 	)

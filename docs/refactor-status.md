@@ -20,7 +20,7 @@ card impressions. The older audit is a historical report; `AGENTS.md` governs ch
 - `FlagManager` owns keyed story flags. Quest definition Resources remain immutable;
   runtime quest progress and dialogue state are distinct domains. Regional data
   configures delivery requests and renewable sources, without bespoke puzzle logic.
-- The Alchemy ledger owns carried cards. The current free-stock shop grants through
+- The card collection owns carried cards. The current free-stock shop grants through
   its transaction. There is no separate item inventory, shop collection, party,
   equipment progression or RPG combat adapter. Player progression is identity/XP.
 - `BattleEncounterResource` supplies encounter content. `BattleManager` coordinates

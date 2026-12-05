@@ -45,11 +45,11 @@ func run() -> void:
 		FlagManager.is_flag_set("garden_gate_open"),
 		"Studying the pressure plate keeps the puzzle active"
 	)
-	plate = AlchemyManager.ledger.objects[plate.id]
+	plate = AlchemyManager.world_objects.records[plate.id]
 	check(plate.state == "physical" and plate.studied, "Plate stays physical after study")
 	var weight: Dictionary = {}
 
-	for object in AlchemyManager.ledger.objects.values():
+	for object in AlchemyManager.world_objects.records.values():
 		if object.item == "rock" and object.state == "physical" and object.get("placed", false):
 			weight = object
 			break

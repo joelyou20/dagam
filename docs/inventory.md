@@ -1,6 +1,6 @@
 # Collection and quick slots
 
-There is no physical inventory. Ownership is a single card ledger. Press **I** or
+There is no physical inventory. Ownership is the card collection. Press **I** or
 **H** for the compact Collection sheet; its navigation also opens Quests and
 Settings. Common sheet widgets, hotbar and stamina HUD live under `Scripts/UI`.
 The scene owns the fixed sheet layout.

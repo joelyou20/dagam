@@ -1,9 +1,9 @@
 extends RefCounted
+const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
 var cards: Dictionary
 var items: Dictionary
 var deck: RefCounted
-var ledger: RefCounted
 var progress: RefCounted
 var _spawnable_sprite_keys: Dictionary = {}
 
@@ -11,14 +11,12 @@ func _init(
 	cards_by_id: Dictionary,
 	card_resources: Dictionary,
 	decks: RefCounted,
-	objects: RefCounted,
 	world_progress: RefCounted,
 	sprite_resources: Array[WorldSpriteResource]
 ) -> void:
 	cards = cards_by_id
 	items = card_resources
 	deck = decks
-	ledger = objects
 	progress = world_progress
 
 	for sprite in sprite_resources:
@@ -46,7 +44,7 @@ func valid(data: Dictionary) -> bool:
 		and _valid_sprite_spawn_history(data.sprite_spawn_history)
 		and _valid_discoveries(data)
 		and deck.valid_library(data.get("decks"), self)
-		and ledger.valid(data, self)
+		and _valid_object_records(data)
 		and _valid_spawned_sprites(data.objects)
 		and progress.valid(data.get("progress"))
 	)
@@ -70,6 +68,26 @@ func _valid_sprite_spawn_history(data: Dictionary) -> bool:
 			return false
 
 	return true
+
+func _valid_object_records(data: Dictionary) -> bool:
+	if not data.get("objects") is Dictionary:
+		return false
+
+	var counts := {}
+
+	for id in data.objects:
+		var record = data.objects[id]
+
+		if not ObjectState.is_valid_record(id, record, items):
+			return false
+
+		if record.state == "card":
+			counts[record.card] = int(counts.get(record.card, 0)) + 1
+
+	return (
+		counts.size() == data.collection.size()
+		and counts.keys().all(func(id): return counts[id] == int(data.collection.get(id, -1)))
+	)
 
 func _valid_spawned_sprites(objects: Dictionary) -> bool:
 	for object in objects.values():

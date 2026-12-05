@@ -67,7 +67,7 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	var data: Dictionary = candidate.data
 
 	# Apply the validated snapshot only after old actors leave the tree. They may
-	# still animate or update the ledger during fade-out, but cannot touch new state.
+	# still animate or update world objects during fade-out, but cannot touch new state.
 	var loaded: bool = await SceneManager.load_scene(
 		data.player_scene, true, false, "", 1.0, _restore_domains.bind(data)
 	)

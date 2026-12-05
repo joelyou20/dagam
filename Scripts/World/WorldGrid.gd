@@ -30,5 +30,5 @@ static func has_ground_tile_at(point: Vector2) -> bool:
 
 static func world_placement() -> WorldPlacement:
 	return WorldPlacement.new(
-		SceneManager.current_scene, AlchemyManager.ledger.objects, AlchemyManager.items
+		SceneManager.current_scene, AlchemyManager.world_objects.records, AlchemyManager.items
 	)

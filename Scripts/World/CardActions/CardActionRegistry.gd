@@ -73,15 +73,15 @@ func _context(player: CharacterBody2D, card: CardResource, manager: Node) -> Wor
 
 	context.card = card
 	context.scene = SceneManager.current_scene.scene_file_path
-	context.sources = manager.ledger.objects.values().filter(
+	context.sources = manager.world_objects.records.values().filter(
 		func(source): return source.scene == context.scene
 	)
-	context.owned_copies = manager.ledger.owned(card.id)
+	context.owned_copies = manager.card_collection.owned_copies(card.id)
 	context.stamina = manager.progress.state.stamina
 	context.food_restored = manager.progress.state.food_restored
 	context.can_place = WorldGrid.can_place
 	context.eat = manager.consume_food.bind(card)
-	context.materialize = manager.ledger.materialize.bind(manager)
+	context.materialize = manager.materialize_card
 	var direction: Vector2 = player.get_node("Movement").facing_direction
 	var ahead := WorldGrid.snap(player.global_position + direction * WorldGrid.CELL_SIZE)
 

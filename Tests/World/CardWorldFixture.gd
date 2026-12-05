@@ -20,7 +20,7 @@ func pause(seconds := 0.12) -> void:
 func grant(item: String, count := 1) -> void:
 	AlchemyManager.transact(
 		func():
-			AlchemyManager.ledger.grant(item, count, AlchemyManager)
+			AlchemyManager.grant_cards_for_object(item, count)
 
 			return {"ok": true}
 	)
@@ -55,7 +55,7 @@ func free_point() -> Vector2:
 	return Vector2.INF
 
 func physical(item_id: String) -> Dictionary:
-	for object in AlchemyManager.ledger.objects.values():
+	for object in AlchemyManager.world_objects.records.values():
 		if object.item == item_id and object.state == "physical":
 			return object
 

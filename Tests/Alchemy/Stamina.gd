@@ -23,6 +23,11 @@ func capture(name: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("user://" + name + ".png")
 
+func eat_carrot() -> Dictionary:
+	var carrot: CardResource = AlchemyManager.catalog.source_card("carrot")
+
+	return AlchemyManager.transact(AlchemyManager.consume_food.bind(carrot))
+
 func run() -> void:
 	AlchemyManager.save_path = "user://stamina-test.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection loads")
@@ -53,7 +58,7 @@ func check_gestures() -> void:
 	Input.action_release("Interact")
 	await pause(0.2)
 	check(
-		AlchemyManager.ledger.objects[id].state == "physical",
+		AlchemyManager.world_objects.records[id].state == "physical",
 		"Tap cannot create a physical inventory item"
 	)
 	check(AlchemyManager.quantity("IT-001") == 0, "Pickup does not roll a card")
@@ -80,8 +85,11 @@ func check_gestures() -> void:
 	await pause(1.0)
 	Input.action_release("Interact")
 	await pause(0.45)
-	check(AlchemyManager.ledger.objects[id].state == "physical", "Full hold keeps source physical")
-	check(AlchemyManager.ledger.objects[id].studied, "Full hold records successful study")
+	check(
+		AlchemyManager.world_objects.records[id].state == "physical",
+		"Full hold keeps source physical"
+	)
+	check(AlchemyManager.world_objects.records[id].studied, "Full hold records successful study")
 	check(AlchemyManager.quantity("IT-001") == 1, "Full hold grants one independent card")
 	check(AlchemyManager.progress.state.stamina == 90, "Full hold spends exactly ten")
 
@@ -121,12 +129,12 @@ func check_food_and_saves() -> void:
 		"Exhausted hold shows tired animation"
 	)
 	check(
-		AlchemyManager.ledger.objects[source_id].state == "physical",
+		AlchemyManager.world_objects.records[source_id].state == "physical",
 		"Exhausted hold keeps physical object"
 	)
 	check(AlchemyManager.progress.state.stamina == 0, "Exhausted hold never overspends")
 
-	AlchemyManager.ledger.grant("carrot", 5, AlchemyManager)
+	AlchemyManager.grant_cards_for_object("carrot", 5)
 	HotbarUI.pin(0, "IT-002")
 	HotbarUI.select(0)
 	check(HotbarUI.use_facing(player), "Held food restores stamina without an inventory menu")
@@ -136,12 +144,12 @@ func check_food_and_saves() -> void:
 	HotbarUI.select(0)
 
 	for index in range(2):
-		check(AlchemyManager.eat("carrot").ok, "Carrot restores stamina")
+		check(eat_carrot().ok, "Carrot restores stamina")
 
 	check(AlchemyManager.progress.state.stamina == 30, "Three carrots restore thirty")
 	check(AlchemyManager.progress.state.food_restored == 30, "Daily recovery is tracked")
 	before = AlchemyManager.save_collection()
-	check(not AlchemyManager.eat("carrot").ok, "Daily food cap blocks more recovery")
+	check(not eat_carrot().ok, "Daily food cap blocks more recovery")
 	check(AlchemyManager.save_collection() == before, "Rejected food is not consumed")
 	check(
 		AlchemyManager.load_collection(JSON.parse_string(JSON.stringify(before)), false),
@@ -161,9 +169,9 @@ func check_food_and_saves() -> void:
 	check(AlchemyManager.world_action("sleep").ok, "Sleep succeeds")
 	check(AlchemyManager.progress.state.stamina == 100, "Sleep restores all stamina")
 	check(AlchemyManager.progress.state.food_restored == 0, "Sleep resets food allowance")
-	check(not AlchemyManager.eat("carrot").ok, "Full stamina cannot waste food")
+	check(not eat_carrot().ok, "Full stamina cannot waste food")
 	AlchemyManager.progress.state.stamina = 97
-	check(AlchemyManager.eat("carrot").restored == 3, "Food only restores missing stamina")
+	check(eat_carrot().restored == 3, "Food only restores missing stamina")
 	check(AlchemyManager.progress.state.food_restored == 3, "Cap counts actual recovery")
 	var old := AlchemyManager.save_collection()
 
@@ -174,5 +182,5 @@ func _physical_rock(node: Node) -> bool:
 	return (
 		node.item_id == "rock"
 		and not node.is_queued_for_deletion()
-		and AlchemyManager.ledger.objects[node.instance_id].state == "physical"
+		and AlchemyManager.world_objects.records[node.instance_id].state == "physical"
 	)

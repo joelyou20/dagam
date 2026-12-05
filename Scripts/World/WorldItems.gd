@@ -39,8 +39,8 @@ func _register_sources() -> void:
 		actor.instance_id = AlchemyManager.progress.natural_id(entry, region.renewable_items, scene)
 		var point := actor.global_position
 
-		if not AlchemyManager.ledger.objects.has(actor.instance_id):
-			AlchemyManager.ledger.objects[actor.instance_id] = {
+		if not AlchemyManager.world_objects.records.has(actor.instance_id):
+			AlchemyManager.world_objects.records[actor.instance_id] = {
 				"id": actor.instance_id,
 				"source_id": actor.source_id,
 				"item": actor.item_id,
@@ -52,12 +52,12 @@ func _register_sources() -> void:
 				AlchemyManager.progress.state.day if actor.item_id in region.renewable_items else 0
 			}
 		else:
-			AlchemyManager.ledger.objects[actor.instance_id].position = [point.x, point.y]
+			AlchemyManager.world_objects.records[actor.instance_id].position = [point.x, point.y]
 
 		var dimensions := actor.size_in_grid_cells()
 		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())
 
-		AlchemyManager.ledger.objects[actor.instance_id].footprint = [
+		AlchemyManager.world_objects.records[actor.instance_id].footprint = [
 			maxi(1, size.x), maxi(1, size.y)
 		]
 
@@ -68,7 +68,7 @@ func refresh() -> void:
 
 	for actor in _sources:
 		natural[actor.instance_id] = true
-		var object: Dictionary = AlchemyManager.ledger.objects[actor.instance_id]
+		var object: Dictionary = AlchemyManager.world_objects.records[actor.instance_id]
 
 		actor.visible = object.state == "physical"
 		actor.is_enabled = actor.visible
@@ -78,7 +78,7 @@ func refresh() -> void:
 
 	var desired := {}
 
-	for object in AlchemyManager.ledger.objects.values():
+	for object in AlchemyManager.world_objects.records.values():
 		if (
 			object.scene == scene
 			and object.state == "physical"
@@ -121,9 +121,9 @@ func refresh() -> void:
 
 func _world_placement() -> WorldPlacement:
 	var query := WorldPlacement.new(
-		get_parent(), AlchemyManager.ledger.objects, AlchemyManager.items
+		get_parent(), AlchemyManager.world_objects.records, AlchemyManager.items
 	)
 
-	query.record_source = func(): return AlchemyManager.ledger.objects
+	query.record_source = func(): return AlchemyManager.world_objects.records
 
 	return query

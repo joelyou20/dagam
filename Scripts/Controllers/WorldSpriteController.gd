@@ -63,8 +63,11 @@ func _process(delta: float) -> void:
 			global_position = destination
 			destination = Vector2.INF
 
-			if not AlchemyManager.ledger.move_spawned_sprite(
-				instance_id, global_position, world_placement.scene.scene_file_path
+			if not AlchemyManager.world_objects.move_spawned_sprite(
+				instance_id,
+				global_position,
+				world_placement.scene.scene_file_path,
+				context.size_in_cells
 			):
 				pause_time = sprite_resource.movement.pause_seconds
 
@@ -81,7 +84,7 @@ func _process(delta: float) -> void:
 
 func _movement_context(threat: Vector2) -> SpriteMovementContext:
 	var context := SpriteMovementContext.new()
-	var record: Dictionary = AlchemyManager.ledger.objects.get(instance_id, {})
+	var record: Dictionary = AlchemyManager.world_objects.records.get(instance_id, {})
 
 	if record.is_empty() or record.state != "physical":
 		return null

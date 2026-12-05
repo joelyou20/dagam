@@ -42,7 +42,7 @@ func run() -> void:
 		first.get_node("Objects").get_child(0) == a,
 		"Unchanged actor identity survives committed world reconciliation"
 	)
-	var query := Query.new(first, manager.ledger.objects, manager.items)
+	var query := Query.new(first, manager.world_objects.records, manager.items)
 
 	check(
 		query.get_level_object_records().all(

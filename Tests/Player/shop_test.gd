@@ -16,7 +16,7 @@ func run() -> void:
 		var quantity: int = AlchemyManager.quantity(id)
 
 		check(ShopManager.buy_single(id).ok, "Every current card is free test stock: " + id)
-		check(AlchemyManager.quantity(id) == quantity + 1, "Purchase uses the collection ledger")
+		check(AlchemyManager.quantity(id) == quantity + 1, "Purchase uses the card collection")
 
 	var after := AlchemyManager.save_collection()
 

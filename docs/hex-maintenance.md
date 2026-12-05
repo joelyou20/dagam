@@ -7,7 +7,7 @@ native 2D; the battle board renders its own 3D viewport.
 The former RPG battle, party, equipment, carried-item inventory, old menus,
 compatibility adapters and training table have been removed. The compact Collection,
 Quests and Settings sheets remain. Their common widgets live in `Scripts/UI`.
-All carried ownership belongs to the Alchemy card ledger, including free test-shop
+All carried ownership belongs to the Alchemy card collection, including free test-shop
 stock. Player progression stores identity, level and experience only.
 
 `BattleEncounterResource` configures an encounter. `BattleManager` coordinates

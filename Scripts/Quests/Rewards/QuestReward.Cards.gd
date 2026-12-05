@@ -14,4 +14,4 @@ func grant(manager: Node) -> Dictionary:
 	if card == null or amount <= 0 or not manager.cards.has(card.id):
 		return {"ok": false, "message": "Card reward is not configured."}
 
-	return {"ok": manager.ledger.grant(card.world_key, amount, manager)}
+	return {"ok": manager.grant_cards_for_object(card.world_key, amount)}

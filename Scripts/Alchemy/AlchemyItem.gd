@@ -60,7 +60,7 @@ func is_interactable() -> bool:
 	return (
 		super.is_interactable()
 		and not converting
-		and not AlchemyManager.ledger.objects.get(instance_id, {}).get("studied", false)
+		and not AlchemyManager.world_objects.records.get(instance_id, {}).get("studied", false)
 	)
 
 func _calculate_height() -> float:

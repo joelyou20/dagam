@@ -43,7 +43,7 @@ func terrain_world_bounds() -> Rect2:
 func refresh_sprite_spawns() -> void:
 	var spawner := WorldSpriteSpawner.for_level(
 		self,
-		AlchemyManager.ledger.objects,
+		AlchemyManager.world_objects.records,
 		AlchemyManager.items,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,

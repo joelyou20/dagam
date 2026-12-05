@@ -39,8 +39,11 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Prefer composition for interchangeable abilities, actions, visuals and sensors.
   Use inheritance for a genuine shared contract, as with quest actions and world sprites
   movement policies. Do not create a class/interface per data value merely to claim SOLID.
+- Keep world object records separate from owned card copies. `WorldObjectState`
+  tracks placement and study. `CardCollectionState` tracks copies and counts.
+  Actions that affect both go through an `AlchemyManager` transaction.
 - Keep mutation behind the owning system's command methods. UI and render helpers
-  read snapshots/view models and emit intent; they do not edit the ledger, battle
+  read snapshots/view models and emit intent; they do not edit the card collection, battle
   state, another controller's selection state or cached Resources directly.
 - Document meaningful contracts with types, names and short comments: ownership,
   coordinate space, failure result, lifecycle and event timing. Avoid boolean or

@@ -29,7 +29,7 @@ func run() -> void:
 	player = PlayerManager.get_player_node()
 	spawner = WorldSpriteSpawner.for_level(
 		SceneManager.current_scene,
-		AlchemyManager.ledger.objects,
+		AlchemyManager.world_objects.records,
 		AlchemyManager.items,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
@@ -53,7 +53,7 @@ func run() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.ledger.objects[source.id] = source
+	AlchemyManager.world_objects.records[source.id] = source
 	check(
 		spawner.try_spawn(source, guaranteed("lily-sprite")) == 1,
 		"Lily source spawns a sprite on supported free terrain"
@@ -94,10 +94,7 @@ func run() -> void:
 		var held := sprite.global_position
 
 		sprite._process(0.2)
-		check(
-			sprite.global_position == held,
-			"Charging an interaction pauses the fleeing sprite"
-		)
+		check(sprite.global_position == held, "Charging an interaction pauses the fleeing sprite")
 		player.get_node("Interact").cancel_hold()
 
 	await rock_pickup()
@@ -112,10 +109,7 @@ func run() -> void:
 	var invalid := saved.duplicate(true)
 
 	invalid.sprite_spawn_history.rolls["bad"] = 2
-	check(
-		not AlchemyManager.load_collection(invalid, false),
-		"Malformed spawn rolls are rejected"
-	)
+	check(not AlchemyManager.load_collection(invalid, false), "Malformed spawn rolls are rejected")
 	invalid = saved.duplicate(true)
 	invalid.objects["test/rock"].spawned_sprite = true
 	invalid.objects["test/rock"].anchor = invalid.objects["test/rock"].position.duplicate()
@@ -158,7 +152,7 @@ func rock_pickup() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.ledger.objects[source.id] = source
+	AlchemyManager.world_objects.records[source.id] = source
 
 	for seed in range(100):
 		AlchemyManager.random.seed = seed
@@ -174,7 +168,7 @@ func rock_pickup() -> void:
 	check(source.state == "physical", "Studying leaves the rock physical")
 	spawner.on_source_event(source, "pickup")
 	check(
-		AlchemyManager.ledger.objects.has("sprite/" + key),
+		AlchemyManager.world_objects.records.has("sprite/" + key),
 		"A successful rock pickup reveals a Worm"
 	)
 	check(
