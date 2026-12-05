@@ -23,7 +23,14 @@ func run() -> void:
 	context.scene = "independent-zone"
 	context.point = Vector2(16, 16)
 	context.can_place = func(_point, _size): return true
-	context.sources = [{"item": "pressure-plate", "state": "physical", "position": [16, 16]}]
+	context.sources = [
+		{
+			"item": "pressure-plate",
+			"state": "physical",
+			"position": [32, 16],
+			"size_in_cells": Vector2i(2, 1)
+		}
+	]
 	context.owned_copies = [{"id": "owned-rock"}]
 	context.materialize = func(id, point, scene):
 		return {
@@ -36,6 +43,10 @@ func run() -> void:
 		"A pressure plate resolves from explicit target data"
 	)
 	check(action.execute(context).ok, "The action works without an Alchemy manager or player node")
+	context.point = Vector2(48, 16)
+	check(actions.resolve(context) == action, "The second cell of the plate accepts a Rock")
+	context.point = Vector2(80, 16)
+	check(actions.resolve(context) == null, "The cell beyond the plate rejects placement")
 	context.sources.clear()
 	check(actions.resolve(context) == null, "A Rock has no unrestricted placement action")
 	context.card = load("res://Resources/Cards/mattock.tres")

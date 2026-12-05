@@ -78,7 +78,17 @@ func _context(
 
 	context.card = card
 	context.scene = zone_manager.scene_path
-	context.sources = zone_manager.get_zone_object_records()
+
+	for source in zone_manager.get_zone_object_records():
+		context.sources.append(
+			{
+				"item": source.item,
+				"state": source.state,
+				"position": source.position.duplicate(),
+				"size_in_cells": zone_manager.object_size_in_cells(source)
+			}
+		)
+
 	context.owned_copies = AlchemyManager.card_collection.owned_copies(card.id)
 	context.stamina = PlayerManager.player.stamina
 	context.food_restored = PlayerManager.player.food_restored
@@ -86,7 +96,6 @@ func _context(
 	context.food_daily_cap = PlayerManager.player.food_daily_cap
 	context.can_place = func(point, size, ignore = ""):
 		return zone_manager.can_place_from(player.global_position, point, size, ignore)
-	context.size_in_cells = zone_manager.object_size_in_cells
 	context.eat = PlayerManager.consume_food_during_card_action.bind(card)
 	context.materialize = AlchemyManager.materialize_card
 	var direction: Vector2 = player.get_node("Movement").facing_direction

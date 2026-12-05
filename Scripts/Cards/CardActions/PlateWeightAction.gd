@@ -8,6 +8,7 @@ func applies_to_card(card: CardResource) -> bool:
 func can_execute(context: CardActionContext) -> bool:
 	if (
 		not context.point.is_finite()
+		or not context.can_place.is_valid()
 		or not context.can_place.call(context.point, context.card.size_in_cells)
 	):
 		return false
@@ -24,7 +25,7 @@ func can_execute(context: CardActionContext) -> bool:
 			context.point,
 			context.card.size_in_cells,
 			ZoneGrid.position_of(source.position),
-			context.size_in_cells.call(source)
+			source.size_in_cells
 		):
 			return true
 
