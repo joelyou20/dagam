@@ -43,6 +43,19 @@ func expire_daily_objects() -> void:
 		):
 			record.state = "spent"
 
+func discard_expired_records(day: int) -> void:
+	for id in records.keys():
+		var record: Dictionary = records[id]
+		var generation: int = record.get("generation_day", 0)
+
+		if (
+			record.state == "spent"
+			and generation > 0
+			and generation < day
+			and not record.get("placed", false)
+		):
+			records.erase(id)
+
 static func is_valid_record(id: Variant, object: Variant, items: Dictionary) -> bool:
 	if not id is String or not object is Dictionary:
 		return false
@@ -116,7 +129,7 @@ func move_spawned_sprite(
 		or record.state != "physical"
 		or record.scene != scene
 		or not point.is_finite()
-		or not WorldGridMath.aligned(point, size_in_cells)
+		or not GridMath.aligned(point, size_in_cells)
 	):
 		return false
 

@@ -17,14 +17,14 @@ func can_execute(context: WorldCardUseContext) -> bool:
 	if copy.is_empty() or not context.point.is_finite():
 		return false
 
-	var anchor := WorldGrid.position_of(copy.position)
+	var anchor := ZoneGrid.position_of(copy.position)
 
 	return (
-		WorldGrid.overlap(context.point, Vector2i.ONE, anchor, context.card.footprint)
+		ZoneGrid.overlap(context.point, Vector2i.ONE, anchor, context.card.footprint)
 		and context.can_place.call(anchor, context.card.footprint, copy.id)
 	)
 
 func execute(context: WorldCardUseContext) -> Dictionary:
 	var copy := origin(context)
 
-	return context.materialize.call(copy.id, WorldGrid.position_of(copy.position), context.scene)
+	return context.materialize.call(copy.id, ZoneGrid.position_of(copy.position), context.scene)

@@ -8,16 +8,14 @@ signal transformed(card: Dictionary, source_metadata: Dictionary)
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
-const SpriteFactory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const SpriteFactory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
 const CollectionState = preload("res://Scripts/Alchemy/CardCollectionState.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
-const Progress = preload("res://Scripts/World/WorldProgress.gd")
-const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var catalog = Catalog.new()
 var world_objects := ObjectState.new()
 var card_collection := CollectionState.new()
-var progress = Progress.new()
 var deck = Decks.new()
 
 var save_path := "user://dagam-cards-v8.json"
@@ -29,6 +27,7 @@ var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
 var seen_items: Dictionary = {}
 var random := RandomNumberGenerator.new()
+var _card_serial := 0
 
 func _ready() -> void:
 	random.randomize()
@@ -78,7 +77,7 @@ func _study_source(instance_id: String, item_id: String) -> Dictionary:
 	if not error.is_empty():
 		return {"ok": false, "message": error}
 
-	if progress.state.stamina < Stamina.TRANSFORM_COST:
+	if PlayerManager.player.stamina < Stamina.TRANSFORM_COST:
 		return {"ok": false, "message": "Not enough stamina to transform. Sleep or eat to recover."}
 
 	var card := card_for_item(item_id)
@@ -86,7 +85,7 @@ func _study_source(instance_id: String, item_id: String) -> Dictionary:
 	if card.is_empty():
 		return {"ok": false, "message": "This object has no matching card yet."}
 
-	Stamina.new(progress.state).spend_transform()
+	Stamina.new(PlayerManager.player).spend_transform()
 	world_objects.mark_studied(instance_id, item_id)
 	grant_cards_for_object(item_id, 1)
 
@@ -102,8 +101,8 @@ func grant_cards_for_object(item_id: String, amount: int) -> bool:
 		return false
 
 	for index in range(amount):
-		progress.state.serial += 1
-		var id := "card/grant/%d" % int(progress.state.serial)
+		_card_serial += 1
+		var id := "card/grant/%d" % int(_card_serial)
 
 		card_collection.add_copy(
 			{
@@ -174,7 +173,7 @@ func save_collection() -> Dictionary:
 		"discoveries": discoveries.duplicate(true),
 		"seen_items": seen_items.duplicate(true),
 		"objects": _saved_object_records(),
-		"progress": progress.state.duplicate(true)
+		"progress": PlayerManager.stamina_snapshot().merged({"serial": _card_serial})
 	}
 
 
@@ -210,7 +209,13 @@ func load_collection(data: Dictionary, persist := true) -> bool:
 			"version": 8,
 			"decks": defaults.save(),
 			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
-			"progress": Progress.fresh(),
+			"progress":
+			{
+				"day": 1,
+				"serial": 0,
+				"stamina": PlayerManager.player.max_stamina,
+				"food_restored": 0
+			},
 			"sprite_spawn_history": {"rolls": {}},
 			"collection": {},
 			"consumed": {},
@@ -266,7 +271,8 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 	discoveries = data.discoveries.duplicate(true)
 	seen_items = data.seen_items.duplicate(true)
 	_restore_object_records(data.objects)
-	progress.state = data.progress.duplicate(true)
+	PlayerManager.restore_stamina(data.progress)
+	_card_serial = int(data.progress.serial)
 	deck.restore(data.decks)
 
 	if data.has("story"):
@@ -365,16 +371,15 @@ func rest() -> Dictionary:
 func _advance_day() -> Dictionary:
 	world_objects.expire_daily_objects()
 
-	progress.state.day += 1
-	load("res://Scripts/World/WorldHistory.gd").compact(
-		world_objects.records, sprite_spawn_history.rolls, progress.state.day
-	)
-	Stamina.new(progress.state).reset_day()
+	PlayerManager.player.day += 1
+	world_objects.discard_expired_records(PlayerManager.player.day)
+	WorldSpriteSpawner.discard_expired_rolls(sprite_spawn_history.rolls, PlayerManager.player.day)
+	Stamina.new(PlayerManager.player).reset_day()
 
 	return {"ok": true}
 
 func consume_food(card: CardResource) -> Dictionary:
-	return Stamina.new(progress.state).eat(card, func(): return spend_cards(card.id))
+	return Stamina.new(PlayerManager.player).eat(card, func(): return spend_cards(card.id))
 
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))
@@ -394,6 +399,8 @@ func _record_encounters() -> void:
 		seen_items[item_id] = true
 
 func _valid_data(data: Dictionary) -> bool:
-	return Validation.new(cards, items, deck, progress, SpriteFactory.sprite_resources()).valid(
-		data
+	return (
+		Validation
+		. new(cards, items, deck, PlayerManager.player, SpriteFactory.sprite_resources())
+		. valid(data)
 	)

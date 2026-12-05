@@ -170,8 +170,8 @@
 [ext_resource type="Script" uid="uid://dnkyvumkjwu7y" path="res://Scripts/Encounters/BattleEncounter.gd" id="170_owjfx"]
 [ext_resource type="Resource" path="res://Resources/Encounters/meadow_rival.tres" id="171_dkja1"]
 [ext_resource type="PackedScene" path="res://Scenes/Environments/Scenery/Wall.tscn" id="172_uua6l"]
-[ext_resource type="PackedScene" path="res://Scenes/Interactions/FlagDoor.tscn" id="173_nqlll"]
-[ext_resource type="Script" uid="uid://bodgj0oai2q6n" path="res://Scripts/World/FlagDoor.gd" id="174_lccjq"]
+[ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="gate_visibility"]
+[ext_resource type="PackedScene" path="res://Scenes/Environments/Scenery/Gate.tscn" id="173_nqlll"]
 [ext_resource type="PackedScene" path="res://Scenes/Interactions/Chest.tscn" id="176_pgq1h"]
 [ext_resource type="Script" uid="uid://ubugun6k8tt0" path="res://Scripts/Triggers/FlagOutput.gd" id="plate_output"]
 [ext_resource type="PackedScene" path="res://Scenes/Interactions/TriggerArea.tscn" id="plate_sensor"]
@@ -871,12 +871,15 @@ collision_mask = 0
 position = Vector2(592, 496)
 collision_mask = 0
 
-[node name="Gate" type="StaticBody2D" parent="GardenPuzzle" unique_id=510431824 node_paths=PackedStringArray("safety") instance=ExtResource("173_nqlll")]
+[node name="Gate" type="StaticBody2D" parent="GardenPuzzle" unique_id=510431824 instance=ExtResource("173_nqlll")]
 position = Vector2(528, 496)
 collision_mask = 0
-script = ExtResource("174_lccjq")
+[node name="FlagVisibility" type="Node" parent="GardenPuzzle/Gate" node_paths=PackedStringArray("target", "collision_shape")]
+script = ExtResource("gate_visibility")
+target = NodePath("..")
+collision_shape = NodePath("../CollisionShape2D")
 flag_key = "garden_gate_open"
-safety = NodePath("Safety")
+visible_when_set = false
 
 [node name="GardenChest" type="Node2D" parent="GardenPuzzle" unique_id=1521775595 groups=["grid_obstacle"] instance=ExtResource("176_pgq1h")]
 position = Vector2(528, 400)

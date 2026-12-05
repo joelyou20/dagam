@@ -20,7 +20,7 @@ func _ready() -> void:
 	)
 	check(not zone.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
 	zone.free()
-	var factory = load("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+	var factory = load("res://Scripts/Sprites/WorldSpriteFactory.gd")
 	var worm = factory.create("worm")
 	var butterfly = factory.create("butterfly")
 	var sprite = factory.create("lily-sprite")

@@ -1,7 +1,7 @@
 extends Node2D
 ## Owns source registration and reconciles dynamic actors, never authors map geometry.
 const ITEM = preload("res://Scenes/Items/AlchemyItem.tscn")
-const SPRITE_FACTORY = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const SPRITE_FACTORY = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 @export var authored: Node2D
 @export var renewable_items: Array[String] = []
 var _sources: Array[AlchemyItem] = []
@@ -32,11 +32,13 @@ func _register_sources() -> void:
 			actor.source_id = str(authored.get_path_to(actor))
 
 		if actor is WorldSpriteController:
-			actor.world_placement = _world_placement()
+			actor.zone_query = _zone_query()
 
-		var entry := {"id": actor.source_id, "item": actor.item_id}
+		var day := PlayerManager.player.day
+		var renewable := actor.item_id in renewable_items
+		var suffix := "/day-%d" % day if renewable and day > 1 else ""
 
-		actor.instance_id = AlchemyManager.progress.natural_id(entry, renewable_items, scene)
+		actor.instance_id = scene + "::" + actor.source_id + suffix
 		var point := actor.global_position
 
 		if not AlchemyManager.world_objects.records.has(actor.instance_id):
@@ -48,8 +50,7 @@ func _register_sources() -> void:
 				"card": "",
 				"position": [point.x, point.y],
 				"scene": scene,
-				"generation_day":
-				AlchemyManager.progress.state.day if actor.item_id in renewable_items else 0
+				"generation_day": day if renewable else 0
 			}
 		else:
 			AlchemyManager.world_objects.records[actor.instance_id].position = [point.x, point.y]
@@ -106,11 +107,11 @@ func refresh() -> void:
 				continue
 
 			if actor is WorldSpriteController:
-				actor.world_placement = _world_placement()
+				actor.zone_query = _zone_query()
 
 			actor.instance_id = id
 			actor.item_id = object.item
-			actor.position = to_local(WorldGrid.position_of(object.position))
+			actor.position = to_local(ZoneGrid.position_of(object.position))
 			add_child(actor)
 			_dynamic[id] = actor
 
@@ -119,8 +120,8 @@ func refresh() -> void:
 	if zone != null:
 		zone.refresh_sprite_spawns.call_deferred()
 
-func _world_placement() -> WorldPlacement:
-	var query := WorldPlacement.new(
+func _zone_query() -> ZoneManager:
+	var query := ZoneManager.new(
 		get_parent(), AlchemyManager.world_objects.records, AlchemyManager.items
 	)
 

@@ -1,7 +1,7 @@
 class_name WorldSpriteSpawner
 extends RefCounted
 
-const SpriteFactory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const SpriteFactory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 ## Mutates only the supplied world records/rolls, inside the owner's transaction.
 var _sprites: Array[WorldSpriteResource]
 var _objects: Dictionary
@@ -70,7 +70,7 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 	var point := _spawner.try_find_spawn_cell(
 		key,
 		sprite.spawn_chance,
-		WorldGridMath.position_of(source.position),
+		GridMath.position_of(source.position),
 		sprite.size_in_cells,
 		sprite.spawn_offsets()
 	)
@@ -103,7 +103,7 @@ static func for_zone(
 	random: RandomNumberGenerator,
 	day: int
 ) -> WorldSpriteSpawner:
-	var placement := WorldPlacement.new(zone, objects, cards)
+	var placement := ZoneManager.new(zone, objects, cards)
 	# Capture the placement helper strongly; a bound RefCounted method alone does not own it.
 	var can_spawn := func(point, ignore, size):
 		return placement.can_actor_enter_grid_cells(point, ignore, size)
@@ -117,3 +117,15 @@ static func for_zone(
 		zone.scene_file_path,
 		can_spawn
 	)
+
+static func discard_expired_rolls(rolls: Dictionary, day: int) -> void:
+	for key in rolls.keys():
+		var marker: int = key.rfind("/day-")
+
+		if marker < 0:
+			continue
+
+		var generation: String = key.substr(marker + 5)
+
+		if generation.is_valid_int() and int(generation) < day:
+			rolls.erase(key)

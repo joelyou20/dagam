@@ -20,7 +20,9 @@ func run() -> void:
 	AlchemyManager.save_path = "user://card-storage.json"
 	check(AlchemyManager.load_collection({}, false), "Start with current card-only schema")
 	check(AlchemyManager.quantity("IT-010") == 6, "Starting seeds are six cards")
-	check(not AlchemyManager.progress.state.has("seeds"), "No separate seed stock exists")
+	check(
+		not AlchemyManager.save_collection().progress.has("seeds"), "No separate seed stock exists"
+	)
 	check(AlchemyManager.transform("storage/rock", "rock").ok, "World object becomes one card")
 	var resource := CardResource.new()
 

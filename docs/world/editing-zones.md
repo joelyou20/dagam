@@ -48,8 +48,8 @@ Reusable environment pieces include:
 - `Scenes/Environments/Scenery/Pond.tscn`: an editable water polygon, bank collision polygon and
   a shader for gentle water/fish-shadow movement.
 - `Scenes/Environments/Scenery/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
-- `Scenes/Interactions/FlagDoor.tscn`: a saved door and safety area. Assign a flag key;
-  connect an independent TriggerArea through FlagOutput when needed.
+- `Scenes/Environments/Scenery/Gate.tscn`: a gate with saved art and collision.
+  Bind the gate and its collider with `FlagVisibility` and connect the trigger through `FlagOutput`.
 - `Scenes/Interactions/Chest.tscn` and `Door.tscn`: reusable interaction scenes.
 - `Scenes/Characters`: the existing NPCs as 2D scenes with sprite animations and
   interaction areas.

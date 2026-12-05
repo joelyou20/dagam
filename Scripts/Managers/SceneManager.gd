@@ -14,6 +14,7 @@ func register_direct_zone(zone: WorldZoneController) -> void:
 
 	scene_root = zone.get_parent()
 	current_scene = zone
+	_configure_player_for_zone(zone)
 
 func can_load_scene(path: String) -> bool:
 	return (
@@ -97,6 +98,7 @@ func load_scene(
 	if replaces_main_scene:
 		get_tree().current_scene = candidate
 
+	_configure_player_for_zone(candidate as WorldZoneController)
 	_position_player(candidate, spawn_point_name)
 
 	if is_instance_valid(previous):
@@ -142,7 +144,38 @@ func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 		spawn_point = new_scene.spawn
 
 	if is_instance_valid(player) and spawn_point is Node2D:
-		player.move_to_spawn(spawn_point.global_position)
+		position_player(spawn_point.global_position)
+
+func position_player(point: Vector2) -> void:
+	var player := PlayerManager.get_player_node() as PlayerController
+
+	if player == null:
+		return
+
+	player.global_position = point
+	player.movement.stop()
+
+	if player.camera != null:
+		player.camera.reset_smoothing()
+
+func _configure_player_for_zone(zone: WorldZoneController) -> void:
+	var player := PlayerManager.get_player_node() as PlayerController
+
+	if zone == null or player == null:
+		return
+
+	player.movement.set_can_enter(zone.can_enter)
+	var bounds := zone.terrain_world_bounds()
+	var camera := player.camera
+
+	if camera == null or not bounds.has_area():
+		return
+
+	camera.limit_left = floori(bounds.position.x)
+	camera.limit_top = floori(bounds.position.y)
+	camera.limit_right = ceili(bounds.end.x)
+	camera.limit_bottom = ceili(bounds.end.y)
+	camera.reset_smoothing()
 
 func set_black_screen() -> void:
 	initialize_fade_layer()

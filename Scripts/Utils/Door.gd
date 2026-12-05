@@ -17,7 +17,7 @@ func _on_body_entered(body):
 		_transition()
 
 func _transition():
-	if target_scene != "":
+	if is_visible_in_tree() and target_scene != "":
 		var scene_path := target_scene
 		if not scene_path.begins_with("res://Scenes/"):
 			scene_path = "res://Scenes/Environments/" + scene_path

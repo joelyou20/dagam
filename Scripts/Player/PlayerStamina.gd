@@ -1,10 +1,8 @@
 extends RefCounted
 const TRANSFORM_COST := 10
-const MAX_STAMINA := 100
-const FOOD_DAILY_CAP := 30
-var state: Dictionary
+var state: PlayerResource
 
-func _init(data: Dictionary) -> void:
+func _init(data: PlayerResource) -> void:
 	state = data
 
 func eat(card: CardResource, consume_card: Callable) -> Dictionary:
@@ -13,14 +11,15 @@ func eat(card: CardResource, consume_card: Callable) -> Dictionary:
 	if recovery <= 0:
 		return failure("You do not have this food card.")
 
-	if state.stamina >= MAX_STAMINA:
+	if state.stamina >= state.max_stamina:
 		return failure("Your stamina is already full.")
 
-	if state.food_restored >= FOOD_DAILY_CAP:
+	if state.food_restored >= state.food_daily_cap:
 		return failure("Food cannot restore more stamina today. Sleep to recover.")
 
 	var restored := mini(
-		recovery, mini(MAX_STAMINA - state.stamina, FOOD_DAILY_CAP - state.food_restored)
+		recovery,
+		mini(state.max_stamina - state.stamina, state.food_daily_cap - state.food_restored)
 	)
 
 	if not consume_card.call():
@@ -43,5 +42,5 @@ func spend_transform() -> bool:
 	return true
 
 func reset_day() -> void:
-	state.stamina = MAX_STAMINA
+	state.stamina = state.max_stamina
 	state.food_restored = 0

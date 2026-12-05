@@ -35,7 +35,7 @@ func run() -> void:
 	check(AlchemyManager.quantity("IT-001") == 2, "Rock cannot be placed on arbitrary ground")
 	var plate: Dictionary = physical("pressure-plate")
 
-	point = WorldGrid.position_of(plate.position) + Vector2(16, 16)
+	point = ZoneGrid.position_of(plate.position) + Vector2(16, 16)
 	await aim(point)
 	await press_interact()
 	check(

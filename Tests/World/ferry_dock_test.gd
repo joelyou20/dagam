@@ -325,8 +325,8 @@ func _check_cellar_key() -> void:
 	check(
 		SceneManager.current_scene == cottage, "The cellar cannot be entered before finding its key"
 	)
-	check(DialogManager.is_showing_dialog(), "A locked cellar gives ordinary dialogue feedback")
-	DialogManager.dialog_ui.hide_ui()
+	check(not gate.visible, "The cellar transition is hidden until the key is found")
+	check(not DialogManager.is_showing_dialog(), "A hidden transition opens no dialogue")
 	check(
 		await SceneManager.load_scene(AREA_ROOT + "HomeExterior.tscn", false, false, "FromHome"),
 		"Garden can be investigated independently"
@@ -347,6 +347,7 @@ func _check_cellar_key() -> void:
 		"The key does not depend on the garden scene staying loaded"
 	)
 	gate = SceneManager.current_scene.get_node("ToBasement")
+	check(gate.visible, "Finding the key reveals the cellar transition")
 	gate.interact()
 	await pause(.7)
 	check(
@@ -409,7 +410,7 @@ func _check_inscription_and_rest() -> void:
 	check(source != null, "Ferry Dock beach provides a familiar inscribable rock")
 	var quantity: int = AlchemyManager.quantity(source.card_resource.id)
 	var identity := source.get_instance_id()
-	var stamina: int = AlchemyManager.progress.state.stamina
+	var stamina: int = PlayerManager.player.stamina
 
 	check(
 		AlchemyManager.transform(source.instance_id, source.item_id).ok,
@@ -423,7 +424,7 @@ func _check_inscription_and_rest() -> void:
 		source.get_instance_id() == identity and source.visible,
 		"Inscription leaves the physical source in place"
 	)
-	check(AlchemyManager.progress.state.stamina < stamina, "Ferry Dock inscription spends stamina")
+	check(PlayerManager.player.stamina < stamina, "Ferry Dock inscription spends stamina")
 	check(
 		await SceneManager.load_scene(AREA_ROOT + "PlayerHome.tscn", false, false, "FromGarden"),
 		"Cottage can be reached before resting"
@@ -436,13 +437,11 @@ func _check_inscription_and_rest() -> void:
 			break
 
 	check(bed != null and bed.item_id == "bed", "The cottage uses the shared inscribable bed scene")
-	var day: int = AlchemyManager.progress.state.day
+	var day: int = PlayerManager.player.day
 
 	check(AlchemyManager.rest().ok, "The shared rest action succeeds in the cottage")
-	check(AlchemyManager.progress.state.day == day + 1, "Cottage rest advances the day")
-	check(
-		AlchemyManager.progress.state.stamina > stamina - 10, "Cottage rest restores spent stamina"
-	)
+	check(PlayerManager.player.day == day + 1, "Cottage rest advances the day")
+	check(PlayerManager.player.stamina > stamina - 10, "Cottage rest restores spent stamina")
 
 func _check_save_return() -> void:
 	check(

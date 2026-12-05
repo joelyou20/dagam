@@ -38,7 +38,7 @@ func move(delta: float) -> void:
 		player.get_node("Interact").update_last_input(direction)
 
 	if _cell_target == null and not direction.is_zero_approx():
-		var next := WorldGrid.snap(player.global_position) + direction * WorldGrid.CELL_SIZE
+		var next := ZoneGrid.snap(player.global_position) + direction * ZoneGrid.CELL_SIZE
 
 		if (
 			(not _can_enter.is_valid() or _can_enter.call(next))

@@ -139,7 +139,7 @@ func check_world() -> void:
 			var body = object.get_children().filter(func(child): return child is StaticBody2D)[0]
 			var collider = body.get_child(0)
 
-			check(collider.shape.size.x <= WorldGrid.CELL_SIZE, "Trees use narrow trunk collision")
+			check(collider.shape.size.x <= ZoneGrid.CELL_SIZE, "Trees use narrow trunk collision")
 
 	var item = objects.get_children().filter(func(node): return node.item_id == "rock")[0]
 	var item_id: String = item.instance_id
@@ -168,7 +168,7 @@ func check_world() -> void:
 	check(
 		(
 			item.global_position
-			== WorldGrid.position_of(AlchemyManager.world_objects.records[item_id].position)
+			== ZoneGrid.position_of(AlchemyManager.world_objects.records[item_id].position)
 		),
 		"Source keeps its position"
 	)

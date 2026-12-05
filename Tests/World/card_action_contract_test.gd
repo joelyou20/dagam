@@ -1,6 +1,6 @@
 extends Node
 const ActionManager = preload("res://Scripts/Managers/CardActionManager.gd")
-const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var checks := 0
 var spent := 0
 
@@ -42,12 +42,14 @@ func run() -> void:
 	check(actions.resolve(context) == null, "Mattock has no retired tilling action")
 	context.card = load("res://Resources/Cards/carrot-seeds.tres")
 	check(actions.resolve(context) == null, "Seeds have no retired planting action")
-	var food_action = load("res://Scripts/World/CardActions/EatAction.gd").new()
+	var food_action = load("res://Scripts/Cards/CardActions/EatAction.gd").new()
 
 	var carrot: CardResource = load("res://Resources/Cards/carrot.tres")
 
 	context.card = carrot
-	context.stamina = Stamina.MAX_STAMINA
+	context.max_stamina = 100
+	context.food_daily_cap = 30
+	context.stamina = context.max_stamina
 	context.food_restored = 0
 	check(
 		food_action.applies_to_card(context.card),
@@ -66,7 +68,10 @@ func run() -> void:
 		context.stamina == 1 and context.food_restored == 0,
 		"Predicate checks never consume cards or mutate recovery state"
 	)
-	var state := {"stamina": 5, "food_restored": 25}
+	var state := PlayerResource.new()
+
+	state.stamina = 5
+	state.food_restored = 25
 	var stamina := Stamina.new(state)
 	var result: Dictionary = stamina.eat(
 		carrot,
@@ -86,6 +91,9 @@ func run() -> void:
 	var before := state.duplicate(true)
 
 	check(not stamina.eat(carrot, func(): return false).ok, "Missing owned cards reject recovery")
-	check(state == before, "A rejected consume does not change stamina")
+	check(
+		state.stamina == before.stamina and state.food_restored == before.food_restored,
+		"A rejected consume does not change stamina"
+	)
 	print("Isolated world-card action checks passed: ", checks)
 	get_tree().quit()

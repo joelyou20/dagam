@@ -1,5 +1,5 @@
 extends RefCounted
-const Factory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const Factory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 
 static func next_spawn(manager: Node, species: String) -> bool:
 	var settings := Factory.sprite_resource(species)

@@ -56,19 +56,29 @@ func run() -> void:
 
 	check(not second.active, "A different area cannot satisfy the condition")
 	check(FlagManager.is_flag_set(output.flag_key), "Output sets its configured flag")
-	var door = load("res://Scenes/Interactions/FlagDoor.tscn").instantiate()
+	var door = load("res://Scenes/Environments/Scenery/Gate.tscn").instantiate()
 
-	door.flag_key = output.flag_key
+	var visibility := FlagVisibility.new()
+	var collision := door.get_node("CollisionShape2D") as CollisionShape2D
+
+	visibility.target = door
+	visibility.collision_shape = collision
+	visibility.flag_key = output.flag_key
+	visibility.visible_when_set = false
+	door.add_child(visibility)
 	add_child(door)
 	await pause(.25)
-	check(door.collision.disabled, "Door opens from the flag without knowing its trigger")
+	check(
+		not door.visible and collision.disabled,
+		"Door opens from the flag without knowing its trigger"
+	)
 	bodies[0].position = Vector2(400, 0)
 	await pause(.25)
 	check(
 		not first.active and not FlagManager.is_flag_set(output.flag_key),
 		"Exit clears a non-latched flag"
 	)
-	check(not door.collision.disabled, "Door closes independently")
+	check(door.visible and not collision.disabled, "Door closes independently")
 	output.latch = true
 	bodies[0].position = Vector2.ZERO
 	await pause(.25)
@@ -83,30 +93,10 @@ func run() -> void:
 	FlagManager.set_flag(output.flag_key, false)
 	check(AlchemyManager.restore_snapshot(saved), "Flags restore with collection transactions")
 	await pause(.25)
-	check(door.collision.disabled, "Door responds to restored flag state")
-	var occupant := CharacterBody2D.new()
-	var occupant_shape := CollisionShape2D.new()
-
-	occupant_shape.shape = RectangleShape2D.new()
-	occupant_shape.shape.size = Vector2(8, 8)
-	occupant.add_child(occupant_shape)
-	occupant.collision_layer = 2
-	occupant.collision_mask = 0
-	add_child(occupant)
-	await pause(.25)
+	check(not door.visible and collision.disabled, "Door responds to restored flag state")
 	FlagManager.set_flag(output.flag_key, false)
 	await pause(.25)
-	check(door.collision.disabled, "Safety prevents an open door closing on an occupant")
-	occupant.position = Vector2(400, 400)
-	await pause(.25)
-	check(not door.collision.disabled, "Door closes once its safety area is clear")
-	occupant.position = Vector2.ZERO
-	await pause(.25)
-	check(
-		not door.collision.disabled,
-		"Approaching a locked door cannot open it through the safety area"
-	)
-	occupant.queue_free()
+	check(door.visible and not collision.disabled, "Clearing the flag immediately closes the gate")
 	first.queue_free()
 	second.queue_free()
 	output.queue_free()

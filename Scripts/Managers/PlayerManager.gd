@@ -32,3 +32,11 @@ func save_player() -> Dictionary:
 func load_player(data: Dictionary) -> void:
 	for key in data:
 		player.set(key, data[key])
+
+func stamina_snapshot() -> Dictionary:
+	return {"day": player.day, "stamina": player.stamina, "food_restored": player.food_restored}
+
+func restore_stamina(data: Dictionary) -> void:
+	player.day = int(data.day)
+	player.stamina = int(data.stamina)
+	player.food_restored = int(data.food_restored)

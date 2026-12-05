@@ -1,4 +1,4 @@
-class_name WorldGridMath
+class_name GridMath
 extends RefCounted
 ## Shared pixel-grid geometry; no world, scene-tree or singleton dependencies.
 const CELL_SIZE := 32.0

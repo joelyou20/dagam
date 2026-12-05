@@ -45,7 +45,7 @@ func run() -> void:
 	HotbarUI.select(2)
 	var plate: Dictionary = physical("pressure-plate")
 
-	await aim(WorldGrid.position_of(plate.position) + Vector2(16, 16))
+	await aim(ZoneGrid.position_of(plate.position) + Vector2(16, 16))
 	await press_interact()
 	check(
 		FlagManager.is_flag_set("garden_gate_open"),

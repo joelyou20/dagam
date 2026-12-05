@@ -1,6 +1,6 @@
 extends Node
 const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
-const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 @export var interact_input := "Interact"
 @export var interact_cooldown := 1.0
 
@@ -77,7 +77,7 @@ func _update_hold() -> void:
 	held_seconds += get_physics_process_delta_time()
 	held_target.set_charge(held_seconds / Transformation.HOLD_SECONDS, held_seconds)
 
-	var exhausted: bool = AlchemyManager.progress.state.stamina < Stamina.TRANSFORM_COST
+	var exhausted: bool = PlayerManager.player.stamina < Stamina.TRANSFORM_COST
 
 	if (
 		held_seconds >= Transformation.HOLD_SECONDS

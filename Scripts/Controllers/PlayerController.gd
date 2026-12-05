@@ -16,25 +16,6 @@ func _physics_process(delta: float) -> void:
 
 	interaction.check_input()
 
-func enter_zone(can_enter: Callable, terrain_bounds: Rect2) -> void:
-	movement.set_can_enter(can_enter)
-
-	if camera == null or not terrain_bounds.has_area():
-		return
-
-	camera.limit_left = floori(terrain_bounds.position.x)
-	camera.limit_top = floori(terrain_bounds.position.y)
-	camera.limit_right = ceili(terrain_bounds.end.x)
-	camera.limit_bottom = ceili(terrain_bounds.end.y)
-	camera.reset_smoothing()
-
-func move_to_spawn(world_position: Vector2) -> void:
-	global_position = world_position
-	movement.stop()
-
-	if camera != null:
-		camera.reset_smoothing()
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		if UIManager.handle_cancel():

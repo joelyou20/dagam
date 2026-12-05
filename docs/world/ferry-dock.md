@@ -65,7 +65,7 @@ Speakers can assign a shared portrait set and choose an expression per line. Lin
 without a matching expression use the speaker's default portrait.
 The garden key connects that signal to `FlagOutput.activate`; `FlagVisibility`
 reads the same `cottage/cellar-key` flag to hide the discovered key.
-`FlaggedSceneDoor` checks the flag for a transition, independently of its source.
+A second visibility binding reveals the cellar transition when the key flag is set.
 Full-game saves already persist flags, collection and scene/position state.
 
 ## Verification

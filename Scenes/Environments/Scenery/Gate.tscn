@@ -1,0 +1,18 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/wood.png" id="wood"]
+
+[sub_resource type="RectangleShape2D" id="Body"]
+size = Vector2(32, 32)
+
+[node name="Gate" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Visual" type="Sprite2D" parent="."]
+texture = ExtResource("wood")
+texture_filter = 1
+modulate = Color(0.8, 0.65, 0.4, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Body")

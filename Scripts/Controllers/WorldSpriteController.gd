@@ -8,7 +8,7 @@ extends AlchemyItem
 
 		if value != null:
 			card_resource = value.inscription_card
-var world_placement: WorldPlacement
+var zone_query: ZoneManager
 var facing := Vector2.DOWN
 var destination := Vector2.INF
 var pause_time := 0.0
@@ -46,7 +46,7 @@ func _process(delta: float) -> void:
 	age += delta
 	_animate()
 
-	if not can_roam() or world_placement == null or not is_instance_valid(world_placement.scene):
+	if not can_roam() or zone_query == null or not is_instance_valid(zone_query.scene):
 		return
 
 	var context := _movement_context(player.global_position)
@@ -66,7 +66,7 @@ func _process(delta: float) -> void:
 			if not AlchemyManager.world_objects.move_spawned_sprite(
 				instance_id,
 				global_position,
-				world_placement.scene.scene_file_path,
+				zone_query.scene.scene_file_path,
 				context.size_in_cells
 			):
 				pause_time = sprite_resource.movement.pause_seconds
@@ -90,12 +90,12 @@ func _movement_context(threat: Vector2) -> SpriteMovementContext:
 		return null
 
 	context.position = global_position
-	context.anchor = WorldGrid.position_of(record.get("anchor", record.get("position", [0, 0])))
+	context.anchor = ZoneGrid.position_of(record.get("anchor", record.get("position", [0, 0])))
 	context.facing = facing
 	context.threat = threat
 	context.random = _random
 	context.size_in_cells = size_in_grid_cells()
-	context.can_enter = world_placement.can_actor_enter_grid_cells.bind(
+	context.can_enter = zone_query.can_actor_enter_grid_cells.bind(
 		instance_id, context.size_in_cells
 	)
 

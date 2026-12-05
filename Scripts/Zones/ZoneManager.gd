@@ -1,4 +1,4 @@
-class_name WorldPlacement
+class_name ZoneManager
 extends RefCounted
 ## Terrain and occupancy queries use only the explicitly supplied zone.
 var scene: Node
@@ -38,10 +38,10 @@ func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "
 			and object.state == "physical"
 			and cards_by_world_key.get(object.item, {}).get("blocks_placement", true)
 			and object.position.size() == 2
-			and WorldGridMath.overlap(
+			and GridMath.overlap(
 				point,
 				size,
-				WorldGridMath.position_of(object.position),
+				GridMath.position_of(object.position),
 				get_placed_object_size_in_cells(object, cards_by_world_key)
 			)
 		):
@@ -53,7 +53,7 @@ func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "
 	for node in scene.find_children("*", "Node2D", true, false):
 		if (
 			node.is_in_group("grid_obstacle")
-			and WorldGridMath.overlap(
+			and GridMath.overlap(
 				point, size, node.global_position, node.get_meta("footprint", Vector2i.ONE)
 			)
 		):
@@ -74,11 +74,11 @@ static func get_placed_object_size_in_cells(object: Dictionary, cards: Dictionar
 	)
 
 func can_actor_enter_grid_cells(point: Vector2, ignore := "", size := Vector2i.ONE) -> bool:
-	if not point.is_finite() or not WorldGridMath.aligned(point, size):
+	if not point.is_finite() or not GridMath.aligned(point, size):
 		return false
 
-	for index in WorldGridMath.cells(point, size):
-		var center := (Vector2(index) + Vector2.ONE * 0.5) * WorldGridMath.CELL_SIZE
+	for index in GridMath.cells(point, size):
+		var center := (Vector2(index) + Vector2.ONE * 0.5) * GridMath.CELL_SIZE
 
 		if not is_ground_walkable_at(center):
 			return false

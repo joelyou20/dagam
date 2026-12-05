@@ -26,7 +26,7 @@ func grant(item: String, count := 1) -> void:
 	)
 
 func aim(point: Vector2, direction := Vector2.UP) -> void:
-	player.global_position = (point - direction * WorldGrid.CELL_SIZE)
+	player.global_position = (point - direction * ZoneGrid.CELL_SIZE)
 	player.velocity = Vector2.ZERO
 	player.get_node("Movement").facing_direction = direction
 	player.get_node("Interact").update_last_input(direction)
@@ -41,13 +41,13 @@ func press_interact() -> void:
 func free_point() -> Vector2:
 	for x in range(2, 20):
 		for y in range(2, 30):
-			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * WorldGrid.CELL_SIZE
+			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * ZoneGrid.CELL_SIZE
 
 			if (
-				WorldGrid.is_ground_walkable_at(point)
-				and not WorldGrid.has_placement_obstacle_in_cells(point, Vector2i.ONE)
-				and not WorldGrid.has_placement_obstacle_in_cells(
-					point + Vector2.DOWN * WorldGrid.CELL_SIZE, Vector2i.ONE
+				ZoneGrid.is_ground_walkable_at(point)
+				and not ZoneGrid.has_placement_obstacle_in_cells(point, Vector2i.ONE)
+				and not ZoneGrid.has_placement_obstacle_in_cells(
+					point + Vector2.DOWN * ZoneGrid.CELL_SIZE, Vector2i.ONE
 				)
 			):
 				return point
