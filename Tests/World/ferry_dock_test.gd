@@ -143,7 +143,7 @@ func _press_dialog_advance() -> void:
 	Input.flush_buffered_events()
 
 func _check_mayor_escort() -> void:
-	var mayor := world.get_node("Characters/Mayor") as CompanionDialogue
+	var mayor := world.get_node("Characters/Mayor") as FollowerController
 
 	check(
 		not FlagManager.is_flag_set("mayor/escort-started"), "Cancelling does not start the escort"
@@ -167,6 +167,7 @@ func _check_mayor_escort() -> void:
 		mayor.global_position.distance_to(player.global_position) < 96.0,
 		"The Mayor closes the distance"
 	)
+	await _check_escort_turn(mayor)
 
 	for route in [["ForestPath", "FromDock"], ["HomeExterior", "FromForest"]]:
 		check(
@@ -203,6 +204,35 @@ func _check_mayor_escort() -> void:
 		await SceneManager.load_scene(AREA_ROOT + "FerryDock.tscn", false, false),
 		"The dock remains accessible after the escort"
 	)
+
+func _check_escort_turn(mayor: FollowerController) -> void:
+	var corner: Vector2 = player.global_position
+	var horizontal := Vector2.RIGHT
+	var target := corner + horizontal * GridMath.CELL_SIZE
+
+	if not world.can_enter(target) or not _clear_at(target):
+		horizontal = Vector2.LEFT
+		target = corner + horizontal * GridMath.CELL_SIZE
+
+	check(world.can_enter(target) and _clear_at(target), "The dock provides a clear escort turn")
+	var action := "move_right" if horizontal.x > 0.0 else "move_left"
+
+	var cut_corner := false
+
+	Input.action_press(action)
+
+	for frame in range(40):
+		if frame == 12:
+			Input.action_release(action)
+
+		await get_tree().physics_frame
+
+		if not is_equal_approx(mayor.global_position.x, corner.x):
+			cut_corner = cut_corner or not is_equal_approx(mayor.global_position.y, corner.y)
+
+	check(not is_equal_approx(player.global_position.x, corner.x), "The player turns onto the path")
+	check(not cut_corner, "The Mayor follows the player's actual corner")
+	check(mayor.global_position.y >= corner.y - 16.0, "The Mayor closes the gap along the path")
 
 func _check_authored_scene(area: String) -> void:
 	var path := AREA_ROOT + area + ".tscn"
