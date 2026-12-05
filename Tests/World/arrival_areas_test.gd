@@ -26,6 +26,7 @@ func run() -> void:
 	player = PlayerManager.get_player_node()
 	check(player != null and player.get_parent() == world, "Dock owns a reusable Player instance")
 	check(SceneManager.current_scene == world, "Dock works when opened directly")
+	_check_dock_dialogue()
 	await _check_player_step(world, _reachable_cells(world))
 	var open_collection := InputEventAction.new()
 
@@ -47,6 +48,63 @@ func run() -> void:
 	await pause()
 	print("Arrival area navigation and integration checks passed: ", checks)
 	get_tree().quit()
+
+func _check_dock_dialogue() -> void:
+	for actor_name in ["Mayor", "FerryCaptain"]:
+		var actor := world.get_node("Characters/" + actor_name) as Interactable
+		var visual := actor.get_node("Visual") as AnimatedSprite2D
+		var passage: WorldText = actor.passage
+
+		check(world.can_enter(actor.position), actor_name + " stands on walkable dock terrain")
+
+		for animation in ["idle", "walk"]:
+			for direction in ["down", "up", "left", "right"]:
+				var clip: String = animation + "_" + direction
+
+				check(
+					(
+						visual.sprite_frames.has_animation(clip)
+						and visual.sprite_frames.get_frame_count(clip) == 4
+					),
+					actor_name + " provides four frames for " + clip
+				)
+
+		for expression in [&"surprised", &"thinking", &"angry", &"laughing", &"sad"]:
+			check(
+				passage.portraits.expressions.get(expression) is Texture2D,
+				actor_name + " has a portrait for " + expression
+			)
+
+		actor.interact()
+		var dialog := DialogManager.dialog_ui
+
+		check(
+			(
+				dialog.portrait.visible
+				and dialog.portrait.texture == passage.portraits.default_portrait
+			),
+			actor_name + " opens with the default portrait"
+		)
+		actor.interact()
+		actor.interact()
+		check(
+			dialog.portrait.texture == passage.portraits.expressions[passage.line_expressions[1]],
+			actor_name + " changes expression when the second line starts"
+		)
+		dialog.hide_ui()
+
+	var plain := WorldText.new()
+
+	plain.lines = ["An unsigned note."]
+	preload("res://Scripts/World/WorldConversations.gd").show_text(plain)
+	check(
+		(
+			not DialogManager.dialog_ui.portrait.visible
+			and DialogManager.dialog_ui.portrait.texture == null
+		),
+		"Portrait-free conversations clear the previous speaker's portrait"
+	)
+	DialogManager.dialog_ui.hide_ui()
 
 func _check_authored_scene(area: String) -> void:
 	var path := AREA_ROOT + area + ".tscn"

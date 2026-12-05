@@ -8,7 +8,7 @@ prototype fixture; its NPC quests, shop and battle tests are unchanged.
 
 | Scene under `Scenes/Environments/Arrival` | Layout and connections |
 | --- | --- |
-| `Dock.tscn` | Coastal landing, jetty, boats and beach objects; forest exit inland; Mayor greeting |
+| `Dock.tscn` | Coastal landing, jetty, boats and beach objects; forest exit inland; Ferry Captain and Mayor greetings |
 | `ForestPath.tscn` | Winding woodland route, creek ford, crossroads and a flower glade reached by a concealed path around fallen logs; connections to dock and garden |
 | `HomeExterior.tscn` | Cottage, overgrown garden, pond and open lawn for later furnishing; forest route and front door |
 | `PlayerHome.tscn` | Hearth, dining area, reading desk, sleeping nook, portrait and cabinet note; front door and cellar stairs |
@@ -38,8 +38,8 @@ The document's proposed blank-card economy, three-inscription tutorial gate,
 Mayor following/schedules, axe-clearing interaction, day-one ending sequence,
 town content and later story systems are not implemented by this environment pass.
 The alternate route around the forest logs is already walkable. Rest continues the
-existing day system rather than ending a new narrative slice. The Mayor currently
-uses the existing shopkeeper animation as a temporary visual.
+existing day system rather than ending a new narrative slice. The Mayor and Ferry
+Captain have four-direction idle and walk animations in their SpriteFrames resources.
 
 ## Edit in Godot
 
@@ -60,6 +60,8 @@ or scene generator owns these environments; edit and save the `.tscn` files.
 
 World text lives in `Resources/World/Arrival/Text/*.tres` using `WorldText`.
 `Readable.tscn` presents it through the existing dialogue UI and emits `inspected`.
+Speakers can assign a shared portrait set and choose an expression per line. Lines
+without a matching expression use the speaker's default portrait.
 The garden key connects that signal to `FlagOutput.activate`; `FlagVisibility`
 reads the same `arrival/cellar-key` flag to hide the discovered key.
 `FlaggedSceneDoor` checks the flag for a transition, independently of its source.

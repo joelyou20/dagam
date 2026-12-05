@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="DialogPortraits" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogPortraits.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Characters/mayor_portraits.png" id="atlas"]
+
+[sub_resource type="AtlasTexture" id="default"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="surprised"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="thinking"]
+atlas = ExtResource("atlas")
+region = Rect2(256, 0, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="angry"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="laughing"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 128, 128, 128)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="sad"]
+atlas = ExtResource("atlas")
+region = Rect2(256, 128, 128, 128)
+filter_clip = true
+
+[resource]
+script = ExtResource("script")
+default_portrait = SubResource("default")
+expressions = Dictionary[StringName, Texture2D]({
+&"surprised": SubResource("surprised"),
+&"thinking": SubResource("thinking"),
+&"angry": SubResource("angry"),
+&"laughing": SubResource("laughing"),
+&"sad": SubResource("sad")
+})

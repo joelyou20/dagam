@@ -31,6 +31,7 @@
 [ext_resource type="Script" path="res://Scripts/World/Readable.gd" id="29_xkg3w"]
 [ext_resource type="Resource" path="res://Resources/World/Arrival/Text/dock_welcome.tres" id="30_uvs6u"]
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="arrival_mayor"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/FerryCaptain.tscn" id="ferry_captain"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="player_scene"]
 
@@ -401,6 +402,9 @@ authored = NodePath("../Objects")
 region = ExtResource("2_l76mw")
 
 [node name="Characters" type="Node2D" parent="." unique_id=1618215521]
+
+[node name="FerryCaptain" parent="Characters" instance=ExtResource("ferry_captain")]
+position = Vector2(752, 784)
 
 [node name="Mayor" type="Node2D" parent="Characters" unique_id=295933264 groups=["NPC", "grid_obstacle"] instance=ExtResource("arrival_mayor")]
 position = Vector2(752, 336)

@@ -26,6 +26,11 @@ script = ExtResource("1")
 [node name="Panel" type="Panel" parent="."]
 texture_filter = 1
 theme_override_styles/panel = SubResource("Paper")
+[node name="Portrait" type="TextureRect" parent="Panel"]
+visible = false
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 [node name="NameContainer" type="MarginContainer" parent="Panel"]
 offset_left = 28.0
 offset_top = 20.0
