@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+
+
+[sub_resource type="Resource" id="opening"]
+script = ExtResource("entry")
+id = "opening"
+text = Array[String](["A small brass key lies beneath the hedge. You brush the soil from its teeth and take it with you."])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "garden_key"
+npc_name = ""
+entries = Array[ExtResource("entry")]([SubResource("opening")])

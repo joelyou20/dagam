@@ -50,7 +50,7 @@ walkability. Decorative layers do not belong in its Solids reference. Use author
 colliders for buildings. Current cliffs are physical barriers, not a new elevation
 or climbing system.
 
-All scenery objects in the rebuilt arrival areas use existing card Resources and
+All scenery objects in the rebuilt ferry dock areas use existing card Resources and
 world-object scenes. Trees, flowers, mushrooms, crates, furniture and the cottage
 appearance use their existing card-linked sprites. No new decorative sprite family
 is introduced. Author placements in the saved scenes; no generator owns their layout.
@@ -63,13 +63,13 @@ Run `tools/terrain/slice_approved.gd` as an EditorScript, or:
 python tools/ci/run_godot.py -- --script res://tools/terrain/slice_approved_cli.gd
 python tools/ci/run_godot.py -- --editor --import --quit
 python tools/ci/run_godot.py -- --script res://Tests/Player/terrain_tiles_test.gd
-python tools/ci/run_godot.py -- res://Tests/World/ArrivalAreas.tscn
+python tools/ci/run_godot.py -- res://Tests/World/FerryDock.tscn
 ```
 
 The TileSet is an authored Resource; Inspector changes are saved normally. The
 slicing script owns only the three normalized PNGs. The `terrain` CI drift group
 checks those outputs, while `world_sprites` repacks existing card-linked atlases.
 The terrain test pins the accepted source images and checks atlas coverage,
-connection metadata and physical defaults. The arrival test checks actual player
+connection metadata and physical defaults. The ferry dock test checks actual player
 clearance, transitions, inscription, key/rest/save behavior. Rendered review remains
 necessary for judging the artwork.

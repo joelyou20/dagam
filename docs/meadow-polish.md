@@ -17,7 +17,7 @@ The accepted ground/cliff images are sliced with Godot's image tools. See the
 [painted terrain guide](terrain/biome-tilesets.md) for source images, the TileSet and
 normal editor painting. The previous procedural terrain and duplicate decoration
 atlases are removed. `tools/cards/pack_world_sprites.py` retains packing of existing
-card-linked object art. `Scenes/World/Pond.tscn` retains editable water/bank polygons
+card-linked object art. `Scenes/Environments/Scenery/Pond.tscn` retains editable water/bank polygons
 and the canvas shader for waves and fish shadows in the meadow test fixture.
 
 Regenerate asset outputs with:

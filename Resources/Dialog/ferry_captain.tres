@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/ferry_captain_portraits.tres" id="portraits"]
+
+[sub_resource type="Resource" id="opening"]
+script = ExtResource("entry")
+id = "opening"
+text = Array[String](["Here we are. Mind the gap between the boat and the jetty.", "First time I've had anyone book the midnight ferry with a birthday letter. Go on, then. The Mayor's waiting up the path."])
+line_expressions = Array[StringName]([&"default", &"laughing"])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "ferry_captain"
+npc_name = "Ferry Captain"
+entries = Array[ExtResource("entry")]([SubResource("opening")])
+portraits = ExtResource("portraits")

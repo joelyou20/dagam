@@ -90,7 +90,7 @@ func run() -> void:
 	check(AlchemyManager.quantity("IT-001") == initial + 1, "Load preserves collection state")
 	check(
 		await SceneManager.load_scene(
-			"res://Scenes/Environments/Arrival/PlayerHome.tscn", false, false, "PlayerSpawn"
+			"res://Scenes/Environments/PlayerHome.tscn", false, false, "PlayerSpawn"
 		),
 		"The authored house loads as a second 2D zone"
 	)

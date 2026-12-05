@@ -1,5 +1,7 @@
+class_name ItemDelivery
 extends Resource
 const CardReward = preload("res://Scripts/Quests/Rewards/QuestReward.Cards.gd")
+@export var quest: QuestResource
 @export var card: CardResource
 @export var amount := 1
 @export var completion_key := ""

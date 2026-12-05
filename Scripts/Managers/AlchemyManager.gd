@@ -5,7 +5,7 @@ signal world_changed
 signal state_restored
 signal transformed(card: Dictionary, source_metadata: Dictionary)
 
-const Activities = preload("res://Scripts/Progression/WorldActivities.gd")
+const Activities = preload("res://Scripts/Progression/ZoneActivities.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
@@ -19,7 +19,7 @@ var catalog = Catalog.new()
 var world_objects := ObjectState.new()
 var card_collection := CollectionState.new()
 var progress = Progress.new()
-var region: Resource = preload("res://Resources/Alchemy/meadow_region.tres")
+var item_delivery: ItemDelivery = preload("res://Resources/Quests/Deliveries/meadow_delivery.tres")
 var deck = Decks.new()
 
 var save_path := "user://dagam-cards-v8.json"
@@ -362,10 +362,10 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 
 func world_action(action: String) -> Dictionary:
 	var actions := Activities.commands(
-		region,
+		item_delivery,
 		FlagManager,
 		_advance_day,
-		func(): return region.delivery.complete(self, FlagManager)
+		func(): return item_delivery.complete(self, FlagManager)
 	)
 
 	if not actions.has(action):
@@ -391,7 +391,7 @@ func _advance_day() -> Dictionary:
 
 func reconcile_world_quests() -> void:
 	Activities.reconcile(
-		region,
+		item_delivery,
 		FlagManager,
 		QuestManager.accept_quest_id,
 		QuestManager.validate_active_quest_objectives

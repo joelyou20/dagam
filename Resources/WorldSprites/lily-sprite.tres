@@ -1,6 +1,6 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://Scripts/World/Sprites/WorldSpriteResource.gd" id="script"]
-[ext_resource type="PackedScene" path="res://Scenes/World/WorldSprite.tscn" id="scene"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/WorldSprite.tscn" id="scene"]
 [ext_resource type="Resource" path="res://Resources/Cards/lily-sprite.tres" id="card"]
 [ext_resource type="Resource" path="res://Resources/WorldSprites/Movement/avoid-player.tres" id="movement"]
 [ext_resource type="Script" path="res://Scripts/World/Spawning/OnZoneVisit.gd" id="spawn_condition"]

@@ -27,7 +27,7 @@ procedural collections are removed. Scenery uses existing card-linked object sce
 
 ## Reuse objects
 
-Drag scenes from `Scenes/World/Items` into **Objects**. These scenes include the
+Drag scenes from `Scenes/Items` into **Objects**. These scenes include the
 sprite, physical collision, interaction sensor and corresponding card Resource.
 Sprites and collision previews are visible in the editor.
 
@@ -45,12 +45,12 @@ in Godot. Export their JSON only when updating artwork tool inputs; see
 
 Reusable environment pieces include:
 
-- `Scenes/World/Pond.tscn`: an editable water polygon, bank collision polygon and
+- `Scenes/Environments/Scenery/Pond.tscn`: an editable water polygon, bank collision polygon and
   a shader for gentle water/fish-shadow movement.
-- `Scenes/World/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
-- `Scenes/World/FlagDoor.tscn`: a saved door and safety area. Assign a flag key;
+- `Scenes/Environments/Scenery/Wall.tscn`: a grid-sized wall with a saved sprite and collider.
+- `Scenes/Interactions/FlagDoor.tscn`: a saved door and safety area. Assign a flag key;
   connect an independent TriggerArea through FlagOutput when needed.
-- `Scenes/World/Chest.tscn` and `Door.tscn`: reusable interaction scenes.
+- `Scenes/Interactions/Chest.tscn` and `Door.tscn`: reusable interaction scenes.
 - `Scenes/Characters`: the existing NPCs as 2D scenes with sprite animations and
   interaction areas.
 
@@ -62,10 +62,10 @@ behavior and persistence, not the placement of walls, trees or ponds.
 
 Create an inherited scene from `Scenes/Environments/StarterZone.tscn` and save it
 under `Scenes/Environments`. Paint Ground, place reusable scenes, and move the
-spawn marker. Assign a separate WorldRegion Resource for zone-specific quests
-or rewards. Set the same region on its WorldItems component.
+spawn marker. Assign an optional `ItemDelivery` resource to a zone that offers a delivery.
+Configure daily renewals on the item source node.
 
-The default region is empty; rivals can run ordinary battles without requiring a
+A zone without a delivery can still host rivals without requiring a
 reward. A Door's Inspector properties select the destination scene and spawn
 marker. The included house demonstrates a second painted zone and return marker.
 To start there, change the starting scene property on the world entry scene.

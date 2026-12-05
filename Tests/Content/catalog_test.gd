@@ -83,7 +83,7 @@ func run() -> void:
 	candidate.visual.region.position = Vector2(99999, 99999)
 	invalid.cards.assign([candidate])
 	check(not catalog.install(invalid), "Sprite regions outside the atlas are rejected")
-	var actor = load("res://Scenes/World/Items/Rock.tscn").instantiate()
+	var actor = load("res://Scenes/Items/Rock.tscn").instantiate()
 
 	actor.instance_id = "content/test/rock"
 	root.add_child(actor)

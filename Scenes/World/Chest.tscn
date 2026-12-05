@@ -1,6 +1,0 @@
-[gd_scene load_steps=3 format=3]
-[ext_resource type="Resource" path="res://Resources/Cards/crate.tres" id="2"]
-[ext_resource type="PackedScene" path="res://Scenes/World/WorldItemVisual.tscn" id="3"]
-[node name="Chest" type="Node2D" groups=["grid_obstacle"]]
-[node name="Visual" parent="." instance=ExtResource("3")]
-card_resource = ExtResource("2")

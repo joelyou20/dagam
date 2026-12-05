@@ -37,6 +37,32 @@ func ensure_dialog_ui():
 		dialog_ui.option_selected.connect(_on_dialog_option_selected)
 		dialog_ui.ui_closed.connect(_on_dialog_closed)
 
+func show_resource(dialog: DialogResource) -> void:
+	if dialog.entries.is_empty():
+		return
+
+	var opening := dialog.entries[0]
+
+	show_prompt(
+		dialog.npc_id,
+		opening.text,
+		opening.options,
+		dialog.npc_name,
+		dialog.portraits,
+		opening.line_expressions
+	)
+
+func show_prompt(
+	id: String,
+	lines: Array,
+	options: Array[DialogOption] = [],
+	speaker: String = "",
+	portraits: DialogPortraits = null,
+	expressions: Array[StringName] = []
+) -> void:
+	ensure_dialog_ui()
+	dialog_ui.show_dialog(id, lines, speaker, options, portraits, expressions)
+
 func _on_dialog_closed():
 	var actions := pending_actions.duplicate()
 
@@ -78,11 +104,11 @@ func show_dialog_by_entry_id(entry_id: String, npc_id: String):
 
 func show_dialog(npc_id: String, entry: DialogEntry, npc_name: String):
 	if entry:
-		dialog_ui.show_dialog(
+		show_prompt(
 			npc_id,
 			entry.text,
-			npc_name,
 			entry.options,
+			npc_name,
 			dialog_resource.portraits,
 			entry.line_expressions
 		)

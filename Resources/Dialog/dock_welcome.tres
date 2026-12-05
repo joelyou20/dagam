@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/mayor_portraits.tres" id="portraits"]
+
+[sub_resource type="Resource" id="opening"]
+script = ExtResource("entry")
+id = "opening"
+text = Array[String](["You made it. Welcome to the island. I was beginning to worry the tide had kept you.", "The woodland path starts just beyond the shore. Take your time along it; your cottage is past the crossroads, to the east."])
+line_expressions = Array[StringName]([&"default", &"thinking"])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "dock_welcome"
+npc_name = "Mayor"
+entries = Array[ExtResource("entry")]([SubResource("opening")])
+portraits = ExtResource("portraits")

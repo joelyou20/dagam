@@ -73,7 +73,7 @@ func run() -> void:
 					"Opposing top, bottom, left and right connections are configured"
 				)
 
-	var dock: Node = load("res://Scenes/Environments/Arrival/Dock.tscn").instantiate()
+	var dock: Node = load("res://Scenes/Environments/FerryDock.tscn").instantiate()
 	var dock_ground: TileMapLayer = dock.get_node("Ground")
 	var boundaries := {7: 0, 8: 0}
 

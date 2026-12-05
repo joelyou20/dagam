@@ -1,7 +1,7 @@
 extends "res://Scripts/Utils/Door.gd"
 ## A scene transition can depend on any persistent flag, independently of its source.
 @export var required_flag := ""
-@export var locked_text: WorldText
+@export var locked_dialog: DialogResource
 
 func _transition() -> void:
 	if required_flag.is_empty() or FlagManager.is_flag_set(required_flag):
@@ -9,5 +9,5 @@ func _transition() -> void:
 
 		return
 
-	if locked_text != null:
-		load("res://Scripts/World/WorldConversations.gd").show_text(locked_text)
+	if locked_dialog != null:
+		DialogManager.show_resource(locked_dialog)
