@@ -13,11 +13,6 @@ func _ready() -> void:
 	if get_parent() == get_tree().root and _has_authored_player():
 		SceneManager.register_direct_zone(self)
 
-	var player := PlayerManager.get_player_node() as PlayerController
-
-	if player != null:
-		player.enter_zone(can_enter, terrain_world_bounds())
-
 func _has_authored_player() -> bool:
 	for child in get_children():
 		if child is PlayerController:
@@ -30,8 +25,8 @@ func terrain_world_bounds() -> Rect2:
 		return Rect2()
 
 	var cells := terrain.get_used_rect()
-	var first := terrain.to_global(Vector2(cells.position) * WorldGridMath.CELL_SIZE)
-	var last := terrain.to_global(Vector2(cells.end) * WorldGridMath.CELL_SIZE)
+	var first := terrain.to_global(Vector2(cells.position) * GridMath.CELL_SIZE)
+	var last := terrain.to_global(Vector2(cells.end) * GridMath.CELL_SIZE)
 
 	return Rect2(first, last - first).abs()
 
@@ -42,7 +37,7 @@ func refresh_sprite_spawns() -> void:
 		AlchemyManager.items,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
-		AlchemyManager.progress.state.day
+		PlayerManager.player.day
 	)
 
 	if not spawner.needs_spawns():

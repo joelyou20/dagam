@@ -56,7 +56,7 @@ func run() -> void:
 	)
 	var initial := AlchemyManager.quantity("IT-001")
 	var actor_id := rock.get_instance_id()
-	var stamina: int = AlchemyManager.progress.state.stamina
+	var stamina: int = PlayerManager.player.stamina
 
 	check(
 		AlchemyManager.transform(rock.instance_id, "rock").ok,
@@ -67,7 +67,7 @@ func run() -> void:
 		rock.get_instance_id() == actor_id and rock.visible,
 		"Studying preserves the authored source actor"
 	)
-	check(AlchemyManager.progress.state.stamina == stamina - 10, "Study spends stamina")
+	check(PlayerManager.player.stamina == stamina - 10, "Study spends stamina")
 	check(
 		not AlchemyManager.transform(rock.instance_id, "rock").ok,
 		"Studying a source twice is rejected"

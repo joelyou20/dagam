@@ -22,5 +22,5 @@ actor's facing, destination, timers and random state.
 wrapper. A direct zone can use `WorldZoneController` with a placed
 `Scenes/Player.tscn`. The zone supplies its terrain and schedules sprite
 spawns. `PlayerController` owns input, movement, camera setup and positioning
-at spawn markers. `WorldPlacement` checks whether a sprite can occupy named
+at spawn markers. `ZoneManager` checks whether a sprite can occupy named
 grid cells in that zone.

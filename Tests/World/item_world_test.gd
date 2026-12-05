@@ -1,5 +1,5 @@
 extends Node
-const Factory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const Factory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 var spawner: WorldSpriteSpawner
 var checks := 0
 var failures := 0
@@ -33,7 +33,7 @@ func run() -> void:
 		AlchemyManager.items,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
-		AlchemyManager.progress.state.day
+		PlayerManager.player.day
 	)
 	check(
 		(
@@ -132,10 +132,8 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
 			if (
-				WorldGrid.world_placement().can_actor_enter_grid_cells(point)
-				and WorldGrid.world_placement().can_actor_enter_grid_cells(
-					point + Vector2.RIGHT * 32
-				)
+				ZoneGrid.zone_query().can_actor_enter_grid_cells(point)
+				and ZoneGrid.zone_query().can_actor_enter_grid_cells(point + Vector2.RIGHT * 32)
 			):
 				return point
 
@@ -187,7 +185,10 @@ func seeds() -> void:
 		AlchemyManager.quantity("IT-010") == count + 1,
 		"All seed ownership is in the card collection"
 	)
-	check(not AlchemyManager.progress.state.has("seeds"), "There is no separate seed inventory")
+	check(
+		not AlchemyManager.save_collection().progress.has("seeds"),
+		"There is no separate seed inventory"
+	)
 
 func guaranteed(species: String) -> WorldSpriteResource:
 	var settings: WorldSpriteResource = Factory.sprite_resource(species).duplicate()

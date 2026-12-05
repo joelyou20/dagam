@@ -33,7 +33,7 @@
 [ext_resource type="Resource" path="res://Resources/Dialog/garden_key.tres" id="dock_key_text"]
 [ext_resource type="Script" path="res://Scripts/Triggers/FlagOutput.gd" id="dock_output"]
 [ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="dock_readable"]
-[ext_resource type="Script" path="res://Scripts/World/FlagVisibility.gd" id="dock_visibility"]
+[ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="dock_visibility"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qus2e"]
 size = Vector2(32, 96)

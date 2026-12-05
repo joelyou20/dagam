@@ -2,7 +2,7 @@
 class_name AlchemyItem
 extends Interactable
 const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
-const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 ## Authored and dynamic world objects share the same interaction and sprite scenes.
 @export var source_id := ""
 @export var card_resource: CardResource:
@@ -44,9 +44,9 @@ func _ready() -> void:
 	visual = $Visual
 	var body := $Body
 
-	display_height = visual.configure(card, WorldGrid.CELL_SIZE)
-	body.configure(card, WorldGrid.CELL_SIZE)
-	$Weight.configure(card.collision_dimensions(WorldGrid.CELL_SIZE), card.solid)
+	display_height = visual.configure(card, ZoneGrid.CELL_SIZE)
+	body.configure(card, ZoneGrid.CELL_SIZE)
+	$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
 	resting_position = visual.position
 	resting_rotation = visual.rotation
 	interaction_priority = card.interaction_priority
@@ -72,9 +72,7 @@ func show_action_bubble() -> void:
 	if not is_instance_valid(charge_feedback):
 		_build_prompt()
 
-	charge_feedback.show_feedback(
-		feedback, AlchemyManager.progress.state.stamina >= Stamina.TRANSFORM_COST
-	)
+	charge_feedback.show_feedback(feedback, PlayerManager.player.stamina >= Stamina.TRANSFORM_COST)
 
 func _build_prompt() -> void:
 	charge_feedback = load("res://Scenes/Interactions/InteractionCharge.tscn").instantiate()
@@ -94,7 +92,7 @@ func get_interaction_score(player_position: Vector2, player_direction: Vector2) 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
 	show_action_bubble()
-	var tired: bool = AlchemyManager.progress.state.stamina < Stamina.TRANSFORM_COST
+	var tired: bool = PlayerManager.player.stamina < Stamina.TRANSFORM_COST
 
 	progress_ring.set_progress(progress, tired)
 
@@ -124,7 +122,7 @@ func transform_card() -> void:
 		feedback = result.message
 		var player = PlayerManager.get_player_node()
 
-		if is_instance_valid(player) and AlchemyManager.progress.state.stamina < 10:
+		if is_instance_valid(player) and PlayerManager.player.stamina < Stamina.TRANSFORM_COST:
 			player.get_node("Animation").play_action("tired", 1.2)
 
 		return
@@ -143,16 +141,16 @@ func _finish_transform() -> void:
 
 func _update_visuals() -> void:
 	if card_resource != null and has_node("Visual"):
-		$Visual.configure(card_resource, WorldGrid.CELL_SIZE)
-		$Body.configure(card_resource, WorldGrid.CELL_SIZE)
+		$Visual.configure(card_resource, ZoneGrid.CELL_SIZE)
+		$Body.configure(card_resource, ZoneGrid.CELL_SIZE)
 		$Weight.configure(
-			card_resource.collision_dimensions(WorldGrid.CELL_SIZE), card_resource.solid
+			card_resource.collision_dimensions(ZoneGrid.CELL_SIZE), card_resource.solid
 		)
 
 func refresh_presentation() -> void:
 	card = (card_resource if card_resource != null else AlchemyManager.catalog.source_card(item_id))
 
 	if card != null:
-		display_height = $Visual.configure(card, WorldGrid.CELL_SIZE)
-		$Body.configure(card, WorldGrid.CELL_SIZE)
-		$Weight.configure(card.collision_dimensions(WorldGrid.CELL_SIZE), card.solid)
+		display_height = $Visual.configure(card, ZoneGrid.CELL_SIZE)
+		$Body.configure(card, ZoneGrid.CELL_SIZE)
+		$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)

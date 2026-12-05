@@ -79,10 +79,7 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 
 		return false
 
-	var player_node = PlayerManager.get_player_node()
-
-	if is_instance_valid(player_node):
-		player_node.global_position = data.player_position
+	SceneManager.position_player(data.player_position)
 
 	# Only committed loads dismiss current interaction surfaces.
 
@@ -96,7 +93,7 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	if not match_loaded:
 		_restore_domains(previous)
 		await SceneManager.load_scene(previous.player_scene, false, false)
-		PlayerManager.get_player_node().global_position = previous.player_position
+		SceneManager.position_player(previous.player_position)
 		HexManager.load_hex(previous.hex, false)
 
 	if is_instance_valid(SceneManager.fade_layer):

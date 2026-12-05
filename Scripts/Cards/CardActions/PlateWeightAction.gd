@@ -20,11 +20,11 @@ func can_execute(context: WorldCardUseContext) -> bool:
 		):
 			continue
 
-		if WorldGrid.overlap(
+		if ZoneGrid.overlap(
 			context.point,
 			context.card.footprint,
-			WorldGrid.position_of(source.position),
-			WorldGrid.get_placed_object_size_in_cells(source)
+			ZoneGrid.position_of(source.position),
+			ZoneGrid.get_placed_object_size_in_cells(source)
 		):
 			return true
 

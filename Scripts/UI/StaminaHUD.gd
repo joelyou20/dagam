@@ -1,5 +1,5 @@
 extends Control
-const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
+const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 
 func _ready() -> void:
 	size = Vector2(68, 145)
@@ -7,25 +7,25 @@ func _ready() -> void:
 	refresh()
 
 func refresh() -> void:
-	var state: Dictionary = AlchemyManager.progress.state
+	var state := PlayerManager.player
 
 	tooltip_text = (
 		"Stamina %d / %d\nTransformation: %d\nFood recovery today: %d / %d"
 		% [
 			state.stamina,
-			Stamina.MAX_STAMINA,
+			state.max_stamina,
 			Stamina.TRANSFORM_COST,
 			state.food_restored,
-			Stamina.FOOD_DAILY_CAP
+			state.food_daily_cap
 		]
 	)
 	queue_redraw()
 
 func _draw() -> void:
-	var state: Dictionary = AlchemyManager.progress.state
+	var state := PlayerManager.player
 	var font := ThemeDB.fallback_font
 	var cream := Color("fff0d1")
-	var ratio: float = float(state.stamina) / Stamina.MAX_STAMINA
+	var ratio: float = float(state.stamina) / state.max_stamina
 
 	draw_string(font, Vector2(5, 13), "Stamina", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, cream)
 	draw_rect(Rect2(23, 23, 22, 91), Color("4e3a27"))
@@ -41,7 +41,7 @@ func _draw() -> void:
 	draw_string(
 		font,
 		Vector2(9, 143),
-		"Food +%d" % (Stamina.FOOD_DAILY_CAP - state.food_restored),
+		"Food +%d" % (state.food_daily_cap - state.food_restored),
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		10,

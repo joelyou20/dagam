@@ -5,11 +5,11 @@ extends Sprite2D
 		card_resource = value
 
 		if value != null and is_node_ready():
-			configure(value, WorldGrid.CELL_SIZE)
+			configure(value, ZoneGrid.CELL_SIZE)
 
 func _ready() -> void:
 	if card_resource != null:
-		configure(card_resource, WorldGrid.CELL_SIZE)
+		configure(card_resource, ZoneGrid.CELL_SIZE)
 
 
 ## Scene preview and live actors use the same sprite appearance resource.

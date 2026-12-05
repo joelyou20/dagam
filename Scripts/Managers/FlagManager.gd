@@ -38,3 +38,16 @@ func valid_flags(data: Variant) -> bool:
 			func(key): return key is String and not key.is_empty() and data[key] is bool
 		)
 	)
+
+func apply_visibility(
+	target: CanvasItem,
+	key: String,
+	visible_when_set: bool,
+	collision_shape: CollisionShape2D = null
+) -> void:
+	var visible := is_flag_set(key) == visible_when_set
+
+	target.visible = visible
+
+	if collision_shape != null:
+		collision_shape.set_deferred("disabled", not visible)

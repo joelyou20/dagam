@@ -28,9 +28,7 @@ func try_find_spawn_cell(
 		return Vector2.INF
 
 	for offset in offsets:
-		var point := WorldGridMath.snap(
-			anchor + Vector2(offset) * WorldGridMath.CELL_SIZE, size_in_cells
-		)
+		var point := GridMath.snap(anchor + Vector2(offset) * GridMath.CELL_SIZE, size_in_cells)
 
 		if _can_spawn_at.call(point, "", size_in_cells):
 			return point

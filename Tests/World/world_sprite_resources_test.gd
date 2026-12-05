@@ -1,5 +1,5 @@
 extends Node
-const Factory = preload("res://Scripts/World/Sprites/WorldSpriteFactory.gd")
+const Factory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 const Avoid = preload("res://Scripts/AI/WorldSprite/FleeOnApproachAI.gd")
 var checks := 0
 var failures: Array[String] = []
@@ -139,7 +139,7 @@ func _check_spawning() -> void:
 		func(point, _ignore, size):
 			footprints.append(size)
 
-			return WorldGridMath.aligned(point, size)
+			return GridMath.aligned(point, size)
 	)
 
 	check(
@@ -195,7 +195,7 @@ func _check_record_queries() -> void:
 			{"id": "weight", "item": "rock", "scene": "", "state": "physical", "position": [16, 16]}
 		}
 	}
-	var query := WorldPlacement.new(zone, state.records, {"rock": {"footprint": [1, 1]}})
+	var query := ZoneManager.new(zone, state.records, {"rock": {"footprint": [1, 1]}})
 
 	query.record_source = func(): return state.records
 	check(

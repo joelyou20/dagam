@@ -31,8 +31,8 @@ func eat_carrot() -> Dictionary:
 func run() -> void:
 	AlchemyManager.save_path = "user://stamina-test.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection loads")
-	check(AlchemyManager.progress.state.stamina == 100, "Fresh stamina is full")
-	check(AlchemyManager.progress.state.food_restored == 0, "Food allowance starts unused")
+	check(PlayerManager.player.stamina == 100, "Fresh stamina is full")
+	check(PlayerManager.player.food_restored == 0, "Food allowance starts unused")
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -62,7 +62,7 @@ func check_gestures() -> void:
 		"Tap cannot create a physical inventory item"
 	)
 	check(AlchemyManager.quantity("IT-001") == 0, "Pickup does not roll a card")
-	check(AlchemyManager.progress.state.stamina == 100, "Pickup is free")
+	check(PlayerManager.player.stamina == 100, "Pickup is free")
 	# Reload the initial world to exercise the same source with a hold.
 	check(AlchemyManager.load_collection({}, false), "Reset gesture fixture")
 	await pause(0.3)
@@ -80,7 +80,7 @@ func check_gestures() -> void:
 	await pause(0.15)
 	check(item.visual.position == item.resting_position, "Interrupted hold resets shake")
 	check(AlchemyManager.quantity("IT-001") == 0, "Interrupted hold does not grant a card")
-	check(AlchemyManager.progress.state.stamina == 100, "Interrupted hold is free")
+	check(PlayerManager.player.stamina == 100, "Interrupted hold is free")
 	Input.action_press("Interact")
 	await pause(1.0)
 	Input.action_release("Interact")
@@ -91,7 +91,7 @@ func check_gestures() -> void:
 	)
 	check(AlchemyManager.world_objects.records[id].studied, "Full hold records successful study")
 	check(AlchemyManager.quantity("IT-001") == 1, "Full hold grants one independent card")
-	check(AlchemyManager.progress.state.stamina == 90, "Full hold spends exactly ten")
+	check(PlayerManager.player.stamina == 90, "Full hold spends exactly ten")
 
 func check_food_and_saves() -> void:
 	for index in range(9):
@@ -100,7 +100,7 @@ func check_food_and_saves() -> void:
 			"Spend remaining stamina"
 		)
 
-	check(AlchemyManager.progress.state.stamina == 0, "Stamina reaches zero")
+	check(PlayerManager.player.stamina == 0, "Stamina reaches zero")
 	var before := AlchemyManager.save_collection()
 
 	check(
@@ -132,13 +132,13 @@ func check_food_and_saves() -> void:
 		AlchemyManager.world_objects.records[source_id].state == "physical",
 		"Exhausted hold keeps physical object"
 	)
-	check(AlchemyManager.progress.state.stamina == 0, "Exhausted hold never overspends")
+	check(PlayerManager.player.stamina == 0, "Exhausted hold never overspends")
 
 	AlchemyManager.grant_cards_for_object("carrot", 5)
 	HotbarUI.pin(0, "IT-002")
 	HotbarUI.select(0)
 	check(HotbarUI.use_facing(player), "Held food restores stamina without an inventory menu")
-	check(AlchemyManager.progress.state.stamina == 10, "Eating a carrot card restores stamina")
+	check(PlayerManager.player.stamina == 10, "Eating a carrot card restores stamina")
 	check(AlchemyManager.quantity("IT-002") == 4, "Eating removes one card")
 	await capture("stamina-food")
 	HotbarUI.select(0)
@@ -146,8 +146,8 @@ func check_food_and_saves() -> void:
 	for index in range(2):
 		check(eat_carrot().ok, "Carrot restores stamina")
 
-	check(AlchemyManager.progress.state.stamina == 30, "Three carrots restore thirty")
-	check(AlchemyManager.progress.state.food_restored == 30, "Daily recovery is tracked")
+	check(PlayerManager.player.stamina == 30, "Three carrots restore thirty")
+	check(PlayerManager.player.food_restored == 30, "Daily recovery is tracked")
 	before = AlchemyManager.save_collection()
 	check(not eat_carrot().ok, "Daily food cap blocks more recovery")
 	check(AlchemyManager.save_collection() == before, "Rejected food is not consumed")
@@ -155,7 +155,7 @@ func check_food_and_saves() -> void:
 		AlchemyManager.load_collection(JSON.parse_string(JSON.stringify(before)), false),
 		"Stamina survives JSON save"
 	)
-	check(AlchemyManager.progress.state.food_restored == 30, "Reload cannot bypass daily cap")
+	check(PlayerManager.player.food_restored == 30, "Reload cannot bypass daily cap")
 	before = AlchemyManager.save_collection()
 	var path: String = AlchemyManager.save_path
 
@@ -167,12 +167,12 @@ func check_food_and_saves() -> void:
 	check(AlchemyManager.save_collection() == before, "Failed save rolls back stamina and card")
 	AlchemyManager.save_path = path
 	check(AlchemyManager.rest().ok, "Sleep succeeds")
-	check(AlchemyManager.progress.state.stamina == 100, "Sleep restores all stamina")
-	check(AlchemyManager.progress.state.food_restored == 0, "Sleep resets food allowance")
+	check(PlayerManager.player.stamina == 100, "Sleep restores all stamina")
+	check(PlayerManager.player.food_restored == 0, "Sleep resets food allowance")
 	check(not eat_carrot().ok, "Full stamina cannot waste food")
-	AlchemyManager.progress.state.stamina = 97
+	PlayerManager.player.stamina = 97
 	check(eat_carrot().restored == 3, "Food only restores missing stamina")
-	check(AlchemyManager.progress.state.food_restored == 3, "Cap counts actual recovery")
+	check(PlayerManager.player.food_restored == 3, "Cap counts actual recovery")
 	var old := AlchemyManager.save_collection()
 
 	old.progress.erase("stamina")

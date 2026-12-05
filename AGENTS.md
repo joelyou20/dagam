@@ -156,9 +156,10 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   dimensions and `world_position` for global pixel coordinates.
 - Controllers coordinate the nodes and lifecycle they own. `WorldController`
   opens the starting zone, `WorldZoneController` owns terrain and refreshes
-  scene spawns, and `PlayerController` coordinates controls, movement and camera
-  setup. Use `WorldPlacement` for space checks against an explicit zone and its
-  records. Keep content selection, grid math, and AI policies in their own classes.
+  scene spawns, and `PlayerController` coordinates input and movement.
+  `SceneManager` owns player placement and configures movement and camera bounds
+  on zone entry. Use `ZoneManager` for space checks against an explicit zone and
+  its records. Keep content selection, grid math, and AI policies in their own classes.
 - Use **zone** for a playable overworld area. `WorldSpriteRegistry` lists authored
   sprite resources. `CardActionManager` selects and runs actions configured in
   `Resources/WorldActions`.

@@ -1,6 +1,6 @@
 extends Node
-const Query = preload("res://Scripts/World/WorldPlacement.gd")
-const History = preload("res://Scripts/World/WorldHistory.gd")
+const Query = preload("res://Scripts/Zones/ZoneManager.gd")
+const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
 var checks := 0
 
 func _ready() -> void:
@@ -70,7 +70,11 @@ func _check_history() -> void:
 	}
 	var rolls := {"source/day-1": 0.5, "source/day-2": 0.1}
 
-	History.compact(objects, rolls, 2)
+	var object_state := ObjectState.new()
+
+	object_state.records = objects
+	object_state.discard_expired_records(2)
+	WorldSpriteSpawner.discard_expired_rolls(rolls, 2)
 	check(
 		not objects.has("old") and objects.size() == 4,
 		"Compaction preserves ownership, placed objects and permanent study history"

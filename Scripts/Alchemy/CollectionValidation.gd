@@ -4,20 +4,20 @@ const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
 var cards: Dictionary
 var items: Dictionary
 var deck: RefCounted
-var progress: RefCounted
+var player_limits: PlayerResource
 var _spawnable_sprite_keys: Dictionary = {}
 
 func _init(
 	cards_by_id: Dictionary,
 	card_resources: Dictionary,
 	decks: RefCounted,
-	world_progress: RefCounted,
+	player: PlayerResource,
 	sprite_resources: Array[WorldSpriteResource]
 ) -> void:
 	cards = cards_by_id
 	items = card_resources
 	deck = decks
-	progress = world_progress
+	player_limits = player
 
 	for sprite in sprite_resources:
 		_spawnable_sprite_keys[sprite.sprite_key] = true
@@ -46,7 +46,7 @@ func valid(data: Dictionary) -> bool:
 		and deck.valid_library(data.get("decks"), self)
 		and _valid_object_records(data)
 		and _valid_spawned_sprites(data.objects)
-		and progress.valid(data.get("progress"))
+		and _valid_progress(data.get("progress"))
 	)
 
 func _valid_quick_slots(data: Variant) -> bool:
@@ -130,3 +130,24 @@ func _valid_counts(data: Dictionary) -> bool:
 			return false
 
 	return true
+
+func _valid_progress(data: Variant) -> bool:
+	if not data is Dictionary:
+		return false
+
+	for key in ["day", "serial", "stamina", "food_restored"]:
+		var number = data.get(key)
+
+		if (
+			not (number is int or number is float)
+			or not is_finite(float(number))
+			or number < 0
+			or number != int(number)
+		):
+			return false
+
+	return (
+		data.day >= 1
+		and data.stamina <= player_limits.max_stamina
+		and data.food_restored <= player_limits.food_daily_cap
+	)

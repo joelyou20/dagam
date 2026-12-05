@@ -36,7 +36,7 @@ func is_interactable() -> bool:
 
 func get_interaction_score(player_position: Vector2, player_direction: Vector2) -> float:
 	var offset := global_position - player_position
-	var distance := offset.length() / WorldGrid.CELL_SIZE
+	var distance := offset.length() / ZoneGrid.CELL_SIZE
 
 	return (
 		interaction_priority * 0.05

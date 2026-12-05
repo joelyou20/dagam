@@ -13,10 +13,9 @@
 [ext_resource type="Resource" path="res://Resources/Cards/wooden-stool.tres" id="14_c0anv"]
 [ext_resource type="Script" path="res://Scripts/Alchemy/ItemSources.gd" id="15_lv57c"]
 [ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="16_0ra8o"]
-[ext_resource type="Script" path="res://Scripts/World/FlaggedSceneDoor.gd" id="dock_gate"]
-[ext_resource type="Resource" path="res://Resources/Dialog/cellar_locked.tres" id="dock_locked"]
 [ext_resource type="Resource" path="res://Resources/Dialog/cabinet_note.tres" id="dock_note"]
 [ext_resource type="Resource" path="res://Resources/Dialog/portrait.tres" id="dock_portrait"]
+[ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="cellar_visibility"]
 [ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="dock_readable"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hdb2b"]
@@ -218,9 +217,7 @@ shape = SubResource("CircleShape2D_kt1pl")
 
 [node name="ToBasement" type="Node2D" parent="." unique_id=1409423070]
 position = Vector2(112, 144)
-script = ExtResource("dock_gate")
-required_flag = "cottage/cellar-key"
-locked_dialog = ExtResource("dock_locked")
+script = ExtResource("16_0ra8o")
 target_scene = "res://Scenes/Environments/HomeBasement.tscn"
 spawn_point_name = "FromHome"
 interaction_priority = 5
@@ -231,6 +228,12 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ToBasement/Area2D" unique_id=733142801]
 shape = SubResource("CircleShape2D_rdrce")
+
+[node name="FlagVisibility" type="Node" parent="ToBasement" node_paths=PackedStringArray("target", "collision_shape")]
+script = ExtResource("cellar_visibility")
+target = NodePath("..")
+collision_shape = NodePath("../Area2D/CollisionShape2D")
+flag_key = "cottage/cellar-key"
 
 [node name="HearthGlow" type="PointLight2D" parent="." unique_id=1941922382]
 position = Vector2(304, 144)
