@@ -2,6 +2,29 @@ extends RefCounted
 ## Tracks objects that exist or have existed in a zone.
 var records: Dictionary = {}
 
+func register_source(
+	id: String,
+	source_id: String,
+	item: String,
+	scene: String,
+	point: Vector2,
+	footprint: Vector2i,
+	generation_day: int
+) -> void:
+	if not records.has(id):
+		records[id] = {
+			"id": id,
+			"source_id": source_id,
+			"item": item,
+			"scene": scene,
+			"state": "physical",
+			"card": "",
+			"generation_day": generation_day,
+		}
+
+	records[id].position = [point.x, point.y]
+	records[id].footprint = [footprint.x, footprint.y]
+
 func study_error(id: String, object_key: String) -> String:
 	var record: Dictionary = records.get(id, {})
 

@@ -18,6 +18,14 @@ func run() -> void:
 		"The current full snapshot validates"
 	)
 	check(GameStateManager.save_game_to_file(path), "Valid snapshot saves atomically")
+	check(not snapshot.alchemy.has("story"), "Full saves store story domains once")
+	var legacy := snapshot.duplicate(true)
+
+	legacy.alchemy = AlchemyManager.save_collection()
+	check(
+		Validator.validate(legacy, GameStateManager.validation_context()),
+		"Legacy saves with matching embedded story still validate"
+	)
 	var original_bytes := FileAccess.get_file_as_bytes(path)
 	var original_scene: Node = SceneManager.current_scene
 

@@ -6,13 +6,10 @@ extends QuestReward
 func valid_reward() -> bool:
 	return amount >= 0
 
-func apply_reward() -> bool:
-	return AlchemyManager.transact(func(): return grant(AlchemyManager), false).ok
-
-func grant(_manager: Node) -> Dictionary:
-	if not valid_reward():
+func grant(_add_cards: Callable, add_xp: Callable) -> Dictionary:
+	if not valid_reward() or not add_xp.is_valid():
 		return {"ok": false, "message": "Invalid experience reward."}
 
-	PlayerManager.add_xp(amount)
+	add_xp.call(amount)
 
 	return {"ok": true}

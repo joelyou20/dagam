@@ -10,8 +10,11 @@ func snapshot() -> Dictionary:
 	if not is_instance_valid(player_node):
 		return {}
 
+	var collection := AlchemyManager.save_collection()
+
+	collection.erase("story")
 	var data := {
-		"alchemy": AlchemyManager.save_collection(),
+		"alchemy": collection,
 		"hex": HexManager.save_hex(),
 		"dialogs": DialogManager.save_dialogs(),
 		"flags": FlagManager.save_flags(),
@@ -73,9 +76,14 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	)
 
 	if not loaded:
-		_restore_domains(previous)
+		var recovered := _restore_domains(previous)
+
 		_loading = false
-		last_error = "Unable to restore the saved scene."
+		last_error = (
+			"Unable to restore the saved scene."
+			if recovered
+			else "Scene load and state recovery both failed."
+		)
 
 		return false
 
@@ -83,18 +91,24 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 
 	# Only committed loads dismiss current interaction surfaces.
 
-	BattleManager.abort_encounter()
-	HotbarUI.selected = -1
-	ShopManager.close_shop()
-	HexManager.close_battle(true)
-	MenuManager.hide_menu(true)
 	var match_loaded: bool = HexManager.load_hex(data.hex, false)
 
-	if not match_loaded:
-		_restore_domains(previous)
-		await SceneManager.load_scene(previous.player_scene, false, false)
-		SceneManager.position_player(previous.player_position)
-		HexManager.load_hex(previous.hex, false)
+	if match_loaded:
+		BattleManager.abort_encounter(false)
+		HotbarUI.selected = -1
+		ShopManager.close_shop()
+		MenuManager.hide_menu(true)
+	else:
+		var recovered := await _recover_previous_game(previous)
+
+		if not recovered:
+			_loading = false
+			last_error = "Battle load failed and recovery could not restore the previous game."
+
+			if is_instance_valid(SceneManager.fade_layer):
+				SceneManager.fade_layer.instant_fade_in()
+
+			return false
 
 	if is_instance_valid(SceneManager.fade_layer):
 		SceneManager.fade_layer.instant_fade_in()
@@ -102,6 +116,21 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	_loading = false
 
 	return _finish_load(match_loaded, path)
+
+func _recover_previous_game(previous: Dictionary) -> bool:
+	if previous.is_empty():
+		return false
+
+	var scene_restored := await SceneManager.load_scene(
+		previous.player_scene, false, false, "", 1.0, _restore_domains.bind(previous)
+	)
+	var match_restored := HexManager.load_hex(previous.hex, false)
+
+	if scene_restored:
+		SceneManager.position_player(previous.player_position)
+		AlchemyManager.state_restored.emit()
+
+	return scene_restored and match_restored
 
 func _finish_load(match_loaded: bool, path: String) -> bool:
 	if not match_loaded:

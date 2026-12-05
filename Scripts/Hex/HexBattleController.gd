@@ -10,8 +10,13 @@ var cards_by_id: Dictionary = {}
 var selected := ""
 var paused := false
 var ai_timer: Timer
-var modal: Window
-var card_picker: Control
+var modals := preload("res://Scripts/Hex/HexBattleModals.gd").new()
+var modal: Window:
+	get:
+		return modals.modal
+var card_picker: Control:
+	get:
+		return modals.card_picker
 var board: Control
 var stage: Control
 var active_abilities: Node
@@ -26,7 +31,7 @@ var notice: Label
 var preview: TextureRect
 var overlay: Control
 var positions: Dictionary = {}
-var phase_shown := ""
+var phase_presentation := preload("res://Scripts/Hex/HexPhasePresentation.gd").new()
 var effect_sound: AudioStreamPlayer
 var music: AudioStreamPlayer
 var board_card_size := Vector2(140, 110)
@@ -490,49 +495,16 @@ func _refresh() -> void:
 	_animate_hand.call_deferred()
 	opening.sync(g if not paused else {})
 	_actions(g)
-	var key := "%s-%s-%s" % [g.tick, g.phase, g.winner]
+	phase_presentation.present(g, music, effect_sound, _announce)
 
-	if key != phase_shown:
-		phase_shown = key
-
-		if g.winner != null:
-			music.stop()
-			var track: String = (
-				"res://Assets/Hex/victory.mp3" if g.winner == 0 else "res://Assets/Hex/defeat.mp3"
-			)
-
-			if ResourceLoader.exists(track):
-				effect_sound.stream = load(track)
-				effect_sound.play()
-
-			_announce("Victory" if g.winner == 0 else "Defeat" if g.winner == 1 else "Draw", true)
-		elif g.phase in ["pre", "combat", "post"]:
-			_announce(
-				(
-					(
-						("Your Turn\n" if g.active == 0 else "Enemy’s Turn\n")
-						if g.phase == "pre"
-						else ""
-					)
-					+ (
-						{
-							"pre": "Pre-Combat Phase",
-							"combat": "Combat Phase",
-							"post": "Post-Combat Phase"
-						}
-						. get(g.phase, "Pre-Combat Phase")
-					)
-				)
-			)
-
-	if not paused and g.choice != null and g.choice.player == 0 and modal == null:
+	if not paused and g.choice != null and g.choice.player == 0 and not modals.has_window():
 		_options(g.choice.label, g.choice.options, "choice")
 	elif (
 		not paused
 		and g.response != null
 		and g.response.priority == 0
 		and not g.response.reactions.is_empty()
-		and modal == null
+		and not modals.has_window()
 	):
 		targeting_ui._reaction(g.response)
 
@@ -792,48 +764,20 @@ func _drop(data: Dictionary, dest: Dictionary) -> void:
 
 func _window(title_text: String, size := Vector2i(780, 620)) -> VBoxContainer:
 	_close()
-	modal = Window.new()
-	modal.title = title_text
-	modal.size = size
-	modal.min_size = Vector2i(440, 300)
-	add_child(modal)
-	modal.close_requested.connect(_close)
-	var margin := MarginContainer.new()
 
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	for edge in ["left", "top", "right", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 16)
-
-	modal.add_child(margin)
-	var box := VBoxContainer.new()
-
-	margin.add_child(box)
-	var heading := _text(box, title_text)
-
-	heading.add_theme_font_size_override("font_size", 22)
-	modal.popup_centered()
-
-	return box
+	return modals.open_window(self, _close, title_text, size)
 
 func _close() -> void:
 	if reaction_view != null:
 		reaction_view.close()
 
-	if is_instance_valid(card_picker):
-		card_picker.hide()
-		card_picker.queue_free()
-		card_picker = null
+	modals.close()
 
 	if inspection != null:
 		inspection.visible = false
 
-	if modal != null:
-		modal.queue_free()
-		modal = null
-
 func _options(title_text: String, options: Array, op: String, uid := "", direct := true) -> void:
-	targeting_ui._options(title_text, options, op, uid, direct)
+	targeting_ui.show_options(title_text, options, op, uid, direct)
 
 func _gallery(title_text: String, cards: Array) -> void:
 	_open_card_picker(
@@ -843,14 +787,10 @@ func _gallery(title_text: String, cards: Array) -> void:
 
 func _open_card_picker(title_text: String, options: Array) -> Control:
 	_close()
-	card_picker = preload("res://Scripts/Hex/HexCardPicker.gd").new()
-	overlay.add_child(card_picker)
-	card_picker.configure(title_text, options)
-	card_picker.inspect_requested.connect(_inspect)
-	card_picker.inspection_dismissed.connect(func(): inspection.request_hide())
-	card_picker.dismissed.connect(_close)
 
-	return card_picker
+	return modals.open_picker(
+		overlay, title_text, options, _inspect, inspection.request_hide, _close
+	)
 
 func _pile(side: int, zone: String) -> void:
 	if zone == "deck":

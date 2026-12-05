@@ -39,6 +39,31 @@ static func write(path: String, data: Dictionary) -> bool:
 
 	return replaced
 
+static func write_text(path: String, text: String) -> bool:
+	var temporary := path + ".tmp"
+	var file := FileAccess.open(temporary, FileAccess.WRITE)
+
+	if file == null:
+		return false
+
+	file.store_string(text)
+	file.flush()
+	var written := file.get_error() == OK
+
+	file.close()
+
+	if not written:
+		DirAccess.remove_absolute(temporary)
+
+		return false
+
+	var replaced := DirAccess.rename_absolute(temporary, path) == OK
+
+	if not replaced:
+		DirAccess.remove_absolute(temporary)
+
+	return replaced
+
 static func read(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 

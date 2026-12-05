@@ -48,17 +48,11 @@ static func valid_player(data: Dictionary) -> bool:
 	)
 
 static func valid_dialogs(data: Dictionary, dialogs: Node) -> bool:
-	if data.size() != dialogs.dialog_registry.size():
-		return false
-
 	for npc in data:
 		if not dialogs.dialog_registry.has(npc) or not data[npc] is Dictionary:
 			return false
 
 		var dialog_resource: DialogResource = dialogs.dialog_registry[npc]
-
-		if data[npc].size() != dialog_resource.entries.size():
-			return false
 
 		for id in data[npc]:
 			if (

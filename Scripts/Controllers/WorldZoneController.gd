@@ -6,6 +6,15 @@ extends Node2D
 @export var solids: TileMapLayer
 @export var spawn: Marker2D
 
+var _zone_query: ZoneManager
+
+func zone_query() -> ZoneManager:
+	if _zone_query == null:
+		_zone_query = ZoneManager.new(self, {}, AlchemyManager.items)
+		_zone_query.record_source = func(): return AlchemyManager.world_objects.records
+
+	return _zone_query
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
@@ -34,7 +43,7 @@ func refresh_sprite_spawns() -> void:
 	var spawner := WorldSpriteSpawner.for_zone(
 		self,
 		AlchemyManager.world_objects.records,
-		AlchemyManager.items,
+		zone_query(),
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
 		PlayerManager.player.day

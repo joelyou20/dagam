@@ -96,14 +96,13 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 	return 1
 
 static func for_zone(
-	zone: Node2D,
+	zone: WorldZoneController,
 	objects: Dictionary,
-	cards: Dictionary,
+	placement: ZoneManager,
 	rolls: Dictionary,
 	random: RandomNumberGenerator,
 	day: int
 ) -> WorldSpriteSpawner:
-	var placement := ZoneManager.new(zone, objects, cards)
 	# Capture the placement helper strongly; a bound RefCounted method alone does not own it.
 	var can_spawn := func(point, ignore, size):
 		return placement.can_actor_enter_grid_cells(point, ignore, size)

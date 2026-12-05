@@ -25,7 +25,12 @@ func run() -> void:
 	QuestManager.accept_quest_id(quest.id)
 	check(definition.state == initial, "Accepting never mutates the authored quest Resource")
 	check(quest != definition, "Quest views are owned instances, not cached definitions")
+	check(not QuestManager.complete_quest(quest.id), "Direct completion honors objectives")
 	var rewards := quest.rewards.duplicate()
+
+	for objective in quest.objectives:
+		FlagManager.set_flag(FlagData.FlagName[objective.flag])
+
 	var cards = load("res://Scripts/Quests/Rewards/QuestReward.Cards.gd").new()
 
 	cards.card = load("res://Resources/Cards/rock.tres")

@@ -44,15 +44,7 @@ func complete_quest(quest_id: String) -> bool:
 
 	var quest: QuestResource = active_quests[quest_id]
 
-	if (
-		quest.turn_in_card != null
-		and (
-			not quest.requirements.all(
-				func(requirement): return requirement.validate_requirements()
-			)
-			or not quest.objectives.all(func(objective): return objective.is_complete())
-		)
-	):
+	if not _objectives_met(quest):
 		return false
 
 	if not quest.rewards.all(func(reward): return reward != null and reward.valid_reward()):
@@ -154,11 +146,13 @@ func validate_active_quest_requirements() -> void:
 		):
 			continue
 
-		if (
-			quest.requirements.all(func(r): return r.validate_requirements())
-			and quest.objectives.all(func(o): return o.is_complete())
-		):
-			complete_quest(id)
+		complete_quest(id)
+
+func _objectives_met(quest: QuestResource) -> bool:
+	return (
+		quest.requirements.all(func(requirement): return requirement.validate_requirements())
+		and quest.objectives.all(func(objective): return objective.is_complete())
+	)
 
 func save_quests() -> Dictionary:
 	return {"active": active_quests.keys(), "completed": completed_quests.duplicate()}

@@ -187,7 +187,7 @@ func _check_movement() -> void:
 	check(movement.speed(context) == movement.walk_speed, "Absent threats use normal speed")
 
 func _check_record_queries() -> void:
-	var zone := Node2D.new()
+	var zone := WorldZoneController.new()
 	var state := {
 		"records":
 		{

@@ -68,6 +68,30 @@ func choose(label: String) -> bool:
 
 	return true
 
+func _check_dialog_lifecycle() -> void:
+	var count := [0]
+	var action = preload("res://Scripts/Dialog/Actions/CallbackDialogAction.gd").new()
+	var entry := DialogEntry.new()
+	var dialog := DialogResource.new()
+
+	action.callback = func(): count[0] += 1
+	entry.id = "opening"
+	entry.text = ["A line with an action."]
+	entry.actions = [action]
+	dialog.npc_id = "lifecycle"
+	dialog.entries = [entry]
+	DialogManager.show_resource(dialog)
+	DialogManager.dialog_ui.hide_ui()
+	check(count[0] == 0, "Dismissing dialogue discards its action")
+	DialogManager.show_resource(dialog)
+	DialogManager.show_prompt("replacement", ["A different conversation."])
+	finish_dialog()
+	check(count[0] == 0, "Replacing dialogue discards the previous action")
+	DialogManager.show_resource(dialog)
+	DialogManager.show_resource(dialog)
+	finish_dialog()
+	check(count[0] == 1, "Reopening an active line commits its action exactly once")
+
 func run() -> void:
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
@@ -76,6 +100,7 @@ func run() -> void:
 	FlagManager.load_flags({})
 	QuestManager.load_quests({})
 	DialogManager.load_dialogs({})
+	_check_dialog_lifecycle()
 	var area = SceneManager.current_scene
 	var player = PlayerManager.player
 
@@ -138,7 +163,7 @@ func run() -> void:
 	assert(
 		check(
 			(
-				DialogManager.dialog_resource.npc_id == "Liora"
+				DialogManager.current_dialogue_id() == "Liora"
 				and not FlagManager.is_flag_set(FlagData.FlagName.MEADOW_MET_LIORA)
 			),
 			"Talking out of order must not advance an unaccepted quest"
@@ -151,7 +176,7 @@ func run() -> void:
 	assert(
 		check(
 			(
-				DialogManager.dialog_resource.npc_id == "CaptainRowan"
+				DialogManager.current_dialogue_id() == "CaptainRowan"
 				and InteractionHandler.is_blocked()
 			),
 			"Interact must open Rowan's resource-driven dialog and block movement"

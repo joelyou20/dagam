@@ -77,7 +77,7 @@ func _reward() -> Dictionary:
 		FlagManager.set_flag(_encounter.completion_flag)
 
 	return (
-		_encounter.victory_reward.grant(AlchemyManager)
+		AlchemyManager.grant_reward(_encounter.victory_reward)
 		if _encounter.victory_reward != null
 		else {"ok": true}
 	)
@@ -92,13 +92,15 @@ func _complete(outcome: String) -> void:
 	abort_encounter()
 	battle_ended.emit(outcome, source)
 
-func abort_encounter() -> void:
+func abort_encounter(clear_match := true) -> void:
 	HexManager.close_battle(true)
 	_restore_player()
 	hex_encounter_active = false
 	_encounter = null
 	_source = ""
-	HexManager.session.clear()
+
+	if clear_match:
+		HexManager.session.clear()
 
 func resume_encounter() -> void:
 	var metadata := HexManager.encounter_metadata()

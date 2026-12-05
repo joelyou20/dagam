@@ -10,6 +10,7 @@ var stamina := 0
 var food_restored := 0
 var max_stamina := 0
 var food_daily_cap := 0
+var footprint: Callable
 var can_place: Callable
 var eat: Callable
 var materialize: Callable

@@ -53,10 +53,12 @@ func use_card(card_id: String, player: CharacterBody2D, manager: Node = AlchemyM
 
 	var card: CardResource = manager.catalog.card_resource(card_id)
 
-	if card == null or not is_instance_valid(SceneManager.current_scene):
+	var zone_query := ZoneGrid.zone_query()
+
+	if card == null or not is_instance_valid(zone_query.scene):
 		return false
 
-	var context := _context(player, card, manager)
+	var context := _context(player, card, manager, zone_query)
 	var action := resolve(context)
 
 	if action == null:
@@ -69,11 +71,13 @@ func use_card(card_id: String, player: CharacterBody2D, manager: Node = AlchemyM
 
 	return result.ok
 
-func _context(player: CharacterBody2D, card: CardResource, manager: Node) -> WorldCardUseContext:
+func _context(
+	player: CharacterBody2D, card: CardResource, manager: Node, zone_query: ZoneManager
+) -> WorldCardUseContext:
 	var context := WorldCardUseContext.new()
 
 	context.card = card
-	context.scene = SceneManager.current_scene.scene_file_path
+	context.scene = zone_query.scene.scene_file_path
 	context.sources = manager.world_objects.records.values().filter(
 		func(source): return source.scene == context.scene
 	)
@@ -82,13 +86,16 @@ func _context(player: CharacterBody2D, card: CardResource, manager: Node) -> Wor
 	context.food_restored = PlayerManager.player.food_restored
 	context.max_stamina = PlayerManager.player.max_stamina
 	context.food_daily_cap = PlayerManager.player.food_daily_cap
-	context.can_place = ZoneGrid.can_place
+	context.can_place = func(point, size, ignore = ""):
+		return zone_query.can_place_from(player.global_position, point, size, ignore)
+	context.footprint = func(object):
+		return ZoneManager.get_placed_object_size_in_cells(object, zone_query.cards_by_world_key)
 	context.eat = manager.consume_food.bind(card)
 	context.materialize = manager.materialize_card
 	var direction: Vector2 = player.get_node("Movement").facing_direction
 	var ahead := ZoneGrid.snap(player.global_position + direction * ZoneGrid.CELL_SIZE)
 
-	if ZoneGrid.is_ground_walkable_at(ahead):
+	if zone_query.is_ground_walkable_at(ahead):
 		context.point = ahead
 
 	return context

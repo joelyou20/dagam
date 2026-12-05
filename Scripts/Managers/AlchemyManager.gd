@@ -5,6 +5,7 @@ signal world_changed
 signal state_restored
 signal transformed(card: Dictionary, source_metadata: Dictionary)
 
+const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
 const Validation = preload("res://Scripts/Alchemy/CollectionValidation.gd")
 const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
@@ -31,10 +32,7 @@ var _card_serial := 0
 
 func _ready() -> void:
 	random.randomize()
-	QuestManager.configure_transactions(
-		transact, func(reward): return reward.grant(self), spend_cards
-	)
-	call_deferred("_create_toast")
+	QuestManager.configure_transactions(transact, grant_reward, spend_cards)
 
 	if not catalog.load_catalog():
 		push_error("Invalid content catalog: " + str(catalog.errors))
@@ -287,33 +285,13 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 	return true
 
 func _persist() -> bool:
-	var file := FileAccess.open(save_path + ".tmp", FileAccess.WRITE)
+	return SaveFile.write_text(save_path, JSON.stringify(save_collection()))
 
-	if file == null:
-		return false
-
-	file.store_string(JSON.stringify(save_collection()))
-	file.flush()
-	var error := file.get_error()
-
-	file.close()
-
-	if error != OK:
-		return false
-
-	return (
-		DirAccess.rename_absolute(
-			ProjectSettings.globalize_path(save_path + ".tmp"),
-			ProjectSettings.globalize_path(save_path)
-		)
-		== OK
-	)
+func grant_reward(reward: QuestReward) -> Dictionary:
+	return reward.grant(grant_cards_for_object, PlayerManager.add_xp)
 
 func sprite(item_id: String) -> AtlasTexture:
 	return catalog.sprite(item_id)
-
-func _create_toast() -> void:
-	add_child(load("res://Scripts/Alchemy/AlchemyToast.gd").new())
 
 func mark_seen(item_id: String) -> void:
 	if seen_items.has(item_id):

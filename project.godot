@@ -34,6 +34,7 @@ UIManager="*res://Scripts/Managers/UIManager.gd"
 HexManager="*res://Scripts/Managers/HexManager.gd"
 ShopManager="*res://Scripts/Managers/ShopManager.gd"
 AlchemyManager="*res://Scripts/Managers/AlchemyManager.gd"
+AlchemyToast="*res://Scripts/Alchemy/AlchemyToast.gd"
 HotbarUI="*res://Scripts/UI/HotbarUI.gd"
 
 [display]

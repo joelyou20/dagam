@@ -164,7 +164,7 @@ func _configure_player_for_zone(zone: WorldZoneController) -> void:
 	if zone == null or player == null:
 		return
 
-	player.movement.set_can_enter(zone.can_enter)
+	player.movement.set_can_enter(zone.zone_query().is_ground_walkable_at)
 	var bounds := zone.terrain_world_bounds()
 	var camera := player.camera
 

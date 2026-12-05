@@ -30,7 +30,7 @@ func run() -> void:
 	spawner = WorldSpriteSpawner.for_zone(
 		SceneManager.current_scene,
 		AlchemyManager.world_objects.records,
-		AlchemyManager.items,
+		ZoneGrid.zone_query(),
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
 		PlayerManager.player.day

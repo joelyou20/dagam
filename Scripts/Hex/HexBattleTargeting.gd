@@ -189,7 +189,7 @@ func _pick_target(_card: Dictionary, destination: Dictionary) -> void:
 				next_step = true
 
 		_clear_targeting()
-		_options(
+		show_options(
 			"Choose destination" if next_step else "Choose effect",
 			options,
 			current.op,
@@ -223,7 +223,9 @@ func _update_target_overlay() -> void:
 func _reaction(response: Dictionary) -> void:
 	reaction_requested.emit(response)
 
-func _options(title_text: String, options: Array, op: String, uid := "", direct := true) -> void:
+func show_options(
+	title_text: String, options: Array, op: String, uid := "", direct := true
+) -> void:
 	if op == "play" and options.size() == 1 and destination_for(options[0], op, uid).is_empty():
 		close_requested.emit()
 		command_requested.emit({"op": op, "uid": uid, "index": options[0].index})
@@ -268,7 +270,7 @@ func _options(title_text: String, options: Array, op: String, uid := "", direct 
 					placement["_select_slot"] = true
 
 				close_requested.emit()
-				_options("Choose destination", placements, op, uid)
+				show_options("Choose destination", placements, op, uid)
 
 				return
 

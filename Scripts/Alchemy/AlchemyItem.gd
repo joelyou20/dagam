@@ -154,3 +154,11 @@ func refresh_presentation() -> void:
 		display_height = $Visual.configure(card, ZoneGrid.CELL_SIZE)
 		$Body.configure(card, ZoneGrid.CELL_SIZE)
 		$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
+
+func set_source_available(available: bool) -> void:
+	visible = available
+	is_enabled = available
+	var body := get_node_or_null("Body") as CollisionObject2D
+
+	if body != null:
+		body.collision_layer = 1 if available else 0
