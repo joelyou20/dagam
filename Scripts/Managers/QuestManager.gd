@@ -8,10 +8,14 @@ var _instances: Dictionary = {}
 var _completing := false
 var _transaction: Callable
 var _grant_reward: Callable
+var _spend_cards: Callable
 
-func configure_transactions(transaction: Callable, grant_reward: Callable) -> void:
+func configure_transactions(
+	transaction: Callable, grant_reward: Callable, spend_cards: Callable
+) -> void:
 	_transaction = transaction
 	_grant_reward = grant_reward
+	_spend_cards = spend_cards
 
 func accept_quest(quest_name: QuestData.QuestName) -> void:
 	if quest_name > QuestData.QuestName.UNSET and quest_name < QuestData.QuestName.size():
@@ -40,6 +44,17 @@ func complete_quest(quest_id: String) -> bool:
 
 	var quest: QuestResource = active_quests[quest_id]
 
+	if (
+		quest.turn_in_card != null
+		and (
+			not quest.requirements.all(
+				func(requirement): return requirement.validate_requirements()
+			)
+			or not quest.objectives.all(func(objective): return objective.is_complete())
+		)
+	):
+		return false
+
 	if not quest.rewards.all(func(reward): return reward != null and reward.valid_reward()):
 		return false
 
@@ -52,6 +67,13 @@ func complete_quest(quest_id: String) -> bool:
 	return result.ok
 
 func _complete(quest: QuestResource) -> Dictionary:
+	if quest.turn_in_card != null:
+		if quest.turn_in_amount <= 0 or not _spend_cards.is_valid():
+			return {"ok": false, "message": "Invalid quest card requirement."}
+
+		if not _spend_cards.call(quest.turn_in_card.id, quest.turn_in_amount):
+			return {"ok": false, "message": "You do not have enough cards to turn in."}
+
 	for reward in quest.rewards:
 		var result: Dictionary = _grant_reward.call(reward)
 
@@ -126,7 +148,10 @@ func validate_active_quest_requirements() -> void:
 
 		var quest: QuestResource = active_quests[id]
 
-		if quest.requirements.is_empty() and quest.objectives.is_empty():
+		if (
+			quest.turn_in_card != null
+			or (quest.requirements.is_empty() and quest.objectives.is_empty())
+		):
 			continue
 
 		if (

@@ -438,7 +438,7 @@ func _check_inscription_and_rest() -> void:
 	check(bed != null and bed.item_id == "bed", "The cottage uses the shared inscribable bed scene")
 	var day: int = AlchemyManager.progress.state.day
 
-	check(AlchemyManager.world_action("sleep").ok, "The shared rest action succeeds in the cottage")
+	check(AlchemyManager.rest().ok, "The shared rest action succeeds in the cottage")
 	check(AlchemyManager.progress.state.day == day + 1, "Cottage rest advances the day")
 	check(
 		AlchemyManager.progress.state.stamina > stamina - 10, "Cottage rest restores spent stamina"

@@ -9,22 +9,37 @@ func run() -> void:
 	await pause(.5)
 	player = PlayerManager.get_player_node()
 	check(not AlchemyManager.save_collection().has("farm"), "Collection has no farming state")
-	check(AlchemyManager.world_action("sleep").ok, "Sleep advances the day without farming")
+	check(AlchemyManager.rest().ok, "Sleep advances the day without farming")
+	var mara := SceneManager.current_scene.get_node("Characters/Mara") as Shopkeeper
+	var quest_id := mara.quest.id
+
+	mara.interact()
+	_choose_dialog_option("Accept request")
+	check(QuestManager.active_quests.has(quest_id), "Mara offers the quest through dialogue")
+	check(not QuestManager.complete_quest(quest_id), "Turn-in requires enough cards")
 	grant("carrot", 3)
-	check(AlchemyManager.world_action("accept").ok, "The existing gathering request is accepted")
+	QuestManager.validate_active_quest_objectives()
+	check(not QuestManager.completed_quests.has(quest_id), "Owning cards alone does not pay Mara")
 	var carrot_before := AlchemyManager.quantity("IT-002")
 	var seeds_before := AlchemyManager.quantity("IT-010")
 
-	check(
-		AlchemyManager.world_action("deliver").ok,
-		"Mara accepts carrot cards without a physical inventory"
-	)
+	var save_path := AlchemyManager.save_path
+
+	AlchemyManager.save_path = "user://missing/activities.json"
+	check(not QuestManager.complete_quest(quest_id), "Failed persistence rejects card turn-in")
+	check(AlchemyManager.quantity("IT-002") == carrot_before, "Failed turn-in keeps the cards")
+	check(AlchemyManager.quantity("IT-010") == seeds_before, "Failed turn-in rolls back rewards")
+	AlchemyManager.save_path = save_path
+	mara.interact()
+	_choose_dialog_option("Turn in request")
+	check(QuestManager.completed_quests.has(quest_id), "Mara completes the quest through dialogue")
+	DialogManager.dialog_ui.hide_ui()
 	check(
 		AlchemyManager.quantity("IT-002") == carrot_before - 3,
 		"Delivery removes exactly the requested cards"
 	)
 	check(AlchemyManager.quantity("IT-010") == seeds_before + 3, "Delivery rewards seed cards")
-	check(not AlchemyManager.world_action("deliver").ok, "Delivery cannot pay twice")
+	check(not QuestManager.complete_quest(quest_id), "Delivery cannot pay twice")
 	grant("rock")
 	HotbarUI.pin(2, "IT-001")
 	HotbarUI.select(2)
@@ -84,3 +99,15 @@ func run() -> void:
 	await pause()
 	print("World activities, quests and pressure-plate checks passed: ", checks)
 	get_tree().quit()
+
+func _choose_dialog_option(label: String) -> void:
+	var dialog := DialogManager.dialog_ui
+	var options := dialog.options_container.get_children()
+
+	for option: Button in options:
+		if option.text == label:
+			option.pressed.emit()
+
+			return
+
+	check(false, "Dialogue offers " + label)

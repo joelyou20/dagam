@@ -10,3 +10,5 @@ enum QuestState { OPEN, ACTIVE, COMPLETED, LOCKED, FAILED }
 @export var requirements: Array[QuestRequirement]
 @export var objectives: Array[QuestObjective]
 @export var rewards: Array[QuestReward]
+@export var turn_in_card: CardResource
+@export_range(1, 1000, 1, "or_greater") var turn_in_amount := 1

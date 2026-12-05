@@ -2,14 +2,9 @@
 class_name WorldZoneController
 extends Node2D
 ## Composition boundary. Layout, navigation and placements are saved Godot nodes.
-@export var item_delivery: ItemDelivery
 @export var terrain: TileMapLayer
 @export var solids: TileMapLayer
 @export var spawn: Marker2D
-
-func _enter_tree() -> void:
-	if not Engine.is_editor_hint():
-		AlchemyManager.item_delivery = item_delivery
 
 func _ready() -> void:
 	if Engine.is_editor_hint():

@@ -190,7 +190,7 @@ func _show_rest_prompt() -> void:
 	var sleep := DialogOption.new()
 	var stay := DialogOption.new()
 
-	action.callback = func(): AlchemyManager.world_action("sleep")
+	action.callback = func(): AlchemyManager.rest()
 	sleep.text = "Sleep."
 	sleep.actions.append(action)
 	stay.text = "Stay up."

@@ -62,11 +62,10 @@ behavior and persistence, not the placement of walls, trees or ponds.
 
 Create an inherited scene from `Scenes/Environments/StarterZone.tscn` and save it
 under `Scenes/Environments`. Paint Ground, place reusable scenes, and move the
-spawn marker. Assign an optional `ItemDelivery` resource to a zone that offers a delivery.
+spawn marker.
 Configure daily renewals on the item source node.
 
-A zone without a delivery can still host rivals without requiring a
-reward. A Door's Inspector properties select the destination scene and spawn
+A Door's Inspector properties select the destination scene and spawn
 marker. The included house demonstrates a second painted zone and return marker.
 To start there, change the starting scene property on the world entry scene.
 

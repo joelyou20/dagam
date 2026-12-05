@@ -113,7 +113,7 @@ func _finish_load(match_loaded: bool, path: String) -> bool:
 		return false
 
 	AlchemyManager.state_restored.emit()
-	AlchemyManager.reconcile_world_quests()
+	QuestManager.validate_active_quest_objectives()
 	BattleManager.resume_encounter()
 	last_error = ""
 	print("Game loaded from " + path)
