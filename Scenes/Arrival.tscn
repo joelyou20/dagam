@@ -1,7 +1,0 @@
-[gd_scene load_steps=2 format=3]
-
-[ext_resource type="PackedScene" path="res://Scenes/Root.tscn" id="world"]
-
-[node name="Island" instance=ExtResource("world")]
-starting_scene_path = "res://Scenes/Environments/Arrival/Dock.tscn"
-spawn_point_name = "PlayerSpawn"

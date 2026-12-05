@@ -1,42 +1,38 @@
-[gd_resource type="Resource" script_class="CardResource" format=3]
-[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://dr7fu8s28o0cl"]
+
+[ext_resource type="Texture2D" uid="uid://7ro24nlx3ugf" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" uid="uid://cry173qpj27b5" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Script" uid="uid://b1olabk2ohedq" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 71
+unit_type = "Insect"
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 384, 64, 64)
+
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
 region = Rect2(0, 384, 64, 64)
 used_rect = Rect2i(3, 17, 58, 44)
 
-[sub_resource type="AtlasTexture" id="icon"]
-atlas = ExtResource("atlas")
-region = Rect2(0, 384, 64, 64)
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("effect_type")
-kind = 71
-amount = 1
-unit_type = "Insect"
-
 [resource]
 script = ExtResource("card_script")
-icon = SubResource("icon")
-visual = SubResource("appearance")
 id = "IT-022"
 name = "Log"
 description = "A fallen branch becomes a small world of its own."
+icon = SubResource("icon")
 card_type = "Trinket"
-rarity = "Common"
 rules_text = "Friendly Insect units gain Shield 1 when played."
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
 number = 22
-set_id = "meadow-items"
-set_name = "Meadow"
 world_key = "log"
+visual = SubResource("appearance")
 sprite_index = 24
 height = 30.72
-attack = 0
-health = 0
-unit_types = Array[String]([])
-world_types = Array[String](["Log"])
 footprint = Vector2i(2, 1)
-effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
+world_types = Array[String](["Log"])

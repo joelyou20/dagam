@@ -1,34 +1,31 @@
-[gd_resource type="Resource" load_steps=29 format=3]
+[gd_resource type="Resource" script_class="DialogResource" format=3 uid="uid://cbuwhvc7ja3qk"]
 
-[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
-[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
-[ext_resource type="Script" path="res://Scripts/Dialog/DialogOption.gd" id="option"]
-[ext_resource type="Script" path="res://Scripts/Dialog/DialogCondition.gd" id="condition"]
-[ext_resource type="Script" path="res://Scripts/Quests/Tasks/Task.gd" id="task"]
-[ext_resource type="Script" path="res://Scripts/Quests/Tasks/QuestTask.gd" id="quest_task"]
-[ext_resource type="Script" path="res://Scripts/Quests/Tasks/FlagTask.gd" id="flag_task"]
-[ext_resource type="Script" path="res://Scripts/Flags/FlagData.gd" id="flag"]
-[ext_resource type="Script" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
-[ext_resource type="Script" path="res://Scripts/Dialog/Actions/StartQuestDialogAction.gd" id="start"]
-
-[sub_resource type="Resource" id="Active"]
-script = ExtResource("quest_task")
-quest_name = 3
-quest_state = 1
+[ext_resource type="Script" uid="uid://dbjfs450x2r4r" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
+[ext_resource type="Script" uid="uid://d2650uyh87peo" path="res://Scripts/Dialog/DialogCondition.gd" id="condition"]
+[ext_resource type="Script" uid="uid://b58gpyhxudfod" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" uid="uid://8g680sangedd" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Script" uid="uid://clhwqng6yqoyf" path="res://Scripts/Flags/FlagData.gd" id="flag"]
+[ext_resource type="Script" uid="uid://dlr6d4v854ows" path="res://Scripts/Quests/Tasks/FlagTask.gd" id="flag_task"]
+[ext_resource type="Script" uid="uid://bcnluyg607u1u" path="res://Scripts/Dialog/DialogOption.gd" id="option"]
+[ext_resource type="Script" uid="uid://b5nixo1oq2st2" path="res://Scripts/Quests/Tasks/QuestTask.gd" id="quest_task"]
+[ext_resource type="Script" uid="uid://dcpah03xaq5q5" path="res://Scripts/Quests/Tasks/Task.gd" id="task"]
 
 [sub_resource type="Resource" id="Complete"]
 script = ExtResource("quest_task")
 quest_name = 3
 quest_state = 2
 
-[sub_resource type="Resource" id="Expected4"]
-script = ExtResource("flag")
-key = 4
-value = true
+[sub_resource type="Resource" id="After"]
+script = ExtResource("condition")
+tasks = Array[ExtResource("task")]([SubResource("Complete")])
+logic = 1
+next = "after"
+priority = 100
 
-[sub_resource type="Resource" id="Flag4"]
-script = ExtResource("flag_task")
-flag = SubResource("Expected4")
+[sub_resource type="Resource" id="Active"]
+script = ExtResource("quest_task")
+quest_name = 3
+quest_state = 1
 
 [sub_resource type="Resource" id="Expected5"]
 script = ExtResource("flag")
@@ -39,6 +36,53 @@ value = true
 script = ExtResource("flag_task")
 flag = SubResource("Expected5")
 
+[sub_resource type="Resource" id="Ready"]
+script = ExtResource("condition")
+tasks = Array[ExtResource("task")]([SubResource("Active"), SubResource("Flag5")])
+logic = 1
+next = "ready"
+priority = 20
+
+[sub_resource type="Resource" id="Expected4"]
+script = ExtResource("flag")
+key = 4
+value = true
+
+[sub_resource type="Resource" id="Flag4"]
+script = ExtResource("flag_task")
+flag = SubResource("Expected4")
+
+[sub_resource type="Resource" id="Waiting"]
+script = ExtResource("condition")
+tasks = Array[ExtResource("task")]([SubResource("Active"), SubResource("Flag4")])
+logic = 1
+next = "waiting"
+priority = 10
+
+[sub_resource type="Resource" id="Invite"]
+script = ExtResource("condition")
+tasks = Array[ExtResource("task")]([SubResource("Active")])
+logic = 1
+next = "invite"
+priority = 5
+
+[sub_resource type="Resource" id="before"]
+script = ExtResource("entry")
+id = "before"
+text = Array[String](["Liora turns through a few graceful steps, her ribbons catching the breeze.", "I'm preparing a little dance for the watch. Captain Rowan is near the steps if you'd like to help."])
+state = 0
+
+[sub_resource type="Resource" id="invite"]
+script = ExtResource("entry")
+id = "invite"
+text = Array[String](["Captain Rowan sent you? I thought he'd be far too busy for a performance.", "Would you invite him for me? Tell him I'll save a dance until his watch is over."])
+flags = Array[int]([4])
+
+[sub_resource type="Resource" id="waiting"]
+script = ExtResource("entry")
+id = "waiting"
+text = Array[String](["Would you take my invitation to Captain Rowan by the steps? I'll keep rehearsing here."])
+
 [sub_resource type="Resource" id="Perform"]
 script = ExtResource("option")
 text = "I'd love to see your encore."
@@ -48,83 +92,22 @@ flags = Array[int]([6])
 [sub_resource type="Resource" id="Later"]
 script = ExtResource("option")
 text = "I'll come back in a moment."
-next = ""
-
-[sub_resource type="Resource" id="before"]
-script = ExtResource("entry")
-id = "before"
-text = Array[String](["Liora turns through a few graceful steps, her ribbons catching the breeze.", "I'm preparing a little dance for the watch. Captain Rowan is near the steps if you'd like to help."])
-state = 0
-options = Array[ExtResource("option")]([])
-flags = Array[int]([])
-
-[sub_resource type="Resource" id="invite"]
-script = ExtResource("entry")
-id = "invite"
-text = Array[String](["Captain Rowan sent you? I thought he'd be far too busy for a performance.", "Would you invite him for me? Tell him I'll save a dance until his watch is over."])
-state = 2
-options = Array[ExtResource("option")]([])
-flags = Array[int]([4])
-
-[sub_resource type="Resource" id="waiting"]
-script = ExtResource("entry")
-id = "waiting"
-text = Array[String](["Would you take my invitation to Captain Rowan by the steps? I'll keep rehearsing here."])
-state = 2
-options = Array[ExtResource("option")]([])
-flags = Array[int]([])
 
 [sub_resource type="Resource" id="ready"]
 script = ExtResource("entry")
 id = "ready"
 text = Array[String](["He'll come after his watch? Wonderful! Thank you for asking him.", "While we wait, would you like to see the encore I've been practicing?"])
-state = 2
 options = Array[ExtResource("option")]([SubResource("Perform"), SubResource("Later")])
-flags = Array[int]([])
 
 [sub_resource type="Resource" id="finish"]
 script = ExtResource("entry")
 id = "finish"
 text = Array[String](["Liora traces a bright circle through the flowers, her skirts following the rhythm of a melody carried on the wind.", "Thank you for bringing a little company to the meadow. Quest complete: 25 XP."])
-state = 2
-options = Array[ExtResource("option")]([])
-flags = Array[int]([])
 
 [sub_resource type="Resource" id="after"]
 script = ExtResource("entry")
 id = "after"
 text = Array[String](["There is always room for one more in the audience. Thank you again for helping us."])
-state = 2
-options = Array[ExtResource("option")]([])
-flags = Array[int]([])
-
-[sub_resource type="Resource" id="After"]
-script = ExtResource("condition")
-logic = 1
-next = "after"
-priority = 100
-tasks = Array[ExtResource("task")]([SubResource("Complete")])
-
-[sub_resource type="Resource" id="Ready"]
-script = ExtResource("condition")
-logic = 1
-next = "ready"
-priority = 20
-tasks = Array[ExtResource("task")]([SubResource("Active"), SubResource("Flag5")])
-
-[sub_resource type="Resource" id="Waiting"]
-script = ExtResource("condition")
-logic = 1
-next = "waiting"
-priority = 10
-tasks = Array[ExtResource("task")]([SubResource("Active"), SubResource("Flag4")])
-
-[sub_resource type="Resource" id="Invite"]
-script = ExtResource("condition")
-logic = 1
-next = "invite"
-priority = 5
-tasks = Array[ExtResource("task")]([SubResource("Active")])
 
 [resource]
 script = ExtResource("dialog")

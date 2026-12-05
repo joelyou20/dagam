@@ -1,9 +1,9 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://cknv7ker6mys0"]
 
-[ext_resource type="Texture2D" path="res://Assets/Sprites/ApprovedTerrain/ground.png" id="1_0uyf3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/ApprovedTerrain/cliffs.png" id="2_0k842"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/wood.png" id="3_dhm0j"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/ApprovedTerrain/connections.png" id="4_amh3v"]
+[ext_resource type="Texture2D" uid="uid://c42o803ddpmdr" path="res://Assets/Sprites/ApprovedTerrain/ground.png" id="1_0uyf3"]
+[ext_resource type="Texture2D" uid="uid://fhyo7x6rxab" path="res://Assets/Sprites/ApprovedTerrain/cliffs.png" id="2_0k842"]
+[ext_resource type="Texture2D" uid="uid://3ns1130cmhpr" path="res://Assets/Sprites/MeadowPixel/wood.png" id="3_dhm0j"]
+[ext_resource type="Texture2D" uid="uid://85q1ubfovhv8" path="res://Assets/Sprites/ApprovedTerrain/connections.png" id="4_amh3v"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_wois2"]
 texture = ExtResource("1_0uyf3")

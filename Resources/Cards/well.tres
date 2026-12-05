@@ -1,43 +1,39 @@
-[gd_resource type="Resource" script_class="CardResource" format=3]
-[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://fcoblurbg7rr"]
+
+[ext_resource type="Texture2D" uid="uid://7ro24nlx3ugf" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" uid="uid://cry173qpj27b5" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Script" uid="uid://b1olabk2ohedq" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 26
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 1280, 64, 64)
+
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
 region = Rect2(128, 1280, 64, 64)
 used_rect = Rect2i(5, 3, 54, 58)
 
-[sub_resource type="AtlasTexture" id="icon"]
-atlas = ExtResource("atlas")
-region = Rect2(128, 1280, 64, 64)
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("effect_type")
-kind = 26
-amount = 1
-
 [resource]
 script = ExtResource("card_script")
-icon = SubResource("icon")
-visual = SubResource("appearance")
 id = "IT-079"
 name = "Well"
 description = "A cool promise drawn from deep below."
+icon = SubResource("icon")
 card_type = "Trinket"
 rarity = "Epic"
 rules_text = "Whenever the opponent draws the second card of their turn, draw a card."
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
 number = 79
-set_id = "meadow-items"
-set_name = "Meadow"
 world_key = "well"
+visual = SubResource("appearance")
 sprite_index = 82
 height = 51.2
-solid = true
-attack = 0
-health = 0
-unit_types = Array[String]([])
-world_types = Array[String]([])
 footprint = Vector2i(2, 2)
+solid = true
 collision_size = Vector2(38.4, 38.4)
-effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])

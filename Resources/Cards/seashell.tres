@@ -1,42 +1,35 @@
-[gd_resource type="Resource" script_class="CardResource" format=3]
-[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://dtdnii87585n5"]
+
+[ext_resource type="Texture2D" uid="uid://7ro24nlx3ugf" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" uid="uid://cry173qpj27b5" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Script" uid="uid://b1olabk2ohedq" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 28
+unit_type = "Crustacean"
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 1152, 64, 64)
+
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
 region = Rect2(128, 1152, 64, 64)
 used_rect = Rect2i(3, 10, 58, 51)
 
-[sub_resource type="AtlasTexture" id="icon"]
-atlas = ExtResource("atlas")
-region = Rect2(128, 1152, 64, 64)
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("effect_type")
-kind = 28
-amount = 1
-unit_type = "Crustacean"
-
 [resource]
 script = ExtResource("card_script")
-icon = SubResource("icon")
-visual = SubResource("appearance")
 id = "IT-071"
 name = "Seashell"
 description = "A familiar piece of life around the meadow."
+icon = SubResource("icon")
 card_type = "Trinket"
-rarity = "Common"
 rules_text = "Whenever you gear a friendly Crustacean unit, draw a card."
-number = 71
-set_id = "meadow-items"
-set_name = "Meadow"
-world_key = "seashell"
-sprite_index = 74
-height = 32.0
-attack = 0
-health = 0
-unit_types = Array[String]([])
-world_types = Array[String]([])
-footprint = Vector2i(1, 1)
 effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
+number = 71
+world_key = "seashell"
+visual = SubResource("appearance")
+sprite_index = 74

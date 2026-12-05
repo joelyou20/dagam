@@ -1,12 +1,17 @@
-[gd_resource type="Resource" load_steps=5 format=3]
-[ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
-[ext_resource type="Script" path="res://Scripts/Quests/WorldFlagObjective.gd" id="objective"]
-[ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="base"]
+[gd_resource type="Resource" script_class="QuestResource" format=3 uid="uid://bxpb7fehy3sgj"]
+
+[ext_resource type="Script" uid="uid://8t3kdf2qhqxh" path="res://Scripts/Quests/QuestRequirement.gd" id="3_2054m"]
+[ext_resource type="Script" uid="uid://1ojy0kv8q1m2" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="4_a238s"]
+[ext_resource type="Script" uid="uid://babkqh1s5chn8" path="res://Scripts/Quests/QuestObjective.gd" id="base"]
+[ext_resource type="Script" uid="uid://6seqrrshbv4f" path="res://Scripts/Quests/WorldFlagObjective.gd" id="objective"]
+[ext_resource type="Script" uid="uid://cx88o17wf8aq3" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+
 [sub_resource type="Resource" id="Delivery"]
 script = ExtResource("objective")
-id = "three_carrot_cards"
 flag_key = "request_done"
+id = "three_carrot_cards"
 description = "Bring three carrot cards to Mara at the market. Reward: three carrot seeds."
+
 [resource]
 script = ExtResource("quest")
 id = "CARROTS_FOR_KITCHEN"

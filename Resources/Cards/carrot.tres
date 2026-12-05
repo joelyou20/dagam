@@ -1,42 +1,36 @@
-[gd_resource type="Resource" script_class="CardResource" format=3]
-[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[gd_resource type="Resource" script_class="CardResource" format=3 uid="uid://bm6qqy3td6yc1"]
+
+[ext_resource type="Texture2D" uid="uid://7ro24nlx3ugf" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" uid="uid://cry173qpj27b5" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Script" uid="uid://b1olabk2ohedq" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 40
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(128, 64, 64, 64)
+
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
 atlas = ExtResource("atlas")
 region = Rect2(128, 64, 64, 64)
 used_rect = Rect2i(12, 3, 40, 58)
 
-[sub_resource type="AtlasTexture" id="icon"]
-atlas = ExtResource("atlas")
-region = Rect2(128, 64, 64, 64)
-[sub_resource type="Resource" id="Effect_0"]
-script = ExtResource("effect_type")
-kind = 40
-amount = 1
-
 [resource]
 script = ExtResource("card_script")
-icon = SubResource("icon")
-visual = SubResource("appearance")
 id = "IT-002"
 name = "Carrot"
 description = "Sweet enough to make a long afternoon shorter."
-card_type = "Spell"
-rarity = "Common"
+icon = SubResource("icon")
 rules_text = "Heal target unit 1 HP."
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
 number = 2
-set_id = "meadow-items"
-set_name = "Meadow"
 world_key = "carrot"
+visual = SubResource("appearance")
 sprite_index = 6
 height = 16.64
-stamina_restore = 10
-attack = 0
-health = 0
-unit_types = Array[String]([])
 world_types = Array[String](["Carrot"])
-footprint = Vector2i(1, 1)
-effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
+stamina_restore = 10
