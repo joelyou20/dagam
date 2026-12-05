@@ -119,7 +119,7 @@ func check_ui() -> void:
 	check(not InteractionHandler.is_blocked(), "Collection releases world input")
 
 func check_world() -> void:
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout

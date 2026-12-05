@@ -21,7 +21,7 @@ func frames() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://overworld-2d.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh 2D collection initializes")
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
@@ -90,7 +90,7 @@ func run() -> void:
 	check(AlchemyManager.quantity("IT-001") == initial + 1, "Load preserves collection state")
 	check(
 		await SceneManager.load_scene(
-			"res://Scenes/Environments/House.tscn", false, false, "PlayerSpawn"
+			"res://Scenes/Environments/Arrival/PlayerHome.tscn", false, false, "PlayerSpawn"
 		),
 		"The authored house loads as a second 2D level"
 	)
@@ -99,7 +99,8 @@ func run() -> void:
 
 	check(house.is_walkable(player.global_position), "House spawn is on walkable painted ground")
 	check(
-		house.get_node("Objects/Bed") is AlchemyItem, "The house contains an editable bed instance"
+		house.get_node("Objects/HomeBed") is AlchemyItem,
+		"The house contains an editable bed instance"
 	)
 	check(
 		await SceneManager.load_scene(

@@ -28,7 +28,7 @@ func run() -> void:
 	check(AlchemyManager.load_collection({}, false), "Fresh collection loads")
 	check(AlchemyManager.progress.state.stamina == 100, "Fresh stamina is full")
 	check(AlchemyManager.progress.state.food_restored == 0, "Food allowance starts unused")
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(0.4)

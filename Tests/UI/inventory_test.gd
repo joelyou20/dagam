@@ -39,7 +39,7 @@ func run() -> void:
 	)
 	var before := AlchemyManager.save_collection()
 
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause()

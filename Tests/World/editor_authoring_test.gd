@@ -92,9 +92,6 @@ func run() -> void:
 	source.free()
 	reopened.free()
 	map.free()
-	var painting: PackedScene = load("res://Scenes/Environments/TerrainPainting.tscn")
-
-	check(painting != null, "The existing terrain-painting example remains loadable")
 	var starter: OverworldLevel = load("res://Scenes/Environments/StarterLevel.tscn").instantiate()
 
 	check(

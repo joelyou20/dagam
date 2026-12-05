@@ -198,7 +198,7 @@ position = Vector2(1056, 560)
 [node name="Home" type="Node2D" parent="Scenery" unique_id=1372818457 instance=ExtResource("5_okmq8")]
 position = Vector2(368, 912)
 script = ExtResource("6_ljfqx")
-target_scene = "res://Scenes/Environments/House.tscn"
+target_scene = "res://Scenes/Environments/Arrival/PlayerHome.tscn"
 flags_enabled = Array[int]([3])
 
 [node name="WorldItems" type="Node2D" parent="." unique_id=440499734 node_paths=PackedStringArray("authored")]

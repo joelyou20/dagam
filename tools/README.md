@@ -14,7 +14,9 @@ The active pipeline uses:
   artwork tools. `.gdignore` does not prevent this explicit script command.
 - `cards/build_item_cards.py`, opacity helpers and frame utilities: card rendering
   and validation. Older set render/import utilities retain the reusable art pipeline.
-- `player/`: SpriteFrames generation from source sheets.
+- `player/`: SpriteFrames tools for source sheets. The player and shopkeeper
+  directional animations are authored SpriteFrames. Edit them in Godot.
+  The action and rival animation Resources are generated and checked for drift.
 - `cards/pack_world_sprites.py`: packing of the existing card-linked object sprites.
 - `terrain/slice_approved.gd` and its CLI: Godot cropping/assembly of the accepted
   ground and cliff artwork. TileSet metadata and map layouts are authored Resources

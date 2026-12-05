@@ -69,7 +69,7 @@ func choose(label: String) -> bool:
 	return true
 
 func run() -> void:
-	world = load("res://Scenes/TerrainTest.tscn").instantiate()
+	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout
