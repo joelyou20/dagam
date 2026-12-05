@@ -8,12 +8,12 @@ var current_scene: Node
 var fade_layer: FadeLayer
 var is_loading := false
 
-func register_direct_level(level: WorldLevelController) -> void:
-	if current_scene == level:
+func register_direct_zone(zone: WorldZoneController) -> void:
+	if current_scene == zone:
 		return
 
-	scene_root = level.get_parent()
-	current_scene = level
+	scene_root = zone.get_parent()
+	current_scene = zone
 
 func can_load_scene(path: String) -> bool:
 	return (
@@ -138,7 +138,7 @@ func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 
 	if not spawn_point_name.is_empty():
 		spawn_point = new_scene.get_node_or_null(spawn_point_name)
-	elif new_scene is WorldLevelController:
+	elif new_scene is WorldZoneController:
 		spawn_point = new_scene.spawn
 
 	if is_instance_valid(player) and spawn_point is Node2D:

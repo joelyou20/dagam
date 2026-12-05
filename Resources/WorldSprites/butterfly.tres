@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://Resources/Cards/butterfly.tres" id="card"]
 [ext_resource type="Resource" path="res://Resources/WorldSprites/Movement/butterfly-patrol.tres" id="movement"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/World/Spawning/OnLevelVisit.gd" id="spawn_condition"]
+[ext_resource type="Script" path="res://Scripts/World/Spawning/OnZoneVisit.gd" id="spawn_condition"]
 
 [sub_resource type="Resource" id="SpawnCondition"]
 script = ExtResource("spawn_condition")

@@ -128,24 +128,24 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 
 ## World and scene boundaries
 
-- The overworld is native 2D. Author levels in saved scenes with `TileMapLayer`,
+- The overworld is native 2D. Author zones in saved scenes with `TileMapLayer`,
   `Marker2D`, reusable prop/NPC scenes and editable collision shapes. Keep the Hex
   board's 3D rendering isolated from overworld physics and coordinates.
 - Scene files own terrain cells, object transforms, walls, water boundaries and
-  spawn points. Never recreate authored level layouts in `_ready`, a map-specific
+  spawn points. Never recreate authored zone layouts in `_ready`, a map-specific
   builder script, JSON placement tables or a generator that overwrites scene edits.
 - Runtime code may reconcile persistent/dynamic actors from saved `PackedScene`
   files and animate them. It must preserve authored object identity and
-  scene-local appearance/size overrides rather than rebuilding the level.
+  scene-local appearance/size overrides rather than rebuilding the zone.
 - A trigger area detects a condition and emits a signal. Outputs consume that signal
   separately. Doors consume flags rather than inspecting a particular plate, reward
   or map. Author signal/output wiring in scenes; use unique flags for independent
   instances. Do not restore a bespoke Puzzles or TrainingTable subsystem.
 - Use the shared 32-pixel grid and `Vector2` for world coordinates. Resource helpers
-  called by editor previews must support `@tool`; verify opening the actual level
+  called by editor previews must support `@tool`; verify opening the actual zone
   in the editor, not only running the game.
 
-- Level scenes supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
+- Zone scenes supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
   Meadow coordinates, concrete NPC names, test-scene paths or content-specific flags.
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy
@@ -155,16 +155,19 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   checks whether something blocks placement. Use `size_in_cells` for grid
   dimensions and `world_position` for global pixel coordinates.
 - Controllers coordinate the nodes and lifecycle they own. `WorldController`
-  opens the starting level, `WorldLevelController` owns terrain and refreshes
+  opens the starting zone, `WorldZoneController` owns terrain and refreshes
   scene spawns, and `PlayerController` coordinates controls, movement and camera
-  setup. Use `WorldPlacement` for space checks against an explicit level and its
+  setup. Use `WorldPlacement` for space checks against an explicit zone and its
   records. Keep content selection, grid math, and AI policies in their own classes.
+- Use **zone** for a playable overworld area. `WorldSpriteRegistry` lists authored
+  sprite resources. `CardActionManager` selects and runs actions configured in
+  `Resources/WorldActions`.
 - A `WorldSpriteResource` supplies its own key and grid dimensions for spawning.
   Assign any card association separately for alchemy. Spawn code uses the sprite
   key, trigger, grid dimensions and actor scene.
-- Keep input and movement on the reusable Player scene. A level supplies its
+- Keep input and movement on the reusable Player scene. A zone supplies its
   walkable terrain through an explicit binding. Verify a Player placed directly
-  in an editable level can move when that level is run from Godot.
+  in an editable zone can move when that zone is run from Godot.
 - Never delete or select actors by a display-name prefix such as `Tree*` or `Rock*`.
   Use explicit references, typed components, groups with a defined purpose, or IDs.
 - Reusable components work in a newly authored scene through declared configuration.

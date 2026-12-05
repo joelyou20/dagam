@@ -35,7 +35,7 @@ pixel-equal or visually invisible joins.
 
 ## Painting in Godot
 
-1. Open a saved area or `Scenes/Environments/StarterLevel.tscn` in the 2D editor.
+1. Open a saved area or `Scenes/Environments/StarterZone.tscn` in the 2D editor.
 2. Select Ground, assign the connected TileSet and keep nearest texture filtering.
 3. Use the Terrains/Connect brush for ground; source3 supplies the connection pieces.
 4. Paint cliffs from source1 on a separate TileMapLayer. Stack a top rim, middle
@@ -45,7 +45,7 @@ pixel-equal or visually invisible joins.
    brush probability and preserve the existing physical boundary while maps are
    reskinned. They are not random terrain variants.
 
-The level's exported Terrain reference must point to Ground for world bounds and
+The zone's exported Terrain reference must point to Ground for world bounds and
 walkability. Decorative layers do not belong in its Solids reference. Use authored
 colliders for buildings. Current cliffs are physical barriers, not a new elevation
 or climbing system.

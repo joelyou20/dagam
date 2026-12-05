@@ -1,6 +1,6 @@
 class_name WorldPlacement
 extends RefCounted
-## Terrain and occupancy queries use only the explicitly supplied level.
+## Terrain and occupancy queries use only the explicitly supplied zone.
 var scene: Node
 var records: Dictionary
 var record_source: Callable
@@ -11,7 +11,7 @@ func _init(world: Node, objects_by_id: Dictionary, card_resources: Dictionary) -
 	records = objects_by_id
 	cards_by_world_key = card_resources
 
-func get_level_object_records() -> Array:
+func get_zone_object_records() -> Array:
 	if not is_instance_valid(scene):
 		return []
 
@@ -32,7 +32,7 @@ func has_ground_tile_at(point: Vector2) -> bool:
 	)
 
 func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "") -> bool:
-	for object in get_level_object_records():
+	for object in get_zone_object_records():
 		if (
 			object.id != ignore
 			and object.state == "physical"
@@ -62,7 +62,7 @@ func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "
 	return false
 
 func is_ground_walkable_at(point: Vector2) -> bool:
-	return has_ground_tile_at(point) and scene.is_walkable(point)
+	return has_ground_tile_at(point) and scene.can_enter(point)
 
 static func get_placed_object_size_in_cells(object: Dictionary, cards: Dictionary) -> Vector2i:
 	var dimensions: Array = object.get("footprint", [])

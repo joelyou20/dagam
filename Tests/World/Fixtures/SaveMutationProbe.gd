@@ -1,5 +1,5 @@
 extends Node
-## Models an old actor updating its domain record while its level fades out.
+## Models an old actor updating its domain record while its zone fades out.
 var mutate: Callable
 var completed := false
 

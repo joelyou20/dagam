@@ -53,29 +53,29 @@ func _check_authored_scene(area: String) -> void:
 	var packed := load(path) as PackedScene
 
 	check(packed != null, area + " is saved as an editable PackedScene")
-	var level := packed.instantiate() as WorldLevelController
+	var zone := packed.instantiate() as WorldZoneController
 
-	check(level != null, area + " uses the shared overworld level contract")
-	check(level.terrain != null and level.spawn != null, area + " assigns terrain and spawn")
-	check(level.terrain.get_used_cells().size() >= 200, area + " contains saved painted terrain")
+	check(zone != null, area + " uses the shared overworld zone contract")
+	check(zone.terrain != null and zone.spawn != null, area + " assigns terrain and spawn")
+	check(zone.terrain.get_used_cells().size() >= 200, area + " contains saved painted terrain")
 	check(
-		level.terrain.tile_set.resource_path.begins_with("res://Resources/Terrain/Approved/"),
+		zone.terrain.tile_set.resource_path.begins_with("res://Resources/Terrain/Approved/"),
 		area + " uses the accepted artwork TileSet"
 	)
-	check(level.region != null, area + " has an authored region")
-	check(not _regions.has(level.region.resource_path), area + " owns a distinct region")
-	_regions[level.region.resource_path] = true
-	var items := level.get_node("WorldItems")
+	check(zone.region != null, area + " has an authored region")
+	check(not _regions.has(zone.region.resource_path), area + " owns a distinct region")
+	_regions[zone.region.resource_path] = true
+	var items := zone.get_node("WorldItems")
 
-	check(items.region == level.region, area + " uses one region for world-card registration")
-	check(items.authored == level.get_node("Objects"), area + " registers saved object placements")
+	check(items.region == zone.region, area + " uses one region for world-card registration")
+	check(items.authored == zone.get_node("Objects"), area + " registers saved object placements")
 	check(
-		level.find_children("*", "Node3D", true, false).is_empty(),
+		zone.find_children("*", "Node3D", true, false).is_empty(),
 		area + " has no hidden 3D scenery or runtime map builder"
 	)
 	var ids := {}
 
-	for actor in level.get_node("Objects").find_children("*", "Node2D", true, false):
+	for actor in zone.get_node("Objects").find_children("*", "Node2D", true, false):
 		if not actor is AlchemyItem:
 			continue
 
@@ -89,18 +89,18 @@ func _check_authored_scene(area: String) -> void:
 	check(ids.size() >= 2, area + " has inscribable subjects")
 
 	for marker_name in RETURN_MARKERS[area]:
-		var marker := level.get_node_or_null(marker_name) as Marker2D
+		var marker := zone.get_node_or_null(marker_name) as Marker2D
 
 		check(marker != null, area + " saves return marker " + marker_name)
-		check(level.is_walkable(marker.position), area + " return marker lies on walkable ground")
+		check(zone.can_enter(marker.position), area + " return marker lies on walkable ground")
 
-	for node in level.find_children("*", "Node2D", true, false):
+	for node in zone.find_children("*", "Node2D", true, false):
 		if node.get("target_scene") == null or str(node.target_scene).is_empty():
 			continue
 
 		var target := load(node.target_scene) as PackedScene
 
-		check(target != null, area + " links to an existing level")
+		check(target != null, area + " links to an existing zone")
 		var destination := target.instantiate()
 
 		check(
@@ -109,7 +109,7 @@ func _check_authored_scene(area: String) -> void:
 		)
 		destination.free()
 
-	level.free()
+	zone.free()
 
 func _check_live_area(area: String) -> void:
 	check(
@@ -117,32 +117,32 @@ func _check_live_area(area: String) -> void:
 		area + " loads through the shared scene manager"
 	)
 	await pause(.15)
-	var level: WorldLevelController = SceneManager.current_scene
-	var reachable := _reachable_cells(level)
+	var zone: WorldZoneController = SceneManager.current_scene
+	var reachable := _reachable_cells(zone)
 
 	check(not reachable.is_empty(), area + " player spawn has physical clearance")
 	_visited[area] = reachable.size()
 
 	for marker_name in RETURN_MARKERS[area]:
-		var marker: Marker2D = level.get_node(marker_name)
-		var cell := level.terrain.local_to_map(level.terrain.to_local(marker.global_position))
+		var marker: Marker2D = zone.get_node(marker_name)
+		var cell := zone.terrain.local_to_map(zone.terrain.to_local(marker.global_position))
 
 		check(
 			reachable.has(cell) and _clear_at(marker.global_position),
 			area + " return marker is connected and has player-sized clearance: " + marker_name
 		)
-		_check_auto_exit_clearance(level, marker)
+		_check_auto_exit_clearance(zone, marker)
 
-	for node in level.find_children("*", "Node2D", true, false):
+	for node in zone.find_children("*", "Node2D", true, false):
 		if node.get("target_scene") == null or str(node.target_scene).is_empty():
 			continue
 
 		check(
-			_can_reach_exit(level, reachable, node), area + " exit can be approached: " + node.name
+			_can_reach_exit(zone, reachable, node), area + " exit can be approached: " + node.name
 		)
 
 	if area == "Dock":
-		await _check_player_step(level, reachable)
+		await _check_player_step(zone, reachable)
 
 func _clear_at(point: Vector2) -> bool:
 	var query := PhysicsShapeQueryParameters2D.new()
@@ -154,16 +154,16 @@ func _clear_at(point: Vector2) -> bool:
 
 	return player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
-func _reachable_cells(level: WorldLevelController) -> Dictionary:
+func _reachable_cells(zone: WorldZoneController) -> Dictionary:
 	var clear := {}
 
-	for cell in level.terrain.get_used_cells():
-		var point := level.terrain.to_global(level.terrain.map_to_local(cell))
+	for cell in zone.terrain.get_used_cells():
+		var point := zone.terrain.to_global(zone.terrain.map_to_local(cell))
 
-		if level.is_walkable(point) and _clear_at(point):
+		if zone.can_enter(point) and _clear_at(point):
 			clear[cell] = point
 
-	var first := level.terrain.local_to_map(level.terrain.to_local(level.spawn.global_position))
+	var first := zone.terrain.local_to_map(zone.terrain.to_local(zone.spawn.global_position))
 	var reached := {}
 
 	if not clear.has(first):
@@ -193,8 +193,8 @@ func _reachable_cells(level: WorldLevelController) -> Dictionary:
 
 	return reached
 
-func _check_auto_exit_clearance(level: WorldLevelController, marker: Marker2D) -> void:
-	for node in level.find_children("*", "Node2D", true, false):
+func _check_auto_exit_clearance(zone: WorldZoneController, marker: Marker2D) -> void:
+	for node in zone.find_children("*", "Node2D", true, false):
 		if node.get("auto_transition") != true:
 			continue
 
@@ -203,15 +203,15 @@ func _check_auto_exit_clearance(level: WorldLevelController, marker: Marker2D) -
 
 		check(
 			not collision.shape.get_rect().grow(9).has_point(local),
-			level.name + " return spawn cannot immediately re-enter " + node.name
+			zone.name + " return spawn cannot immediately re-enter " + node.name
 		)
 
-func _can_reach_exit(level: WorldLevelController, reached: Dictionary, exit: Node2D) -> bool:
+func _can_reach_exit(zone: WorldZoneController, reached: Dictionary, exit: Node2D) -> bool:
 	var collision := exit.get_node("Area2D").get_child(0) as CollisionShape2D
 	var automatic: bool = exit.auto_transition
 
 	for cell in reached:
-		var point := level.terrain.to_global(level.terrain.map_to_local(cell))
+		var point := zone.terrain.to_global(zone.terrain.map_to_local(cell))
 		var local := collision.to_local(point)
 
 		if collision.shape.get_rect().grow(0 if automatic else 9).has_point(local):
@@ -219,8 +219,8 @@ func _can_reach_exit(level: WorldLevelController, reached: Dictionary, exit: Nod
 
 	return false
 
-func _check_player_step(level: WorldLevelController, reached: Dictionary) -> void:
-	var first := level.terrain.local_to_map(level.terrain.to_local(player.global_position))
+func _check_player_step(zone: WorldZoneController, reached: Dictionary) -> void:
+	var first := zone.terrain.local_to_map(zone.terrain.to_local(player.global_position))
 
 	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
 		var next: Vector2i = first + direction
@@ -228,8 +228,8 @@ func _check_player_step(level: WorldLevelController, reached: Dictionary) -> voi
 		if not reached.has(next):
 			continue
 
-		var point := level.terrain.to_global(level.terrain.map_to_local(first))
-		var destination := level.terrain.to_global(level.terrain.map_to_local(next))
+		var point := zone.terrain.to_global(zone.terrain.map_to_local(first))
+		var destination := zone.terrain.to_global(zone.terrain.map_to_local(next))
 
 		if player.test_move(Transform2D(0, point), destination - point):
 			continue

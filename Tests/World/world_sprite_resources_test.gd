@@ -20,13 +20,13 @@ func run() -> void:
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func _check_sprite_resources() -> void:
-	var library: WorldSpriteLibrary = load("res://Resources/WorldSprites/library.tres")
+	var registry: WorldSpriteRegistry = load("res://Resources/WorldSprites/registry.tres")
 
-	check(library.validation_errors().is_empty(), "Authored sprite resources validate")
-	check(library.sprites.size() == 3, "Explicit library lists the current sprites")
-	var invalid: WorldSpriteLibrary = library.duplicate()
+	check(registry.validation_errors().is_empty(), "Authored sprite resources validate")
+	check(registry.sprites.size() == 3, "Explicit registry lists the current sprites")
+	var invalid: WorldSpriteRegistry = registry.duplicate()
 
-	invalid.sprites = [library.sprites[0], library.sprites[0]]
+	invalid.sprites = [registry.sprites[0], registry.sprites[0]]
 	check(not invalid.validation_errors().is_empty(), "Duplicate sprite keys are rejected")
 	var altered: WorldSpriteResource = Factory.sprite_resource("butterfly").duplicate()
 
@@ -64,18 +64,18 @@ func _check_spawning() -> void:
 		"item": "crate",
 		"state": "physical",
 		"position": [16, 16],
-		"scene": "level-a"
+		"scene": "zone-a"
 	}
 	var objects := {source.id: source}
 	var rolls := {}
 	var spawner := WorldSpriteSpawner.new(
-		[sprite], objects, rolls, random, 1, "level-a", func(_point, _ignore, _size): return true
+		[sprite], objects, rolls, random, 1, "zone-a", func(_point, _ignore, _size): return true
 	)
 
 	check(spawner.needs_spawns(), "A new sprite is discovered through configuration")
 	check(spawner.on_source_event(source, "pickup") == 0, "Resource selects the triggering event")
 	check(
-		spawner.spawn_for_scene() == 1,
+		spawner.spawn_for_zone_visit() == 1,
 		"Unrelated source/sprite names need no implementation switch"
 	)
 	var id := "sprite/" + spawner.roll_key(source.id, sprite)
@@ -87,28 +87,28 @@ func _check_spawning() -> void:
 	var rng_state := random.state
 
 	check(
-		spawner.spawn_for_scene() == 0 and random.state == rng_state,
+		spawner.spawn_for_zone_visit() == 0 and random.state == rng_state,
 		"Repeated events neither duplicate nor reroll"
 	)
 	check(not spawner.needs_spawns(), "Completed rolls settle the seeding condition")
 	var other := source.duplicate(true)
 
-	other.scene = "level-b"
+	other.scene = "zone-b"
 	other.id = "b/source"
 	check(
 		spawner.try_spawn(other, sprite) == 0 and random.state == rng_state,
 		"Another scene cannot spawn or consume a roll"
 	)
 	var next_day := WorldSpriteSpawner.new(
-		[sprite], objects, rolls, random, 2, "level-a", func(_point, _ignore, _size): return false
+		[sprite], objects, rolls, random, 2, "zone-a", func(_point, _ignore, _size): return false
 	)
 
-	check(next_day.spawn_for_scene() == 0, "Blocked terrain prevents placement")
+	check(next_day.spawn_for_zone_visit() == 0, "Blocked terrain prevents placement")
 	rng_state = random.state
 	check(
 		(
 			not next_day.needs_spawns()
-			and next_day.spawn_for_scene() == 0
+			and next_day.spawn_for_zone_visit() == 0
 			and rng_state == random.state
 		),
 		"A blocked placement still records the day's attempt"
@@ -120,7 +120,7 @@ func _check_spawning() -> void:
 		(
 			approach.matches(&"player_approach", Vector2.ZERO, Vector2(16, 0))
 			and not approach.matches(&"player_approach", Vector2.ZERO, Vector2(48, 0))
-			and not approach.matches(&"level_visit", Vector2.ZERO, Vector2(16, 0))
+			and not approach.matches(&"zone_visit", Vector2.ZERO, Vector2(16, 0))
 		),
 		"Approach conditions respond only to proximity events in range"
 	)
@@ -135,7 +135,7 @@ func _check_spawning() -> void:
 		rolls,
 		random,
 		3,
-		"level-a",
+		"zone-a",
 		func(point, _ignore, size):
 			footprints.append(size)
 
@@ -143,7 +143,7 @@ func _check_spawning() -> void:
 	)
 
 	check(
-		large_spawn.spawn_for_scene() == 1 and footprints[0] == Vector2i(2, 2),
+		large_spawn.spawn_for_zone_visit() == 1 and footprints[0] == Vector2i(2, 2),
 		"Spawn validation receives the sprite dimensions"
 	)
 
@@ -187,7 +187,7 @@ func _check_movement() -> void:
 	check(movement.speed(context) == movement.walk_speed, "Absent threats use normal speed")
 
 func _check_record_queries() -> void:
-	var level := Node2D.new()
+	var zone := Node2D.new()
 	var state := {
 		"records":
 		{
@@ -195,7 +195,7 @@ func _check_record_queries() -> void:
 			{"id": "weight", "item": "rock", "scene": "", "state": "physical", "position": [16, 16]}
 		}
 	}
-	var query := WorldPlacement.new(level, state.records, {"rock": {"footprint": [1, 1]}})
+	var query := WorldPlacement.new(zone, state.records, {"rock": {"footprint": [1, 1]}})
 
 	query.record_source = func(): return state.records
 	check(
@@ -207,7 +207,7 @@ func _check_record_queries() -> void:
 		not query.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
 		"Snapshot replacement cannot leave a retained query reading old records"
 	)
-	level.free()
+	zone.free()
 
 func check(value: bool, message: String) -> void:
 	checks += 1

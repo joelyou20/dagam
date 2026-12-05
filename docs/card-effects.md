@@ -60,7 +60,7 @@ can connect to the same condition without changing the sensor. Use distinct flag
 keys for independent scene instances.
 
 `TriggerWeight.tscn` supplies a monitorable prop footprint separately from movement
-collision. This also supports placed objects appearing after a level starts.
+collision. This also supports placed objects appearing after entering a zone.
 The Meadow pressure plate wires these reusable pieces in its saved scene. No puzzle
 reward class or map-specific puzzle manager remains.
 

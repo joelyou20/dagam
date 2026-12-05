@@ -1,4 +1,4 @@
-class_name WorldSpriteLibrary
+class_name WorldSpriteRegistry
 extends Resource
 @export var sprites: Array[WorldSpriteResource] = []
 

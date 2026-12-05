@@ -1,22 +1,24 @@
 extends RefCounted
-const LIBRARY := "res://Resources/WorldSprites/library.tres"
-static var _library: WorldSpriteLibrary
+const REGISTRY := "res://Resources/WorldSprites/registry.tres"
+static var _registry: WorldSpriteRegistry
 
 static func sprite_resources() -> Array[WorldSpriteResource]:
-	if _library == null:
-		var candidate := load(LIBRARY) as WorldSpriteLibrary
+	if _registry == null:
+		var candidate := load(REGISTRY) as WorldSpriteRegistry
 		var errors := (
-			candidate.validation_errors() if candidate != null else ["Missing world sprite library"]
+			candidate.validation_errors()
+			if candidate != null
+			else ["Missing world sprite registry"]
 		)
 
 		if not errors.is_empty():
-			push_error("Invalid world sprite library: " + "; ".join(errors))
+			push_error("Invalid world sprite registry: " + "; ".join(errors))
 
 			return []
 
-		_library = candidate
+		_registry = candidate
 
-	return _library.sprites.duplicate()
+	return _registry.sprites.duplicate()
 
 static func sprite_resource(sprite_key: String) -> WorldSpriteResource:
 	for entry in sprite_resources():

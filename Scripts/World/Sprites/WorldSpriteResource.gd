@@ -1,6 +1,6 @@
 class_name WorldSpriteResource
 extends Resource
-## Inspector settings for an actor that can spawn in a level.
+## Inspector settings for an actor that can spawn in a zone.
 @export var sprite_key := ""
 @export var size_in_cells := Vector2i.ONE
 @export var inscription_card: CardResource

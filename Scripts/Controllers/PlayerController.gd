@@ -16,8 +16,8 @@ func _physics_process(delta: float) -> void:
 
 	interaction.check_input()
 
-func enter_level(is_walkable: Callable, terrain_bounds: Rect2) -> void:
-	movement.set_walkable_ground(is_walkable)
+func enter_zone(can_enter: Callable, terrain_bounds: Rect2) -> void:
+	movement.set_can_enter(can_enter)
 
 	if camera == null or not terrain_bounds.has_area():
 		return

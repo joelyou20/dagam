@@ -135,7 +135,7 @@ func spend_cards(card_id: String, amount := 1) -> bool:
 	return true
 
 
-## Transfers an owned copy into the level during a world action transaction.
+## Transfers an owned copy into the zone during a world action transaction.
 
 func materialize_card(id: String, point: Vector2, scene: String) -> Dictionary:
 	var copy := card_collection.take_copy(id)

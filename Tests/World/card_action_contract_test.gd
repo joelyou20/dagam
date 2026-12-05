@@ -1,5 +1,5 @@
 extends Node
-const Registry = preload("res://Scripts/World/CardActions/CardActionRegistry.gd")
+const ActionManager = preload("res://Scripts/Managers/CardActionManager.gd")
 const Stamina = preload("res://Scripts/Player/StaminaSystem.gd")
 var checks := 0
 var spent := 0
@@ -16,18 +16,18 @@ func check(value: bool, message: String) -> void:
 		assert(value, message)
 
 func run() -> void:
-	var actions := Registry.new()
+	var actions := ActionManager.new()
 	var context := WorldCardUseContext.new()
 
 	context.card = load("res://Resources/Cards/rock.tres")
-	context.scene = "independent-level"
+	context.scene = "independent-zone"
 	context.point = Vector2(16, 16)
 	context.can_place = func(_point, _size): return true
 	context.sources = [{"item": "pressure-plate", "state": "physical", "position": [16, 16]}]
 	context.owned_copies = [{"id": "owned-rock"}]
 	context.materialize = func(id, point, scene):
 		return {
-			"ok": id == "owned-rock" and point == Vector2(16, 16) and scene == "independent-level"
+			"ok": id == "owned-rock" and point == Vector2(16, 16) and scene == "independent-zone"
 		}
 	var action := actions.resolve(context)
 

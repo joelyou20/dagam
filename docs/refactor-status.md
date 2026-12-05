@@ -37,7 +37,7 @@ scene isolation, trigger/door behavior, custom effect assignment and composition
 recorded card outcomes, AI queries, seeded matches and rendered interactions.
 
 See [effect and trigger authoring](card-effects.md), [content authoring](content-authoring.md)
-and [editing levels](world/editing-levels.md). Native standalone match-save APIs
+and [editing zones](world/editing-zones.md). Native standalone match-save APIs
 remain for independent session tooling/tests; the game's pause saves the full game.
 
 World sprite configuration and reusable movement policies are described in

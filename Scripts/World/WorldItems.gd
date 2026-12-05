@@ -114,10 +114,10 @@ func refresh() -> void:
 			add_child(actor)
 			_dynamic[id] = actor
 
-	var level := get_parent() as WorldLevelController
+	var zone := get_parent() as WorldZoneController
 
-	if level != null:
-		level.refresh_sprite_spawns.call_deferred()
+	if zone != null:
+		zone.refresh_sprite_spawns.call_deferred()
 
 func _world_placement() -> WorldPlacement:
 	var query := WorldPlacement.new(

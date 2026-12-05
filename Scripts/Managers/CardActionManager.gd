@@ -1,3 +1,4 @@
+class_name CardActionManager
 extends RefCounted
 var actions: Array[WorldCardAction] = []
 
@@ -17,7 +18,7 @@ func _init(configured_actions: Array = []) -> void:
 
 	for action in configured_actions:
 		if not action is WorldCardAction:
-			validation_errors.append("World action configured_actions must extend WorldCardAction.")
+			validation_errors.append("Configured actions must extend WorldCardAction.")
 		elif action.action_id.is_empty() or ids.has(action.action_id):
 			validation_errors.append("World actions require unique nonempty IDs.")
 		else:
@@ -26,7 +27,7 @@ func _init(configured_actions: Array = []) -> void:
 
 	if not validation_errors.is_empty():
 		actions.clear()
-		push_error("Invalid world action registry: " + "; ".join(validation_errors))
+		push_error("Invalid card actions: " + "; ".join(validation_errors))
 
 	actions.sort_custom(
 		func(a, b):

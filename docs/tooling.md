@@ -12,9 +12,9 @@ to this exception list. Vendor code in `addons` is not project-owned GDScript.
 - The overworld is native 2D. `Scenes/Environments/MeadowTest.tscn` owns its
   TileMapLayer cells, saved prop/NPC instances, collision geometry and spawn markers.
 - Edit these scenes in Godot. No generator rebuilds layouts or overwrites scene edits.
-  `Scenes/Environments/StarterLevel.tscn` is a reusable empty level template.
+  `Scenes/Environments/StarterZone.tscn` is a reusable empty zone template.
 - `TerrainPainting.tscn` remains an editable painting example. See the
-  [level editing guide](world/editing-levels.md) for tiles, props and new maps.
+  [zone editing guide](world/editing-zones.md) for tiles, props and new maps.
 - Hex retains its independent 3D board. Overworld physics and coordinates are 2D.
 
 ## Generated content

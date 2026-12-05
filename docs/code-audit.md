@@ -171,7 +171,7 @@ also load `.tres` entries without explicit type/ambiguity validation.
 
 Give these fields concrete custom Resource types or small shared base contracts.
 Validate entries at registration. For
-[CardActionRegistry](../Scripts/World/CardActions/CardActionRegistry.gd#L5), define
+[CardActionManager](../Scripts/Managers/CardActionManager.gd#L5), define
 explicit precedence and reject ambiguous handlers instead of using directory order
 as implicit gameplay priority.
 

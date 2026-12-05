@@ -34,19 +34,19 @@ func needs_spawns() -> bool:
 
 		for sprite in _sprites:
 			if (
-				sprite.matches_source(source, "level_visit")
+				sprite.matches_source(source, "zone_visit")
 				and not _spawner.has_attempted(roll_key(source.id, sprite))
 			):
 				return true
 
 	return false
 
-func spawn_for_scene() -> int:
+func spawn_for_zone_visit() -> int:
 	var spawned := 0
 
 	for source in _objects.values().duplicate():
 		if source.state == "physical" and source.scene == _scene:
-			spawned += on_source_event(source, "level_visit")
+			spawned += on_source_event(source, "zone_visit")
 
 	return spawned
 
@@ -95,15 +95,15 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 
 	return 1
 
-static func for_level(
-	level: Node2D,
+static func for_zone(
+	zone: Node2D,
 	objects: Dictionary,
 	cards: Dictionary,
 	rolls: Dictionary,
 	random: RandomNumberGenerator,
 	day: int
 ) -> WorldSpriteSpawner:
-	var placement := WorldPlacement.new(level, objects, cards)
+	var placement := WorldPlacement.new(zone, objects, cards)
 	# Capture the placement helper strongly; a bound RefCounted method alone does not own it.
 	var can_spawn := func(point, ignore, size):
 		return placement.can_actor_enter_grid_cells(point, ignore, size)
@@ -114,6 +114,6 @@ static func for_level(
 		rolls,
 		random,
 		day,
-		level.scene_file_path,
+		zone.scene_file_path,
 		can_spawn
 	)

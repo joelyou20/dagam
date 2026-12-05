@@ -27,7 +27,7 @@ func test_stop_clears_motion():
 	assert_eq(player.velocity, Vector2.ZERO)
 	assert_eq(movement.input_direction, Vector2.ZERO)
 
-func test_blocked_movement_stops_without_needing_a_level():
+func test_blocked_movement_stops_without_needing_a_zone():
 	InteractionHandler.block("movement-test")
 	player.velocity = Vector2(10, 10)
 	movement.move(0.1)

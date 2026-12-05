@@ -14,7 +14,7 @@ func check(value: bool, message: String) -> void:
 
 func run() -> void:
 	var packed: PackedScene = load("res://Scenes/Environments/MeadowTest.tscn")
-	var map: WorldLevelController = packed.instantiate()
+	var map: WorldZoneController = packed.instantiate()
 
 	check(
 		map.terrain.get_used_cells().size() == 1728, "Terrain exists before any ready callback runs"
@@ -47,14 +47,14 @@ func run() -> void:
 	)
 	var edited := PackedScene.new()
 
-	check(edited.pack(map) == OK, "An edited level can be packed by Godot")
+	check(edited.pack(map) == OK, "An edited zone can be packed by Godot")
 	check(
-		ResourceSaver.save(edited, "user://edited-level.tscn") == OK,
+		ResourceSaver.save(edited, "user://edited-zone.tscn") == OK,
 		"An edited scene can be saved normally"
 	)
 	var reopened = (
 		ResourceLoader
-		. load("user://edited-level.tscn", "PackedScene", ResourceLoader.CACHE_MODE_IGNORE)
+		. load("user://edited-zone.tscn", "PackedScene", ResourceLoader.CACHE_MODE_IGNORE)
 		. instantiate()
 	)
 
@@ -92,18 +92,18 @@ func run() -> void:
 	source.free()
 	reopened.free()
 	map.free()
-	var starter: WorldLevelController = (
-		load("res://Scenes/Environments/StarterLevel.tscn").instantiate()
+	var starter: WorldZoneController = (
+		load("res://Scenes/Environments/StarterZone.tscn").instantiate()
 	)
 
 	check(
 		starter.terrain != null and starter.spawn != null,
-		"The reusable level template exposes terrain and spawn"
+		"The reusable zone template exposes terrain and spawn"
 	)
 	check(
 		starter.get_node("WorldItems").region == starter.region,
-		"The starter level uses one configured region"
+		"The starter zone uses one configured region"
 	)
 	starter.free()
-	print("Editor-native level authoring checks passed: ", checks)
+	print("Editor-native zone authoring checks passed: ", checks)
 	get_tree().quit()

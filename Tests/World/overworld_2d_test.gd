@@ -26,7 +26,7 @@ func run() -> void:
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
 	player = PlayerManager.get_player_node()
-	var map: WorldLevelController = SceneManager.current_scene
+	var map: WorldZoneController = SceneManager.current_scene
 
 	check(player != null, "Player uses CharacterBody2D")
 	check(map.terrain is TileMapLayer, "Terrain is an editable TileMapLayer")
@@ -42,7 +42,7 @@ func run() -> void:
 	check(
 		map.get_node("GardenPuzzle/Wall_13_10") is StaticBody2D, "Walls are reusable saved scenes"
 	)
-	check(not map.is_walkable(Vector2(1056, 560)), "Pond water blocks traversal")
+	check(not map.can_enter(Vector2(1056, 560)), "Pond water blocks traversal")
 	var rock: AlchemyItem
 
 	for child in map.get_node("Objects").get_children():
@@ -92,12 +92,12 @@ func run() -> void:
 		await SceneManager.load_scene(
 			"res://Scenes/Environments/Arrival/PlayerHome.tscn", false, false, "PlayerSpawn"
 		),
-		"The authored house loads as a second 2D level"
+		"The authored house loads as a second 2D zone"
 	)
 	await frames()
-	var house: WorldLevelController = SceneManager.current_scene
+	var house: WorldZoneController = SceneManager.current_scene
 
-	check(house.is_walkable(player.global_position), "House spawn is on walkable painted ground")
+	check(house.can_enter(player.global_position), "House spawn is on walkable painted ground")
 	check(
 		house.get_node("Objects/HomeBed") is AlchemyItem,
 		"The house contains an editable bed instance"
@@ -106,7 +106,7 @@ func run() -> void:
 		await SceneManager.load_scene(
 			"res://Scenes/Environments/MeadowTest.tscn", false, false, "HomeExit"
 		),
-		"Returning home restores the meadow level"
+		"Returning home restores the meadow zone"
 	)
 	await frames()
 	check(

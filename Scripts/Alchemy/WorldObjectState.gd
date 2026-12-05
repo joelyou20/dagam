@@ -1,5 +1,5 @@
 extends RefCounted
-## Tracks objects that exist or have existed in a level.
+## Tracks objects that exist or have existed in a zone.
 var records: Dictionary = {}
 
 func study_error(id: String, object_key: String) -> String:

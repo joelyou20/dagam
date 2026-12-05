@@ -45,12 +45,12 @@ func run() -> void:
 	var query := Query.new(first, manager.world_objects.records, manager.items)
 
 	check(
-		query.get_level_object_records().all(
+		query.get_zone_object_records().all(
 			func(object): return object.scene == first.scene_file_path
 		),
 		"Occupancy query reads only its scene"
 	)
-	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns level bounds")
+	check(first.contains_point(Vector2(16, 16)), "Painted terrain owns zone bounds")
 	check(not first.contains_point(Vector2(-16, -16)), "Empty space outside the map is unsupported")
 	_check_history()
 	first.queue_free()

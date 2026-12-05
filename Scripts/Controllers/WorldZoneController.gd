@@ -1,5 +1,5 @@
 @tool
-class_name WorldLevelController
+class_name WorldZoneController
 extends Node2D
 ## Composition boundary. Layout, navigation and placements are saved Godot nodes.
 @export var region: WorldRegion
@@ -16,12 +16,12 @@ func _ready() -> void:
 		return
 
 	if get_parent() == get_tree().root and _has_authored_player():
-		SceneManager.register_direct_level(self)
+		SceneManager.register_direct_zone(self)
 
 	var player := PlayerManager.get_player_node() as PlayerController
 
 	if player != null:
-		player.enter_level(is_walkable, terrain_world_bounds())
+		player.enter_zone(can_enter, terrain_world_bounds())
 
 func _has_authored_player() -> bool:
 	for child in get_children():
@@ -41,7 +41,7 @@ func terrain_world_bounds() -> Rect2:
 	return Rect2(first, last - first).abs()
 
 func refresh_sprite_spawns() -> void:
-	var spawner := WorldSpriteSpawner.for_level(
+	var spawner := WorldSpriteSpawner.for_zone(
 		self,
 		AlchemyManager.world_objects.records,
 		AlchemyManager.items,
@@ -54,7 +54,7 @@ func refresh_sprite_spawns() -> void:
 		return
 
 	var result := AlchemyManager.transact(
-		func(): return {"ok": true, "spawned": spawner.spawn_for_scene()}, false
+		func(): return {"ok": true, "spawned": spawner.spawn_for_zone_visit()}, false
 	)
 
 	if result.ok and result.spawned > 0:
@@ -66,7 +66,7 @@ func contains_point(point: Vector2) -> bool:
 		and terrain.get_cell_source_id(terrain.local_to_map(terrain.to_local(point))) >= 0
 	)
 
-func is_walkable(point: Vector2) -> bool:
+func can_enter(point: Vector2) -> bool:
 	if not contains_point(point):
 		return false
 
@@ -97,6 +97,6 @@ func _get_configuration_warnings() -> PackedStringArray:
 		warnings.append("Assign a player spawn Marker2D.")
 
 	if region == null:
-		warnings.append("Assign this level's WorldRegion Resource.")
+		warnings.append("Assign this zone's WorldRegion Resource.")
 
 	return warnings

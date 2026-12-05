@@ -27,7 +27,7 @@ func run() -> void:
 	get_tree().current_scene = world
 	await pause(0.5)
 	player = PlayerManager.get_player_node()
-	spawner = WorldSpriteSpawner.for_level(
+	spawner = WorldSpriteSpawner.for_zone(
 		SceneManager.current_scene,
 		AlchemyManager.world_objects.records,
 		AlchemyManager.items,
