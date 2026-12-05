@@ -6,6 +6,7 @@ const SPRITE_FACTORY = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 @export var renewable_items: Array[String] = []
 var _sources: Array[AlchemyItem] = []
 var _dynamic: Dictionary = {}
+var _registered_day := 0
 
 func _enter_tree() -> void:
 	_sources.clear()
@@ -20,62 +21,62 @@ func _enter_tree() -> void:
 	_register_sources()
 
 func _ready() -> void:
-	AlchemyManager.state_restored.connect(refresh)
-	AlchemyManager.world_changed.connect(refresh)
+	AlchemyManager.state_restored.connect(_restore_sources)
+	AlchemyManager.world_changed.connect(_refresh_after_change)
 	call_deferred("refresh")
 
 func _register_sources() -> void:
+	_registered_day = PlayerManager.player.day
 	var scene := get_parent().scene_file_path
+	var day := PlayerManager.player.day
 
 	for actor in _sources:
 		if actor.source_id.is_empty():
-			actor.source_id = str(authored.get_path_to(actor))
+			push_error("Missing authored source ID: " + str(actor.get_path()))
+			continue
 
 		if actor is WorldSpriteController:
-			actor.zone_query = _zone_query()
+			actor.zone_manager = _zone_manager()
 
-		var day := PlayerManager.player.day
 		var renewable := actor.item_id in renewable_items
 		var suffix := "/day-%d" % day if renewable and day > 1 else ""
-
-		actor.instance_id = scene + "::" + actor.source_id + suffix
-		var point := actor.global_position
-
-		if not AlchemyManager.world_objects.records.has(actor.instance_id):
-			AlchemyManager.world_objects.records[actor.instance_id] = {
-				"id": actor.instance_id,
-				"source_id": actor.source_id,
-				"item": actor.item_id,
-				"state": "physical",
-				"card": "",
-				"position": [point.x, point.y],
-				"scene": scene,
-				"generation_day": day if renewable else 0
-			}
-		else:
-			AlchemyManager.world_objects.records[actor.instance_id].position = [point.x, point.y]
-
 		var dimensions := actor.size_in_grid_cells()
 		var size := Vector2i((Vector2(dimensions) * actor.global_scale.abs()).ceil())
 
-		AlchemyManager.world_objects.records[actor.instance_id].footprint = [
-			maxi(1, size.x), maxi(1, size.y)
-		]
+		actor.instance_id = scene + "::" + actor.source_id + suffix
+		AlchemyManager.world_objects.register_source(
+			actor.instance_id,
+			actor.source_id,
+			actor.item_id,
+			scene,
+			actor.global_position,
+			Vector2i(maxi(1, size.x), maxi(1, size.y)),
+			day if renewable else 0
+		)
+
+func _restore_sources() -> void:
+	_register_sources()
+	refresh()
+
+func _refresh_after_change() -> void:
+	if _registered_day != PlayerManager.player.day:
+		_registered_day = PlayerManager.player.day
+		_register_sources()
+
+	refresh()
 
 func refresh() -> void:
-	_register_sources()
 	var scene := get_parent().scene_file_path
 	var natural := {}
 
 	for actor in _sources:
+		if not AlchemyManager.world_objects.records.has(actor.instance_id):
+			continue
+
 		natural[actor.instance_id] = true
 		var object: Dictionary = AlchemyManager.world_objects.records[actor.instance_id]
 
-		actor.visible = object.state == "physical"
-		actor.is_enabled = actor.visible
-
-		if actor.has_node("Body"):
-			actor.get_node("Body").collision_layer = 1 if actor.visible else 0
+		actor.set_source_available(object.state == "physical")
 
 	var desired := {}
 
@@ -107,7 +108,7 @@ func refresh() -> void:
 				continue
 
 			if actor is WorldSpriteController:
-				actor.zone_query = _zone_query()
+				actor.zone_manager = _zone_manager()
 
 			actor.instance_id = id
 			actor.item_id = object.item
@@ -115,16 +116,12 @@ func refresh() -> void:
 			add_child(actor)
 			_dynamic[id] = actor
 
-	var zone := get_parent() as WorldZoneController
+	var zone := get_parent() as ZoneController
 
 	if zone != null:
 		zone.refresh_sprite_spawns.call_deferred()
 
-func _zone_query() -> ZoneManager:
-	var query := ZoneManager.new(
-		get_parent(), AlchemyManager.world_objects.records, AlchemyManager.items
-	)
+func _zone_manager() -> ZoneManager:
+	var zone := get_parent() as ZoneController
 
-	query.record_source = func(): return AlchemyManager.world_objects.records
-
-	return query
+	return zone.zone_manager() if zone != null else null

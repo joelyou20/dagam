@@ -1,21 +1,21 @@
 class_name HexBattleTable
 extends RefCounted
 ## Domain composition root. Callers validate a candidate before installing it.
-const Catalog = preload("res://Scripts/Hex/Rules/BattleCardCatalog.gd")
-const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
-const Queries = preload("res://Scripts/Hex/Rules/BattleQueries.gd")
-const Stats = preload("res://Scripts/Hex/Rules/BattleStatService.gd")
-const Legality = preload("res://Scripts/Hex/Rules/BattleLegality.gd")
-const Events = preload("res://Scripts/Hex/Rules/BattleEvents.gd")
-const Resolution = preload("res://Scripts/Hex/Rules/BattleResolution.gd")
-const DrawService = preload("res://Scripts/Hex/Rules/BattleDrawService.gd")
-const TurnFlow = preload("res://Scripts/Hex/Rules/BattleTurnFlow.gd")
-const StatusService = preload("res://Scripts/Hex/Rules/BattleStatusService.gd")
-const Lifecycle = preload("res://Scripts/Hex/Rules/BattleLifecycle.gd")
-const Damage = preload("res://Scripts/Hex/Rules/BattleDamageService.gd")
-const Combat = preload("res://Scripts/Hex/Rules/BattleCombatService.gd")
-const TurnEffects = preload("res://Scripts/Hex/Rules/BattleTurnEffects.gd")
-const Actions = preload("res://Scripts/Hex/Rules/BattleActions.gd")
+const Catalog = preload("res://Scripts/Hex/Rules/HexBattleCardCatalog.gd")
+const MatchState = preload("res://Scripts/Hex/Rules/HexBattleMatchState.gd")
+const Queries = preload("res://Scripts/Hex/Rules/HexBattleQueries.gd")
+const Stats = preload("res://Scripts/Hex/Rules/HexBattleStatService.gd")
+const Legality = preload("res://Scripts/Hex/Rules/HexBattleLegality.gd")
+const Events = preload("res://Scripts/Hex/Rules/HexBattleEvents.gd")
+const Resolution = preload("res://Scripts/Hex/Rules/HexBattleResolution.gd")
+const DrawService = preload("res://Scripts/Hex/Rules/HexBattleDrawService.gd")
+const TurnFlow = preload("res://Scripts/Hex/Rules/HexBattleTurnFlow.gd")
+const StatusService = preload("res://Scripts/Hex/Rules/HexBattleStatusService.gd")
+const Lifecycle = preload("res://Scripts/Hex/Rules/HexBattleLifecycle.gd")
+const Damage = preload("res://Scripts/Hex/Rules/HexBattleDamageService.gd")
+const Combat = preload("res://Scripts/Hex/Rules/HexBattleCombatService.gd")
+const TurnEffects = preload("res://Scripts/Hex/Rules/HexBattleTurnEffects.gd")
+const Actions = preload("res://Scripts/Hex/Rules/HexBattleActions.gd")
 
 var error := ""
 var actions: HexBattleActions

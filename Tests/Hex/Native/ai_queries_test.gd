@@ -1,8 +1,8 @@
 extends SceneTree
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
 const RecordedCommands = preload("res://Tests/Hex/Native/support/RecordedEffectCommands.gd")
-const Policy = preload("res://Scripts/Hex/Rules/BattleAI.gd")
-const Simulation = preload("res://Scripts/Hex/Rules/BattleSimulation.gd")
+const Policy = preload("res://Scripts/Hex/Rules/HexBattleAI.gd")
+const Simulation = preload("res://Scripts/Hex/Rules/HexBattleSimulation.gd")
 var _checks := 0
 var _failures: Array[String] = []
 

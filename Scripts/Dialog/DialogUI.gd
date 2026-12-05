@@ -10,6 +10,7 @@ class_name DialogUI
 @onready var options_container: VBoxContainer = $Panel/DialogOptionsBox/DialogOptionsContainer
 @onready var dialog_options_box: Panel = $Panel/DialogOptionsBox
 
+signal dialog_finished
 signal option_selected(npc_id: String, option: DialogOption)
 
 var dialog_lines: Array = []
@@ -42,11 +43,6 @@ func show_dialog(
 	if lines.size() == 0:
 		return
 
-	# If we’re already showing this exact dialog, don’t reset—fast-forward or go next
-	if visible and _npc_id == id and dialog_lines == lines:
-		_fast_forward_or_next()
-		return
-
 	_npc_id = id
 	_portraits = portraits
 	_line_expressions = line_expressions
@@ -57,6 +53,9 @@ func show_dialog(
 	dialog_options_box.visible = false
 	show_ui()
 	_start_typing(dialog_lines[current_index])
+
+func advance() -> void:
+	_fast_forward_or_next()
 
 func _fast_forward_or_next():
 	if is_typing:
@@ -70,7 +69,7 @@ func _fast_forward_or_next():
 		elif options_container.get_child_count() > 0:
 			dialog_options_box.visible = true
 		else:
-			hide_ui()
+			dialog_finished.emit()
 
 func _start_typing(text: String):
 	_update_portrait()

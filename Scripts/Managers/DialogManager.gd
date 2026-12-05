@@ -1,56 +1,39 @@
 extends Node
 
 const DIALOG_UI_SCENE = preload("res://Scenes/UI/DialogUI.tscn")
-var dialog_ui: DialogUI = null
+const DIALOG_RESOURCE_DIRECTORY := "res://Resources/Dialog/"
+var dialog_ui: DialogUI
+var dialog_registry: Dictionary = {}
+var _progress: Dictionary = {}
+var _active_id := ""
+var _active_dialog: DialogResource
+var _active_entry: DialogEntry
 
-var dialog_registry := {
-	"CaptainRowan": preload("res://Resources/Dialog/npc_captain_rowan.tres"),
-	"Liora": preload("res://Resources/Dialog/npc_liora.tres")
-}
+func _ready() -> void:
+	for file in ResourceLoader.list_directory(DIALOG_RESOURCE_DIRECTORY):
+		if not file.begins_with("npc_") or not file.ends_with(".tres"):
+			continue
 
-var dialog_resource: DialogResource = null
-var flag_manager: FlagManager
-var quest_manager: QuestManager
-var pending_actions: Array[DialogAction] = []
-var default_states: Dictionary = {}
+		var dialog := load(DIALOG_RESOURCE_DIRECTORY + file) as DialogResource
 
-func _ready():
-	for npc in dialog_registry:
-		default_states[npc] = {}
+		if dialog != null and not dialog_registry.has(dialog.npc_id):
+			dialog_registry[dialog.npc_id] = dialog
+		else:
+			push_error("Invalid or duplicate NPC dialogue: " + file)
 
-		for entry in dialog_registry[npc].entries:
-			default_states[npc][entry.id] = entry.state
-
-	if quest_manager == null:
-		quest_manager = QuestManager
-
-	if flag_manager == null:
-		flag_manager = FlagManager
-
-	if dialog_ui != null:
-		dialog_ui.option_selected.connect(_on_dialog_option_selected)
-
-func ensure_dialog_ui():
-	if dialog_ui == null:
-		dialog_ui = DIALOG_UI_SCENE.instantiate()
-		get_tree().get_root().add_child(dialog_ui)  # Or add to your UI manager node
-		dialog_ui.option_selected.connect(_on_dialog_option_selected)
-		dialog_ui.ui_closed.connect(_on_dialog_closed)
-
-func show_resource(dialog: DialogResource) -> void:
-	if dialog.entries.is_empty():
+func ensure_dialog_ui() -> void:
+	if is_instance_valid(dialog_ui):
 		return
 
-	var opening := dialog.entries[0]
+	dialog_ui = DIALOG_UI_SCENE.instantiate()
+	get_tree().root.add_child(dialog_ui)
+	dialog_ui.option_selected.connect(_on_dialog_option_selected)
+	dialog_ui.dialog_finished.connect(_on_dialog_finished)
+	dialog_ui.ui_closed.connect(_clear_session)
 
-	show_prompt(
-		dialog.npc_id,
-		opening.text,
-		opening.options,
-		dialog.npc_name,
-		dialog.portraits,
-		opening.line_expressions
-	)
+func show_resource(dialog: DialogResource) -> void:
+	if not dialog.entries.is_empty():
+		_show_entry(dialog, dialog.entries[0])
 
 func show_prompt(
 	id: String,
@@ -61,198 +44,168 @@ func show_prompt(
 	expressions: Array[StringName] = []
 ) -> void:
 	ensure_dialog_ui()
+	_clear_session()
+	_active_id = id
 	dialog_ui.show_dialog(id, lines, speaker, options, portraits, expressions)
 
-func _on_dialog_closed():
-	var actions := pending_actions.duplicate()
+func show_dialog_by_npc_id(npc_id: String) -> void:
+	var dialog := dialog_registry.get(npc_id) as DialogResource
 
-	pending_actions.clear()
+	if dialog == null:
+		return
+
+	if is_showing_dialog() and _active_dialog == dialog:
+		dialog_ui.advance()
+
+		return
+
+	var entry := get_active_dialog_entry(npc_id)
+
+	if entry == null:
+		return
+
+	var conditions := dialog.conditions.duplicate()
+
+	conditions.sort_custom(func(a, b): return a.priority > b.priority)
+
+	for condition in conditions:
+		if _matches(condition):
+			var next := _entry_by_id(dialog, condition.next)
+
+			if next != null:
+				_set_state(dialog, entry, DialogState.State.COMPLETED)
+				_set_state(dialog, next, DialogState.State.ACTIVE)
+				entry = next
+
+			break
+
+	_show_entry(dialog, entry)
+
+func get_active_dialog_entry(npc_id: String) -> DialogEntry:
+	var dialog := dialog_registry.get(npc_id) as DialogResource
+
+	if dialog != null:
+		for entry in dialog.entries:
+			if _state_of(dialog, entry) == DialogState.State.ACTIVE:
+				return entry
+
+	return null
+
+func _matches(condition: DialogCondition) -> bool:
+	match condition.logic:
+		DialogCondition.ConditionLogic.IF_ALL:
+			return condition.tasks.all(func(task): return task.validate_task())
+		DialogCondition.ConditionLogic.IF_NONE:
+			return not condition.tasks.any(func(task): return task.validate_task())
+
+	return condition.tasks.any(func(task): return task.validate_task())
+
+func _show_entry(dialog: DialogResource, entry: DialogEntry) -> void:
+	if is_showing_dialog() and _active_dialog == dialog and _active_entry == entry:
+		dialog_ui.advance()
+
+		return
+
+	show_prompt(
+		dialog.npc_id,
+		entry.text,
+		entry.options,
+		dialog.npc_name,
+		dialog.portraits,
+		entry.line_expressions
+	)
+	_active_dialog = dialog
+	_active_entry = entry
+
+func _on_dialog_finished() -> void:
+	var entry := _active_entry
+
+	dialog_ui.hide_ui()
+	_commit_entry(entry)
+
+func _on_dialog_option_selected(npc_id: String, option: DialogOption) -> void:
+	if npc_id != _active_id or not is_showing_dialog():
+		return
+
+	var dialog := _active_dialog
+	var entry := _active_entry
+	var next := _entry_by_id(dialog, option.next)
+
+	if next == null:
+		dialog_ui.hide_ui()
+	else:
+		if dialog_registry.get(npc_id) == dialog:
+			_set_state(dialog, entry, DialogState.State.COMPLETED)
+			_set_state(dialog, next, DialogState.State.ACTIVE)
+
+		_show_entry(dialog, next)
+
+	_commit_entry(entry)
+	_commit(option.flags, option.actions)
+
+func _commit_entry(entry: DialogEntry) -> void:
+	if entry != null:
+		_commit(entry.flags, entry.actions)
+
+func _commit(flags: Array, actions: Array[DialogAction]) -> void:
+	for flag in flags:
+		FlagManager.set_flag(flag)
+
+	QuestManager.validate_active_quest_requirements()
 
 	for action in actions:
 		if action != null:
 			action.execute()
 
-func show_dialog_by_npc_id(npc_id: String):
-	ensure_dialog_ui()
-	update_dialog(npc_id)
-	get_npc_dialog(npc_id)
+func _clear_session() -> void:
+	_active_id = ""
+	_active_dialog = null
+	_active_entry = null
 
-	if dialog_resource:
-		var entry: DialogEntry = null
-
-		for e in dialog_resource.entries:
-			if e.state == DialogState.State.ACTIVE:
-				entry = e
-				break
-
-		show_dialog(npc_id, entry, dialog_resource.npc_name)
-
-
-@warning_ignore("standalone_expression")
-
-func show_dialog_by_entry_id(entry_id: String, npc_id: String):
-	ensure_dialog_ui()
-
-	if dialog_resource && dialog_resource.entries:
-		var entry: DialogEntry = (
-			dialog_resource.entries.filter(func(e: DialogEntry): return e.id == entry_id).front()
-		)
-
-		show_dialog(npc_id, entry, dialog_resource.npc_name)
-	else:
-		print("Dialog entry " + str(entry_id) + " is empty for " + str(npc_id))
-
-func show_dialog(npc_id: String, entry: DialogEntry, npc_name: String):
-	if entry:
-		show_prompt(
-			npc_id,
-			entry.text,
-			entry.options,
-			npc_name,
-			dialog_resource.portraits,
-			entry.line_expressions
-		)
-
-		for flag in entry.flags:
-			flag_manager.set_flag(flag)
-
-		quest_manager.validate_active_quest_requirements()
-		# After setting flags and quests, queue entry actions
-
-		if entry.actions.size() > 0:
-			pending_actions.append_array(entry.actions)
-	else:
-		push_error("No valid active dialog options for npc_id: " + npc_id)
-
-func update_dialog(npc_id: String):
-	var active_dialog_entry: DialogEntry = get_active_dialog_entry(npc_id)
-
-	if active_dialog_entry == null:
-		return
-
-	var sorted_conditions = dialog_resource.conditions.duplicate()
-
-	sorted_conditions.sort_custom(func(a, b): return a.priority > b.priority)
-
-	var should_advance: bool = false
-	var next: String = ""
-
-	for condition: DialogCondition in sorted_conditions:
-		match condition.logic:
-			DialogCondition.ConditionLogic.IF_ANY:
-				if condition.tasks.any(func(t): return t.validate_task()):
-					should_advance = true
-					next = condition.next
-					break
-			DialogCondition.ConditionLogic.IF_ALL:
-				if condition.tasks.all(func(t): return t.validate_task()):
-					should_advance = true
-					next = condition.next
-					break
-			DialogCondition.ConditionLogic.IF_NONE:
-				if !condition.tasks.any(func(t): return t.validate_task()):
-					should_advance = true
-					next = condition.next
-					break
-
-	if should_advance:
-		active_dialog_entry.state = DialogState.State.COMPLETED
-
-		if next != "":
-			var next_entry := get_entry_by_id(npc_id, next)
-
-			if next_entry:
-				next_entry.state = DialogState.State.ACTIVE
-
-func _on_dialog_option_selected(npc_id: String, option: DialogOption):
-	# Set flags from this option if it has any
-	for flag in option.flags:
-		flag_manager.set_flag(flag)
-
-	quest_manager.validate_active_quest_requirements()
-
-	# Queue option actions instead of running immediately
-
-	if option.actions.size() > 0:
-		pending_actions.append_array(option.actions)
-
-	# Advance to the next dialog entry if it exists
-
-	if option.next != "":
-		var next_entry := get_entry_by_id(npc_id, option.next)
-
-		if next_entry:
-			set_active_dialog(npc_id, DialogState.State.COMPLETED)
-			next_entry.state = DialogState.State.ACTIVE
-			show_dialog_by_entry_id(next_entry.id, npc_id)
-	else:
-		dialog_ui.hide_ui()
+func current_dialogue_id() -> String:
+	return _active_id
 
 func is_showing_dialog() -> bool:
 	return is_instance_valid(dialog_ui) and dialog_ui.visible
 
-func get_npc_dialog(npc_id: String) -> DialogResource:
-	dialog_resource = dialog_registry.get(npc_id)
+func _entry_by_id(dialog: DialogResource, id: String) -> DialogEntry:
+	if dialog != null:
+		for entry in dialog.entries:
+			if entry.id == id:
+				return entry
 
-	return dialog_resource
+	return null
 
-func get_active_dialog_entry(npc_id: String) -> DialogEntry:
-	var dialog = get_npc_dialog(npc_id)
+func _state_of(dialog: DialogResource, entry: DialogEntry) -> int:
+	return _progress.get(dialog.npc_id, {}).get(entry.id, entry.state)
 
-	if dialog == null:
-		return null
+func _set_state(dialog: DialogResource, entry: DialogEntry, state: int) -> void:
+	if not _progress.has(dialog.npc_id):
+		_progress[dialog.npc_id] = {}
 
-	var matches = dialog.entries.filter(func(entry): return entry.state == DialogState.State.ACTIVE)
-
-	return matches.front() if not matches.is_empty() else null
-
-func set_active_dialog(npc_id: String, state: int):
-	var dialog = get_active_dialog_entry(npc_id)
-
-	dialog.state = state
-
-func get_entry_by_id(npc_id: String, entry_id: String) -> DialogEntry:
-	var dialog := get_npc_dialog(npc_id)
-
-	if dialog == null:
-		return null
-
-	for entry in dialog.entries:
-		if entry.id == entry_id:
-			return entry
-
-	return null  # Not found
-
-
-# Save all dialog entry states across all NPCs
+	_progress[dialog.npc_id][entry.id] = state
 
 func save_dialogs() -> Dictionary:
-	var all_data := {}
+	var data := {}
 
-	for npc_id in dialog_registry.keys():
-		var dialog_data: DialogResource = dialog_registry.get(npc_id)
-
-		if dialog_data == null:
-			continue
-
-		var entry_states := {}
-
-		for entry in dialog_data.entries:
-			entry_states[entry.id] = entry.state
-
-		all_data[npc_id] = entry_states  # Just save { entry_id: state } for each NPC
-
-	return all_data
-
-
-# Load all dialog entry states from saved data
-
-func load_dialogs(data: Dictionary):
-	for npc in dialog_registry:
-		var dialog: DialogResource = dialog_registry[npc]
-		var saved: Dictionary = data.get(npc, {})
+	for npc_id in dialog_registry:
+		var dialog: DialogResource = dialog_registry[npc_id]
+		var entries := {}
 
 		for entry in dialog.entries:
-			entry.state = saved.get(
-				entry.id, default_states.get(npc, {}).get(entry.id, DialogState.State.PENDING)
-			)
+			entries[entry.id] = _state_of(dialog, entry)
+
+		data[npc_id] = entries
+
+	return data
+
+func load_dialogs(data: Dictionary) -> void:
+	if is_showing_dialog():
+		dialog_ui.hide_ui()
+
+	_progress = data.duplicate(true)
+
+func entries_for_npc(npc_id: String) -> Array[DialogEntry]:
+	var dialog := dialog_registry.get(npc_id) as DialogResource
+
+	return dialog.entries if dialog != null else []

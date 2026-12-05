@@ -1,7 +1,7 @@
 class_name HexBattleAI
 extends RefCounted
 ## Bounded tactical search using public information and legal native commands.
-const Simulation = preload("res://Scripts/Hex/Rules/BattleSimulation.gd")
+const Simulation = preload("res://Scripts/Hex/Rules/HexBattleSimulation.gd")
 const SEARCH_BUDGET := 180
 const ACTION_LIMIT := 64
 

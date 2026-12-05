@@ -1,7 +1,7 @@
 class_name HexBattleTaskStateValidator
 extends RefCounted
 ## Handlers declare required fields next to their implementation.
-const Schema = preload("res://Scripts/Hex/Rules/BattleValueSchema.gd")
+const Schema = preload("res://Scripts/Hex/Rules/HexBattleValueSchema.gd")
 var error := ""
 var _catalog: HexBattleCardCatalog
 var _cards: HexBattleCardStateValidator

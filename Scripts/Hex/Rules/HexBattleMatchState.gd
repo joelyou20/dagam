@@ -1,7 +1,7 @@
 class_name HexBattleMatchState
 extends RefCounted
 ## Canonical runtime state is separate from authored rules and card cards_by_id.
-const RandomSource = preload("res://Scripts/Hex/Rules/BattleRandom.gd")
+const RandomSource = preload("res://Scripts/Hex/Rules/HexBattleRandom.gd")
 var data: Dictionary = {}
 
 func create(

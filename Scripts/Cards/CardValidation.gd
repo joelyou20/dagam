@@ -27,10 +27,10 @@ static func errors_for(card: CardResource) -> Array[String]:
 	if (
 		not is_finite(card.height)
 		or card.height <= 0
-		or card.footprint.x < 1
-		or card.footprint.y < 1
+		or card.size_in_cells.x < 1
+		or card.size_in_cells.y < 1
 	):
-		errors.append("Invalid world height or footprint")
+		errors.append("Invalid world height or size_in_cells")
 
 	if (
 		not card.collision_size.is_finite()

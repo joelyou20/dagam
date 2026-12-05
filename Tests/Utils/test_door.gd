@@ -30,7 +30,7 @@ func before_each():
 	door.target_scene = "TestScene"
 	door.spawn_point_name = "CustomSpawn"
 	door.auto_transition = true
-	door.scene_manager = fake_scene_manager
+	door.load_destination = fake_scene_manager.load_scene
 	door.player_group = "Player"
 	door.interact_node = "Interact"
 

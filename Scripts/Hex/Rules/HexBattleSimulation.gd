@@ -1,8 +1,8 @@
 class_name HexBattleSimulation
 extends RefCounted
 ## A forward model owns its own table; catalog and rule Resources remain shared.
-const Hints = preload("res://Scripts/Hex/Rules/BattleAIHints.gd")
-const EffectHints = preload("res://Scripts/Hex/Rules/EffectAIHints.gd")
+const Hints = preload("res://Scripts/Hex/Rules/HexBattleAIHints.gd")
+const EffectHints = preload("res://Scripts/Hex/Rules/HexEffectAIHints.gd")
 var table: HexBattleTable
 var hints: HexBattleAIHints
 var observer: int

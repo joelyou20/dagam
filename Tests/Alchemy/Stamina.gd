@@ -26,7 +26,7 @@ func capture(name: String) -> void:
 func eat_carrot() -> Dictionary:
 	var carrot: CardResource = AlchemyManager.catalog.source_card("carrot")
 
-	return AlchemyManager.transact(AlchemyManager.consume_food.bind(carrot))
+	return PlayerManager.consume_food(carrot)
 
 func run() -> void:
 	AlchemyManager.save_path = "user://stamina-test.json"
@@ -166,7 +166,7 @@ func check_food_and_saves() -> void:
 	)
 	check(AlchemyManager.save_collection() == before, "Failed save rolls back stamina and card")
 	AlchemyManager.save_path = path
-	check(AlchemyManager.rest().ok, "Sleep succeeds")
+	check(PlayerManager.rest().ok, "Sleep succeeds")
 	check(PlayerManager.player.stamina == 100, "Sleep restores all stamina")
 	check(PlayerManager.player.food_restored == 0, "Sleep resets food allowance")
 	check(not eat_carrot().ok, "Full stamina cannot waste food")

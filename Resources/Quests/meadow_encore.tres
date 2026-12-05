@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
 [ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="objective"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="reward"]
-[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.XP.gd" id="xp"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestRewardXP.gd" id="xp"]
 
 [sub_resource type="Resource" id="Objective0"]
 script = ExtResource("objective")

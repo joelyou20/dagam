@@ -54,7 +54,7 @@ func _ready() -> void:
 	super._ready()
 
 func size_in_grid_cells() -> Vector2i:
-	return card_resource.footprint if card_resource != null else Vector2i.ONE
+	return card_resource.size_in_cells if card_resource != null else Vector2i.ONE
 
 func is_interactable() -> bool:
 	return (
@@ -154,3 +154,11 @@ func refresh_presentation() -> void:
 		display_height = $Visual.configure(card, ZoneGrid.CELL_SIZE)
 		$Body.configure(card, ZoneGrid.CELL_SIZE)
 		$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
+
+func set_source_available(available: bool) -> void:
+	visible = available
+	is_enabled = available
+	var body := get_node_or_null("Body") as CollisionObject2D
+
+	if body != null:
+		body.collision_layer = 1 if available else 0

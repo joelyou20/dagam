@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://7ro24nlx3ugf" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
 [ext_resource type="Script" uid="uid://cry173qpj27b5" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Script" uid="uid://b1olabk2ohedq" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
-[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" uid="uid://bnym58mrhhjq1" path="res://Scripts/Cards/CardSpriteResource.gd" id="sprite_script"]
 
 [sub_resource type="Resource" id="Effect_0"]
 script = ExtResource("effect_type")
@@ -34,6 +34,6 @@ world_key = "simple-house"
 visual = SubResource("appearance")
 sprite_index = 77
 height = 89.6
-footprint = Vector2i(3, 3)
+size_in_cells = Vector2i(3, 3)
 solid = true
 collision_size = Vector2(64, 64)

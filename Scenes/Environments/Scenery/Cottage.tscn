@@ -17,7 +17,7 @@ shape = SubResource("RectangleShape2D_a8t58")
 
 [node name="PlacementFootprint" type="Node2D" parent="." unique_id=234562611 groups=["grid_obstacle"]]
 position = Vector2(0, -16)
-metadata/footprint = Vector2i(6, 4)
+metadata/size_in_cells = Vector2i(6, 4)
 
 [node name="Appearance" type="Node2D" parent="." unique_id=637910464]
 position = Vector2(0, 32)

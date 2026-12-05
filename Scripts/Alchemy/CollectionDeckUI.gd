@@ -78,7 +78,7 @@ func refresh() -> void:
 		button.text = str(counts[id])
 		button.tooltip_text = AlchemyManager.cards[id].name + " · Remove"
 		button.modulate.a = (
-			1.0 if AlchemyManager.deck.available(id, AlchemyManager) >= counts[id] else 0.5
+			1.0 if AlchemyManager.deck.available(id, AlchemyManager.quantity) >= counts[id] else 0.5
 		)
 		button.pressed.connect(remove_card.bind(id))
 		button.mouse_entered.connect(func(): inspected.emit(id))
@@ -87,13 +87,17 @@ func refresh() -> void:
 		selection.add_child(button)
 
 func add_card(id: String) -> void:
-	AlchemyManager.transact(
-		func(): return {"ok": AlchemyManager.deck.add(id, AlchemyManager)}, false
+	AlchemyManager.apply_and_save(
+		func():
+			return {
+				"ok": AlchemyManager.deck.add(id, AlchemyManager.has_card, AlchemyManager.quantity)
+			},
+		false
 	)
 	refresh()
 
 func remove_card(id: String) -> void:
-	AlchemyManager.transact(
+	AlchemyManager.apply_and_save(
 		func():
 			AlchemyManager.deck.cards.erase(id)
 
@@ -143,5 +147,5 @@ func rename_deck() -> void:
 	mutate(func(): return AlchemyManager.deck.rename(name_input.text))
 
 func mutate(action: Callable) -> void:
-	AlchemyManager.transact(func(): return {"ok": action.call()}, false)
+	AlchemyManager.apply_and_save(func(): return {"ok": action.call()}, false)
 	refresh()

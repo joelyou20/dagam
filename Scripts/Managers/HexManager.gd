@@ -25,7 +25,8 @@ func ensure_match() -> bool:
 		session.request(
 			{
 				"op": "new",
-				"deck": AlchemyManager.deck.playable(AlchemyManager),
+				"deck":
+				AlchemyManager.deck.playable(AlchemyManager.has_card, AlchemyManager.quantity),
 				"seed": int(Time.get_unix_time_from_system())
 			}
 		)
@@ -46,7 +47,7 @@ func start_encounter(encounter: BattleEncounterResource, source := "", seed := 0
 	var result: Dictionary = session.request(
 		{
 			"op": "new",
-			"deck": AlchemyManager.deck.playable(AlchemyManager),
+			"deck": AlchemyManager.deck.playable(AlchemyManager.has_card, AlchemyManager.quantity),
 			"enemy": encounter.deck_id,
 			"encounter": metadata,
 			"seed": seed if seed else int(Time.get_unix_time_from_system())

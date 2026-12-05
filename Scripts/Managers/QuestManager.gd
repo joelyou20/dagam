@@ -6,16 +6,6 @@ var progress := Progress.new()
 var _quest_resources: Dictionary = {}
 var _instances: Dictionary = {}
 var _completing := false
-var _transaction: Callable
-var _grant_reward: Callable
-var _spend_cards: Callable
-
-func configure_transactions(
-	transaction: Callable, grant_reward: Callable, spend_cards: Callable
-) -> void:
-	_transaction = transaction
-	_grant_reward = grant_reward
-	_spend_cards = spend_cards
 
 func accept_quest(quest_name: QuestData.QuestName) -> void:
 	if quest_name > QuestData.QuestName.UNSET and quest_name < QuestData.QuestName.size():
@@ -33,33 +23,19 @@ func accept_quest_id(id: String) -> void:
 	validate_active_quest_requirements()
 
 func complete_quest(quest_id: String) -> bool:
-	if (
-		_completing
-		or not active_quests.has(quest_id)
-		or completed_quests.has(quest_id)
-		or not _transaction.is_valid()
-		or not _grant_reward.is_valid()
-	):
+	if _completing or not active_quests.has(quest_id) or completed_quests.has(quest_id):
 		return false
 
 	var quest: QuestResource = active_quests[quest_id]
 
-	if (
-		quest.turn_in_card != null
-		and (
-			not quest.requirements.all(
-				func(requirement): return requirement.validate_requirements()
-			)
-			or not quest.objectives.all(func(objective): return objective.is_complete())
-		)
-	):
+	if not _objectives_met(quest):
 		return false
 
 	if not quest.rewards.all(func(reward): return reward != null and reward.valid_reward()):
 		return false
 
 	_completing = true
-	var result: Dictionary = _transaction.call(_complete.bind(quest), false)
+	var result: Dictionary = AlchemyManager.apply_and_save(_complete.bind(quest), false)
 
 	_completing = false
 	_sync_views()
@@ -68,14 +44,14 @@ func complete_quest(quest_id: String) -> bool:
 
 func _complete(quest: QuestResource) -> Dictionary:
 	if quest.turn_in_card != null:
-		if quest.turn_in_amount <= 0 or not _spend_cards.is_valid():
+		if quest.turn_in_amount <= 0:
 			return {"ok": false, "message": "Invalid quest card requirement."}
 
-		if not _spend_cards.call(quest.turn_in_card.id, quest.turn_in_amount):
+		if not AlchemyManager.spend_cards(quest.turn_in_card.id, quest.turn_in_amount):
 			return {"ok": false, "message": "You do not have enough cards to turn in."}
 
 	for reward in quest.rewards:
-		var result: Dictionary = _grant_reward.call(reward)
+		var result: Dictionary = grant_reward_during_change(reward)
 
 		if not result.ok:
 			return result
@@ -154,11 +130,13 @@ func validate_active_quest_requirements() -> void:
 		):
 			continue
 
-		if (
-			quest.requirements.all(func(r): return r.validate_requirements())
-			and quest.objectives.all(func(o): return o.is_complete())
-		):
-			complete_quest(id)
+		complete_quest(id)
+
+func _objectives_met(quest: QuestResource) -> bool:
+	return (
+		quest.requirements.all(func(requirement): return requirement.validate_requirements())
+		and quest.objectives.all(func(objective): return objective.is_complete())
+	)
 
 func save_quests() -> Dictionary:
 	return {"active": active_quests.keys(), "completed": completed_quests.duplicate()}
@@ -206,3 +184,9 @@ func load_quests(data: Dictionary) -> bool:
 func _sync_views() -> void:
 	for id in _instances:
 		_instances[id].state = progress.state_of(id, _quest_resources[id].state)
+
+
+## The caller owns the save boundary for this reward and its completion state.
+
+func grant_reward_during_change(reward: QuestReward) -> Dictionary:
+	return reward.grant(AlchemyManager.grant_cards_for_object, PlayerManager.add_xp)

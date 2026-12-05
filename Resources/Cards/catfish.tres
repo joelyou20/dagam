@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="CardResource" format=3]
 [ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Cards/CardSprite.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSpriteResource.gd" id="sprite_script"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
 [sub_resource type="Resource" id="appearance"]
 script = ExtResource("sprite_script")
@@ -44,5 +44,5 @@ attack = 1
 health = 4
 unit_types = Array[String](["Cat", "Fish"])
 world_types = Array[String]([])
-footprint = Vector2i(1, 1)
+size_in_cells = Vector2i(1, 1)
 effects = Array[ExtResource("effect_type")]([SubResource("Effect_0"), SubResource("Effect_1")])

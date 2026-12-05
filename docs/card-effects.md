@@ -15,7 +15,7 @@ maintain a second hand-authored effect list in JSON.
 
 ## Implement a mechanic
 
-`Scripts/Hex/Effects/CardEffectRegistry.gd` is the battle composition root for
+`Scripts/Hex/Effects/HexCardEffectRegistry.gd` is the battle composition root for
 handlers. Its fixed registrations select implementations such as
 `AmbushCardEffect`, `HealOnStackCardEffect` and `SplitLaneDamageCardEffect`.
 Handlers declare their narrow constructor dependencies and register ordered event
@@ -59,7 +59,7 @@ the configured visibility. Several outputs or doors
 can connect to the same condition without changing the sensor. Use distinct flag
 keys for independent scene instances.
 
-`TriggerWeight.tscn` supplies a monitorable prop footprint separately from movement
+`TriggerWeight.tscn` supplies a monitorable prop area separately from movement
 collision. This also supports placed objects appearing after entering a zone.
 The Meadow pressure plate wires these reusable pieces in its saved scene. No puzzle
 reward class or map-specific puzzle manager remains.

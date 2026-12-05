@@ -112,7 +112,7 @@ func _check_authored_scene(area: String) -> void:
 	var packed := load(path) as PackedScene
 
 	check(packed != null, area + " is saved as an editable PackedScene")
-	var zone := packed.instantiate() as WorldZoneController
+	var zone := packed.instantiate() as ZoneController
 
 	check(zone != null, area + " uses the shared overworld zone contract")
 	check(zone.terrain != null and zone.spawn != null, area + " assigns terrain and spawn")
@@ -172,7 +172,7 @@ func _check_live_area(area: String) -> void:
 		area + " loads through the shared scene manager"
 	)
 	await pause(.15)
-	var zone: WorldZoneController = SceneManager.current_scene
+	var zone: ZoneController = SceneManager.current_scene
 	var reachable := _reachable_cells(zone)
 
 	check(not reachable.is_empty(), area + " player spawn has physical clearance")
@@ -209,7 +209,7 @@ func _clear_at(point: Vector2) -> bool:
 
 	return player.get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
-func _reachable_cells(zone: WorldZoneController) -> Dictionary:
+func _reachable_cells(zone: ZoneController) -> Dictionary:
 	var clear := {}
 
 	for cell in zone.terrain.get_used_cells():
@@ -248,7 +248,7 @@ func _reachable_cells(zone: WorldZoneController) -> Dictionary:
 
 	return reached
 
-func _check_auto_exit_clearance(zone: WorldZoneController, marker: Marker2D) -> void:
+func _check_auto_exit_clearance(zone: ZoneController, marker: Marker2D) -> void:
 	for node in zone.find_children("*", "Node2D", true, false):
 		if node.get("auto_transition") != true:
 			continue
@@ -261,7 +261,7 @@ func _check_auto_exit_clearance(zone: WorldZoneController, marker: Marker2D) -> 
 			zone.name + " return spawn cannot immediately re-enter " + node.name
 		)
 
-func _can_reach_exit(zone: WorldZoneController, reached: Dictionary, exit: Node2D) -> bool:
+func _can_reach_exit(zone: ZoneController, reached: Dictionary, exit: Node2D) -> bool:
 	var collision := exit.get_node("Area2D").get_child(0) as CollisionShape2D
 	var automatic: bool = exit.auto_transition
 
@@ -274,7 +274,7 @@ func _can_reach_exit(zone: WorldZoneController, reached: Dictionary, exit: Node2
 
 	return false
 
-func _check_player_step(zone: WorldZoneController, reached: Dictionary) -> void:
+func _check_player_step(zone: ZoneController, reached: Dictionary) -> void:
 	var first := zone.terrain.local_to_map(zone.terrain.to_local(player.global_position))
 
 	for direction in [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]:
@@ -439,7 +439,7 @@ func _check_inscription_and_rest() -> void:
 	check(bed != null and bed.item_id == "bed", "The cottage uses the shared inscribable bed scene")
 	var day: int = PlayerManager.player.day
 
-	check(AlchemyManager.rest().ok, "The shared rest action succeeds in the cottage")
+	check(PlayerManager.rest().ok, "The shared rest action succeeds in the cottage")
 	check(PlayerManager.player.day == day + 1, "Cottage rest advances the day")
 	check(PlayerManager.player.stamina > stamina - 10, "Cottage rest restores spent stamina")
 

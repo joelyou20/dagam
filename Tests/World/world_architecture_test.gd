@@ -1,5 +1,4 @@
 extends Node
-const Query = preload("res://Scripts/Zones/ZoneManager.gd")
 const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
 var checks := 0
 
@@ -42,10 +41,10 @@ func run() -> void:
 		first.get_node("Objects").get_child(0) == a,
 		"Unchanged actor identity survives committed world reconciliation"
 	)
-	var query := Query.new(first, manager.world_objects.records, manager.items)
+	var placement: ZoneManager = first.zone_manager()
 
 	check(
-		query.get_zone_object_records().all(
+		placement.get_zone_object_records().all(
 			func(object): return object.scene == first.scene_file_path
 		),
 		"Occupancy query reads only its scene"

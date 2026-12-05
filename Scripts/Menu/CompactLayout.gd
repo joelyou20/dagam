@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Every page shares this footprint. Content must scroll rather than resize the shell.
+## Every page shares the same panel size. Content must scroll rather than resize the shell.
 
 static func columns(screen: Vector2) -> int:
 	return 12 if screen.x >= 800 else 8 if screen.x >= 560 else 6

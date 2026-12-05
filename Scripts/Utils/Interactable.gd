@@ -4,7 +4,6 @@ extends Node2D
 @export var flags_enabled: Array[FlagData.FlagName]
 @export var player_group := "Player"
 @export var interaction_priority := 1
-var flag_manager := FlagManager
 var is_enabled := true
 
 func _ready() -> void:
@@ -18,7 +17,7 @@ func _ready() -> void:
 
 func interact() -> void:
 	for flag in flags_enabled:
-		flag_manager.set_flag(flag)
+		FlagManager.set_flag(flag)
 
 	_on_interact()
 

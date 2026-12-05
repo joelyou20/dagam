@@ -21,7 +21,7 @@ func configure(card_resource: CardResource, cell_size: float) -> float:
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	scale = (
 		Vector2.ONE
-		* appearance.fit(card_resource.height, card_resource.footprint.x * cell_size * 0.92)
+		* appearance.fit(card_resource.height, card_resource.size_in_cells.x * cell_size * 0.92)
 	)
 	offset = appearance.region.size * 0.5 - Vector2(appearance.used_rect.get_center())
 

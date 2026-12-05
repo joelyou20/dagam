@@ -42,7 +42,7 @@ func run() -> void:
 
 		check(
 			sheet.panel.get_global_rect().is_equal_approx(expected),
-			"Every tab keeps the inventory footprint"
+			"Every tab keeps the inventory panel size"
 		)
 		check(sheet.navigation.position.is_equal_approx(nav), "Navigation never moves between tabs")
 

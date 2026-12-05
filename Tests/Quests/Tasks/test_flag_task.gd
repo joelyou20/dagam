@@ -6,7 +6,7 @@ var fake_flag_manager: FlagManagerMock
 func before_each():
 	task = FlagTask.new()
 	fake_flag_manager = FlagManagerMock.new()
-	task.flag_manager = fake_flag_manager
+	task.is_flag_set = fake_flag_manager.is_flag_set
 
 func after_each():
 	task = null

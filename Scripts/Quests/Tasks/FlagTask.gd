@@ -1,13 +1,9 @@
 class_name FlagTask
 extends Task
 @export var flag: FlagData
-var flag_manager: Node
+var is_flag_set: Callable
 
 func validate_task() -> bool:
-	return (
-		flag != null
-		and (
-			(flag_manager if flag_manager != null else FlagManager).is_flag_set(flag.key)
-			== flag.value
-		)
-	)
+	var read_flag := is_flag_set if is_flag_set.is_valid() else FlagManager.is_flag_set
+
+	return flag != null and read_flag.call(flag.key) == flag.value

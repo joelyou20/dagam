@@ -1,9 +1,9 @@
 class_name HexBattleStateValidator
 extends RefCounted
 ## Offline preflight; validation never runs commands or changes the live match.
-const Schema = preload("res://Scripts/Hex/Rules/BattleValueSchema.gd")
-const Cards = preload("res://Scripts/Hex/Rules/BattleCardStateValidator.gd")
-const Tasks = preload("res://Scripts/Hex/Rules/BattleTaskStateValidator.gd")
+const Schema = preload("res://Scripts/Hex/Rules/HexBattleValueSchema.gd")
+const Cards = preload("res://Scripts/Hex/Rules/HexBattleCardStateValidator.gd")
+const Tasks = preload("res://Scripts/Hex/Rules/HexBattleTaskStateValidator.gd")
 const PHASES := [
 	"coin", "coinResult", "opening", "start", "pre", "combat", "resolve", "post", "end", "over"
 ]

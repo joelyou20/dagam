@@ -8,7 +8,7 @@ var current_scene: Node
 var fade_layer: FadeLayer
 var is_loading := false
 
-func register_direct_zone(zone: WorldZoneController) -> void:
+func register_direct_zone(zone: ZoneController) -> void:
 	if current_scene == zone:
 		return
 
@@ -66,7 +66,7 @@ func load_scene(
 	var player := PlayerManager.get_player_node() as PlayerController
 	var replaces_main_scene := previous != null and get_tree().current_scene == previous
 
-	# Detach the old scene before ready callbacks query the newly committed region.
+	# Detach the old scene before ready callbacks read the newly loaded zone.
 
 	if is_instance_valid(previous) and previous.get_parent() == scene_root:
 		scene_root.remove_child(previous)
@@ -98,7 +98,7 @@ func load_scene(
 	if replaces_main_scene:
 		get_tree().current_scene = candidate
 
-	_configure_player_for_zone(candidate as WorldZoneController)
+	_configure_player_for_zone(candidate as ZoneController)
 	_position_player(candidate, spawn_point_name)
 
 	if is_instance_valid(previous):
@@ -140,7 +140,7 @@ func _position_player(new_scene: Node, spawn_point_name: String) -> void:
 
 	if not spawn_point_name.is_empty():
 		spawn_point = new_scene.get_node_or_null(spawn_point_name)
-	elif new_scene is WorldZoneController:
+	elif new_scene is ZoneController:
 		spawn_point = new_scene.spawn
 
 	if is_instance_valid(player) and spawn_point is Node2D:
@@ -158,13 +158,13 @@ func position_player(point: Vector2) -> void:
 	if player.camera != null:
 		player.camera.reset_smoothing()
 
-func _configure_player_for_zone(zone: WorldZoneController) -> void:
+func _configure_player_for_zone(zone: ZoneController) -> void:
 	var player := PlayerManager.get_player_node() as PlayerController
 
 	if zone == null or player == null:
 		return
 
-	player.movement.set_can_enter(zone.can_enter)
+	player.movement.set_can_enter(zone.zone_manager().is_ground_walkable_at)
 	var bounds := zone.terrain_world_bounds()
 	var camera := player.camera
 
