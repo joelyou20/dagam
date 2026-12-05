@@ -16,7 +16,6 @@ const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var catalog = Catalog.new()
 var world_objects := ObjectState.new()
 var card_collection := CollectionState.new()
-var _card_serial := 0
 var deck = Decks.new()
 
 var save_path := "user://dagam-cards-v8.json"
@@ -28,6 +27,7 @@ var consumed: Dictionary = {}
 var discoveries: Dictionary = {}
 var seen_items: Dictionary = {}
 var random := RandomNumberGenerator.new()
+var _card_serial := 0
 
 func _ready() -> void:
 	random.randomize()
