@@ -1,5 +1,5 @@
 extends SceneTree
-const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
+const MatchState = preload("res://Scripts/Hex/Rules/HexBattleMatchState.gd")
 
 func _initialize() -> void:
 	var rules = load("res://Resources/Hex/Rules/standard.tres")

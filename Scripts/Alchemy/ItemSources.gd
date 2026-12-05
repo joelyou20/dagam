@@ -36,7 +36,7 @@ func _register_sources() -> void:
 			continue
 
 		if actor is WorldSpriteController:
-			actor.zone_query = _zone_query()
+			actor.zone_manager = _zone_manager()
 
 		var renewable := actor.item_id in renewable_items
 		var suffix := "/day-%d" % day if renewable and day > 1 else ""
@@ -108,7 +108,7 @@ func refresh() -> void:
 				continue
 
 			if actor is WorldSpriteController:
-				actor.zone_query = _zone_query()
+				actor.zone_manager = _zone_manager()
 
 			actor.instance_id = id
 			actor.item_id = object.item
@@ -116,12 +116,12 @@ func refresh() -> void:
 			add_child(actor)
 			_dynamic[id] = actor
 
-	var zone := get_parent() as WorldZoneController
+	var zone := get_parent() as ZoneController
 
 	if zone != null:
 		zone.refresh_sprite_spawns.call_deferred()
 
-func _zone_query() -> ZoneManager:
-	var zone := get_parent() as WorldZoneController
+func _zone_manager() -> ZoneManager:
+	var zone := get_parent() as ZoneController
 
-	return zone.zone_query() if zone != null else null
+	return zone.zone_manager() if zone != null else null

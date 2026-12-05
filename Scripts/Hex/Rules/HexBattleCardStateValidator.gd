@@ -1,7 +1,7 @@
 class_name HexBattleCardStateValidator
 extends RefCounted
 ## Instance identity and attachments are validated independently from presentation.
-const Schema = preload("res://Scripts/Hex/Rules/BattleValueSchema.gd")
+const Schema = preload("res://Scripts/Hex/Rules/HexBattleValueSchema.gd")
 const NUMBERS := [
 	"hp",
 	"baseHp",

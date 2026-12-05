@@ -5,7 +5,7 @@ Godot authoring and [the meadow guide](world/meadow-test.md) for the playable sc
 
 Movement uses physical WASD keys, one cardinal grid step at a time. Pressing toward
 a blocked cell still changes facing. The shared grid is 32 pixels; multi-cell props
-use their configured footprints. Walking is restricted to painted walkable terrain
+use their configured occupied_cell_sizes. Walking is restricted to painted walkable terrain
 and collision-free cells. The former 3D gravity, ledge recovery and skybox are retired.
 
 Player and NPC sprites use nearest filtering. Menus and dialogue retain MSDF fonts.

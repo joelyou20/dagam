@@ -19,7 +19,7 @@ Lily Sprite flees, and Worm stays in place. `WorldSpriteController` owns each
 actor's facing, destination, timers and random state.
 
 `WorldController` opens the configured starting zone when using the world
-wrapper. A direct zone can use `WorldZoneController` with a placed
+wrapper. A direct zone can use `ZoneController` with a placed
 `Scenes/Player.tscn`. The zone supplies its terrain and schedules sprite
 spawns. `PlayerController` owns input, movement, camera setup and positioning
 at spawn markers. `ZoneManager` checks whether a sprite can occupy named

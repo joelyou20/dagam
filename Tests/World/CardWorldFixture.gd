@@ -18,7 +18,7 @@ func pause(seconds := 0.12) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 func grant(item: String, count := 1) -> void:
-	AlchemyManager.transact(
+	AlchemyManager.apply_and_save(
 		func():
 			AlchemyManager.grant_cards_for_object(item, count)
 

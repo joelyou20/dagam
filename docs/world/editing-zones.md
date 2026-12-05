@@ -38,7 +38,7 @@ Source state is scoped to its saved zone, so separate maps cannot share study or
 puzzle completion accidentally.
 
 A source's **Card Resource** is an immutable Resource reference. Use **Make
-Unique** before changing appearance or footprint for one placement. Scene-local
+Unique** before changing appearance or size in cells for one placement. Scene-local
 appearance changes and root scaling are honored during play. Shared card assets in `Resources/Cards` are authored directly
 in Godot. Export their JSON only when updating artwork tool inputs; see
 [card authoring](../content-authoring.md).

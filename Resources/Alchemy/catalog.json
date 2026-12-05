@@ -2126,7 +2126,7 @@
       "card_id": "IT-001",
       "sprite": 0,
       "height": 20.48,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2142,7 +2142,7 @@
       "card_id": "IT-002",
       "sprite": 6,
       "height": 16.64,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2158,7 +2158,7 @@
       "card_id": "IT-003",
       "sprite": 1,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2174,7 +2174,7 @@
       "card_id": "IT-004",
       "sprite": 2,
       "height": 20.48,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2190,7 +2190,7 @@
       "card_id": "IT-005",
       "sprite": 8,
       "height": 15.36,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2205,7 +2205,7 @@
       "card_id": "IT-006",
       "sprite": 9,
       "height": 20.48,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2220,7 +2220,7 @@
       "card_id": "IT-007",
       "sprite": 3,
       "height": 96.0,
-      "footprint": [
+      "size_in_cells": [
         3,
         3
       ],
@@ -2240,7 +2240,7 @@
       "card_id": "IT-008",
       "sprite": 4,
       "height": 96.0,
-      "footprint": [
+      "size_in_cells": [
         3,
         3
       ],
@@ -2260,7 +2260,7 @@
       "card_id": "IT-009",
       "sprite": 10,
       "height": 20.48,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2275,7 +2275,7 @@
       "card_id": "IT-010",
       "sprite": 16,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2290,7 +2290,7 @@
       "card_id": "IT-011",
       "sprite": 5,
       "height": 23.04,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2305,7 +2305,7 @@
       "card_id": "IT-012",
       "sprite": 17,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2320,7 +2320,7 @@
       "card_id": "IT-013",
       "sprite": 14,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2336,7 +2336,7 @@
       "card_id": "IT-014",
       "sprite": 15,
       "height": 51.2,
-      "footprint": [
+      "size_in_cells": [
         1,
         2
       ],
@@ -2352,7 +2352,7 @@
       "card_id": "IT-015",
       "sprite": 11,
       "height": 26.88,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2367,7 +2367,7 @@
       "card_id": "IT-016",
       "sprite": 7,
       "height": 12.8,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2382,7 +2382,7 @@
       "card_id": "IT-017",
       "sprite": 18,
       "height": 33.28,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -2400,7 +2400,7 @@
       "card_id": "IT-018",
       "sprite": 19,
       "height": 12.8,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2415,7 +2415,7 @@
       "card_id": "IT-019",
       "sprite": 20,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2430,7 +2430,7 @@
       "card_id": "IT-020",
       "sprite": 21,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2446,7 +2446,7 @@
       "card_id": "IT-021",
       "sprite": 22,
       "height": 17.92,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2461,7 +2461,7 @@
       "card_id": "IT-022",
       "sprite": 24,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         2,
         1
       ],
@@ -2476,7 +2476,7 @@
       "card_id": "IT-023",
       "sprite": 25,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2491,7 +2491,7 @@
       "card_id": "IT-024",
       "sprite": 26,
       "height": 38.4,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2506,7 +2506,7 @@
       "card_id": "IT-025",
       "sprite": 27,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2521,7 +2521,7 @@
       "card_id": "IT-026",
       "sprite": 28,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2536,7 +2536,7 @@
       "card_id": "IT-027",
       "sprite": 29,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2551,7 +2551,7 @@
       "card_id": "IT-028",
       "sprite": 30,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2567,7 +2567,7 @@
       "card_id": "IT-029",
       "sprite": 31,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2582,7 +2582,7 @@
       "card_id": "IT-030",
       "sprite": 32,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2597,7 +2597,7 @@
       "card_id": "IT-031",
       "sprite": 33,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2612,7 +2612,7 @@
       "card_id": "IT-032",
       "sprite": 34,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2627,7 +2627,7 @@
       "card_id": "IT-033",
       "sprite": 35,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2642,7 +2642,7 @@
       "card_id": "IT-034",
       "sprite": 36,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2657,7 +2657,7 @@
       "card_id": "IT-035",
       "sprite": 37,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2672,7 +2672,7 @@
       "card_id": "IT-036",
       "sprite": 38,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2687,7 +2687,7 @@
       "card_id": "IT-037",
       "sprite": 40,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2700,7 +2700,7 @@
       "card_id": "IT-038",
       "sprite": 41,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2713,7 +2713,7 @@
       "card_id": "IT-039",
       "sprite": 42,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2726,7 +2726,7 @@
       "card_id": "IT-040",
       "sprite": 43,
       "height": 56.32,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -2740,7 +2740,7 @@
       "card_id": "IT-041",
       "sprite": 44,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2753,7 +2753,7 @@
       "card_id": "IT-042",
       "sprite": 45,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2766,7 +2766,7 @@
       "card_id": "IT-043",
       "sprite": 46,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2779,7 +2779,7 @@
       "card_id": "IT-044",
       "sprite": 47,
       "height": 56.32,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -2793,7 +2793,7 @@
       "card_id": "IT-045",
       "sprite": 48,
       "height": 56.32,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -2807,7 +2807,7 @@
       "card_id": "IT-046",
       "sprite": 49,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2820,7 +2820,7 @@
       "card_id": "IT-047",
       "sprite": 50,
       "height": 30.72,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2833,7 +2833,7 @@
       "card_id": "IT-048",
       "sprite": 51,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2846,7 +2846,7 @@
       "card_id": "IT-049",
       "sprite": 52,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2859,7 +2859,7 @@
       "card_id": "IT-050",
       "sprite": 53,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2872,7 +2872,7 @@
       "card_id": "IT-051",
       "sprite": 54,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2885,7 +2885,7 @@
       "card_id": "IT-052",
       "sprite": 55,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2898,7 +2898,7 @@
       "card_id": "IT-053",
       "sprite": 56,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2912,7 +2912,7 @@
       "card_id": "IT-054",
       "sprite": 57,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2925,7 +2925,7 @@
       "card_id": "IT-055",
       "sprite": 58,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2939,7 +2939,7 @@
       "card_id": "IT-056",
       "sprite": 59,
       "height": 25.6,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2952,7 +2952,7 @@
       "card_id": "IT-057",
       "sprite": 60,
       "height": 51.2,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -2970,7 +2970,7 @@
       "card_id": "IT-058",
       "sprite": 61,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2983,7 +2983,7 @@
       "card_id": "IT-059",
       "sprite": 62,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -2997,7 +2997,7 @@
       "card_id": "IT-060",
       "sprite": 63,
       "height": 51.2,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -3015,7 +3015,7 @@
       "card_id": "IT-061",
       "sprite": 64,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3028,7 +3028,7 @@
       "card_id": "IT-062",
       "sprite": 65,
       "height": 51.2,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],
@@ -3046,7 +3046,7 @@
       "card_id": "IT-063",
       "sprite": 66,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3059,7 +3059,7 @@
       "card_id": "IT-064",
       "sprite": 67,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3072,7 +3072,7 @@
       "card_id": "IT-065",
       "sprite": 68,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3085,7 +3085,7 @@
       "card_id": "IT-066",
       "sprite": 69,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3098,7 +3098,7 @@
       "card_id": "IT-067",
       "sprite": 70,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3111,7 +3111,7 @@
       "card_id": "IT-068",
       "sprite": 71,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3124,7 +3124,7 @@
       "card_id": "IT-069",
       "sprite": 72,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3137,7 +3137,7 @@
       "card_id": "IT-070",
       "sprite": 73,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3150,7 +3150,7 @@
       "card_id": "IT-071",
       "sprite": 74,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3163,7 +3163,7 @@
       "card_id": "IT-072",
       "sprite": 75,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3176,7 +3176,7 @@
       "card_id": "IT-073",
       "sprite": 76,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3189,7 +3189,7 @@
       "card_id": "IT-074",
       "sprite": 77,
       "height": 89.6,
-      "footprint": [
+      "size_in_cells": [
         3,
         3
       ],
@@ -3207,7 +3207,7 @@
       "card_id": "IT-075",
       "sprite": 78,
       "height": 89.6,
-      "footprint": [
+      "size_in_cells": [
         3,
         3
       ],
@@ -3225,7 +3225,7 @@
       "card_id": "IT-076",
       "sprite": 79,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3238,7 +3238,7 @@
       "card_id": "IT-077",
       "sprite": 80,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3251,7 +3251,7 @@
       "card_id": "IT-078",
       "sprite": 81,
       "height": 32.0,
-      "footprint": [
+      "size_in_cells": [
         1,
         1
       ],
@@ -3264,7 +3264,7 @@
       "card_id": "IT-079",
       "sprite": 82,
       "height": 51.2,
-      "footprint": [
+      "size_in_cells": [
         2,
         2
       ],

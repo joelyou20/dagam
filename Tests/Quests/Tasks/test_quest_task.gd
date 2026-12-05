@@ -10,7 +10,7 @@ var fake_quest_manager: QuestManagerMock
 func before_each():
 	task = QuestTask.new()
 	fake_quest_manager = QuestManagerMock.new()
-	task.quest_manager = fake_quest_manager  # Add this var to your class
+	task.get_quest_by_name = fake_quest_manager.get_quest
 
 func after_each():
 	task = null

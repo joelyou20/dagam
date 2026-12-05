@@ -43,7 +43,7 @@ func valid(data: Dictionary) -> bool:
 		and _valid_seen(data.get("seen_items", {}))
 		and _valid_sprite_spawn_history(data.sprite_spawn_history)
 		and _valid_discoveries(data)
-		and deck.valid_library(data.get("decks"), self)
+		and deck.valid_library(data.get("decks"), func(id): return cards.has(id))
 		and _valid_object_records(data)
 		and _valid_spawned_sprites(data.objects)
 		and _valid_progress(data.get("progress"))

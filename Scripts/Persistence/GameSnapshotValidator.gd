@@ -1,7 +1,7 @@
 extends RefCounted
 const Session = preload("res://Scripts/Hex/HexSession.gd")
 
-static func validate(data: Variant, systems: Dictionary) -> bool:
+static func validate(data: Variant, checks: Dictionary) -> bool:
 	if not data is Dictionary:
 		return false
 
@@ -11,12 +11,12 @@ static func validate(data: Variant, systems: Dictionary) -> bool:
 
 	return (
 		valid_destination(data)
-		and systems.alchemy.valid_collection(data.alchemy)
+		and checks.collection.call(data.alchemy)
 		and valid_story(data)
-		and systems.quests.valid_quests(data.quests)
+		and checks.quests.call(data.quests)
 		and valid_player(data.player)
-		and valid_dialogs(data.dialogs, systems.dialogs)
-		and systems.flags.valid_flags(data.flags)
+		and valid_dialogs(data.dialogs, checks.dialog_entries)
+		and checks.flags.call(data.flags)
 		and valid_hex(data.hex)
 	)
 
@@ -47,16 +47,16 @@ static func valid_player(data: Dictionary) -> bool:
 		and data.xp_growth_rate >= 1
 	)
 
-static func valid_dialogs(data: Dictionary, dialogs: Node) -> bool:
+static func valid_dialogs(data: Dictionary, dialog_entries: Callable) -> bool:
 	for npc in data:
-		if not dialogs.dialog_registry.has(npc) or not data[npc] is Dictionary:
-			return false
+		var entries: Array = dialog_entries.call(npc)
 
-		var dialog_resource: DialogResource = dialogs.dialog_registry[npc]
+		if entries.is_empty() or not data[npc] is Dictionary:
+			return false
 
 		for id in data[npc]:
 			if (
-				not dialog_resource.entries.any(func(entry): return entry.id == id)
+				not entries.any(func(entry): return entry.id == id)
 				or not integer(data[npc][id], DialogState.State.size() - 1)
 			):
 				return false

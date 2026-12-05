@@ -1,19 +1,37 @@
 @tool
-class_name WorldZoneController
+class_name ZoneController
 extends Node2D
 ## Composition boundary. Layout, navigation and placements are saved Godot nodes.
 @export var terrain: TileMapLayer
 @export var solids: TileMapLayer
 @export var spawn: Marker2D
 
-var _zone_query: ZoneManager
+var _zone_manager: ZoneManager
 
-func zone_query() -> ZoneManager:
-	if _zone_query == null:
-		_zone_query = ZoneManager.new(self, {}, AlchemyManager.items)
-		_zone_query.record_source = func(): return AlchemyManager.world_objects.records
+func zone_manager() -> ZoneManager:
+	if _zone_manager == null:
+		_zone_manager = ZoneManager.new(
+			scene_file_path,
+			func(): return AlchemyManager.world_objects.records,
+			AlchemyManager.items,
+			contains_point,
+			can_enter,
+			_has_authored_obstacle
+		)
 
-	return _zone_query
+	return _zone_manager
+
+func _has_authored_obstacle(point: Vector2, size: Vector2i) -> bool:
+	for node in find_children("*", "Node2D", true, false):
+		if (
+			node.is_in_group("grid_obstacle")
+			and GridMath.overlap(
+				point, size, node.global_position, node.get_meta("size_in_cells", Vector2i.ONE)
+			)
+		):
+			return true
+
+	return false
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -41,9 +59,9 @@ func terrain_world_bounds() -> Rect2:
 
 func refresh_sprite_spawns() -> void:
 	var spawner := WorldSpriteSpawner.for_zone(
-		self,
+		scene_file_path,
 		AlchemyManager.world_objects.records,
-		zone_query(),
+		zone_manager().can_actor_enter_grid_cells,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
 		PlayerManager.player.day
@@ -52,7 +70,7 @@ func refresh_sprite_spawns() -> void:
 	if not spawner.needs_spawns():
 		return
 
-	var result := AlchemyManager.transact(
+	var result := AlchemyManager.apply_and_save(
 		func(): return {"ok": true, "spawned": spawner.spawn_for_zone_visit()}, false
 	)
 

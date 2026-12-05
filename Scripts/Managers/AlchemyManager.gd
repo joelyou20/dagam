@@ -32,7 +32,6 @@ var _card_serial := 0
 
 func _ready() -> void:
 	random.randomize()
-	QuestManager.configure_transactions(transact, grant_reward, spend_cards)
 
 	if not catalog.load_catalog():
 		push_error("Invalid content catalog: " + str(catalog.errors))
@@ -62,7 +61,7 @@ func transform(instance_id: String, item_id: String) -> Dictionary:
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := transact(_study_source.bind(instance_id, item_id), false)
+	var result := apply_and_save(_study_source.bind(instance_id, item_id), false)
 
 	if result.ok:
 		transformed.emit(result.card, items[item_id])
@@ -151,7 +150,10 @@ func grant_resource(item: CardResource, amount := 1) -> bool:
 
 	var card: Dictionary = cards[item.id]
 
-	return transact(func(): return {"ok": grant_cards_for_object(card.item_id, amount)}).ok
+	return apply_and_save(func(): return {"ok": grant_cards_for_object(card.item_id, amount)}).ok
+
+func has_card(id: String) -> bool:
+	return cards.has(id)
 
 func quantity(card_id: String) -> int:
 	return card_collection.quantity(card_id)
@@ -160,9 +162,11 @@ func card_known(card_id: String) -> bool:
 	return quantity(card_id) > 0 or discoveries.values().any(func(ids): return card_id in ids)
 
 func save_collection() -> Dictionary:
+	return collection_snapshot().merged({"story": Story.capture()})
+
+func collection_snapshot() -> Dictionary:
 	return {
 		"version": 8,
-		"story": Story.capture(),
 		"decks": deck.save(),
 		"quick_slots": quick_slots.duplicate(),
 		"sprite_spawn_history": sprite_spawn_history.duplicate(true),
@@ -189,12 +193,20 @@ func _restore_object_records(saved_records: Dictionary) -> void:
 	var copies := {}
 
 	for id in saved_records:
-		var record: Dictionary = saved_records[id]
+		var record: Dictionary = saved_records[id].duplicate(true)
+
+		# Version 8 saves used this name for the same grid dimensions.
+
+		if record.has("footprint"):
+			if not record.has("size_in_cells"):
+				record.size_in_cells = record["footprint"]
+
+			record.erase("footprint")
 
 		if record.state == "card":
 			copies[id] = record
 		else:
-			objects[id] = record.duplicate(true)
+			objects[id] = record
 
 	world_objects.records = objects
 	card_collection.restore(copies)
@@ -287,9 +299,6 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 func _persist() -> bool:
 	return SaveFile.write_text(save_path, JSON.stringify(save_collection()))
 
-func grant_reward(reward: QuestReward) -> Dictionary:
-	return reward.grant(grant_cards_for_object, PlayerManager.add_xp)
-
 func sprite(item_id: String) -> AtlasTexture:
 	return catalog.sprite(item_id)
 
@@ -297,7 +306,7 @@ func mark_seen(item_id: String) -> void:
 	if seen_items.has(item_id):
 		return
 
-	transact(
+	apply_and_save(
 		func():
 			seen_items[item_id] = true
 
@@ -305,7 +314,7 @@ func mark_seen(item_id: String) -> void:
 		false
 	)
 
-func transact(action: Callable, refresh_world := true) -> Dictionary:
+func apply_and_save(action: Callable, refresh_world := true) -> Dictionary:
 	var previous := save_collection()
 	var result: Dictionary = action.call()
 
@@ -333,7 +342,7 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 		return false
 
 	return (
-		transact(
+		apply_and_save(
 			func():
 				quick_slots[index] = card_id
 
@@ -343,21 +352,10 @@ func pin_quick_slot(index: int, card_id: String) -> bool:
 		. ok
 	)
 
-func rest() -> Dictionary:
-	return transact(_advance_day)
-
-func _advance_day() -> Dictionary:
+func expire_zone_sources(day: int) -> void:
 	world_objects.expire_daily_objects()
-
-	PlayerManager.player.day += 1
-	world_objects.discard_expired_records(PlayerManager.player.day)
-	WorldSpriteSpawner.discard_expired_rolls(sprite_spawn_history.rolls, PlayerManager.player.day)
-	Stamina.new(PlayerManager.player).reset_day()
-
-	return {"ok": true}
-
-func consume_food(card: CardResource) -> Dictionary:
-	return Stamina.new(PlayerManager.player).eat(card, func(): return spend_cards(card.id))
+	world_objects.discard_expired_records(day)
+	WorldSpriteSpawner.discard_expired_rolls(sprite_spawn_history.rolls, day)
 
 func item_seen(item_id: String) -> bool:
 	return seen_items.has(item_id) or card_known(card_for_item(item_id).get("id", ""))

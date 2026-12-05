@@ -1,3 +1,4 @@
+class_name PlayerStamina
 extends RefCounted
 const TRANSFORM_COST := 10
 var state: PlayerResource

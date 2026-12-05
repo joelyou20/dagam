@@ -28,9 +28,9 @@ func run() -> void:
 	await pause(0.5)
 	player = PlayerManager.get_player_node()
 	spawner = WorldSpriteSpawner.for_zone(
-		SceneManager.current_scene,
+		SceneManager.current_scene.scene_file_path,
 		AlchemyManager.world_objects.records,
-		ZoneGrid.zone_query(),
+		ZoneGrid.zone_manager().can_actor_enter_grid_cells,
 		AlchemyManager.sprite_spawn_history.rolls,
 		AlchemyManager.random,
 		PlayerManager.player.day
@@ -132,8 +132,8 @@ func free_point() -> Vector2:
 			var point := (Vector2(x, y) + Vector2.ONE * 0.5) * 32
 
 			if (
-				ZoneGrid.zone_query().can_actor_enter_grid_cells(point)
-				and ZoneGrid.zone_query().can_actor_enter_grid_cells(point + Vector2.RIGHT * 32)
+				ZoneGrid.zone_manager().can_actor_enter_grid_cells(point)
+				and ZoneGrid.zone_manager().can_actor_enter_grid_cells(point + Vector2.RIGHT * 32)
 			):
 				return point
 

@@ -17,7 +17,7 @@ func check(value: bool, message: String) -> void:
 
 func run() -> void:
 	var actions := ActionManager.new()
-	var context := WorldCardUseContext.new()
+	var context := CardActionContext.new()
 
 	context.card = load("res://Resources/Cards/rock.tres")
 	context.scene = "independent-zone"

@@ -1,33 +1,25 @@
 extends Node
 
 const DIALOG_UI_SCENE = preload("res://Scenes/UI/DialogUI.tscn")
-const DEFINITIONS := "res://Resources/Dialog/"
+const DIALOG_RESOURCE_DIRECTORY := "res://Resources/Dialog/"
 var dialog_ui: DialogUI
 var dialog_registry: Dictionary = {}
-var flag_manager: FlagManager
-var quest_manager: QuestManager
 var _progress: Dictionary = {}
 var _active_id := ""
 var _active_dialog: DialogResource
 var _active_entry: DialogEntry
 
 func _ready() -> void:
-	for file in ResourceLoader.list_directory(DEFINITIONS):
+	for file in ResourceLoader.list_directory(DIALOG_RESOURCE_DIRECTORY):
 		if not file.begins_with("npc_") or not file.ends_with(".tres"):
 			continue
 
-		var dialog := load(DEFINITIONS + file) as DialogResource
+		var dialog := load(DIALOG_RESOURCE_DIRECTORY + file) as DialogResource
 
 		if dialog != null and not dialog_registry.has(dialog.npc_id):
 			dialog_registry[dialog.npc_id] = dialog
 		else:
 			push_error("Invalid or duplicate NPC dialogue: " + file)
-
-	if quest_manager == null:
-		quest_manager = QuestManager
-
-	if flag_manager == null:
-		flag_manager = FlagManager
 
 func ensure_dialog_ui() -> void:
 	if is_instance_valid(dialog_ui):
@@ -157,9 +149,9 @@ func _commit_entry(entry: DialogEntry) -> void:
 
 func _commit(flags: Array, actions: Array[DialogAction]) -> void:
 	for flag in flags:
-		flag_manager.set_flag(flag)
+		FlagManager.set_flag(flag)
 
-	quest_manager.validate_active_quest_requirements()
+	QuestManager.validate_active_quest_requirements()
 
 	for action in actions:
 		if action != null:
@@ -212,3 +204,8 @@ func load_dialogs(data: Dictionary) -> void:
 		dialog_ui.hide_ui()
 
 	_progress = data.duplicate(true)
+
+func entries_for_npc(npc_id: String) -> Array[DialogEntry]:
+	var dialog := dialog_registry.get(npc_id) as DialogResource
+
+	return dialog.entries if dialog != null else []

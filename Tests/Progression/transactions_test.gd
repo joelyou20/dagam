@@ -31,7 +31,7 @@ func run() -> void:
 	for objective in quest.objectives:
 		FlagManager.set_flag(FlagData.FlagName[objective.flag])
 
-	var cards = load("res://Scripts/Quests/Rewards/QuestReward.Cards.gd").new()
+	var cards = load("res://Scripts/Quests/Rewards/QuestRewardCards.gd").new()
 
 	cards.card = load("res://Resources/Cards/rock.tres")
 	cards.amount = 2
@@ -71,7 +71,7 @@ func run() -> void:
 
 	AlchemyManager.state_restored.connect(func(): restored.count += 1)
 	before = AlchemyManager.save_collection()
-	var rejected: Dictionary = AlchemyManager.transact(func(): return {"ok": false})
+	var rejected: Dictionary = AlchemyManager.apply_and_save(func(): return {"ok": false})
 
 	check(not rejected.ok and restored.count == 0, "Rejected commands do not rebuild the world")
 	check(

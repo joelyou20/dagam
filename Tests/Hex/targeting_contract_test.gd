@@ -68,7 +68,7 @@ func run() -> void:
 	decisions._clear_targeting()
 	check(view.shown.is_empty(), "Cancellation clears presentation cues")
 	commands.clear()
-	decisions._options(
+	decisions.show_options(
 		"Search", [{"index": 9, "label": "Book", "task": {"kind": "draw"}}], "choice"
 	)
 	decisions.synchronize(snapshot, {})

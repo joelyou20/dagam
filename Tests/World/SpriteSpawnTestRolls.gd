@@ -1,7 +1,7 @@
 extends RefCounted
 const Factory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 
-static func next_spawn(manager: Node, species: String) -> bool:
+static func next_spawn(spawn_random: RandomNumberGenerator, species: String) -> bool:
 	var settings := Factory.sprite_resource(species)
 
 	if settings == null or settings.spawn_chance <= 0:
@@ -13,7 +13,7 @@ static func next_spawn(manager: Node, species: String) -> bool:
 		random.seed = candidate
 
 		if random.randf() < settings.spawn_chance:
-			manager.random.seed = candidate
+			spawn_random.seed = candidate
 
 			return true
 

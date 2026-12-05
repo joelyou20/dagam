@@ -7,6 +7,11 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 
 ## Before editing
 
+- The repository-root `AGENTS.md` is the canonical project instruction file.
+  Read it from the branch being changed. Keep instruction changes in source control
+  and verify the reviewed branch contains the same file. Avoid maintaining a
+  separate, drifting copy of these rules.
+
 - Trace the active path from scene/input through the owning system to persistence
   and presentation. Identify who owns the data and who is allowed to change it.
 - Read nearby Resources, scenes, base classes and tests before adding a parallel
@@ -34,8 +39,11 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   or call its private methods. Use small collaborators or explicit context objects.
 - **Dependency inversion:** domain rules depend on explicit inputs/contracts, not
   UI controls, concrete autoloads, global scene paths or the Meadow test scene.
-  Resolve concrete services at scene/application composition boundaries. Autoloads
-  are appropriate for application lifetime, not as an unrestricted service locator.
+  **New is glue.** Create and wire collaborators at the scene or application
+  composition boundary. Inject typed data or the smallest useful callable or
+  interface. Do not pass complete managers or controllers to another method as
+  a bundle of dependencies. Autoloads can coordinate their own application
+  responsibilities and wire narrow dependencies into gameplay logic.
 - Prefer composition for interchangeable abilities, actions, visuals and sensors.
   Use inheritance for a genuine shared contract, as with quest actions and world sprites
   movement policies. Do not create a class/interface per data value merely to claim SOLID.
@@ -92,7 +100,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   holds per-instance state, explicitly duplicate it or use scene-local ownership;
   do not mutate an asset shared by multiple actors.
 - Existing `QuestResource` composition and
-  `WorldCardAction` implementations are useful patterns. Improve their contracts
+  `CardAction` implementations are useful patterns. Improve their contracts
   where necessary; do not copy their incidental global dependencies.
 - Validate Resources and registries: unique IDs, correct resource type, required
   references, supported behaviors and valid ranges. Report a broken Resource
@@ -155,7 +163,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   checks whether something blocks placement. Use `size_in_cells` for grid
   dimensions and `world_position` for global pixel coordinates.
 - Controllers coordinate the nodes and lifecycle they own. `WorldController`
-  opens the starting zone, `WorldZoneController` owns terrain and refreshes
+  opens the starting zone, `ZoneController` owns terrain and refreshes
   scene spawns, and `PlayerController` coordinates input and movement.
   `SceneManager` owns player placement and configures movement and camera bounds
   on zone entry. Use `ZoneManager` for space checks against an explicit zone and
@@ -204,6 +212,15 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   Cosmetic variants must not affect rules, AI strength or deck limits.
 
 ## Readability and tooling
+
+- Use descriptive file, function, and variable names that explain the data or
+  behavior. Each first-party GDScript file that declares `class_name` must have
+  the exact same basename. Keep the existing UID when moving a script.
+- Use “query” for an actual search over records, such as a database or resource
+  list, rather than as a name for a service or a boolean check. Use “footprint”
+  only for a physical imprint in the ground. For grid dimensions use
+  `size_in_cells`. Use “definition” only when literally defining something.
+  Name a directory constant for the resources it contains.
 
 - Use descriptive names and explicit types at public/domain boundaries. Raw
   dictionaries are acceptable for JSON/bridge payloads and simple local records;

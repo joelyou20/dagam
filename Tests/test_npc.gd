@@ -12,7 +12,7 @@ func before_each():
 	# Create the NPC
 	npc = NPC.new()
 	npc.name = "Bob"
-	npc.dialog_manager = fake_dialog_manager
+	npc.open_npc_dialogue = fake_dialog_manager.show_dialog_by_npc_id
 	# Manually add required Area3D node
 	var area := Area3D.new()
 	area.name = "Area3D"

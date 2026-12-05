@@ -9,7 +9,7 @@ func run() -> void:
 	await pause(.5)
 	player = PlayerManager.get_player_node()
 	check(not AlchemyManager.save_collection().has("farm"), "Collection has no farming state")
-	check(AlchemyManager.rest().ok, "Sleep advances the day without farming")
+	check(PlayerManager.rest().ok, "Sleep advances the day without farming")
 	var mara := SceneManager.current_scene.get_node("Characters/Mara") as Shopkeeper
 	var quest_id := mara.quest.id
 
@@ -86,7 +86,7 @@ func run() -> void:
 		"Cards, spent objects and quick slots round trip together"
 	)
 	check(
-		AlchemyManager.deck.playable(AlchemyManager).size() == 20,
+		AlchemyManager.deck.playable(AlchemyManager.has_card, AlchemyManager.quantity).size() == 20,
 		"The selected collection deck remains playable"
 	)
 

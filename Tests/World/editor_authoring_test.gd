@@ -14,7 +14,7 @@ func check(value: bool, message: String) -> void:
 
 func run() -> void:
 	var packed: PackedScene = load("res://Scenes/Environments/MeadowTest.tscn")
-	var map: WorldZoneController = packed.instantiate()
+	var map: ZoneController = packed.instantiate()
 
 	check(
 		map.terrain.get_used_cells().size() == 1728, "Terrain exists before any ready callback runs"
@@ -92,9 +92,7 @@ func run() -> void:
 	source.free()
 	reopened.free()
 	map.free()
-	var starter: WorldZoneController = (
-		load("res://Scenes/Environments/StarterZone.tscn").instantiate()
-	)
+	var starter: ZoneController = load("res://Scenes/Environments/StarterZone.tscn").instantiate()
 
 	check(
 		starter.terrain != null and starter.spawn != null,

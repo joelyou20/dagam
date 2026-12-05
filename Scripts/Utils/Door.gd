@@ -2,7 +2,7 @@ extends Interactable
 @export var target_scene: String
 @export var spawn_point_name: String = "PlayerSpawn"
 @export var auto_transition := false
-var scene_manager := SceneManager  # Allow injection for testing
+var load_destination: Callable
 
 func _on_body_entered(body):
 	# Don't trigger in the editor
@@ -23,7 +23,9 @@ func _transition():
 			scene_path = "res://Scenes/Environments/" + scene_path
 		if not scene_path.ends_with(".tscn"):
 			scene_path += ".tscn"
-		scene_manager.load_scene(scene_path, true, true, spawn_point_name, 0.25)
+		var load_scene := load_destination if load_destination.is_valid() else SceneManager.load_scene
+
+		load_scene.call(scene_path, true, true, spawn_point_name, 0.25)
 
 func _on_interact():
 	_transition()

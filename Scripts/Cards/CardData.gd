@@ -32,7 +32,7 @@ static func world(card: CardResource) -> Dictionary:
 		"card_id": card.id,
 		"sprite": card.sprite_index,
 		"height": card.height,
-		"footprint": [card.footprint.x, card.footprint.y],
+		"size_in_cells": [card.size_in_cells.x, card.size_in_cells.y],
 		"types": card.world_types.duplicate(),
 		"flavour_text": card.description
 	}

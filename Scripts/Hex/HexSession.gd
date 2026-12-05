@@ -1,13 +1,13 @@
 extends RefCounted
 ## Application command boundary for the native Standard battle engine.
 signal fault(message: String)
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
-const Decks = preload("res://Scripts/Hex/Rules/BattleDeckCatalog.gd")
-const Keywords = preload("res://Scripts/Hex/Rules/BattleKeywordCatalog.gd")
-const View = preload("res://Scripts/Hex/Rules/BattleView.gd")
-const Validator = preload("res://Scripts/Hex/Rules/BattleStateValidator.gd")
-const Schema = preload("res://Scripts/Hex/Rules/BattleValueSchema.gd")
-const Policy = preload("res://Scripts/Hex/Rules/BattleAI.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
+const Decks = preload("res://Scripts/Hex/Rules/HexBattleDeckCatalog.gd")
+const Keywords = preload("res://Scripts/Hex/Rules/HexBattleKeywordCatalog.gd")
+const View = preload("res://Scripts/Hex/Rules/HexBattleView.gd")
+const Validator = preload("res://Scripts/Hex/Rules/HexBattleStateValidator.gd")
+const Schema = preload("res://Scripts/Hex/Rules/HexBattleValueSchema.gd")
+const Policy = preload("res://Scripts/Hex/Rules/HexBattleAI.gd")
 const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
 const SAVE := "user://dagam-hex-match-v2.dat"
 var state: Dictionary = {}

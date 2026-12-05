@@ -1,10 +1,10 @@
 extends SceneTree
-const Catalog = preload("res://Scripts/Hex/Rules/BattleCardCatalog.gd")
-const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
-const Queries = preload("res://Scripts/Hex/Rules/BattleQueries.gd")
-const Stats = preload("res://Scripts/Hex/Rules/BattleStatService.gd")
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
-const Legality = preload("res://Scripts/Hex/Rules/BattleLegality.gd")
+const Catalog = preload("res://Scripts/Hex/Rules/HexBattleCardCatalog.gd")
+const MatchState = preload("res://Scripts/Hex/Rules/HexBattleMatchState.gd")
+const Queries = preload("res://Scripts/Hex/Rules/HexBattleQueries.gd")
+const Stats = preload("res://Scripts/Hex/Rules/HexBattleStatService.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
+const Legality = preload("res://Scripts/Hex/Rules/HexBattleLegality.gd")
 var _failures: Array[String] = []
 var _checks := 0
 

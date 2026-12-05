@@ -9,7 +9,7 @@ The Inspector groups contain:
 - Basic identity: stable card ID, name, description and icon.
 - Battle: type, rarity, rules text, stats, unit types and configured effect Resources.
 - Print: card number and set metadata.
-- World: source key, sprite Resource, height, footprint, collision, interaction
+- World: source key, sprite Resource, height, size in cells, collision, interaction
   settings and optional stamina recovery.
 
 `Resources/Cards/library.tres` lists the active cards. World scenes reference those

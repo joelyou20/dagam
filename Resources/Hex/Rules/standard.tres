@@ -1,4 +1,4 @@
 [gd_resource type="Resource" load_steps=2 format=3]
-[ext_resource type="Script" path="res://Scripts/Hex/Rules/StandardRules.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/Hex/Rules/HexStandardRules.gd" id="1"]
 [resource]
 script = ExtResource("1")

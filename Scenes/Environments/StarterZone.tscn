@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cjgquo6qftf8g"]
 
-[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/WorldZoneController.gd" id="1"]
+[ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/ZoneController.gd" id="1"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_n3rx5"]
 [ext_resource type="Script" uid="uid://cib2plo2fuom1" path="res://Scripts/Alchemy/ItemSources.gd" id="4"]
 

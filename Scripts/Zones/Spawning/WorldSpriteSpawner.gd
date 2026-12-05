@@ -90,31 +90,21 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 		"spawned_sprite": true,
 		"anchor": source.position.duplicate(),
 		"generation_day": _day,
-		"footprint": [sprite.size_in_cells.x, sprite.size_in_cells.y]
+		"size_in_cells": [sprite.size_in_cells.x, sprite.size_in_cells.y]
 	}
 
 	return 1
 
 static func for_zone(
-	zone: WorldZoneController,
+	scene_path: String,
 	objects: Dictionary,
-	placement: ZoneManager,
+	can_spawn: Callable,
 	rolls: Dictionary,
 	random: RandomNumberGenerator,
 	day: int
 ) -> WorldSpriteSpawner:
-	# Capture the placement helper strongly; a bound RefCounted method alone does not own it.
-	var can_spawn := func(point, ignore, size):
-		return placement.can_actor_enter_grid_cells(point, ignore, size)
-
 	return WorldSpriteSpawner.new(
-		SpriteFactory.sprite_resources(),
-		objects,
-		rolls,
-		random,
-		day,
-		zone.scene_file_path,
-		can_spawn
+		SpriteFactory.sprite_resources(), objects, rolls, random, day, scene_path, can_spawn
 	)
 
 static func discard_expired_rolls(rolls: Dictionary, day: int) -> void:

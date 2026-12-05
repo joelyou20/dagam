@@ -1,6 +1,6 @@
 extends SceneTree
 const BattleProjection = preload("res://Tests/Hex/Native/support/BattleProjection.gd")
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
 var _failures: Array[String] = []
 var _checks := 0
 var _evidence := []

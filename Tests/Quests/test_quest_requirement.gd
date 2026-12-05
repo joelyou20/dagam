@@ -18,7 +18,7 @@ var fake_flag_manager: FlagManagerMock
 func before_each():
 	requirement = QuestRequirement.new()
 	fake_flag_manager = FlagManagerMock.new()
-	requirement.flag_manager = fake_flag_manager
+	requirement.is_flag_set = fake_flag_manager.is_flag_set
 
 func after_each():
 	requirement = null

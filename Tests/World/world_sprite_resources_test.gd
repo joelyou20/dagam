@@ -128,7 +128,7 @@ func _check_spawning() -> void:
 
 	large.size_in_cells = Vector2i(2, 2)
 	large.allow_source_cell = true
-	var footprints: Array[Vector2i] = []
+	var occupied_cell_sizes: Array[Vector2i] = []
 	var large_spawn := WorldSpriteSpawner.new(
 		[large],
 		objects,
@@ -137,13 +137,13 @@ func _check_spawning() -> void:
 		3,
 		"zone-a",
 		func(point, _ignore, size):
-			footprints.append(size)
+			occupied_cell_sizes.append(size)
 
 			return GridMath.aligned(point, size)
 	)
 
 	check(
-		large_spawn.spawn_for_zone_visit() == 1 and footprints[0] == Vector2i(2, 2),
+		large_spawn.spawn_for_zone_visit() == 1 and occupied_cell_sizes[0] == Vector2i(2, 2),
 		"Spawn validation receives the sprite dimensions"
 	)
 
@@ -187,7 +187,6 @@ func _check_movement() -> void:
 	check(movement.speed(context) == movement.walk_speed, "Absent threats use normal speed")
 
 func _check_record_queries() -> void:
-	var zone := WorldZoneController.new()
 	var state := {
 		"records":
 		{
@@ -195,19 +194,19 @@ func _check_record_queries() -> void:
 			{"id": "weight", "item": "rock", "scene": "", "state": "physical", "position": [16, 16]}
 		}
 	}
-	var query := ZoneManager.new(zone, state.records, {"rock": {"footprint": [1, 1]}})
+	var placement := ZoneManager.new(
+		"", func(): return state.records, {"rock": {"size_in_cells": [1, 1]}}
+	)
 
-	query.record_source = func(): return state.records
 	check(
-		query.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
+		placement.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
 		"Scene query sees the current world records"
 	)
 	state.records = {}
 	check(
-		not query.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
+		not placement.has_placement_obstacle_in_cells(Vector2(16, 16), Vector2i.ONE),
 		"Snapshot replacement cannot leave a retained query reading old records"
 	)
-	zone.free()
 
 func check(value: bool, message: String) -> void:
 	checks += 1

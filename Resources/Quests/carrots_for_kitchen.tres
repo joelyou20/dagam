@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="reward"]
-[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.Cards.gd" id="cards"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestRewardCards.gd" id="cards"]
 [ext_resource type="Resource" path="res://Resources/Cards/carrot.tres" id="carrot"]
 [ext_resource type="Resource" path="res://Resources/Cards/carrot-seeds.tres" id="seeds"]
 

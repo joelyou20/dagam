@@ -11,7 +11,7 @@ there are no gravity, ramps or ledge-recovery systems in the 2D overworld.
 The meadow preserves the card-study, contextual card use, stamina, garden
 puzzle, Captain Rowan/Liora quest and shopkeeper. Farmer and the original dialogue
 characters remain available. The house is another saved 2D zone reached through
-the home door. Player movement and item footprints share a 32-pixel grid.
+the home door. Player movement and item occupied_cell_sizes share a 32-pixel grid.
 
 Touching the rival starts a standard Hex encounter through the existing battle and
 return flow. Hex retains its 3D board. Defeat or flee restores exploration; victory

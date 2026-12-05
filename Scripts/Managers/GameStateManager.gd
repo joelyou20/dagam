@@ -10,11 +10,8 @@ func snapshot() -> Dictionary:
 	if not is_instance_valid(player_node):
 		return {}
 
-	var collection := AlchemyManager.save_collection()
-
-	collection.erase("story")
 	var data := {
-		"alchemy": collection,
+		"alchemy": AlchemyManager.collection_snapshot(),
 		"hex": HexManager.save_hex(),
 		"dialogs": DialogManager.save_dialogs(),
 		"flags": FlagManager.save_flags(),
@@ -161,8 +158,8 @@ func _restore_domains(data: Dictionary) -> bool:
 
 func validation_context() -> Dictionary:
 	return {
-		"alchemy": AlchemyManager,
-		"quests": QuestManager,
-		"dialogs": DialogManager,
-		"flags": FlagManager,
+		"collection": AlchemyManager.valid_collection,
+		"quests": QuestManager.valid_quests,
+		"dialog_entries": DialogManager.entries_for_npc,
+		"flags": FlagManager.valid_flags,
 	}

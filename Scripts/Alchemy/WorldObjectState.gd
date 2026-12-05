@@ -8,7 +8,7 @@ func register_source(
 	item: String,
 	scene: String,
 	point: Vector2,
-	footprint: Vector2i,
+	size_in_cells: Vector2i,
 	generation_day: int
 ) -> void:
 	if not records.has(id):
@@ -23,7 +23,7 @@ func register_source(
 		}
 
 	records[id].position = [point.x, point.y]
-	records[id].footprint = [footprint.x, footprint.y]
+	records[id].size_in_cells = [size_in_cells.x, size_in_cells.y]
 
 func study_error(id: String, object_key: String) -> String:
 	var record: Dictionary = records.get(id, {})
@@ -122,13 +122,13 @@ static func _valid_metadata(object: Dictionary) -> bool:
 		)
 		and (day is int or day is float)
 		and object.get("source_id", "") is String
-		and _valid_footprint(object.get("footprint", [1, 1]))
+		and _valid_size_in_cells(object.get("size_in_cells", object.get("footprint", [1, 1])))
 		and is_finite(float(day))
 		and day >= 0
 		and day == floorf(float(day))
 	)
 
-static func _valid_footprint(value: Variant) -> bool:
+static func _valid_size_in_cells(value: Variant) -> bool:
 	if not value is Array or value.size() != 2:
 		return false
 

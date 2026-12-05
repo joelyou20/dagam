@@ -22,7 +22,7 @@ share a displayed round number. A match draws after 60 complete rounds.
 - `HexManager` owns the application session and battle-screen lifetime.
 - `HexSession` accepts structured commands and returns detached views. It validates
   a complete candidate before loading it; rejected loads preserve the live match.
-- `Scripts/Hex/Rules/BattleTable.gd` composes native GDScript domain services.
+- `Scripts/Hex/Rules/HexBattleTable.gd` composes native GDScript domain services.
   Queries, legality, stats, drawing, damage, lifecycle, turns, effects and AI each
   have their own responsibility. Domain code has no scene-tree or autoload dependency.
 - Card Resources select explicit mechanic handlers with ordered task/event registries. There

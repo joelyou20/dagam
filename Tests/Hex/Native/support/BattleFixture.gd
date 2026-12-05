@@ -1,6 +1,6 @@
 extends RefCounted
 ## Small domain fixtures for UI tests; no code evaluation or access to session internals.
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
 
 static func empty(phase := "pre") -> HexBattleTable:
 	var state := HexBattleMatchState.new()

@@ -295,7 +295,7 @@ func _layout() -> void:
 	targeting_ui.hint_requested.connect(_hint)
 	targeting_view.inspect_requested.connect(_inspect)
 	targeting_view.inspection_dismissed.connect(func(): inspection.request_hide())
-	reaction_view = preload("res://Scripts/Hex/HexReactionView.gd").new(self)
+	reaction_view = preload("res://Scripts/Hex/HexReactionView.gd").new(overlay)
 	targeting_ui.reaction_requested.connect(
 		func(response): reaction_view.show_response(response, cards_by_id)
 	)

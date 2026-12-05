@@ -63,7 +63,7 @@ func end_battle() -> void:
 	var outcome := "victory" if winner == 0 else "draw" if winner == -1 else "defeat"
 
 	if outcome == "victory":
-		var reward: Dictionary = AlchemyManager.transact(_reward)
+		var reward: Dictionary = AlchemyManager.apply_and_save(_reward)
 
 		if not reward.ok:
 			return
@@ -77,7 +77,7 @@ func _reward() -> Dictionary:
 		FlagManager.set_flag(_encounter.completion_flag)
 
 	return (
-		AlchemyManager.grant_reward(_encounter.victory_reward)
+		QuestManager.grant_reward_during_change(_encounter.victory_reward)
 		if _encounter.victory_reward != null
 		else {"ok": true}
 	)

@@ -1,13 +1,13 @@
 extends SceneTree
-const Catalog = preload("res://Scripts/Hex/Rules/BattleCardCatalog.gd")
-const MatchState = preload("res://Scripts/Hex/Rules/BattleMatchState.gd")
-const Queries = preload("res://Scripts/Hex/Rules/BattleQueries.gd")
-const Legality = preload("res://Scripts/Hex/Rules/BattleLegality.gd")
-const Events = preload("res://Scripts/Hex/Rules/BattleEvents.gd")
-const Resolution = preload("res://Scripts/Hex/Rules/BattleResolution.gd")
-const DrawService = preload("res://Scripts/Hex/Rules/BattleDrawService.gd")
-const TurnFlow = preload("res://Scripts/Hex/Rules/BattleTurnFlow.gd")
-const Table = preload("res://Scripts/Hex/Rules/BattleTable.gd")
+const Catalog = preload("res://Scripts/Hex/Rules/HexBattleCardCatalog.gd")
+const MatchState = preload("res://Scripts/Hex/Rules/HexBattleMatchState.gd")
+const Queries = preload("res://Scripts/Hex/Rules/HexBattleQueries.gd")
+const Legality = preload("res://Scripts/Hex/Rules/HexBattleLegality.gd")
+const Events = preload("res://Scripts/Hex/Rules/HexBattleEvents.gd")
+const Resolution = preload("res://Scripts/Hex/Rules/HexBattleResolution.gd")
+const DrawService = preload("res://Scripts/Hex/Rules/HexBattleDrawService.gd")
+const TurnFlow = preload("res://Scripts/Hex/Rules/HexBattleTurnFlow.gd")
+const Table = preload("res://Scripts/Hex/Rules/HexBattleTable.gd")
 var _failures: Array[String] = []
 var _checks := 0
 

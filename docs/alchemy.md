@@ -30,15 +30,15 @@ Farming is removed. Mara accepts collected carrot cards and rewards cards. Encou
 rival rewards. Sleep advances the day and resets stamina. Existing
 NPC conversations use the shared dialogue interface.
 
-The pressure plate retains its two-by-two footprint. A Rock placed on it supplies the existing pressure signal. Studying either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic TriggerArea and FlagOutput control the flag-driven door; the old chest reward system is removed.
+The pressure plate retains its two-by-two grid size. A Rock placed on it supplies the existing pressure signal. Studying either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic TriggerArea and FlagOutput control the flag-driven door; the old chest reward system is removed.
 
 ## Runtime structure
 
 - `WorldObjectState` tracks scene objects and study progress. `CardCollectionState` tracks owned card copies and counts. `AlchemyManager` saves changes to both together and rolls back if persistence fails. The existing save format still stores both under `objects`.
 - `AlchemyManager` coordinates card ownership, discovery, saved decks, quick-slot bindings and progress. Schema 8 stores card ownership and sprite spawn history. Obsolete dual-inventory saves are rejected.
-- `WorldCardAction` resources define supported cards, valid contexts and effects. `CardActionManager` resolves them and builds a `WorldCardUseContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/Cards/CardActions` and register resources in `Resources/WorldActions`.
+- `CardAction` resources define supported cards, valid contexts and effects. `CardActionManager` resolves them and builds a `CardActionContext` with the faced target and narrow command callbacks. New actions extend this interface under `Scripts/Cards/CardActions` and register resources in `Resources/WorldActions`.
 - `PlayerStamina` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
-- `ZoneGrid` handles support, reach, footprints and occupancy. Water tiles and saved collision shapes block walking.
+- `ZoneGrid` handles support, reach, occupied_cell_sizes and occupancy. Water tiles and saved collision shapes block walking.
 - World sprite resources select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered world sprites remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets

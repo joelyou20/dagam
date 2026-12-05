@@ -23,7 +23,7 @@ extends Resource
 @export var visual: CardSpriteResource
 @export var sprite_index := 0
 @export var height := 32.0
-@export var footprint := Vector2i.ONE
+@export var size_in_cells := Vector2i.ONE
 @export var solid := false
 @export var collision_size := Vector2.ZERO
 @export var ground_sprite := false
@@ -35,5 +35,7 @@ extends Resource
 
 func collision_dimensions(cell_size: float) -> Vector2:
 	return (
-		collision_size if collision_size != Vector2.ZERO else Vector2(footprint) * cell_size * 0.8
+		collision_size
+		if collision_size != Vector2.ZERO
+		else Vector2(size_in_cells) * cell_size * 0.8
 	)

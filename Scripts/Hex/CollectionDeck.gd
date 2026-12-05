@@ -78,7 +78,7 @@ func restore(data: Dictionary) -> void:
 	next_id = int(data.next_id)
 	entries = data.entries.duplicate(true)
 
-func valid_library(data: Variant, manager: Object) -> bool:
+func valid_library(data: Variant, has_card: Callable) -> bool:
 	if not data is Dictionary or not data.get("entries") is Array:
 		return false
 
@@ -97,21 +97,21 @@ func valid_library(data: Variant, manager: Object) -> bool:
 		return false
 
 	for entry in data.entries:
-		if not _valid_entry(entry, int(serial), manager) or used.has(entry.id):
+		if not _valid_entry(entry, int(serial), has_card) or used.has(entry.id):
 			return false
 
 		used[entry.id] = true
 
 	return used.has(data.active)
 
-func available(id: String, manager: Object) -> int:
-	return maxi(manager.quantity(id), COPY_LIMIT if id in starter else 0)
+func available(id: String, owned_quantity: Callable) -> int:
+	return maxi(int(owned_quantity.call(id)), COPY_LIMIT if id in starter else 0)
 
-func add(id: String, manager: Object) -> bool:
+func add(id: String, has_card: Callable, owned_quantity: Callable) -> bool:
 	if (
-		not manager.cards.has(id)
+		not has_card.call(id)
 		or cards.size() >= SIZE
-		or cards.count(id) >= mini(COPY_LIMIT, available(id, manager))
+		or cards.count(id) >= mini(COPY_LIMIT, available(id, owned_quantity))
 	):
 		return false
 
@@ -119,21 +119,21 @@ func add(id: String, manager: Object) -> bool:
 
 	return true
 
-func valid(data: Variant, manager: Object) -> bool:
+func valid(data: Variant, has_card: Callable) -> bool:
 	if not data is Array or data.size() > SIZE:
 		return false
 
 	for id in data:
-		if not id is String or not manager.cards.has(id) or data.count(id) > COPY_LIMIT:
+		if not id is String or not has_card.call(id) or data.count(id) > COPY_LIMIT:
 			return false
 
 	return true
 
-func playable(manager: Object) -> Array:
+func playable(has_card: Callable, owned_quantity: Callable) -> Array:
 	var result: Array = []
 
 	for id in cards:
-		if manager.cards.has(id) and result.count(id) < mini(COPY_LIMIT, available(id, manager)):
+		if has_card.call(id) and result.count(id) < mini(COPY_LIMIT, available(id, owned_quantity)):
 			result.append(id)
 
 	for id in starter:
@@ -142,7 +142,7 @@ func playable(manager: Object) -> Array:
 
 	return result
 
-func _valid_entry(entry: Variant, serial: int, manager: Object) -> bool:
+func _valid_entry(entry: Variant, serial: int, has_card: Callable) -> bool:
 	if not entry is Dictionary or not entry.get("id") is String or not entry.get("name") is String:
 		return false
 
@@ -155,5 +155,5 @@ func _valid_entry(entry: Variant, serial: int, manager: Object) -> bool:
 		and int(suffix) < serial
 		and not entry.name.strip_edges().is_empty()
 		and entry.name.length() <= 32
-		and valid(entry.get("cards"), manager)
+		and valid(entry.get("cards"), has_card)
 	)
