@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="mayor_escort"]
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_ldphp"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_qs4xp"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Flower.tscn" id="5_ajgxs"]
@@ -1081,6 +1082,9 @@ card_resource = ExtResource("19_eo40a")
 
 [node name="Characters" type="Node2D" parent="." unique_id=808117612]
 y_sort_enabled = true
+
+[node name="Mayor" parent="Characters" instance=ExtResource("mayor_escort")]
+position = Vector2(112, 1008)
 
 [node name="ItemSources" type="Node2D" parent="." unique_id=762149587 node_paths=PackedStringArray("authored")]
 script = ExtResource("20_6pyt3")

@@ -21,7 +21,11 @@ func check_input() -> void:
 
 		return
 
-	if not can_interact or InteractionHandler.is_blocked():
+	if (
+		not can_interact
+		or InteractionHandler.is_blocked()
+		or InteractionHandler.interaction_press_consumed()
+	):
 		return
 
 	if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed(interact_input):

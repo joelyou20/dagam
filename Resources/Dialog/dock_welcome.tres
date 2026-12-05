@@ -4,10 +4,18 @@
 [ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
 [ext_resource type="Resource" path="res://Resources/Characters/mayor_portraits.tres" id="portraits"]
 
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/SetFlagDialogAction.gd" id="set_flag"]
+
+[sub_resource type="Resource" id="start_escort"]
+script = ExtResource("set_flag")
+flag_key = "mayor/escort-started"
+
 [sub_resource type="Resource" id="opening"]
 script = ExtResource("entry")
 id = "opening"
-text = Array[String](["You made it. Welcome to the island. I was beginning to worry the tide had kept you.", "The woodland path starts just beyond the shore. Take your time along it; your cottage is past the crossroads, to the east."])
+text = Array[String](["You made it. Welcome to the island. I was beginning to worry the tide had kept you.", "I’ll walk with you to your cottage. Take the woodland path past the crossroads, then head east."])
+actions = Array[ExtResource("action")]([SubResource("start_escort")])
 line_expressions = Array[StringName]([&"default", &"thinking"])
 
 [resource]

@@ -76,8 +76,12 @@ func _start_typing(text: String):
 	dialog_text.text = ""
 	char_index = 0
 	current_text = text
-	is_typing = true
-	typewriter_timer.start()
+	is_typing = not text.is_empty()
+
+	if is_typing:
+		typewriter_timer.start()
+	else:
+		typewriter_timer.stop()
 
 func _set_name(value: String):
 	name_text.text = value
@@ -123,17 +127,18 @@ func _on_typewriter_tick():
 	if char_index < current_text.length():
 		dialog_text.text += current_text[char_index]
 		char_index += 1
-	else:
+	if char_index >= current_text.length():
 		typewriter_timer.stop()
 		is_typing = false
 
-func _input(_event):
-	if not visible:
+func _input(event: InputEvent) -> void:
+	if not visible or dialog_options_box.visible:
 		return
-	if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("Interact"):
-		if dialog_options_box.visible:
-			return
-		_fast_forward_or_next()
+
+	if event.is_action_pressed("ui_accept") or event.is_action_pressed("Interact"):
+		get_viewport().set_input_as_handled()
+		InteractionHandler.consume_interaction_press()
+		advance()
 
 func is_dialog_active() -> bool:
 	return visible and (is_typing or current_index < dialog_lines.size() - 1)

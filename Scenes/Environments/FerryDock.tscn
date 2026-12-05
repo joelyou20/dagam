@@ -401,8 +401,9 @@ authored = NodePath("../Objects")
 [node name="FerryCaptain" parent="Characters" instance=ExtResource("ferry_captain")]
 position = Vector2(752, 784)
 
-[node name="Mayor" type="Node2D" parent="Characters" unique_id=295933264 groups=["NPC", "grid_obstacle"] instance=ExtResource("dock_mayor")]
+[node name="Mayor" type="Node2D" parent="Characters" unique_id=295933264 groups=["NPC"] instance=ExtResource("dock_mayor")]
 position = Vector2(752, 336)
+visible_before_start = true
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1131256054]
 position = Vector2(720, 784)

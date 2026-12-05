@@ -2,6 +2,7 @@ extends Node
 ## Scene adapter: writes a condition into the flag service. Full saves own persistence.
 @export var trigger: TriggerArea
 @export var flag_key := ""
+@export var required_flag := ""
 @export var latch := false
 
 func _ready() -> void:
@@ -24,6 +25,9 @@ func _synchronize() -> void:
 
 func _update_flag(active: bool) -> void:
 	if flag_key.is_empty() or (latch and not active):
+		return
+
+	if not required_flag.is_empty() and not FlagManager.is_flag_set(required_flag):
 		return
 
 	if FlagManager.is_flag_set(flag_key) != active:

@@ -35,11 +35,14 @@ decisions: native2D overworld, cards as collectibles, source-preserving Inscript
 32px grid and authored Godot scenes. The accepted painted ground/cliff TileSet supplies the maps.
 
 The document's proposed blank-card economy, three-inscription tutorial gate,
-Mayor following/schedules, axe-clearing interaction, day-one ending sequence,
+Mayor schedules, axe-clearing interaction, day-one ending sequence,
 town content and later story systems are not implemented by this environment pass.
 The alternate route around the forest logs is already walkable. Rest continues the
 existing day system rather than ending a new narrative slice. The Mayor and Ferry
 Captain have four-direction idle and walk animations in their SpriteFrames resources.
+Finish the Mayor’s welcome to start the escort. He follows through the forest and
+cottage grounds, and the escort ends when the player enters the cottage. The
+start and finish flags are part of the existing save data.
 
 ## Edit in Godot
 

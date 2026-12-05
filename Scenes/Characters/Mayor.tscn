@@ -1,14 +1,19 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="base"]
 [ext_resource type="SpriteFrames" path="res://Resources/Characters/mayor_frames.tres" id="frames"]
 [ext_resource type="Resource" path="res://Resources/Dialog/dock_welcome.tres" id="words"]
 
+[ext_resource type="Script" path="res://Scripts/Controllers/CompanionDialogue.gd" id="follow"]
+
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 9.0
 
-[node name="Mayor" groups=["NPC", "grid_obstacle"] instance=ExtResource("base")]
+[node name="Mayor" groups=["NPC"] instance=ExtResource("base")]
+script = ExtResource("follow")
 dialog = ExtResource("words")
+start_flag = "mayor/escort-started"
+stop_flag = "mayor/escort-finished"
 interaction_priority = 3
 
 [node name="Visual" type="AnimatedSprite2D" parent="."]
