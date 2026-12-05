@@ -216,6 +216,8 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Use descriptive file, function, and variable names that explain the data or
   behavior. Each first-party GDScript file that declares `class_name` must have
   the exact same basename. Keep the existing UID when moving a script.
+- Keep `Scripts/Controllers` for scripts whose filenames end in `Controller.gd`.
+  Put dialogue Resources, actions, and components under their own feature.
 - Use “query” for an actual search over records, such as a database or resource
   list, rather than as a name for a service or a boolean check. Use “footprint”
   only for a physical imprint in the ground. For grid dimensions use

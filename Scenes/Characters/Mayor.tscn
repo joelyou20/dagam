@@ -4,7 +4,7 @@
 [ext_resource type="SpriteFrames" path="res://Resources/Characters/mayor_frames.tres" id="frames"]
 [ext_resource type="Resource" path="res://Resources/Dialog/dock_welcome.tres" id="words"]
 
-[ext_resource type="Script" path="res://Scripts/Controllers/CompanionDialogue.gd" id="follow"]
+[ext_resource type="Script" path="res://Scripts/Controllers/FollowerController.gd" id="follow"]
 
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 9.0
