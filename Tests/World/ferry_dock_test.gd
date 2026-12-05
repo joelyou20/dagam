@@ -28,6 +28,8 @@ func run() -> void:
 	check(player != null and player.get_parent() == world, "Dock owns a reusable Player instance")
 	check(SceneManager.current_scene == world, "Dock works when opened directly")
 	_check_dock_dialogue()
+	await _check_mayor_escort()
+	world = SceneManager.current_scene
 	await _check_player_step(world, _reachable_cells(world))
 	var open_collection := InputEventAction.new()
 
@@ -86,8 +88,28 @@ func _check_dock_dialogue() -> void:
 			),
 			actor_name + " opens with the default portrait"
 		)
-		actor.interact()
-		actor.interact()
+		_press_dialog_advance()
+		check(
+			(
+				dialog.current_index == 0
+				and dialog.dialog_text.text == conversation.entries[0].text[0]
+			),
+			"One advance reveals the current line without skipping it"
+		)
+		var motion := InputEventMouseMotion.new()
+
+		Input.parse_input_event(motion)
+		Input.flush_buffered_events()
+		check(dialog.current_index == 0, "Unrelated input cannot advance the dialogue")
+		var repeat := InputEventKey.new()
+
+		repeat.physical_keycode = KEY_E
+		repeat.pressed = true
+		repeat.echo = true
+		Input.parse_input_event(repeat)
+		Input.flush_buffered_events()
+		check(dialog.current_index == 0, "Holding the advance key does not skip to the next line")
+		_press_dialog_advance()
 		check(
 			(
 				dialog.portrait.texture
@@ -106,6 +128,81 @@ func _check_dock_dialogue() -> void:
 		"Portrait-free conversations clear the previous speaker's portrait"
 	)
 	DialogManager.dialog_ui.hide_ui()
+
+func _press_dialog_advance() -> void:
+	var press := InputEventAction.new()
+
+	press.action = &"Interact"
+	press.pressed = true
+	Input.parse_input_event(press)
+	Input.flush_buffered_events()
+	var release := InputEventAction.new()
+
+	release.action = &"Interact"
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()
+
+func _check_mayor_escort() -> void:
+	var mayor := world.get_node("Characters/Mayor") as CompanionDialogue
+
+	check(
+		not FlagManager.is_flag_set("mayor/escort-started"), "Cancelling does not start the escort"
+	)
+	mayor.interact()
+
+	for press in range(4):
+		_press_dialog_advance()
+
+	check(
+		FlagManager.is_flag_set("mayor/escort-started"), "Finishing the greeting starts the escort"
+	)
+	check(not mayor.is_interactable(), "The Mayor does not interrupt the walk with his greeting")
+	var initial := mayor.global_position
+
+	SceneManager.position_player(initial + Vector2(0, 96))
+	await pause(.5)
+	check(not DialogManager.is_showing_dialog(), "Closing dialogue consumes the final press")
+	check(mayor.global_position.distance_to(initial) > 16.0, "The Mayor walks toward the player")
+	check(
+		mayor.global_position.distance_to(player.global_position) < 96.0,
+		"The Mayor closes the distance"
+	)
+
+	for route in [["ForestPath", "FromDock"], ["HomeExterior", "FromForest"]]:
+		check(
+			await SceneManager.load_scene(AREA_ROOT + route[0] + ".tscn", false, false, route[1]),
+			"The escort route loads " + route[0]
+		)
+		var escort := SceneManager.current_scene.get_node("Characters/Mayor") as Node2D
+
+		check(escort.visible, "The Mayor accompanies the player into " + route[0])
+		check(
+			escort.global_position.distance_to(player.global_position) <= 64.0,
+			"The Mayor enters near the player"
+		)
+		var entered_at := escort.global_position
+
+		SceneManager.position_player(player.global_position + Vector2(64, 0))
+		await pause(.5)
+		check(escort.global_position != entered_at, "The Mayor keeps walking in " + route[0])
+
+	check(
+		await SceneManager.load_scene(AREA_ROOT + "PlayerHome.tscn", false, false, "FromGarden"),
+		"The player reaches the cottage with the Mayor"
+	)
+	check(FlagManager.is_flag_set("mayor/escort-finished"), "Entering the cottage ends the escort")
+	check(
+		await SceneManager.load_scene(AREA_ROOT + "HomeExterior.tscn", false, false, "FromHome"),
+		"The player can leave the cottage again"
+	)
+	check(
+		not SceneManager.current_scene.get_node("Characters/Mayor").visible,
+		"The Mayor no longer follows after the player reaches home"
+	)
+	check(
+		await SceneManager.load_scene(AREA_ROOT + "FerryDock.tscn", false, false),
+		"The dock remains accessible after the escort"
+	)
 
 func _check_authored_scene(area: String) -> void:
 	var path := AREA_ROOT + area + ".tscn"

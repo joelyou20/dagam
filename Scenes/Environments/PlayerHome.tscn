@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="Script" path="res://Scripts/Triggers/FlagOutput.gd" id="finish_escort"]
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_hsg6m"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_kxi2d"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Bed.tscn" id="6_jxk4k"]
@@ -305,3 +306,9 @@ polygon = PackedVector2Array(736, 96, 744, 96, 744, 544, 736, 544)
 [node name="SouthSkirting" type="Polygon2D" parent="WallFraming" unique_id=1186364297]
 color = Color(0.38431373, 0.29411766, 0.21568628, 1)
 polygon = PackedVector2Array(24, 544, 744, 544, 744, 552, 24, 552)
+[node name="FinishMayorEscort" type="Node" parent="."]
+script = ExtResource("finish_escort")
+flag_key = "mayor/escort-finished"
+required_flag = "mayor/escort-started"
+
+[connection signal="ready" from="." to="FinishMayorEscort" method="activate"]

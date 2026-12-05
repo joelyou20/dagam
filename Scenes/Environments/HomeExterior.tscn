@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="mayor_escort"]
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_8r1o2"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_chc6a"]
 [ext_resource type="PackedScene" path="res://Scenes/Environments/Scenery/Cottage.tscn" id="6_oe020"]
@@ -532,6 +533,9 @@ authored = NodePath("../Objects")
 
 [node name="Characters" type="Node2D" parent="." unique_id=558943910]
 y_sort_enabled = true
+
+[node name="Mayor" parent="Characters" instance=ExtResource("mayor_escort")]
+position = Vector2(144, 688)
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=1738829640]
 position = Vector2(400, 624)
