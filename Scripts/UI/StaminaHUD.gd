@@ -4,10 +4,17 @@ const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 func _ready() -> void:
 	size = Vector2(68, 145)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+
+	if PlayerManager.player == null:
+		PlayerManager.ready.connect(refresh, CONNECT_ONE_SHOT)
+
 	refresh()
 
 func refresh() -> void:
 	var state := PlayerManager.player
+
+	if state == null:
+		return
 
 	tooltip_text = (
 		"Stamina %d / %d\nTransformation: %d\nFood recovery today: %d / %d"
@@ -23,6 +30,10 @@ func refresh() -> void:
 
 func _draw() -> void:
 	var state := PlayerManager.player
+
+	if state == null:
+		return
+
 	var font := ThemeDB.fallback_font
 	var cream := Color("fff0d1")
 	var ratio: float = float(state.stamina) / state.max_stamina

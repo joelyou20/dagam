@@ -9,6 +9,9 @@ var _dynamic: Dictionary = {}
 var _registered_day := 0
 
 func _enter_tree() -> void:
+	if Engine.is_editor_hint():
+		return
+
 	_sources.clear()
 
 	if authored == null:
@@ -18,17 +21,24 @@ func _enter_tree() -> void:
 		if child is AlchemyItem:
 			_sources.append(child)
 
-	_register_sources()
+	if PlayerManager.player != null:
+		_register_sources()
+	elif not PlayerManager.ready.is_connected(_refresh_after_change):
+		PlayerManager.ready.connect(_refresh_after_change, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+
 	AlchemyManager.state_restored.connect(_restore_sources)
 	AlchemyManager.world_changed.connect(_refresh_after_change)
-	call_deferred("refresh")
+	call_deferred("_refresh_after_change")
 
 func _register_sources() -> void:
-	_registered_day = PlayerManager.player.day
-	var scene := get_parent().scene_file_path
 	var day := PlayerManager.player.day
+	var scene := get_parent().scene_file_path
+
+	_registered_day = day
 
 	for actor in _sources:
 		if actor.source_id.is_empty():
@@ -55,12 +65,17 @@ func _register_sources() -> void:
 		)
 
 func _restore_sources() -> void:
+	if not is_inside_tree() or PlayerManager.player == null:
+		return
+
 	_register_sources()
 	refresh()
 
 func _refresh_after_change() -> void:
+	if not is_inside_tree() or PlayerManager.player == null:
+		return
+
 	if _registered_day != PlayerManager.player.day:
-		_registered_day = PlayerManager.player.day
 		_register_sources()
 
 	refresh()
