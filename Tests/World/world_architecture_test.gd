@@ -20,11 +20,22 @@ func run() -> void:
 	var first = load("res://Tests/World/Fixtures/AuthoredLowlands.tscn").instantiate()
 	var second = load("res://Tests/World/Fixtures/AuthoredHighlands.tscn").instantiate()
 
-	get_tree().root.add_child(first)
-	get_tree().root.add_child(second)
-	await get_tree().process_frame
 	var a: AlchemyItem = first.get_node("Objects").get_child(0)
 	var b: AlchemyItem = second.get_node("Objects").get_child(0)
+	var player_data := PlayerManager.player
+
+	PlayerManager.player = null
+	get_tree().root.add_child(first)
+	await get_tree().process_frame
+	check(a.instance_id.is_empty(), "An early zone waits for the player resource")
+	PlayerManager.player = player_data
+	PlayerManager.ready.emit()
+	get_tree().root.add_child(second)
+	await get_tree().process_frame
+	check(
+		not a.instance_id.is_empty() and manager.world_objects.records.has(a.instance_id),
+		"An early zone registers its sources when the player resource is ready"
+	)
 
 	check(a.instance_id != b.instance_id, "Authored scenes namespace identical placement IDs")
 	check(
