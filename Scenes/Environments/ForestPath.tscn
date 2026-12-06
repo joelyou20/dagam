@@ -1,8 +1,7 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://Scripts/Dialog/ZoneEntryDialogue.gd" id="lesson_trigger"]
-[ext_resource type="Resource" path="res://Resources/Dialog/forest_inscription.tres" id="lesson_dialog"]
-[ext_resource type="Resource" path="res://Resources/Quests/first_inscriptions.tres" id="lesson_quest"]
+[ext_resource type="Script" path="res://Scripts/Flags/ZoneFlag.gd" id="zone_flag"]
+[ext_resource type="Resource" path="res://Resources/Flags/forest_inscription.tres" id="forest_flag"]
 [ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="mayor_escort"]
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_ldphp"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_qs4xp"]
@@ -42,6 +41,7 @@ texture_filter = 1
 script = ExtResource("1_ldphp")
 terrain = NodePath("Ground")
 spawn = NodePath("PlayerSpawn")
+entry_flags = Array[ExtResource("zone_flag")]([ExtResource("forest_flag")])
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=1018266512]
 z_index = -10
@@ -1088,11 +1088,6 @@ y_sort_enabled = true
 
 [node name="Mayor" parent="Characters" instance=ExtResource("mayor_escort")]
 position = Vector2(112, 1008)
-
-[node name="InscriptionLesson" type="Node" parent="."]
-script = ExtResource("lesson_trigger")
-dialog = ExtResource("lesson_dialog")
-starts_quest = ExtResource("lesson_quest")
 
 [node name="ItemSources" type="Node2D" parent="." unique_id=762149587 node_paths=PackedStringArray("authored")]
 script = ExtResource("20_6pyt3")

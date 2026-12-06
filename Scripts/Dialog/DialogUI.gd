@@ -25,6 +25,7 @@ var _line_expressions: Array[StringName] = []
 var typewriter_timer: Timer = Timer.new()
 
 func _ready():
+	super._ready()
 	typewriter_timer.wait_time = 0.03
 	typewriter_timer.one_shot = false
 	typewriter_timer.timeout.connect(_on_typewriter_tick)

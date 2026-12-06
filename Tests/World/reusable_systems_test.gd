@@ -20,6 +20,7 @@ func _ready() -> void:
 	)
 	check(not zone.contains_point(Vector2.ZERO), "Each painted map supplies its own limits")
 	zone.free()
+	_check_zone_flags()
 	var factory = load("res://Scripts/Sprites/WorldSpriteFactory.gd")
 	var worm = factory.create("worm")
 	var butterfly = factory.create("butterfly")
@@ -61,3 +62,24 @@ func _ready() -> void:
 	piece.free()
 	print("Reusable world system checks passed: ", checks)
 	get_tree().quit(1 if failures else 0)
+
+func _check_zone_flags() -> void:
+	var forest := ZoneFlag.new()
+	var cottage := ZoneFlag.new()
+
+	forest.key = "test-entry"
+	forest.zone_scene = "res://Scenes/Environments/ForestPath.tscn"
+	cottage.key = forest.key
+	cottage.zone_scene = "res://Scenes/Environments/PlayerHome.tscn"
+	FlagManager.arm_zone_flag(forest)
+	FlagManager.arm_zone_flag(cottage)
+	var before := FlagManager.save_flags()
+
+	FlagManager.load_flags(before)
+	FlagManager.activate_zone_flags(forest.zone_scene)
+	check(FlagManager.is_flag_set(forest.saved_key()), "Zone entry activates its pending flag")
+	check(not FlagManager.is_flag_set(cottage.saved_key()), "Another zone keeps its flag pending")
+	FlagManager.clear_zone_flag(forest)
+	FlagManager.activate_zone_flags(forest.zone_scene)
+	check(not FlagManager.save_flags().has(forest.saved_key()), "Consumed entry flags stay removed")
+	check(FlagManager.save_flags().has(cottage.saved_key()), "Cleanup preserves the other queue")

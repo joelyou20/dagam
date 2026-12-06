@@ -17,14 +17,6 @@ func _physics_process(delta: float) -> void:
 	interaction.check_input()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		if UIManager.handle_cancel():
-			get_viewport().set_input_as_handled()
-
-			return
-
-		MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
-
 	if (
 		event.is_action_pressed("toggle_inventory_menu")
 		or event.is_action_pressed("toggle_hex_menu")

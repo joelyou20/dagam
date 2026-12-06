@@ -32,6 +32,9 @@
 
 [ext_resource type="PackedScene" path="res://Scenes/Player.tscn" id="player_scene"]
 
+[ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="forest_gate_visibility"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/wood.png" id="forest_gate_wood"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o046s"]
 size = Vector2(96, 32)
 
@@ -427,6 +430,42 @@ collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ToForest/Area2D" unique_id=2008642463]
 shape = SubResource("RectangleShape2D_o046s")
+
+[node name="FlagVisibility" type="Node" parent="ToForest" node_paths=PackedStringArray("target", "collision_shape")]
+script = ExtResource("forest_gate_visibility")
+target = NodePath("..")
+collision_shape = NodePath("../Area2D/CollisionShape2D")
+flag_key = "mayor/escort-started"
+
+[node name="ForestPathBarrier" type="StaticBody2D" parent="."]
+position = Vector2(784, 48)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ForestPathBarrier"]
+shape = SubResource("RectangleShape2D_o046s")
+
+[node name="West" type="Sprite2D" parent="ForestPathBarrier"]
+position = Vector2(-32, -3)
+texture = ExtResource("forest_gate_wood")
+modulate = Color(0.8, 0.65, 0.4, 1)
+
+[node name="Middle" type="Sprite2D" parent="ForestPathBarrier"]
+position = Vector2(0, -3)
+texture = ExtResource("forest_gate_wood")
+modulate = Color(0.8, 0.65, 0.4, 1)
+
+[node name="East" type="Sprite2D" parent="ForestPathBarrier"]
+position = Vector2(32, -3)
+texture = ExtResource("forest_gate_wood")
+modulate = Color(0.8, 0.65, 0.4, 1)
+
+[node name="FlagVisibility" type="Node" parent="ForestPathBarrier" node_paths=PackedStringArray("target", "collision_shape")]
+script = ExtResource("forest_gate_visibility")
+target = NodePath("..")
+collision_shape = NodePath("../CollisionShape2D")
+flag_key = "mayor/escort-started"
+visible_when_set = false
 
 [node name="Cliffs" type="TileMapLayer" parent="." unique_id=1103292730]
 z_index = -5

@@ -241,8 +241,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	):
 		equip_item(hovered_item)
 		get_viewport().set_input_as_handled()
-	else:
-		super._unhandled_input(event)
 
 func _outside_input(event: InputEvent) -> void:
 	if (

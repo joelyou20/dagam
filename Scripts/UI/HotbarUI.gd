@@ -145,6 +145,11 @@ func equip_card(card_id: String) -> void:
 		selected = index
 		refresh()
 
+func stow() -> void:
+	if selected >= 0:
+		selected = -1
+		refresh()
+
 func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -157,13 +162,6 @@ func _input(event: InputEvent) -> void:
 
 	var code: int = event.physical_keycode if event.physical_keycode else event.keycode
 	var collection := collection_ui()
-
-	if code == KEY_ESCAPE and not UIManager.has_open_ui() and selected >= 0:
-		selected = -1
-		refresh()
-		get_viewport().set_input_as_handled()
-
-		return
 
 	var index := 9 if code == KEY_0 else int(code - KEY_1)
 

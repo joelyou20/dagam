@@ -25,6 +25,7 @@ func run() -> void:
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.4).timeout
+	await _check_escape()
 	check(AlchemyManager.inscribe("menu/rock", "rock").ok, "Discover a card for preview")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await frames()
@@ -197,3 +198,44 @@ func run() -> void:
 	await frames()
 	print("Shared menu and deck checks passed: ", checks)
 	get_tree().quit(1 if failures else 0)
+
+func _check_escape() -> void:
+	HotbarUI.select(1)
+	check(HotbarUI.selected == 1, "A card is selected before opening Settings")
+	_press_escape()
+	await frames()
+	check(
+		MenuManager.current_tab == MenuTabs.Tab.OPTIONS and MenuManager.menu_ui.visible,
+		"The first Escape opens Settings even with a selected card"
+	)
+	check(HotbarUI.selected == -1, "Opening Settings stows the held card")
+	_press_escape()
+	await frames()
+	check(not MenuManager.menu_ui.visible, "Escape closes Settings with one press")
+	_press_escape()
+	await frames()
+	check(MenuManager.menu_ui.visible, "The next Escape opens Settings again")
+	_press_escape()
+	await frames()
+
+	DialogManager.show_prompt("escape_test", ["A dialogue."])
+	_press_escape()
+	await frames()
+	check(
+		not DialogManager.is_showing_dialog() and not MenuManager.menu_ui.visible,
+		"Escape dismisses dialogue before opening Settings"
+	)
+
+func _press_escape() -> void:
+	var event := InputEventKey.new()
+
+	event.physical_keycode = KEY_ESCAPE
+	event.keycode = KEY_ESCAPE
+	event.pressed = true
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	var release := event.duplicate() as InputEventKey
+
+	release.pressed = false
+	Input.parse_input_event(release)
+	Input.flush_buffered_events()

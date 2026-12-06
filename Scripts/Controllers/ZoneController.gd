@@ -5,6 +5,7 @@ extends Node2D
 @export var terrain: TileMapLayer
 @export var solids: TileMapLayer
 @export var spawn: Marker2D
+@export var entry_flags: Array[ZoneFlag] = []
 
 var _zone_manager: ZoneManager
 
@@ -40,6 +41,57 @@ func _ready() -> void:
 	if get_parent() == get_tree().root and _has_authored_player():
 		SceneManager.register_direct_zone(self)
 
+	_activate_entry_flags.call_deferred()
+
+func _activate_entry_flags() -> void:
+	while SceneManager.is_loading:
+		await SceneManager.transition_finished
+
+	if not _is_current_player_zone():
+		return
+
+	for flag in entry_flags:
+		if flag == null or flag.zone_scene != scene_file_path or flag.starts_quest_id.is_empty():
+			continue
+
+		var quest := QuestManager.get_quest_by_id(flag.starts_quest_id)
+
+		if quest == null or quest.state != QuestResource.QuestState.OPEN:
+			FlagManager.clear_zone_flag(flag)
+		elif (
+			not flag.prerequisite_flag.is_empty()
+			and FlagManager.is_flag_set(flag.prerequisite_flag)
+		):
+			# An older save or a dismissed lesson can reach here without an armed flag.
+			FlagManager.arm_zone_flag(flag)
+
+	FlagManager.activate_zone_flags(scene_file_path)
+
+	for flag in entry_flags:
+		if (
+			flag == null
+			or flag.zone_scene != scene_file_path
+			or flag.dialogue == null
+			or not FlagManager.is_flag_set(flag.saved_key())
+		):
+			continue
+
+		while _is_current_player_zone() and InteractionHandler.is_blocked():
+			await get_tree().process_frame
+
+		if not _is_current_player_zone():
+			return
+
+		FlagManager.clear_zone_flag(flag)
+		DialogManager.show_resource(flag.dialogue)
+
+func _is_current_player_zone() -> bool:
+	return (
+		is_inside_tree()
+		and SceneManager.current_scene == self
+		and is_instance_valid(PlayerManager.get_player_node())
+	)
+
 func _has_authored_player() -> bool:
 	for child in get_children():
 		if child is PlayerController:
@@ -48,14 +100,7 @@ func _has_authored_player() -> bool:
 	return false
 
 func terrain_world_bounds() -> Rect2:
-	if terrain == null:
-		return Rect2()
-
-	var cells := terrain.get_used_rect()
-	var first := terrain.to_global(Vector2(cells.position) * GridMath.CELL_SIZE)
-	var last := terrain.to_global(Vector2(cells.end) * GridMath.CELL_SIZE)
-
-	return Rect2(first, last - first).abs()
+	return ZoneManager.terrain_world_bounds(terrain)
 
 func refresh_sprite_spawns() -> void:
 	var spawner := WorldSpriteSpawner.for_zone(
@@ -78,31 +123,10 @@ func refresh_sprite_spawns() -> void:
 		AlchemyManager.state_restored.emit()
 
 func contains_point(point: Vector2) -> bool:
-	return (
-		terrain != null
-		and terrain.get_cell_source_id(terrain.local_to_map(terrain.to_local(point))) >= 0
-	)
+	return ZoneManager.layer_has_tile_at(point, terrain)
 
 func can_enter(point: Vector2) -> bool:
-	if not contains_point(point):
-		return false
-
-	if (
-		solids != null
-		and solids.get_cell_source_id(solids.local_to_map(solids.to_local(point))) >= 0
-	):
-		return false
-
-	var tile := terrain.get_cell_tile_data(terrain.local_to_map(terrain.to_local(point)))
-
-	return tile != null and _terrain_flag(tile, "walkable", true)
-
-func _terrain_flag(tile: TileData, key: String, fallback: bool) -> bool:
-	for layer in range(terrain.tile_set.get_custom_data_layers_count()):
-		if terrain.tile_set.get_custom_data_layer_name(layer) == key:
-			return tile.get_custom_data_by_layer_id(layer) == true
-
-	return fallback
+	return ZoneManager.is_terrain_walkable_at(point, terrain, solids)
 
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings := PackedStringArray()

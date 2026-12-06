@@ -2,6 +2,22 @@ extends Node
 
 var _stack: Array[UIBase] = []
 
+func _input(event: InputEvent) -> void:
+	if not event.is_action_pressed("ui_cancel"):
+		return
+
+	if handle_cancel():
+		get_viewport().set_input_as_handled()
+
+		return
+
+	if not is_instance_valid(PlayerManager.get_player_node()):
+		return
+
+	HotbarUI.stow()
+	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
+	get_viewport().set_input_as_handled()
+
 func _ready() -> void:
 	var theme: Theme = preload("res://Scripts/Content/GameThemeLoader.gd").load_theme()
 
@@ -34,9 +50,6 @@ func top() -> UIBase:
 
 func has_open_ui() -> bool:
 	return not _stack.is_empty()
-
-
-# Central handler for Escape, if you want to route it globally
 
 func handle_cancel() -> bool:
 	if _stack.is_empty():

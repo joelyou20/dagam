@@ -1,5 +1,6 @@
 extends "res://Tests/World/CardWorldFixture.gd"
 const AREA_ROOT := "res://Scenes/Environments/"
+const LESSON_FLAG = preload("res://Resources/Flags/forest_inscription.tres")
 const LESSON_QUEST := "FIRST_INSCRIPTIONS"
 const AREAS := ["FerryDock", "ForestPath", "HomeExterior", "PlayerHome", "HomeBasement"]
 const RETURN_MARKERS := {
@@ -28,6 +29,7 @@ func run() -> void:
 	player = PlayerManager.get_player_node()
 	check(player != null and player.get_parent() == world, "Dock owns a reusable Player instance")
 	check(SceneManager.current_scene == world, "Dock works when opened directly")
+	await _check_locked_forest_exit()
 	_check_dock_dialogue()
 	await _check_mayor_escort()
 	world = SceneManager.current_scene
@@ -52,6 +54,23 @@ func run() -> void:
 	await pause()
 	print("Ferry Dock area navigation and integration checks passed: ", checks)
 	get_tree().quit()
+
+func _check_locked_forest_exit() -> void:
+	var exit: Interactable = world.get_node("ToForest")
+	var barrier: StaticBody2D = world.get_node("ForestPathBarrier")
+	var collision := KinematicCollision2D.new()
+
+	check(not exit.is_interactable(), "The forest exit is locked before the greeting")
+	check(
+		(
+			player.test_move(Transform2D(0, Vector2(784, 112)), Vector2(0, -64), collision)
+			and collision.get_collider() == barrier
+		),
+		"The forest gate physically blocks the path"
+	)
+	exit.interact()
+	await pause()
+	check(SceneManager.current_scene == world, "A locked exit cannot transition to the forest")
 
 func _check_dock_dialogue() -> void:
 	for actor_name in ["Mayor", "FerryCaptain"]:
@@ -158,6 +177,13 @@ func _check_mayor_escort() -> void:
 		FlagManager.is_flag_set("mayor/escort-started"), "Finishing the greeting starts the escort"
 	)
 	check(not mayor.is_interactable(), "The Mayor does not interrupt the walk with his greeting")
+	check(world.get_node("ToForest").visible, "The Mayor's greeting unlocks the forest exit")
+	var armed := FlagManager.save_flags()
+
+	check(
+		armed.has(LESSON_FLAG.saved_key()) and not armed[LESSON_FLAG.saved_key()],
+		"The greeting queues the lesson for Forest Path instead of triggering it at the dock"
+	)
 	var initial := mayor.global_position
 	var state_before := AlchemyManager.collection_snapshot()
 	var refused := AlchemyManager.inscribe("dock/no-blank", "rock")
@@ -193,6 +219,7 @@ func _check_mayor_escort() -> void:
 
 		if route[0] == "ForestPath":
 			await _check_inscription_lesson()
+			escort = SceneManager.current_scene.get_node("Characters/Mayor") as Node2D
 
 		var entered_at := escort.global_position
 
@@ -226,6 +253,24 @@ func _check_inscription_lesson() -> void:
 	)
 	var blanks := BlankCardInventory.basic()
 
+	check(
+		not FlagManager.save_flags().has(LESSON_FLAG.saved_key()),
+		"The zone consumes the lesson flag when opening the dialogue"
+	)
+	DialogManager.dialog_ui.hide_ui()
+	check(
+		GameStateManager.save_game_to_file("user://forest-lesson.dat"),
+		"Save before taking the lesson"
+	)
+	check(
+		await GameStateManager.load_game_from_file("user://forest-lesson.dat"),
+		"Reload before taking the lesson"
+	)
+	await pause()
+	check(
+		DialogManager.current_dialogue_id() == "forest_inscription",
+		"Loading a save before acceptance offers the lesson again"
+	)
 	check(AlchemyManager.blank_cards.quantity(blanks) == 0, "The gift waits for the dialogue")
 
 	for press in range(4):

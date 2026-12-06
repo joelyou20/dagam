@@ -8,7 +8,7 @@ Collection, Quests, and Settings share one fixed responsive frame. The former in
 
 The deck controls create, rename, delete and select named decks. Click collection sprites to add copies and deck sprites to remove them. Decks use 20 cards and a two-copy limit. Starter copies remain available for test deck building; incomplete selections are filled from the shared starter definition.
 
-Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a collection sprite or press Q to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again or press Escape to stow it.
+Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a collection sprite or press Q to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again to stow it. Escape stows it and opens Settings during exploration.
 
 Selecting, holding, walking with and stowing cards never changes ownership. The character displays the selected card's physical sprite. There is no intermediate conversion, bag transfer, placement overlay or movement lock. Quick-slot bindings persist with the card collection; an exhausted stack stays bound and becomes usable again when another copy is obtained.
 
