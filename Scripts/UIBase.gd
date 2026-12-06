@@ -67,15 +67,6 @@ func toggle():
 	else:
 		show_ui()
 
-func _unhandled_input(event: InputEvent):
-	if not visible:
-		return
-
-	if event.is_action_pressed("ui_cancel"):
-		# If handled, stop propagation so Options doesn't open
-		if on_cancel():
-			get_viewport().set_input_as_handled()
-
 
 # Return true if we handled cancel here (e.g., went back or closed)
 

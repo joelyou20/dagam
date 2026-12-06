@@ -36,11 +36,15 @@ decisions: native2D overworld, cards as collectibles, source-preserving Inscript
 
 The alternate route around the forest logs is already walkable. Rest advances
 the existing day system. The Mayor and Ferry Captain have four-direction idle
-and walk animations. Finish the Mayor’s welcome to start the escort. He follows
+and walk animations. Finish the Mayor’s welcome to open the forest exit and start the escort. He follows
 through the forest and cottage grounds until the player enters the cottage.
 On entering Forest Path, the Mayor introduces Inscription, supplies five Blank
 Cards and asks the player to inscribe three different kinds of items. The quest
-tracks distinct types in the journal without gating the route to the cottage. The
+tracks distinct types in the journal without gating the route to the cottage.
+The welcome arms the Forest Path entry flag. The zone root activates its pending
+flags after the transition and consumes the lesson flag once offered. Accepted
+lessons stay complete or in progress across visits. A dismissed lesson can be
+offered again on a return visit or after loading a save. The
 escort start and finish flags are part of the existing save data.
 
 ## Edit in Godot

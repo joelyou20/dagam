@@ -190,6 +190,15 @@ func _request_save(slot: int) -> void:
 func _confirm_overwrite() -> void:
 	_save_slot(_slot_to_overwrite)
 
+func on_cancel() -> bool:
+	for dialog in [_overwrite_dialog, _new_game_dialog]:
+		if is_instance_valid(dialog) and dialog.visible:
+			dialog.hide()
+
+			return true
+
+	return super.on_cancel()
+
 func _save_slot(slot: int) -> void:
 	var saved := GameStateManager.save_game_to_slot(slot)
 

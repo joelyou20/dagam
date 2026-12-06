@@ -27,6 +27,26 @@ func set_flag(key: Variant, value := true) -> void:
 func is_flag_set(key: Variant) -> bool:
 	return _values.get(str(key), false)
 
+func arm_zone_flag(flag: ZoneFlag) -> void:
+	var id := flag.saved_key()
+
+	if not flag.key.is_empty() and not flag.zone_scene.is_empty() and not _values.has(id):
+		_values[id] = false
+
+func activate_zone_flags(scene_path: String) -> void:
+	var prefix := ZoneFlag.prefix_for_zone(scene_path)
+
+	for id: String in _values.keys():
+		if id.begins_with(prefix) and not _values.get(id, true):
+			set_flag(id)
+
+func clear_zone_flag(flag: ZoneFlag) -> void:
+	var id := flag.saved_key()
+	var was_active := is_flag_set(id)
+
+	if _values.erase(id) and was_active:
+		changed.emit(id, false)
+
 func toggle_flag(key: Variant) -> void:
 	set_flag(key, not is_flag_set(key))
 

@@ -60,6 +60,36 @@ func has_placement_obstacle_in_cells(point: Vector2, size: Vector2i, ignore := "
 func is_ground_walkable_at(point: Vector2) -> bool:
 	return _is_walkable.is_valid() and _is_walkable.call(point)
 
+static func terrain_world_bounds(terrain: TileMapLayer) -> Rect2:
+	if terrain == null:
+		return Rect2()
+
+	var cells := terrain.get_used_rect()
+	var first := terrain.to_global(Vector2(cells.position) * GridMath.CELL_SIZE)
+	var last := terrain.to_global(Vector2(cells.end) * GridMath.CELL_SIZE)
+
+	return Rect2(first, last - first).abs()
+
+static func layer_has_tile_at(point: Vector2, layer: TileMapLayer) -> bool:
+	return (
+		layer != null and layer.get_cell_source_id(layer.local_to_map(layer.to_local(point))) >= 0
+	)
+
+static func is_terrain_walkable_at(
+	point: Vector2, terrain: TileMapLayer, solids: TileMapLayer
+) -> bool:
+	if not layer_has_tile_at(point, terrain) or layer_has_tile_at(point, solids):
+		return false
+
+	var tile := terrain.get_cell_tile_data(terrain.local_to_map(terrain.to_local(point)))
+
+	if tile == null:
+		return false
+
+	var layer := terrain.tile_set.get_custom_data_layer_by_name("walkable")
+
+	return layer < 0 or tile.get_custom_data_by_layer_id(layer) == true
+
 static func get_placed_object_size_in_cells(object: Dictionary, cards: Dictionary) -> Vector2i:
 	var dimensions: Array = object.get("size_in_cells", [])
 
