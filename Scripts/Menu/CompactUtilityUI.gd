@@ -3,14 +3,15 @@ const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
 const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 @export var page_kind := "Quests"
-var save_path := "user://savegame.dat"
 var root: Control
 var panel: PanelContainer
 var scroll: ScrollContainer
 var navigation: HBoxContainer
 var content: VBoxContainer
-var buttons: Dictionary = {}
 var message: Label
+var _overwrite_dialog: ConfirmationDialog
+var _slot_to_overwrite := 0
+var _loading_slot := false
 
 func _ready() -> void:
 	super._ready()
@@ -57,8 +58,17 @@ func _ready() -> void:
 	scroll.add_child(content)
 	message = Label.new()
 	message.add_theme_color_override("font_color", Color("654b34"))
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.hide()
 	layout.add_child(message)
+
+	if page_kind == "Settings":
+		_overwrite_dialog = ConfirmationDialog.new()
+		_overwrite_dialog.title = "Overwrite save?"
+		_overwrite_dialog.ok_button_text = "Overwrite"
+		_overwrite_dialog.confirmed.connect(_confirm_overwrite)
+		add_child(_overwrite_dialog)
+
 	navigation = Navigation.new()
 	navigation.selected = page_kind
 	root.add_child(navigation)
@@ -73,19 +83,10 @@ func refresh() -> void:
 		content.remove_child(child)
 		child.queue_free()
 
-	buttons.clear()
 	message.hide()
 
 	if page_kind == "Settings":
-		for action in ["Save", "Load", "Quit"]:
-			var button := Button.new()
-
-			Appearance.button(button)
-			button.text = action
-			button.pressed.connect(_on_settings_action.bind(action))
-			button.disabled = action == "Load" and not FileAccess.file_exists(save_path)
-			content.add_child(button)
-			buttons[action] = button
+		_show_slots()
 	else:
 		var found := false
 
@@ -125,19 +126,87 @@ func _text(value: String, heading := false) -> void:
 	label.add_theme_color_override("font_color", Color("4a3526"))
 	content.add_child(label)
 
-func _on_settings_action(action: String) -> void:
-	match action:
-		"Save":
-			var saved: bool = GameStateManager.save_game_to_file(save_path)
+func _show_slots() -> void:
+	_text("Save Slots", true)
 
-			message.text = "Saved" if saved else "Unable to save"
+	for slot in range(1, GameStateManager.SLOT_COUNT + 1):
+		var details := GameStateManager.slot_details(slot)
+		var row := HBoxContainer.new()
+		var label := Label.new()
+
+		row.name = "Slot%d" % slot
+		content.add_child(row)
+		label.text = "Slot %d · %s" % [slot, _slot_description(details)]
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.add_theme_color_override("font_color", Color("4a3526"))
+		row.add_child(label)
+		_settings_button(row, "Save", _request_save.bind(slot)).disabled = _loading_slot
+		_settings_button(row, "Load", _load_slot.bind(slot)).disabled = (
+			_loading_slot or not details.get("readable", false)
+		)
+
+	_settings_button(content, "Quit", get_tree().quit)
+
+func _slot_description(details: Dictionary) -> String:
+	if not details.occupied:
+		return "Empty"
+
+	if not details.readable:
+		return "Unreadable"
+
+	return "Day %d · %s" % [details.day, details.location]
+
+func _settings_button(parent: Control, caption: String, action: Callable) -> Button:
+	var button := Button.new()
+
+	Appearance.button(button)
+	button.name = caption
+	button.text = caption
+	button.pressed.connect(action)
+	parent.add_child(button)
+
+	return button
+
+func _request_save(slot: int) -> void:
+	if _loading_slot:
+		return
+
+	if GameStateManager.slot_details(slot).occupied:
+		_slot_to_overwrite = slot
+		_overwrite_dialog.dialog_text = "Replace the saved game in Slot %d?" % slot
+		_overwrite_dialog.popup_centered()
+	else:
+		_save_slot(slot)
+
+func _confirm_overwrite() -> void:
+	_save_slot(_slot_to_overwrite)
+
+func _save_slot(slot: int) -> void:
+	var saved := GameStateManager.save_game_to_slot(slot)
+
+	refresh()
+	message.text = "Saved to Slot %d." % slot if saved else GameStateManager.last_error
+	message.show()
+
+func _load_slot(slot: int) -> void:
+	if _loading_slot:
+		return
+
+	_loading_slot = true
+	refresh()
+	message.text = "Loading Slot %d…" % slot
+	message.show()
+	var loaded := await GameStateManager.load_game_from_slot(slot)
+
+	_loading_slot = false
+
+	if visible:
+		refresh()
+
+		if not loaded:
+			message.text = GameStateManager.last_error
 			message.show()
-			buttons.Load.disabled = not FileAccess.file_exists(save_path)
-		"Load":
-			if FileAccess.file_exists(save_path):
-				await GameStateManager.load_game_from_file(save_path)
-		"Quit":
-			get_tree().quit()
 
 func _resize() -> void:
 	if panel == null:

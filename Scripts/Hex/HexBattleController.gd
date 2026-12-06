@@ -869,16 +869,6 @@ func _concede() -> void:
 	)
 	_button(box, "Keep playing", _close)
 
-func _pause() -> void:
-	paused = true
-	ai_timer.stop()
-	notice.text = (
-		"Game saved. You can close the window safely."
-		if GameStateManager.save_game_to_file()
-		else "Unable to save the match."
-	)
-	_refresh()
-
 func _error(message: String) -> void:
 	paused = true
 
