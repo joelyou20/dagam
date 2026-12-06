@@ -8,6 +8,11 @@ var current_scene: Node
 var fade_layer: FadeLayer
 var is_loading := false
 
+func _ready() -> void:
+	# Enable interpolation for overworld actors that explicitly opt in.
+	get_tree().root.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	get_tree().physics_interpolation = true
+
 func register_direct_zone(zone: ZoneController) -> void:
 	if current_scene == zone:
 		return
@@ -155,8 +160,13 @@ func position_player(point: Vector2) -> void:
 	player.global_position = point
 	player.movement.stop()
 
+	player.reset_physics_interpolation()
+
 	if player.camera != null:
+		# The first reset samples the destination. Refresh both camera samples after clearing its lag.
+		player.camera.offset = Vector2.ZERO
 		player.camera.reset_smoothing()
+		player.camera.reset_physics_interpolation()
 
 func _configure_player_for_zone(zone: ZoneController) -> void:
 	var player := PlayerManager.get_player_node() as PlayerController

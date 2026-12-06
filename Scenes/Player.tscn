@@ -8,6 +8,7 @@
 [sub_resource type="CircleShape2D" id="Body"]
 radius = 9.0
 [node name="Player" type="CharacterBody2D" groups=["Player"]]
+physics_interpolation_mode = 1
 script = ExtResource("1")
 texture_filter = 1
 collision_layer = 2
@@ -24,6 +25,7 @@ autoplay = "idle_down"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Body")
 [node name="Camera2D" type="Camera2D" parent="."]
+process_callback = 0
 zoom = Vector2(2, 2)
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
