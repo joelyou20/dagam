@@ -20,6 +20,8 @@ player systems. Failed rewards roll back through the Alchemy transaction owner.
 Open **Settings → Save Slots** to save or load one of three checkpoints. Each
 occupied slot shows its saved day and location. Saving over an occupied slot
 requires confirmation. Save again to keep progress made after the checkpoint.
+**New Game** starts a fresh playthrough at Ferry Dock after confirmation. Existing
+save slots remain available to load.
 
 The old full save is available in Slot 1 until you write a new checkpoint there.
 Once a numbered checkpoint exists, launching the game starts a fresh playthrough.

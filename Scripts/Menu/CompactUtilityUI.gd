@@ -10,8 +10,9 @@ var navigation: HBoxContainer
 var content: VBoxContainer
 var message: Label
 var _overwrite_dialog: ConfirmationDialog
+var _new_game_dialog: ConfirmationDialog
 var _slot_to_overwrite := 0
-var _loading_slot := false
+var _changing_game := false
 
 func _ready() -> void:
 	super._ready()
@@ -68,6 +69,12 @@ func _ready() -> void:
 		_overwrite_dialog.ok_button_text = "Overwrite"
 		_overwrite_dialog.confirmed.connect(_confirm_overwrite)
 		add_child(_overwrite_dialog)
+		_new_game_dialog = ConfirmationDialog.new()
+		_new_game_dialog.title = "Start a new game?"
+		_new_game_dialog.dialog_text = "Unsaved progress will be lost. Your save slots will be kept."
+		_new_game_dialog.ok_button_text = "New Game"
+		_new_game_dialog.confirmed.connect(_start_new_game)
+		add_child(_new_game_dialog)
 
 	navigation = Navigation.new()
 	navigation.selected = page_kind
@@ -141,11 +148,12 @@ func _show_slots() -> void:
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.add_theme_color_override("font_color", Color("4a3526"))
 		row.add_child(label)
-		_settings_button(row, "Save", _request_save.bind(slot)).disabled = _loading_slot
+		_settings_button(row, "Save", _request_save.bind(slot)).disabled = _changing_game
 		_settings_button(row, "Load", _load_slot.bind(slot)).disabled = (
-			_loading_slot or not details.get("readable", false)
+			_changing_game or not details.get("readable", false)
 		)
 
+	_settings_button(content, "New Game", _confirm_new_game).disabled = _changing_game
 	_settings_button(content, "Quit", get_tree().quit)
 
 func _slot_description(details: Dictionary) -> String:
@@ -169,7 +177,7 @@ func _settings_button(parent: Control, caption: String, action: Callable) -> But
 	return button
 
 func _request_save(slot: int) -> void:
-	if _loading_slot:
+	if _changing_game:
 		return
 
 	if GameStateManager.slot_details(slot).occupied:
@@ -190,16 +198,26 @@ func _save_slot(slot: int) -> void:
 	message.show()
 
 func _load_slot(slot: int) -> void:
-	if _loading_slot:
+	await _change_game(GameStateManager.load_game_from_slot.bind(slot), "Loading Slot %d…" % slot)
+
+func _confirm_new_game() -> void:
+	if not _changing_game:
+		_new_game_dialog.popup_centered()
+
+func _start_new_game() -> void:
+	await _change_game(GameStateManager.start_new_game, "Starting a new game…")
+
+func _change_game(action: Callable, pending_message: String) -> void:
+	if _changing_game:
 		return
 
-	_loading_slot = true
+	_changing_game = true
 	refresh()
-	message.text = "Loading Slot %d…" % slot
+	message.text = pending_message
 	message.show()
-	var loaded := await GameStateManager.load_game_from_slot(slot)
+	var loaded: bool = await action.call()
 
-	_loading_slot = false
+	_changing_game = false
 
 	if visible:
 		refresh()

@@ -13,6 +13,7 @@ const SpriteFactory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
 const CollectionState = preload("res://Scripts/Alchemy/CardCollectionState.gd")
 const Decks = preload("res://Scripts/Hex/CollectionDeck.gd")
+const StartingCollection = preload("res://Scripts/Alchemy/StartingCollection.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var catalog = Catalog.new()
 var world_objects := ObjectState.new()
@@ -213,43 +214,7 @@ func _restore_object_records(saved_records: Dictionary) -> void:
 
 func load_collection(data: Dictionary, persist := true) -> bool:
 	if data.is_empty():
-		var defaults = Decks.new()
-
-		data = {
-			"version": 8,
-			"decks": defaults.save(),
-			"quick_slots": ["", "IT-010", "", "", "", "", "", "", "", ""],
-			"progress":
-			{
-				"day": 1,
-				"serial": 0,
-				"stamina": PlayerManager.player.max_stamina,
-				"food_restored": 0
-			},
-			"sprite_spawn_history": {"rolls": {}},
-			"collection": {},
-			"consumed": {},
-			"discoveries": {},
-			"seen_items": {},
-			"objects": {}
-		}
-
-		var seed_card := card_for_item("carrot-seeds")
-
-		for index in range(6):
-			var id := "starter/seed/%d" % index
-
-			data.objects[id] = {
-				"id": id,
-				"item": "carrot-seeds",
-				"state": "card",
-				"card": seed_card.id,
-				"position": [],
-				"scene": ""
-			}
-
-		data.collection[seed_card.id] = 6
-		data.discoveries["carrot-seeds"] = [seed_card.id]
+		data = StartingCollection.snapshot(PlayerManager.player.max_stamina, card_for_item)
 
 	if not _valid_data(data):
 		return false
