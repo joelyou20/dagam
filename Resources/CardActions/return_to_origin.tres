@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ReturnToOriginCardAction" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cards/CardActions/ReturnToOriginCardAction.gd" id="action"]
+
+[resource]
+script = ExtResource("action")

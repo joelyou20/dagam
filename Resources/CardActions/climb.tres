@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="ClimbCardAction" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cards/CardActions/ClimbCardAction.gd" id="action"]
+
+[resource]
+script = ExtResource("action")

@@ -50,4 +50,8 @@ static func errors_for(card: CardResource) -> Array[String]:
 		if effect == null or not CardEffect.valid_data(effect.snapshot()):
 			errors.append("Invalid card effect Resource")
 
+	for action in card.card_actions:
+		if action == null:
+			errors.append("Missing world action Resource on " + card.id)
+
 	return errors
