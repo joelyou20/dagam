@@ -178,11 +178,9 @@ func _check_mayor_escort() -> void:
 	)
 	check(not mayor.is_interactable(), "The Mayor does not interrupt the walk with his greeting")
 	check(world.get_node("ToForest").visible, "The Mayor's greeting unlocks the forest exit")
-	var armed := FlagManager.save_flags()
-
 	check(
-		armed.has(LESSON_FLAG.saved_key()) and not armed[LESSON_FLAG.saved_key()],
-		"The greeting queues the lesson for Forest Path instead of triggering it at the dock"
+		not FlagManager.save_flags().has(LESSON_FLAG.saved_key()),
+		"The forest lesson can start from the escort flag alone"
 	)
 	var initial := mayor.global_position
 	var state_before := AlchemyManager.collection_snapshot()
