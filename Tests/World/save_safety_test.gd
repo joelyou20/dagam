@@ -136,6 +136,7 @@ func run() -> void:
 	)
 	check(GameStateManager.snapshot() == snapshot, "The entire snapshot round-trips coherently")
 	await _check_save_slots(snapshot)
+	await _check_new_game()
 	MenuManager.hide_menu(true)
 	world.queue_free()
 	await pause()
@@ -214,3 +215,77 @@ func _check_save_slots(snapshot: Dictionary) -> void:
 	)
 	check(not await GameStateManager.load_game_from_slot(3), "A broken slot is rejected")
 	check(GameStateManager.snapshot() == saved, "A failed slot load keeps the previous session")
+
+func _check_new_game() -> void:
+	var saved := GameStateManager.snapshot()
+	var slot_path := "user://save-slot-2.dat"
+	var bytes := FileAccess.get_file_as_bytes(slot_path)
+	var before_reset_scene: Node = SceneManager.current_scene
+
+	check(HexManager.ensure_match(), "There is battle state to reset")
+	check(PlayerManager.rest().ok, "Advance the day before starting over")
+	grant("rock")
+	QuestManager.accept_quest_id("CARROTS_FOR_KITCHEN")
+	FlagManager.set_flag("cottage/cellar-key")
+	HotbarUI.selected = 1
+	var dialogs := DialogManager.save_dialogs()
+	var npc: String = dialogs.keys()[0]
+	var entry: String = dialogs[npc].keys()[0]
+	var initial_state: int = dialogs[npc][entry]
+
+	dialogs[npc][entry] = (initial_state + 1) % DialogState.State.size()
+	DialogManager.load_dialogs(dialogs)
+	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
+	var settings = MenuManager.menu_ui.content_uis.Options
+
+	settings.content.get_node("New Game").pressed.emit()
+	check(settings._new_game_dialog.visible, "New Game asks before discarding progress")
+	settings._new_game_dialog.hide()
+	check(
+		(
+			SceneManager.current_scene == before_reset_scene
+			and FlagManager.is_flag_set("cottage/cellar-key")
+		),
+		"Canceling New Game keeps the current playthrough"
+	)
+	settings.content.get_node("New Game").pressed.emit()
+	settings._new_game_dialog.get_ok_button().pressed.emit()
+	await settings.ui_closed
+	await pause()
+	var dock := SceneManager.current_scene as ZoneController
+
+	check(dock.scene_file_path.ends_with("/FerryDock.tscn"), "New Game returns to Ferry Dock")
+	check(
+		PlayerManager.get_player_node().global_position == dock.spawn.global_position,
+		"The player starts at the dock spawn marker"
+	)
+	check(
+		(
+			PlayerManager.player.day == 1
+			and PlayerManager.player.experience == 0
+			and PlayerManager.player.stamina == PlayerManager.player.max_stamina
+		),
+		"New Game resets player progression and stamina"
+	)
+	check(
+		AlchemyManager.quantity("IT-001") == 0 and HotbarUI.selected == -1,
+		"New Game resets the collection and the held card"
+	)
+	check(
+		(
+			QuestManager.active_quests.is_empty()
+			and QuestManager.completed_quests.is_empty()
+			and not FlagManager.is_flag_set("cottage/cellar-key")
+			and DialogManager.save_dialogs()[npc][entry] == initial_state
+		),
+		"New Game resets quests, flags and dialogue"
+	)
+	check(HexManager.save_hex().is_empty(), "New Game clears the current battle state")
+	check(not InteractionHandler.is_blocked(), "The player can interact at the dock")
+	check(FileAccess.get_file_as_bytes(slot_path) == bytes, "New Game preserves the saved slot")
+	check(
+		await GameStateManager.load_game_from_slot(2), "The previous playthrough is still loadable"
+	)
+	check(
+		GameStateManager.snapshot() == saved, "Loading the slot restores the previous playthrough"
+	)

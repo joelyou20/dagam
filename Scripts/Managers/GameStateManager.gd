@@ -1,8 +1,10 @@
 extends Node
 const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
+const StartingCollection = preload("res://Scripts/Alchemy/StartingCollection.gd")
 const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
 const SLOT_COUNT := 3
 const LEGACY_SAVE_PATH := "user://savegame.dat"
+const STARTING_ZONE := "res://Scenes/Environments/FerryDock.tscn"
 var last_error := ""
 var _loading := false
 var _using_legacy_collection := true
@@ -139,22 +141,53 @@ func load_game_from_file(path: String) -> bool:
 
 		return false
 
+	var loaded := await _replace_session(candidate.data)
+
+	if loaded:
+		print("Game loaded from " + path)
+
+	return loaded
+
+func start_new_game() -> bool:
+	if _loading:
+		last_error = "A game is already loading."
+
+		return false
+
+	var started := await _replace_session(
+		{
+			"alchemy":
+			StartingCollection.snapshot(
+				PlayerManager.player.max_stamina, AlchemyManager.card_for_item
+			),
+			"hex": {},
+			"dialogs": {},
+			"flags": FlagManager.starting_flags(),
+			"quests": {},
+			"player": PlayerManager.starting_player_snapshot(),
+			"player_scene": STARTING_ZONE,
+		}
+	)
+
+	if started:
+		_using_legacy_collection = false
+
+	return started
+
+func _replace_session(data: Dictionary) -> bool:
 	_loading = true
 
 	while SceneManager.is_loading:
 		await SceneManager.transition_finished
 
-	if not SceneManager.can_load_scene(candidate.data.player_scene):
+	if not SceneManager.can_load_scene(data.player_scene):
 		_loading = false
 		last_error = "The saved scene is unavailable."
 
 		return false
 
 	var previous := snapshot()
-	var data: Dictionary = candidate.data
-
-	# Apply the validated snapshot only after old actors leave the tree. They may
-	# still animate or update world objects during fade-out, but cannot touch new state.
+	# Old actors may continue updating until the fade finishes.
 	var loaded: bool = await SceneManager.load_scene(
 		data.player_scene, true, false, "", 1.0, _restore_domains.bind(data)
 	)
@@ -171,7 +204,10 @@ func load_game_from_file(path: String) -> bool:
 
 		return false
 
-	SceneManager.position_player(data.player_position)
+	# New games use the zone's authored spawn marker.
+
+	if data.has("player_position"):
+		SceneManager.position_player(data.player_position)
 
 	# Only committed loads dismiss current interaction surfaces.
 
@@ -197,7 +233,7 @@ func load_game_from_file(path: String) -> bool:
 	if is_instance_valid(SceneManager.fade_layer):
 		SceneManager.fade_layer.instant_fade_in()
 
-	var success := _finish_load(match_loaded, path)
+	var success := _finish_load(match_loaded)
 
 	_loading = false
 
@@ -218,7 +254,7 @@ func _recover_previous_game(previous: Dictionary) -> bool:
 
 	return scene_restored and match_restored
 
-func _finish_load(match_loaded: bool, path: String) -> bool:
+func _finish_load(match_loaded: bool) -> bool:
 	if not match_loaded:
 		last_error = "Unable to restore the saved battle."
 
@@ -228,7 +264,6 @@ func _finish_load(match_loaded: bool, path: String) -> bool:
 	QuestManager.validate_active_quest_objectives()
 	BattleManager.resume_encounter()
 	last_error = ""
-	print("Game loaded from " + path)
 
 	return true
 

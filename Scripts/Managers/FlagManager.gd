@@ -4,10 +4,16 @@ signal restored
 var _values: Dictionary = {}
 
 func _ready() -> void:
+	_values = starting_flags()
+
+func starting_flags() -> Dictionary:
 	var defaults = load("res://Resources/flags.tres")
+	var flags := {}
 
 	for flag in defaults.flags:
-		_values[str(flag.key)] = flag.value
+		flags[str(flag.key)] = flag.value
+
+	return flags
 
 func set_flag(key: Variant, value := true) -> void:
 	var id := str(key)

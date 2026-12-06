@@ -3,7 +3,7 @@ extends Node
 var player: PlayerResource
 
 func _ready() -> void:
-	player = load(player_resource_path).duplicate(true)
+	player = _starting_player().duplicate(true)
 
 func get_player_node() -> Node:
 	return get_tree().get_first_node_in_group("Player")
@@ -20,13 +20,22 @@ func add_xp(amount: int) -> void:
 		player.xp_to_next_level = maxi(1, ceili(player.xp_to_next_level * player.xp_growth_rate))
 
 func save_player() -> Dictionary:
+	return _progress_snapshot(player)
+
+func _starting_player() -> PlayerResource:
+	return load(player_resource_path) as PlayerResource
+
+func starting_player_snapshot() -> Dictionary:
+	return _progress_snapshot(_starting_player())
+
+func _progress_snapshot(state: PlayerResource) -> Dictionary:
 	return {
-		"id": player.id,
-		"name": player.name,
-		"level": player.level,
-		"experience": player.experience,
-		"xp_to_next_level": player.xp_to_next_level,
-		"xp_growth_rate": player.xp_growth_rate
+		"id": state.id,
+		"name": state.name,
+		"level": state.level,
+		"experience": state.experience,
+		"xp_to_next_level": state.xp_to_next_level,
+		"xp_growth_rate": state.xp_growth_rate
 	}
 
 func load_player(data: Dictionary) -> void:
