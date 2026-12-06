@@ -65,8 +65,22 @@ func run() -> void:
 		not BattleManager.start_encounter(once, source, 42),
 		"Completed one-shot encounter stays complete"
 	)
+	await _check_encounter_in_save_slot(encounter, source)
 	HexManager.battle_ui.queue_free()
 	world.queue_free()
 	await pause()
 	print("Encounter lifecycle checks passed: ", checks)
 	get_tree().quit()
+
+func _check_encounter_in_save_slot(encounter: BattleEncounterResource, source: String) -> void:
+	check(BattleManager.start_encounter(encounter, source, 45), "Start an encounter for Slot 2")
+	var saved_match: Dictionary = HexManager.save_hex()
+
+	check(GameStateManager.save_game_to_slot(2), "An active encounter saves to Slot 2")
+	BattleManager.abort_encounter()
+	check(await GameStateManager.load_game_from_slot(2), "Slot 2 loads the saved encounter")
+	check(
+		BattleManager.hex_encounter_active and HexManager.save_hex() == saved_match,
+		"Slot 2 resumes the saved match and encounter"
+	)
+	BattleManager.abort_encounter()

@@ -12,8 +12,8 @@ stock. Player progression stores identity, level and experience only.
 
 `BattleEncounterResource` configures an encounter. `BattleManager` coordinates
 freezing/restoring exploration and transactional rewards. No enemy adapter or
-training interface is involved. Full game saves own the current encounter and
-match; explicit battle pause saves the whole game.
+training interface is involved. Full-game snapshots, including numbered saves,
+preserve the current encounter and match.
 
 See [card effects](card-effects.md), [native battle verification](native-battle-migration.md)
 and [content authoring](content-authoring.md). Follow `AGENTS.md` before changes.

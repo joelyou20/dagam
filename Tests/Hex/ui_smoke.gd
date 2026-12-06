@@ -15,7 +15,7 @@ func _check(ok: bool, message: String) -> bool:
 	return ok
 
 func _run() -> void:
-	for phase in [prepare_battle, play_opening, verify_battle_controls]:
+	for phase in [prepare_battle, play_opening, verify_match_save]:
 		if not await phase.call():
 			return
 
@@ -136,18 +136,13 @@ func play_opening() -> bool:
 		return false
 
 	game._close()
-	game._pause()
 
 	return true
 
-func verify_battle_controls() -> bool:
-	if not _check(game.paused, "Save/pause failed"):
+func verify_match_save() -> bool:
+	if not _check(game.engine.save_match(), "Standalone match save failed"):
 		return false
 
-	if not _check(game.engine.save_match(), "Save failed"):
-		return false
-
-	game.paused = false
 	game.notice.text = "Click a hand card to play it, or drag it to a slot."
 	game._refresh()
 	await process_frame
@@ -159,7 +154,7 @@ func verify_battle_controls() -> bool:
 
 		screenshot.save_png("/tmp/hex-godot-screen.png")
 
-	print("Godot battle scene, hand, starter viewer, deck viewer and save/pause passed")
+	print("Godot battle scene, hand, starter viewer, deck viewer and match save passed")
 	game.queue_free()
 	await create_timer(0.4).timeout
 	quit()
