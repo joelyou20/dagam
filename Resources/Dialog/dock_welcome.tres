@@ -7,13 +7,6 @@
 [ext_resource type="Script" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
 [ext_resource type="Script" path="res://Scripts/Dialog/Actions/SetFlagDialogAction.gd" id="set_flag"]
 
-[ext_resource type="Script" path="res://Scripts/Dialog/Actions/ArmZoneFlagDialogAction.gd" id="arm_zone_flag"]
-[ext_resource type="Resource" path="res://Resources/Flags/forest_inscription.tres" id="forest_flag"]
-
-[sub_resource type="Resource" id="arm_forest_lesson"]
-script = ExtResource("arm_zone_flag")
-zone_flag = ExtResource("forest_flag")
-
 [sub_resource type="Resource" id="start_escort"]
 script = ExtResource("set_flag")
 flag_key = "mayor/escort-started"
@@ -22,7 +15,7 @@ flag_key = "mayor/escort-started"
 script = ExtResource("entry")
 id = "opening"
 text = Array[String](["You made it. Welcome to the island. I was beginning to worry the tide had kept you.", "I’ll walk with you to your cottage. Take the woodland path past the crossroads, then head east."])
-actions = Array[ExtResource("action")]([SubResource("start_escort"), SubResource("arm_forest_lesson")])
+actions = Array[ExtResource("action")]([SubResource("start_escort")])
 line_expressions = Array[StringName]([&"default", &"thinking"])
 
 [resource]

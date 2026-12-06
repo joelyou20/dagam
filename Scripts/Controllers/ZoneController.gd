@@ -62,7 +62,6 @@ func _activate_entry_flags() -> void:
 			not flag.prerequisite_flag.is_empty()
 			and FlagManager.is_flag_set(flag.prerequisite_flag)
 		):
-			# An older save or a dismissed lesson can reach here without an armed flag.
 			FlagManager.arm_zone_flag(flag)
 
 	FlagManager.activate_zone_flags(scene_file_path)
