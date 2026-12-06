@@ -47,6 +47,7 @@ func run() -> void:
 		await _check_live_area(area)
 
 	await _check_cellar_key()
+	await _check_axe_shortcut()
 	await _check_travel()
 	await _check_inscription_and_rest()
 	await _check_save_return()
@@ -596,6 +597,57 @@ func _check_cellar_key() -> void:
 		player.global_position == SceneManager.current_scene.get_node("FromHome").global_position,
 		"The unlocked cellar transition uses its saved stair landing"
 	)
+
+func _check_axe_shortcut() -> void:
+	var pickup := SceneManager.current_scene.get_node("Objects/AxeCard") as CardPickup
+	var card_id := pickup.card_resource.id
+
+	check(pickup.visible, "The cellar contains a ready-to-use Axe card")
+	await aim(pickup.global_position)
+	check(player.get_node("Interact").current_target == pickup, "The Axe card can be targeted")
+	pickup.interact()
+	check(AlchemyManager.quantity(card_id) == 1, "The actual pickup grants one Axe card")
+	check(not pickup.visible, "The claimed Axe pickup disappears")
+	pickup.interact()
+	check(AlchemyManager.quantity(card_id) == 1, "The Axe pickup cannot be repeated")
+	DialogManager.dialog_ui.hide_ui()
+	check(
+		await SceneManager.load_scene(AREA_ROOT + "ForestPath.tscn", false, false, "FromHome"),
+		"Return to the Forest Path with the Axe card"
+	)
+	var forest: ZoneController = SceneManager.current_scene
+	var log_actor := forest.get_node("Objects/LandscapeSource162") as AlchemyItem
+	var glade: Marker2D = forest.get_node("GladeDiscovery")
+	var glade_cell := forest.terrain.local_to_map(forest.terrain.to_local(glade.global_position))
+	var log_cell := log_actor.global_position - Vector2(16, 0)
+
+	await pause()
+	check(_reachable_cells(forest).has(glade_cell), "The hidden trail still leads to the flower")
+	check(not _clear_at(log_cell), "The shortcut is physically blocked by the log")
+	HotbarUI.equip_card(card_id)
+	await aim(log_cell, Vector2.DOWN)
+	player.get_node("Movement").facing_direction = Vector2.UP
+	check(not HotbarUI.use_facing(player), "Axe refuses empty ground")
+	check(AlchemyManager.quantity(card_id) == 1, "An invalid use keeps the Axe card")
+	await aim(log_cell)
+	check(HotbarUI.use_facing(player), "The equipped Axe can cut the facing log")
+	await pause()
+	check(AlchemyManager.quantity(card_id) == 0, "Chopping spends exactly one Axe card")
+	check(not log_actor.visible and _clear_at(log_cell), "Chopping opens the shortcut")
+	check(
+		not player.test_move(Transform2D(0, log_cell + Vector2(0, 32)), Vector2(0, -64)),
+		"The player can cross the straight route between the path and the glade"
+	)
+	check(GameStateManager.save_game_to_file("user://cut-glade.dat"), "Save the cleared path")
+	check(
+		await GameStateManager.load_game_from_file("user://cut-glade.dat"),
+		"Reload the cleared path"
+	)
+	log_actor = SceneManager.current_scene.get_node("Objects/LandscapeSource162")
+	check(not log_actor.visible and _clear_at(log_cell), "The cleared path persists after reload")
+	check(AlchemyManager.quantity(card_id) == 0, "The spent card stays spent after reload")
+	check(FlagManager.is_flag_set("cottage/cellar-axe"), "The pickup stays claimed after reload")
+	HotbarUI.stow()
 
 func _check_travel() -> void:
 	for connection in [

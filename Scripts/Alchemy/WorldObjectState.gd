@@ -9,7 +9,8 @@ func register_source(
 	scene: String,
 	point: Vector2,
 	size_in_cells: Vector2i,
-	generation_day: int
+	generation_day: int,
+	cuttable: bool
 ) -> void:
 	if not records.has(id):
 		records[id] = {
@@ -24,6 +25,21 @@ func register_source(
 
 	records[id].position = [point.x, point.y]
 	records[id].size_in_cells = [size_in_cells.x, size_in_cells.y]
+
+	if cuttable:
+		records[id].cuttable = true
+	else:
+		records[id].erase("cuttable")
+
+func cut(id: String, scene: String) -> bool:
+	var record: Dictionary = records.get(id, {})
+
+	if not record.get("cuttable", false) or record.scene != scene or record.state != "physical":
+		return false
+
+	record.state = "spent"
+
+	return true
 
 func inscription_error(id: String, object_key: String) -> String:
 	var record: Dictionary = records.get(id, {})
@@ -117,7 +133,7 @@ static func _valid_metadata(object: Dictionary) -> bool:
 	var day = object.get("generation_day", 0)
 
 	return (
-		["inscribed", "studied", "placed", "spawned_sprite"].all(
+		["inscribed", "studied", "placed", "spawned_sprite", "cuttable"].all(
 			func(key): return object.get(key, false) is bool
 		)
 		and (day is int or day is float)

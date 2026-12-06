@@ -5,6 +5,8 @@ const Inscription = preload("res://Scripts/Alchemy/InscriptionRules.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 ## Authored and dynamic world objects share the same interaction and sprite scenes.
 @export var source_id := ""
+@export var cuttable := false
+@export var solid_override := false
 @export var card_resource: CardResource:
 	set(value):
 		card_resource = value
@@ -45,7 +47,7 @@ func _ready() -> void:
 	var body := $Body
 
 	display_height = visual.configure(card, ZoneGrid.CELL_SIZE)
-	body.configure(card, ZoneGrid.CELL_SIZE)
+	body.configure(card, ZoneGrid.CELL_SIZE, solid_override)
 	$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
 	resting_position = visual.position
 	resting_rotation = visual.rotation
@@ -144,7 +146,7 @@ func _finish_inscription() -> void:
 func _update_visuals() -> void:
 	if card_resource != null and has_node("Visual"):
 		$Visual.configure(card_resource, ZoneGrid.CELL_SIZE)
-		$Body.configure(card_resource, ZoneGrid.CELL_SIZE)
+		$Body.configure(card_resource, ZoneGrid.CELL_SIZE, solid_override)
 		$Weight.configure(
 			card_resource.collision_dimensions(ZoneGrid.CELL_SIZE), card_resource.solid
 		)
@@ -154,7 +156,7 @@ func refresh_presentation() -> void:
 
 	if card != null:
 		display_height = $Visual.configure(card, ZoneGrid.CELL_SIZE)
-		$Body.configure(card, ZoneGrid.CELL_SIZE)
+		$Body.configure(card, ZoneGrid.CELL_SIZE, solid_override)
 		$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
 
 func set_source_available(available: bool) -> void:

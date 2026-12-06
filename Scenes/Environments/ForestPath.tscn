@@ -1075,12 +1075,16 @@ card_resource = ExtResource("22_u3oai")
 position = Vector2(496, 336)
 script = ExtResource("6_x2k83")
 source_id = "landscape-162"
+cuttable = true
+solid_override = true
 card_resource = ExtResource("19_eo40a")
 
 [node name="LandscapeSource163" type="Node2D" parent="Objects" unique_id=89667312 instance=ExtResource("18_4j8tm")]
 position = Vector2(560, 336)
 script = ExtResource("6_x2k83")
 source_id = "landscape-163"
+cuttable = true
+solid_override = true
 card_resource = ExtResource("19_eo40a")
 
 [node name="Characters" type="Node2D" parent="." unique_id=808117612]

@@ -20,6 +20,11 @@
 [ext_resource type="Script" path="res://Scripts/Alchemy/ItemSources.gd" id="20_nliun"]
 [ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="21_hwflw"]
 
+[ext_resource type="PackedScene" path="res://Scenes/Items/CardPickup.tscn" id="card_pickup"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/AlchemyItem.tscn" id="alchemy_item"]
+[ext_resource type="Resource" path="res://Resources/Cards/axe.tres" id="axe_card"]
+[ext_resource type="Resource" path="res://Resources/Cards/ladder.tres" id="ladder_card"]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b6sd7"]
 size = Vector2(832, 64)
 
@@ -82,6 +87,21 @@ tile_set = ExtResource("3_3upeb")
 
 [node name="Objects" type="Node2D" parent="." unique_id=808886048]
 y_sort_enabled = true
+
+[node name="AxeCard" parent="Objects" instance=ExtResource("card_pickup")]
+position = Vector2(368, 368)
+card_resource = ExtResource("axe_card")
+claim_flag = "cottage/cellar-axe"
+
+[node name="StoredAxe" parent="Objects" instance=ExtResource("alchemy_item")]
+position = Vector2(464, 368)
+source_id = "stored_axe"
+card_resource = ExtResource("axe_card")
+
+[node name="StoredLadder" parent="Objects" instance=ExtResource("alchemy_item")]
+position = Vector2(624, 112)
+source_id = "stored_ladder"
+card_resource = ExtResource("ladder_card")
 
 [node name="StoredCrateA" type="Node2D" parent="Objects" unique_id=139607778 instance=ExtResource("7_qprsu")]
 position = Vector2(656, 176)

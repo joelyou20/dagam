@@ -29,7 +29,7 @@ func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
 	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
-	check(AlchemyManager.cards.size() == 79, "Exactly 79 item cards are active")
+	check(AlchemyManager.cards.size() == 81, "Exactly 81 item cards are active")
 
 	var reachable := {}
 
@@ -48,7 +48,7 @@ func run() -> void:
 		)
 		reachable[card.id] = true
 
-	check(reachable.size() == 79, "Every active card is obtainable")
+	check(reachable.size() == 81, "Every active card is obtainable")
 	var first := AlchemyManager.inscribe("unit/rock", "rock")
 
 	check(first.ok and total() == 7, "Inscription must grant exactly one card")

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CardResource" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardResource.gd" id="card_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardEffect.gd" id="effect_type"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardSpriteResource.gd" id="sprite_script"]
+[ext_resource type="Script" path="res://Scripts/Cards/CardActions/CardAction.gd" id="action_type"]
+[ext_resource type="Resource" path="res://Resources/CardActions/chop.tres" id="chop"]
+
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("effect_type")
+kind = 89
+
+[sub_resource type="AtlasTexture" id="icon"]
+atlas = ExtResource("atlas")
+region = Rect2(0, 1344, 64, 64)
+
+[sub_resource type="Resource" id="appearance"]
+script = ExtResource("sprite_script")
+atlas = ExtResource("atlas")
+region = Rect2(0, 1344, 64, 64)
+used_rect = Rect2i(7, 3, 49, 58)
+
+[resource]
+script = ExtResource("card_script")
+id = "IT-080"
+name = "Axe"
+description = "A woodcutter’s faithful tool."
+icon = SubResource("icon")
+card_type = "Gear"
+rules_text = "Before a geared unit deals combat damage to an enemy unit, remove all of that enemy’s Shield."
+effects = Array[ExtResource("effect_type")]([SubResource("Effect_0")])
+number = 80
+world_key = "axe"
+visual = SubResource("appearance")
+sprite_index = 84
+height = 25.6
+card_actions = Array[ExtResource("action_type")]([ExtResource("chop")])

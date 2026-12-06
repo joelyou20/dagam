@@ -297,6 +297,14 @@ func _scripts() -> Array:
 			"key": "slot-attack-modifier",
 			"script": preload("res://Scripts/Hex/Effects/SlotAttackModifier.gd")
 		},
+		{
+			"key": "strip-shield-on-combat",
+			"script": preload("res://Scripts/Hex/Effects/StripShieldOnCombatCardEffect.gd")
+		},
+		{
+			"key": "draw-on-quiet-turn",
+			"script": preload("res://Scripts/Hex/Effects/DrawOnQuietTurnCardEffect.gd")
+		},
 		{"key": "ambush", "script": preload("res://Scripts/Hex/Effects/AmbushCardEffect.gd")}
 	]
 

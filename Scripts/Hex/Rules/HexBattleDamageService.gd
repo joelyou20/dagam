@@ -73,6 +73,9 @@ func _apply_hits(hits: Array) -> Array:
 		if target.get("amberUntil", -1) >= game.turn and target.get("stunUntil", -1) >= game.turn:
 			amount = maxi(0, amount - 1)
 
+		if amount > 0:
+			_resolution.notify("before_shield", {"hit": hit, "target": target})
+
 		var reflect: bool = (
 			target.get("reflectUntil", -1) >= game.turn or _queries.keyword(target, "reflect") > 0
 		)
@@ -121,6 +124,9 @@ func _apply_hits(hits: Array) -> Array:
 			target.erase("lastSource")
 
 		target.lastCombat = hit.get("combat", false)
+
+		if target.lastCombat:
+			game.combatDamageTurn = game.turn
 
 		var event: Dictionary = hit.duplicate(true)
 

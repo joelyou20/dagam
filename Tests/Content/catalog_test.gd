@@ -20,7 +20,7 @@ func run() -> void:
 	check(catalog.load_catalog(), "Authored card Resources load")
 	var library: CardLibrary = load("res://Resources/Cards/library.tres")
 
-	check(library.cards.size() == 79, "Every active card has one reusable Resource")
+	check(library.cards.size() == 81, "Every active card has one reusable Resource")
 	var rock: CardResource = load("res://Resources/Cards/rock.tres")
 
 	check(catalog.source_card("rock") == rock, "World source resolves the authored card itself")

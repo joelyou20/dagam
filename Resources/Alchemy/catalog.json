@@ -2117,6 +2117,52 @@
       ],
       "set": "meadow-items",
       "set_name": "Meadow"
+    },
+    {
+      "id": "IT-080",
+      "name": "Axe",
+      "number": 80,
+      "rarity": "Common",
+      "card_type": "Gear",
+      "subtype": "Gear",
+      "rules": "Before a geared unit deals combat damage to an enemy unit, remove all of that enemy’s Shield.",
+      "item_id": "axe",
+      "unit_types": [],
+      "keywords": [],
+      "effects": [
+        {
+          "kind": 89,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
+      "set": "meadow-items",
+      "set_name": "Meadow"
+    },
+    {
+      "id": "IT-081",
+      "name": "Ladder",
+      "number": 81,
+      "rarity": "Common",
+      "card_type": "Trinket",
+      "subtype": "Trinket",
+      "rules": "At the end of your turn, if you did not deal or take combat damage, draw a card.",
+      "item_id": "ladder",
+      "unit_types": [],
+      "keywords": [],
+      "effects": [
+        {
+          "kind": 90,
+          "amount": 1,
+          "unit_type": "",
+          "stack_name": "",
+          "card_id": ""
+        }
+      ],
+      "set": "meadow-items",
+      "set_name": "Meadow"
     }
   ],
   "items": [
@@ -3275,6 +3321,32 @@
         38.4000015258789,
         38.4000015258789
       ]
+    },
+    {
+      "id": "axe",
+      "name": "Axe",
+      "card_id": "IT-080",
+      "sprite": 84,
+      "height": 25.6,
+      "size_in_cells": [
+        1,
+        1
+      ],
+      "types": [],
+      "flavour_text": "A woodcutter’s faithful tool."
+    },
+    {
+      "id": "ladder",
+      "name": "Ladder",
+      "card_id": "IT-081",
+      "sprite": 85,
+      "height": 41.6,
+      "size_in_cells": [
+        1,
+        1
+      ],
+      "types": [],
+      "flavour_text": "One rung at a time."
     }
   ]
 }

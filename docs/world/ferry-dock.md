@@ -34,8 +34,11 @@ and the portrait/cabinet-note environmental clues. It also follows recent projec
 decisions: native2D overworld, cards as collectibles, source-preserving Inscription,
 32px grid and authored Godot scenes. The accepted painted ground/cliff TileSet supplies the maps.
 
-The alternate route around the forest logs is already walkable. Rest advances
-the existing day system. The Mayor and Ferry Captain have four-direction idle
+The cellar contains an Axe card pickup and inscribable Axe and Ladder props.
+Facing one of the fallen logs by the flower glade with an equipped Axe card lets
+the player clear the direct route. A successful use spends the card and removes
+the log from the saved zone. The concealed trail also reaches the glade. Rest
+advances the existing day system. The Mayor and Ferry Captain have four-direction idle
 and walk animations. Finish the Mayor’s welcome to open the forest exit and start the escort. He follows
 through the forest and cottage grounds until the player enters the cottage.
 On entering Forest Path, the Mayor introduces Inscription, supplies five Blank

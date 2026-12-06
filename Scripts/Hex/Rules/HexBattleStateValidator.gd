@@ -137,6 +137,8 @@ func _clocks(game: Dictionary) -> bool:
 	return _check(
 		(
 			game.seed <= HexBattleRandom.MASK
+			and Schema.integer(game.get("combatDamageTurn", 0), 0)
+			and game.get("combatDamageTurn", 0) <= game.turn
 			and game.fxAck <= game.fxSerial
 			and ((game.winner == null) == (game.phase != "over"))
 		),
