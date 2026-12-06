@@ -32,6 +32,7 @@ extends Resource
 @export var interaction_priority := 3
 @export var interaction_bias := 0.1
 @export var stamina_restore := 0
+@export var card_actions: Array[CardAction] = []
 
 func collision_dimensions(cell_size: float) -> Vector2:
 	return (

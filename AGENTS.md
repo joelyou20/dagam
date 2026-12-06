@@ -84,9 +84,10 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   Name policies for their behaviour, such as `RandomPatrolAI` and
   `FleeOnApproachAI`. Configure patrol radius, speed, pauses, and detection in
   Resources. Keep position, facing, timers, destinations, and RNG on each actor.
-- World action predicates are `applies_to_card(card)` and `can_execute(context)`.
-  They are side-effect-free; only `execute(context)` changes state. These are domain
-  contracts, not Godot callbacks.
+- Assign world actions in the card Resource’s World → Card Actions array.
+  The array order breaks ties when multiple actions can run. Keep
+  `can_execute(context)` side-effect-free and change state only in
+  `execute(context)`.
 - Farming is retired. Do not add crop checks to generic sources or reintroduce
   tilling, planting, crop state or farm-specific save fields.
 - Use one authoritative content model. The battle engine and Python asset tools may
@@ -169,8 +170,8 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   on zone entry. Use `ZoneManager` for space checks against an explicit zone and
   its records. Keep content selection, grid math, and AI policies in their own classes.
 - Use **zone** for a playable overworld area. `WorldSpriteRegistry` lists authored
-  sprite resources. `CardActionManager` selects and runs actions configured in
-  `Resources/WorldActions`.
+  sprite resources. `CardActionManager` selects and runs the actions assigned
+  to the active card. Reusable action assets live in `Resources/CardActions`.
 - A `WorldSpriteResource` supplies its own key and grid dimensions for spawning.
   Assign any card association separately for alchemy. Spawn code uses the sprite
   key, trigger, grid dimensions and actor scene.

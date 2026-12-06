@@ -1,8 +1,5 @@
+class_name ReturnToOriginCardAction
 extends CardAction
-@export var cards: Array[CardResource] = []
-
-func applies_to_card(card: CardResource) -> bool:
-	return cards.any(func(value): return value.id == card.id)
 
 func origin(context: CardActionContext) -> Dictionary:
 	for copy in context.owned_copies:
@@ -14,7 +11,7 @@ func origin(context: CardActionContext) -> Dictionary:
 func can_execute(context: CardActionContext) -> bool:
 	var copy := origin(context)
 
-	if copy.is_empty() or not context.point.is_finite():
+	if copy.is_empty() or not context.point.is_finite() or not context.can_place.is_valid():
 		return false
 
 	var anchor := ZoneGrid.position_of(copy.position)

@@ -38,10 +38,7 @@ func run() -> void:
 		}
 	var action := actions.resolve(context)
 
-	check(
-		action != null and action.action_id == "plate_weight",
-		"A pressure plate resolves from explicit target data"
-	)
+	check(action is PlateWeightCardAction, "A pressure plate resolves from explicit target data")
 	check(action.execute(context).ok, "The action works without an Alchemy manager or player node")
 	context.point = Vector2(48, 16)
 	check(actions.resolve(context) == action, "The second cell of the plate accepts a Rock")
@@ -53,28 +50,39 @@ func run() -> void:
 	check(actions.resolve(context) == null, "Mattock has no retired tilling action")
 	context.card = load("res://Resources/Cards/carrot-seeds.tres")
 	check(actions.resolve(context) == null, "Seeds have no retired planting action")
-	var food_action = load("res://Scripts/Cards/CardActions/EatAction.gd").new()
+	var original_plate: CardResource = load("res://Resources/Cards/pressure-plate.tres")
 
+	check(
+		original_plate.card_actions[0] is ReturnToOriginCardAction, "Plate owns its return action"
+	)
 	var carrot: CardResource = load("res://Resources/Cards/carrot.tres")
+	var original_food_action := carrot.card_actions[0]
 
-	context.card = carrot
+	context.card = carrot.duplicate()
 	context.max_stamina = 100
 	context.food_daily_cap = 30
 	context.stamina = context.max_stamina
 	context.food_restored = 0
-	check(
-		food_action.applies_to_card(context.card),
-		"Applicability identifies the card independently of current stamina"
-	)
-	check(
-		not food_action.can_execute(context),
-		"Execution eligibility rejects food when stamina is full"
-	)
+	context.eat = func(): return {"ok": true}
+	check(original_food_action is EatCardAction, "Carrot owns its eating action")
+	check(actions.resolve(context) == null, "Eating is unavailable when stamina is full")
 	context.stamina = 1
+
+	var climb: CardAction = load("res://Resources/CardActions/climb.tres")
+	var stack: CardAction = load("res://Resources/CardActions/stack.tres")
+	var dig: CardAction = load("res://Resources/CardActions/dig.tres")
+	var alternate_food_action := EatCardAction.new()
+
+	context.card.card_actions = [climb, stack, dig, original_food_action, alternate_food_action]
 	check(
-		food_action.can_execute(context),
-		"The same applicable card becomes executable when recovery is possible"
+		actions.resolve(context) == original_food_action,
+		"Unavailable stubs are skipped and the first eligible action wins"
 	)
+	context.card.card_actions = [alternate_food_action, original_food_action]
+	check(actions.resolve(context) == alternate_food_action, "Card list order sets precedence")
+	context.card.card_actions = []
+	check(actions.resolve(context) == null, "A food stat alone does not supply an action")
+	check(carrot.card_actions == [original_food_action], "The authored food list stays unchanged")
 	check(
 		context.stamina == 1 and context.food_restored == 0,
 		"Predicate checks never consume cards or mutate recovery state"

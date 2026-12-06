@@ -1,13 +1,11 @@
+class_name PlateWeightCardAction
 extends CardAction
-@export var cards: Array[CardResource] = []
-@export var plate: CardResource
-
-func applies_to_card(card: CardResource) -> bool:
-	return cards.any(func(value): return value.id == card.id)
+@export var target_world_key := ""
 
 func can_execute(context: CardActionContext) -> bool:
 	if (
-		not context.point.is_finite()
+		target_world_key.is_empty()
+		or not context.point.is_finite()
 		or not context.can_place.is_valid()
 		or not context.can_place.call(context.point, context.card.size_in_cells)
 	):
@@ -15,7 +13,7 @@ func can_execute(context: CardActionContext) -> bool:
 
 	for source in context.sources:
 		if (
-			source.item != plate.world_key
+			source.item != target_world_key
 			or source.state != "physical"
 			or source.position.size() != 2
 		):

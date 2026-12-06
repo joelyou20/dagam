@@ -1,44 +1,12 @@
 class_name CardActionManager
 extends RefCounted
-var actions: Array[CardAction] = []
-
-var validation_errors: Array[String] = []
-
-func _init(configured_actions: Array = []) -> void:
-	if configured_actions.is_empty():
-		var files := ResourceLoader.list_directory("res://Resources/WorldActions/")
-
-		files.sort()
-
-		for file in files:
-			if file.ends_with(".tres"):
-				configured_actions.append(load("res://Resources/WorldActions/" + file))
-
-	var ids := {}
-
-	for action in configured_actions:
-		if not action is CardAction:
-			validation_errors.append("Configured actions must extend CardAction.")
-		elif action.action_id.is_empty() or ids.has(action.action_id):
-			validation_errors.append("World actions require unique nonempty IDs.")
-		else:
-			ids[action.action_id] = true
-			actions.append(action)
-
-	if not validation_errors.is_empty():
-		actions.clear()
-		push_error("Invalid card actions: " + "; ".join(validation_errors))
-
-	actions.sort_custom(
-		func(a, b):
-			return (
-				a.priority > b.priority if a.priority != b.priority else a.action_id < b.action_id
-			)
-	)
 
 func resolve(context: CardActionContext) -> CardAction:
-	for action in actions:
-		if action.applies_to_card(context.card) and action.can_execute(context):
+	if context.card == null:
+		return null
+
+	for action in context.card.card_actions:
+		if action != null and action.can_execute(context):
 			return action
 
 	return null
@@ -53,9 +21,12 @@ func use_card(card_id: String, player: CharacterBody2D) -> bool:
 
 	var card: CardResource = AlchemyManager.catalog.card_resource(card_id)
 
+	if card == null or card.card_actions.is_empty():
+		return false
+
 	var zone_manager := ZoneGrid.zone_manager()
 
-	if card == null or zone_manager.scene_path.is_empty():
+	if zone_manager.scene_path.is_empty():
 		return false
 
 	var context := _context(player, card, zone_manager)
