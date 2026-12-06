@@ -20,26 +20,28 @@ Press Interact while facing the appropriate grid cell:
 - Seed cards retain their battle effects; they have no planting action.
 - Rock becomes a physical weight on a pressure plate, spending one card. It cannot be dropped on arbitrary ground.
 - Food restores stamina within the daily cap and spends one card only when recovery succeeds.
-- Studying a pressure plate leaves it installed; its card does not remove or relocate the original fixture.
+- Inscribing a pressure plate leaves it installed; its card does not remove or relocate the original fixture.
 
 Cards without a matching action do nothing in the world. Unsupported terrain, blocked cells and unsuccessful actions never spend cards. Actions use the character's facing direction, not the mouse position, and open no prompts or action-selection menus.
 
-Hold Interact on a world object to shake it, fill its progress circle and create its card impression for 10 stamina. The source stays in the world with its sprite, collision and puzzle role intact. Each object grants one impression; this study state persists across scene changes and saves. The card copy has its own identity and can be spent or placed without changing the source. A short tap does not create a physical inventory item. Exhaustion prevents transformations. Sleep restores stamina and the daily food allowance. Encountering an object does not spend stamina.
+Hold Interact on a world object to inscribe it. Successful Inscription spends one Blank Card and 10 stamina and creates an independent card copy. The source stays in the world with its sprite, collision and puzzle role intact. Each source can be inscribed once. Inscription state and blank counts persist across scene changes and saves. Evocation spends an owned card copy to manifest its item through a supported card action. Short taps and rejected inscriptions spend no blanks or stamina. Sleep restores stamina and the daily food allowance.
+
+The Collection header shows your Blank Cards. The Mayor’s Forest Path lesson supplies five and starts First Inscriptions. The journal counts three distinct item types, so two separate rocks spend two blanks but count as one kind. The grant occurs once per playthrough.
 
 Farming is removed. Mara accepts collected carrot cards and rewards cards. Encounter Resources configure
 rival rewards. Sleep advances the day and resets stamina. Existing
 NPC conversations use the shared dialogue interface.
 
-The pressure plate retains its two-by-two grid size. A Rock placed on it supplies the existing pressure signal. Studying either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic TriggerArea and FlagOutput control the flag-driven door; the old chest reward system is removed.
+The pressure plate retains its two-by-two grid size. A Rock placed on it supplies the existing pressure signal. Inscribing either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic TriggerArea and FlagOutput control the flag-driven door; the old chest reward system is removed.
 
 ## Runtime structure
 
-- `WorldObjectState` tracks scene objects and study progress. `CardCollectionState` tracks owned card copies and counts. `AlchemyManager` saves changes to both together and rolls back if persistence fails. The existing save format still stores both under `objects`.
+- `WorldObjectState` tracks scene objects and inscription state. `CardCollectionState` tracks owned card copies and counts. `AlchemyManager` saves changes to both together and rolls back if persistence fails. The existing save format still stores both under `objects`.
 - `AlchemyManager` coordinates card ownership, discovery, saved decks, quick-slot bindings and progress. Schema 8 stores card ownership and sprite spawn history. Obsolete dual-inventory saves are rejected.
 - Assign reusable `CardAction` resources under **World → Card Actions** on each card. The first action that can run in the current context wins. `CardActionManager` supplies the faced target and command callbacks. Shared actions live in `Resources/CardActions`.
-- `PlayerStamina` handles transformation spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
+- `PlayerStamina` handles inscription spending, food recovery and sleep. `QuestReward.Cards` grants card copies inside the enclosing transaction. Rewards reference a CardResource directly, so changing display names cannot change their rules identity.
 - `ZoneGrid` handles support, reach, occupied_cell_sizes and occupancy. Water tiles and saved collision shapes block walking.
-- World sprite resources select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Studying a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered world sprites remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
+- World sprite resources select a shared actor, movement policy and standard SpriteFrames through Resources. Worm stays still through configuration; Butterfly and Lily Sprite share an avoidance policy. Inscribing a Rock does not count as picking it up and does not reveal Worms. Pickup-triggered world sprites remains separate from card impressions. Source rolls persist, including unsuccessful rolls.
 
 ## Battles and assets
 

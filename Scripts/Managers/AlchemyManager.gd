@@ -3,7 +3,7 @@ extends Node
 signal changed
 signal world_changed
 signal state_restored
-signal transformed(card: Dictionary, source_metadata: Dictionary)
+signal inscribed(card: Dictionary, source_metadata: Dictionary)
 
 const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
 const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
@@ -18,6 +18,8 @@ const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var catalog = Catalog.new()
 var world_objects := ObjectState.new()
 var card_collection := CollectionState.new()
+var blank_cards := BlankCardInventory.new()
+var inscribed_item_types: Dictionary = {}
 var deck = Decks.new()
 
 var save_path := "user://dagam-cards-v8.json"
@@ -55,37 +57,47 @@ func _ready() -> void:
 func card_for_item(item_id: String) -> Dictionary:
 	return catalog.card_for_item(item_id)
 
-func transform(instance_id: String, item_id: String) -> Dictionary:
+func inscribe(instance_id: String, item_id: String) -> Dictionary:
 	if instance_id.is_empty() or consumed.has(instance_id) or not items.has(item_id):
 		return {"ok": false, "message": "This item is no longer available."}
 
 	if InteractionHandler.is_blocked():
 		return {"ok": false, "message": "Finish your current interaction first."}
 
-	var result := apply_and_save(_study_source.bind(instance_id, item_id), false)
+	var result := apply_and_save(_inscribe_source.bind(instance_id, item_id), false)
 
 	if result.ok:
-		transformed.emit(result.card, items[item_id])
+		QuestManager.validate_active_quest_objectives()
+		inscribed.emit(result.card, items[item_id])
 
 	return result
 
-func _study_source(instance_id: String, item_id: String) -> Dictionary:
-	var error := world_objects.study_error(instance_id, item_id)
+func _inscribe_source(instance_id: String, item_id: String) -> Dictionary:
+	var error := world_objects.inscription_error(instance_id, item_id)
 
 	if not error.is_empty():
 		return {"ok": false, "message": error}
 
-	if PlayerManager.player.stamina < Stamina.TRANSFORM_COST:
-		return {"ok": false, "message": "Not enough stamina to transform. Sleep or eat to recover."}
+	if PlayerManager.player.stamina < Stamina.INSCRIPTION_COST:
+		return {"ok": false, "message": "Not enough stamina to inscribe. Sleep or eat to recover."}
+
+	if blank_cards.quantity(BlankCardInventory.basic()) == 0:
+		return {"ok": false, "message": "You need a Blank Card to inscribe this."}
 
 	var card := card_for_item(item_id)
 
 	if card.is_empty():
 		return {"ok": false, "message": "This object has no matching card yet."}
 
-	Stamina.new(PlayerManager.player).spend_transform()
-	world_objects.mark_studied(instance_id, item_id)
-	grant_cards_for_object(item_id, 1)
+	if not (
+		blank_cards.spend(BlankCardInventory.basic())
+		and Stamina.new(PlayerManager.player).spend_inscription()
+		and grant_cards_for_object(item_id, 1)
+	):
+		return {"ok": false, "message": "Unable to inscribe this item."}
+
+	world_objects.mark_inscribed(instance_id, item_id)
+	inscribed_item_types[item_id] = true
 
 	return {"ok": true, "card": card, "object": instance_id}
 
@@ -134,13 +146,13 @@ func spend_cards(card_id: String, amount := 1) -> bool:
 
 ## Transfers an owned copy into the zone during a world action transaction.
 
-func materialize_card(id: String, point: Vector2, scene: String) -> Dictionary:
+func evoke_card(id: String, point: Vector2, scene: String) -> Dictionary:
 	var copy := card_collection.take_copy(id)
 
 	if copy.is_empty():
 		return {"ok": false, "message": "This object is not in your collection."}
 
-	world_objects.place_object(copy, point, scene)
+	world_objects.evoke_object(copy, point, scene)
 	consumed.erase(id)
 
 	return {"ok": true, "object": id}
@@ -172,6 +184,8 @@ func collection_snapshot() -> Dictionary:
 		"quick_slots": quick_slots.duplicate(),
 		"sprite_spawn_history": sprite_spawn_history.duplicate(true),
 		"collection": card_collection.counts_snapshot(),
+		"blank_cards": blank_cards.snapshot(),
+		"inscribed_item_types": inscribed_item_types.duplicate(),
 		"consumed": consumed.duplicate(true),
 		"discoveries": discoveries.duplicate(true),
 		"seen_items": seen_items.duplicate(true),
@@ -203,6 +217,12 @@ func _restore_object_records(saved_records: Dictionary) -> void:
 				record.size_in_cells = record["footprint"]
 
 			record.erase("footprint")
+
+		if record.has("studied"):
+			if not record.has("inscribed"):
+				record.inscribed = record.studied
+
+			record.erase("studied")
 
 		if record.state == "card":
 			copies[id] = record
@@ -242,6 +262,8 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 
 	sprite_spawn_history = data.sprite_spawn_history.duplicate(true)
 	quick_slots.assign(data.quick_slots)
+	blank_cards.restore(data.get("blank_cards", {}))
+	inscribed_item_types = data.get("inscribed_item_types", {}).duplicate()
 	consumed = data.consumed.duplicate(true)
 	discoveries = data.discoveries.duplicate(true)
 	seen_items = data.seen_items.duplicate(true)

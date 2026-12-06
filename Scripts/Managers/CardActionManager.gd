@@ -68,7 +68,7 @@ func _context(
 	context.can_place = func(point, size, ignore = ""):
 		return zone_manager.can_place_from(player.global_position, point, size, ignore)
 	context.eat = PlayerManager.consume_food_during_card_action.bind(card)
-	context.materialize = AlchemyManager.materialize_card
+	context.evoke = AlchemyManager.evoke_card
 	var direction: Vector2 = player.get_node("Movement").facing_direction
 	var ahead := ZoneGrid.snap(player.global_position + direction * ZoneGrid.CELL_SIZE)
 

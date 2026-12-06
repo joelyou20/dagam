@@ -224,7 +224,10 @@ func _check_new_game() -> void:
 
 	check(HexManager.ensure_match(), "There is battle state to reset")
 	check(PlayerManager.rest().ok, "Advance the day before starting over")
-	grant("rock")
+	var blank := BlankCardInventory.basic()
+
+	check(AlchemyManager.blank_cards.grant(blank, 3), "Stock blanks before starting over")
+	check(AlchemyManager.inscribe("restart/rock", "rock").ok, "Inscribe before starting over")
 	QuestManager.accept_quest_id("CARROTS_FOR_KITCHEN")
 	FlagManager.set_flag("cottage/cellar-key")
 	HotbarUI.selected = 1
@@ -270,6 +273,13 @@ func _check_new_game() -> void:
 	check(
 		AlchemyManager.quantity("IT-001") == 0 and HotbarUI.selected == -1,
 		"New Game resets the collection and the held card"
+	)
+	check(
+		(
+			AlchemyManager.blank_cards.quantity(blank) == 0
+			and AlchemyManager.inscribed_item_types.is_empty()
+		),
+		"New Game clears blank cards and inscription history"
 	)
 	check(
 		(

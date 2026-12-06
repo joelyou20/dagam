@@ -1,5 +1,5 @@
 extends Node
-const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
+const Inscription = preload("res://Scripts/Alchemy/InscriptionRules.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 @export var interact_input := "Interact"
 @export var interact_cooldown := 1.0
@@ -79,16 +79,19 @@ func _update_hold() -> void:
 		return
 
 	held_seconds += get_physics_process_delta_time()
-	held_target.set_charge(held_seconds / Transformation.HOLD_SECONDS, held_seconds)
+	held_target.set_charge(held_seconds / Inscription.HOLD_SECONDS, held_seconds)
 
-	var exhausted: bool = PlayerManager.player.stamina < Stamina.TRANSFORM_COST
+	var cannot_inscribe := (
+		PlayerManager.player.stamina < Stamina.INSCRIPTION_COST
+		or AlchemyManager.blank_cards.quantity(BlankCardInventory.basic()) == 0
+	)
 
 	if (
-		held_seconds >= Transformation.HOLD_SECONDS
-		or (exhausted and held_seconds >= Transformation.TAP_SECONDS)
+		held_seconds >= Inscription.HOLD_SECONDS
+		or (cannot_inscribe and held_seconds >= Inscription.TAP_SECONDS)
 	):
 		held_done = true
-		held_target.transform_card()
+		held_target.inscribe_card()
 
 func cancel_hold() -> void:
 	if is_instance_valid(held_target):

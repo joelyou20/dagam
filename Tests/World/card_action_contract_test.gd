@@ -32,7 +32,7 @@ func run() -> void:
 		}
 	]
 	context.owned_copies = [{"id": "owned-rock"}]
-	context.materialize = func(id, point, scene):
+	context.evoke = func(id, point, scene):
 		return {
 			"ok": id == "owned-rock" and point == Vector2(16, 16) and scene == "independent-zone"
 		}

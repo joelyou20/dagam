@@ -19,6 +19,7 @@ func pause() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://card-grid.json"
 	AlchemyManager.load_collection({}, false)
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -36,7 +37,7 @@ func run() -> void:
 		"Encountered world objects show a translucent sprite"
 	)
 	MenuManager.hide_menu(true)
-	check(AlchemyManager.transform("collection/rock", "rock").ok, "Capture the encountered object")
+	check(AlchemyManager.inscribe("collection/rock", "rock").ok, "Capture the encountered object")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await pause()
 	rock = ui.grid.get_children().filter(func(slot): return slot.item_id == "rock")[0]

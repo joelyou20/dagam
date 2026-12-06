@@ -31,6 +31,7 @@ func eat_carrot() -> Dictionary:
 func run() -> void:
 	AlchemyManager.save_path = "user://stamina-test.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection loads")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	check(PlayerManager.player.stamina == 100, "Fresh stamina is full")
 	check(PlayerManager.player.food_restored == 0, "Food allowance starts unused")
 	world = load("res://Scenes/Root.tscn").instantiate()
@@ -65,6 +66,7 @@ func check_gestures() -> void:
 	check(PlayerManager.player.stamina == 100, "Pickup is free")
 	# Reload the initial world to exercise the same source with a hold.
 	check(AlchemyManager.load_collection({}, false), "Reset gesture fixture")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	await pause(0.3)
 	items = get_tree().get_nodes_in_group("alchemy_item")
 	item = items.filter(func(node): return node.instance_id == id)[0]
@@ -89,14 +91,17 @@ func check_gestures() -> void:
 		AlchemyManager.world_objects.records[id].state == "physical",
 		"Full hold keeps source physical"
 	)
-	check(AlchemyManager.world_objects.records[id].studied, "Full hold records successful study")
+	check(
+		AlchemyManager.world_objects.records[id].inscribed,
+		"Full hold records successful inscription"
+	)
 	check(AlchemyManager.quantity("IT-001") == 1, "Full hold grants one independent card")
 	check(PlayerManager.player.stamina == 90, "Full hold spends exactly ten")
 
 func check_food_and_saves() -> void:
 	for index in range(9):
 		check(
-			AlchemyManager.transform("stamina/rock/" + str(index), "rock").ok,
+			AlchemyManager.inscribe("stamina/rock/" + str(index), "rock").ok,
 			"Spend remaining stamina"
 		)
 
@@ -104,10 +109,9 @@ func check_food_and_saves() -> void:
 	var before := AlchemyManager.save_collection()
 
 	check(
-		not AlchemyManager.transform("stamina/blocked", "rock").ok,
-		"Exhaustion blocks transformation"
+		not AlchemyManager.inscribe("stamina/blocked", "rock").ok, "Exhaustion blocks inscription"
 	)
-	check(AlchemyManager.save_collection() == before, "Blocked transformation changes nothing")
+	check(AlchemyManager.save_collection() == before, "Blocked inscription changes nothing")
 
 	var player = PlayerManager.get_player_node()
 
@@ -161,8 +165,8 @@ func check_food_and_saves() -> void:
 
 	AlchemyManager.save_path = "user://missing-parent/stamina.json"
 	check(
-		not AlchemyManager.transform("stamina/save-failure", "rock").ok,
-		"Failed save rejects transform"
+		not AlchemyManager.inscribe("stamina/save-failure", "rock").ok,
+		"Failed save rejects inscription"
 	)
 	check(AlchemyManager.save_collection() == before, "Failed save rolls back stamina and card")
 	AlchemyManager.save_path = path

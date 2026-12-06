@@ -28,6 +28,7 @@ func total() -> int:
 func run() -> void:
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh collection must load")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	check(AlchemyManager.cards.size() == 79, "Exactly 79 item cards are active")
 
 	var reachable := {}
@@ -48,10 +49,10 @@ func run() -> void:
 		reachable[card.id] = true
 
 	check(reachable.size() == 79, "Every active card is obtainable")
-	var first := AlchemyManager.transform("unit/rock", "rock")
+	var first := AlchemyManager.inscribe("unit/rock", "rock")
 
-	check(first.ok and total() == 7, "Transformation must grant exactly one card")
-	check(not AlchemyManager.transform("unit/rock", "rock").ok, "Same item cannot grant twice")
+	check(first.ok and total() == 7, "Inscription must grant exactly one card")
+	check(not AlchemyManager.inscribe("unit/rock", "rock").ok, "Same item cannot grant twice")
 	check(total() == 7 and AlchemyManager.discoveries.has("rock"), "Discover definition once")
 	var saved := AlchemyManager.save_collection()
 
@@ -88,7 +89,7 @@ func run() -> void:
 	check(not AlchemyManager.load_collection(invalid), "Reject invalid quantities")
 	check(AlchemyManager.save_collection() == saved, "Failed loads must not change state")
 	AlchemyManager.save_path = "user://missing-folder/alchemy.json"
-	check(not AlchemyManager.transform("unit/failure", "rock").ok, "Failed writes grant nothing")
+	check(not AlchemyManager.inscribe("unit/failure", "rock").ok, "Failed writes grant nothing")
 	check(AlchemyManager.save_collection() == saved, "Failed saves retain item and collection")
 	AlchemyManager.save_path = "user://alchemy-regression.json"
 	check_ui()
@@ -114,7 +115,7 @@ func check_ui() -> void:
 			mysteries += 1
 
 	check(mysteries == 34, "Only the collected Rock and starting seeds are revealed")
-	check(not AlchemyManager.transform("unit/modal", "rock").ok, "Modal UI blocks collection")
+	check(not AlchemyManager.inscribe("unit/modal", "rock").ok, "Modal UI blocks collection")
 	menu.open_root(MenuTabs.Tab.COLLECTION)
 	check(ui.visible and not HexManager.initialized, "Old Hex hotkey leads to Collection")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
@@ -156,7 +157,7 @@ func check_world() -> void:
 	Input.action_press("Interact")
 	await (
 		get_tree()
-		. create_timer(load("res://Scripts/Alchemy/TransformationRules.gd").HOLD_SECONDS + 0.15)
+		. create_timer(load("res://Scripts/Alchemy/InscriptionRules.gd").HOLD_SECONDS + 0.15)
 		. timeout
 	)
 	Input.action_release("Interact")
@@ -197,15 +198,17 @@ func check_world() -> void:
 	)
 	check(
 		AlchemyManager.world_objects.records[item_id].state == "physical",
-		"Scene reload preserves the studied physical source"
+		"Scene reload preserves the inscribed physical source"
 	)
 	check(
-		AlchemyManager.world_objects.records[item_id].studied, "Study completion survives save/load"
+		AlchemyManager.world_objects.records[item_id].inscribed,
+		"Inscription completion survives save/load"
 	)
 	var before_repeat := AlchemyManager.save_collection()
 
 	check(
-		not AlchemyManager.transform(item_id, "rock").ok, "Reload cannot duplicate a study reward"
+		not AlchemyManager.inscribe(item_id, "rock").ok,
+		"Reload cannot duplicate an inscription reward"
 	)
 	check(AlchemyManager.save_collection() == before_repeat, "Repeated study spends nothing")
 

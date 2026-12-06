@@ -22,6 +22,7 @@ func pause(seconds: float) -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://item-world.json"
 	AlchemyManager.load_collection({}, false)
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -159,7 +160,7 @@ func rock_pickup() -> void:
 			AlchemyManager.random.seed = seed
 			break
 
-	check(AlchemyManager.transform(source.id, "rock").ok, "Rock pickup succeeds")
+	check(AlchemyManager.inscribe(source.id, "rock").ok, "Rock inscription succeeds")
 	var key := spawner.roll_key(source.id, Factory.sprite_resource("worm"))
 
 	check(not AlchemyManager.sprite_spawn_history.rolls.has(key), "Studying is not a rock pickup")
@@ -170,17 +171,13 @@ func rock_pickup() -> void:
 		"A successful rock pickup reveals a Worm"
 	)
 	check(
-		not AlchemyManager.transform(source.id, "rock").ok,
-		"Picking the same rock twice is rejected"
+		not AlchemyManager.inscribe(source.id, "rock").ok, "Picking the same rock twice is rejected"
 	)
 
 func seeds() -> void:
 	var count: int = AlchemyManager.quantity("IT-010")
 
-	check(
-		AlchemyManager.transform("test/seeds", "carrot-seeds").ok,
-		"Seed pack transforms directly into its card"
-	)
+	check(AlchemyManager.inscribe("test/seeds", "carrot-seeds").ok, "Seed pack can be inscribed")
 	check(
 		AlchemyManager.quantity("IT-010") == count + 1,
 		"All seed ownership is in the card collection"

@@ -24,4 +24,4 @@ func can_execute(context: CardActionContext) -> bool:
 func execute(context: CardActionContext) -> Dictionary:
 	var copy := origin(context)
 
-	return context.materialize.call(copy.id, ZoneGrid.position_of(copy.position), context.scene)
+	return context.evoke.call(copy.id, ZoneGrid.position_of(copy.position), context.scene)

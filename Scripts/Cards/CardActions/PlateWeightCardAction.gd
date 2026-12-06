@@ -33,4 +33,4 @@ func execute(context: CardActionContext) -> Dictionary:
 	if context.owned_copies.is_empty():
 		return {"ok": false}
 
-	return context.materialize.call(context.owned_copies[0].id, context.point, context.scene)
+	return context.evoke.call(context.owned_copies[0].id, context.point, context.scene)

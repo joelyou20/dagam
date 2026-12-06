@@ -10,3 +10,6 @@ func is_complete() -> bool:
 	var key = FlagData.FlagName.get(flag)
 
 	return key != null and FlagManager.is_flag_set(key)
+
+func display_description() -> String:
+	return description

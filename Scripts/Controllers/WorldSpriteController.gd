@@ -37,7 +37,7 @@ func _process(delta: float) -> void:
 
 	if (
 		not is_instance_valid(player)
-		or converting
+		or inscribing
 		or InteractionHandler.is_blocked()
 		or player.interaction.held_target == self
 	):
