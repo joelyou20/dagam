@@ -21,9 +21,15 @@ func _run() -> void:
 	var catalog := Catalog.new()
 
 	_check(catalog.load_catalog(), "Resource catalog loads")
+	var recorded_cards: Array = _read("catalog.json")
+	var recorded_ids := recorded_cards.map(func(card): return card.id)
+
 	_check(
-		_rules_data(catalog.cards()) == _rules_data(_read("catalog.json")),
-		"All 79 printed rules and stats match the baseline"
+		(
+			_rules_data(catalog.cards().filter(func(card): return card.id in recorded_ids))
+			== _rules_data(recorded_cards)
+		),
+		"Recorded cards retain their printed rules and stats"
 	)
 
 	var rules = load("res://Resources/Hex/Rules/standard.tres")

@@ -45,6 +45,12 @@ stable IDs but are hidden from the Inspector and rejected by validation.
 The AI evaluates effect kinds and configuration. It does not maintain a second
 card-name behavior table. UI status/targeting reads the same catalog and match.
 
+Axe removes Shield from the enemy unit before Shield would absorb an eligible
+combat hit from the equipped creature. Ladder draws at the end of its owner’s
+turn if the turn had no combat HP damage. Spell damage and fully absorbed hits
+do not stop Ladder. The match saves the turn of the last combat HP damage so
+the check also works when resuming a battle.
+
 ## Trigger an independent output
 
 Instance `Scenes/Interactions/TriggerArea.tscn` and edit its shape, required group and

@@ -91,7 +91,9 @@ enum Kind {
 	STALWART,
 	STALWART_PER_SPELL,
 	SUMMON_PRE_PHASE,
-	WARD
+	WARD,
+	STRIP_SHIELD_ON_COMBAT,
+	DRAW_ON_QUIET_TURN
 }
 @export var kind: Kind = Kind.DAMAGE
 @export var amount := 1

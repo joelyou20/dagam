@@ -61,7 +61,8 @@ func _register_sources() -> void:
 			scene,
 			actor.global_position,
 			Vector2i(maxi(1, size.x), maxi(1, size.y)),
-			day if renewable else 0
+			day if renewable else 0,
+			actor.cuttable
 		)
 
 func _restore_sources() -> void:

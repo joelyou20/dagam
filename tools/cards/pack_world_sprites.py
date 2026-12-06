@@ -161,7 +161,7 @@ def items():
                 (row + 10) * 64 + 61 - region.height,
             ),
         )
-    shore = Image.new("RGBA", (256, 1344))
+    shore = Image.new("RGBA", (256, 1408))
     shore.alpha_composite(expanded)
     source = Image.open(ART / "shore-items-source.png").convert("RGBA")
     for index in range(23):
@@ -195,6 +195,8 @@ def items():
                 cell // 4 * 64 + 61 - region.height,
             ),
         )
+    with Image.open(ART / "tool-items-source.png") as tools:
+        shore.alpha_composite(tools.convert("RGBA"), (0, 1344))
     shore.save(OUTPUT / "items.png")
 
 

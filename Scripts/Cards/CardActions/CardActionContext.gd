@@ -13,3 +13,4 @@ var food_daily_cap := 0
 var can_place: Callable
 var eat: Callable
 var evoke: Callable
+var cut: Callable

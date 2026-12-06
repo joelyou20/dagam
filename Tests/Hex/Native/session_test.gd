@@ -10,7 +10,7 @@ func _run() -> void:
 	var session := Session.new()
 
 	_check(session.initialize(), "Native session initializes")
-	_check(session.catalog.cards.size() == 79, "Current catalog has 79 cards")
+	_check(session.catalog.cards.size() == 81, "Current catalog has 81 cards")
 	_check(not session.request({"op": "new", "seed": 42}).is_empty(), "Native match starts")
 
 	var before: Dictionary = session.request({"op": "save"}).game

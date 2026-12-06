@@ -35,6 +35,18 @@ func shield(card: Dictionary, amount: int) -> void:
 		visual.merge({"text": "+%d Shield" % amount, "positive": true})
 		_events.append("status", visual)
 
+func clear_shield(card: Dictionary) -> void:
+	if card.get("shield", 0) <= 0:
+		return
+
+	card.shield = 0
+	card.erase("tempShield")
+	card.erase("tempShieldUntil")
+	var visual: Dictionary = _queries.visual_card(card)
+
+	visual.merge({"text": "Shield removed", "positive": false})
+	_events.append("status", visual)
+
 func heal(card: Dictionary, amount: int) -> int:
 	var before: int = card.hp
 

@@ -15,19 +15,21 @@ func _run() -> void:
 
 	var ids := catalog.cards().map(func(card): return card.id)
 
-	ids.append(ids[0])
-
 	var represented := {}
 
-	for group in range(4):
-		var deck: Array = ids.slice(group * 20, group * 20 + 20)
+	for start in range(0, ids.size(), 20):
+		var deck: Array = ids.slice(start, start + 20)
+
+		deck.append_array(ids.slice(0, 20 - deck.size()))
 
 		for id in deck:
 			represented[id] = true
 
-		_play(catalog, deck, 7919 + group * 97)
+		_play(catalog, deck, 7919 + (start / 20) * 97)
 
-	_check(represented.size() == 79, "Every current card is represented in native self-play")
+	_check(
+		represented.size() == ids.size(), "Every current card is represented in native self-play"
+	)
 
 	for failure in _failures:
 		push_error(failure)

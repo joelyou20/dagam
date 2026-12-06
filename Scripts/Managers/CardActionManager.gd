@@ -53,6 +53,8 @@ func _context(
 	for source in zone_manager.get_zone_object_records():
 		context.sources.append(
 			{
+				"id": source.id,
+				"cuttable": source.get("cuttable", false),
 				"item": source.item,
 				"state": source.state,
 				"position": source.position.duplicate(),
@@ -69,6 +71,7 @@ func _context(
 		return zone_manager.can_place_from(player.global_position, point, size, ignore)
 	context.eat = PlayerManager.consume_food_during_card_action.bind(card)
 	context.evoke = AlchemyManager.evoke_card
+	context.cut = _cut_and_spend
 	var direction: Vector2 = player.get_node("Movement").facing_direction
 	var ahead := ZoneGrid.snap(player.global_position + direction * ZoneGrid.CELL_SIZE)
 
@@ -76,3 +79,12 @@ func _context(
 		context.point = ahead
 
 	return context
+
+
+## The action runner commits or rolls back both changes together.
+
+func _cut_and_spend(card_id: String, target_id: String, scene: String) -> Dictionary:
+	if not AlchemyManager.world_objects.cut(target_id, scene):
+		return {"ok": false}
+
+	return {"ok": AlchemyManager.spend_cards(card_id), "object": target_id}

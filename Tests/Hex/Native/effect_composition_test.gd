@@ -110,11 +110,75 @@ func run() -> void:
 		"Missing required stack configuration is rejected"
 	)
 
+	_check_axe()
+	_check_ladder()
+
 	for failure in failures:
 		push_error(failure)
 
 	print("Resource effect composition: %d checks; %d failures" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+func _check_axe() -> void:
+	var table := Fixture.empty("combat")
+	var ally := Fixture.unit(table, "oak")
+	var enemy := Fixture.unit(table, "oak", 1)
+
+	ally.itemGear = [Fixture.card(table, "axe")]
+	enemy.shield = 6
+	enemy.tempShield = 2
+	enemy.tempShieldUntil = table.match_state.data.turn
+	var enemy_hp: int = enemy.hp
+
+	table.damage.damage([{"source": ally, "target": enemy.uid, "amount": 1}])
+	check(enemy.hp == enemy_hp and enemy.shield == 5, "Axe leaves spell damage to Shield")
+	table.damage.damage([{"source": ally, "target": enemy.uid, "amount": 0, "combat": true}])
+	check(enemy.hp == enemy_hp and enemy.shield == 5, "Axe needs a damaging combat hit")
+	table.damage.damage([{"source": ally, "target": enemy.uid, "amount": 2, "combat": true}])
+	check(enemy.hp == enemy_hp - 2 and enemy.shield == 0, "Axe strips all Shield before damage")
+	check(not enemy.has("tempShield"), "Stripping Shield also clears temporary Shield bookkeeping")
+
+func _check_ladder() -> void:
+	for hit_kind in ["none", "spell", "absorbed", "dealt", "taken"]:
+		var table := Fixture.empty("post")
+		var ally := Fixture.unit(table, "oak")
+		var enemy := Fixture.unit(table, "oak", 1)
+		var player: Dictionary = table.match_state.data.players[0]
+
+		player.artifacts[0] = Fixture.card(table, "ladder")
+		player.deck.append(Fixture.card(table, "rock"))
+		table.match_state.data.players[1].artifacts[0] = Fixture.card(table, "ladder", 1)
+		table.match_state.data.players[1].deck.append(Fixture.card(table, "rock", 1))
+
+		if hit_kind != "none":
+			if hit_kind == "absorbed":
+				enemy.shield = 2
+
+			var source: Dictionary = enemy if hit_kind == "taken" else ally
+			var target: Dictionary = ally if hit_kind == "taken" else enemy
+
+			table.damage.damage(
+				[
+					{
+						"source": source,
+						"target": target.uid,
+						"amount": 1,
+						"combat": hit_kind != "spell"
+					}
+				]
+			)
+
+		var loaded := HexBattleTable.new()
+
+		check(loaded.initialize(table.match_state.snapshot()), "Resume a turn with Ladder")
+		check(loaded.turns.next_phase(0), "Ladder resolves through the normal end-turn phase")
+		var players: Array = loaded.match_state.data.players
+
+		check(
+			players[0].hand.size() == int(hit_kind in ["none", "spell", "absorbed"]),
+			"Ladder end-turn draw for " + hit_kind
+		)
+		check(players[1].hand.size() == 1, "Opponent draws only their normal turn card")
 
 func _effect(kind: int, amount := 1, stack := "") -> Dictionary:
 	return {"kind": kind, "amount": amount, "stack_name": stack, "unit_type": "", "card_id": ""}
