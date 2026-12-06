@@ -19,12 +19,13 @@ func frames() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://menu-systems.json"
 	AlchemyManager.load_collection({}, false)
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	var world = load("res://Scenes/Root.tscn").instantiate()
 
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.4).timeout
-	check(AlchemyManager.transform("menu/rock", "rock").ok, "Discover a card for preview")
+	check(AlchemyManager.inscribe("menu/rock", "rock").ok, "Discover a card for preview")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await frames()
 	var menu = MenuManager.menu_ui

@@ -1,5 +1,5 @@
 extends Node2D
-## Screen-readable feedback, independent from transformation rules and stamina.
+## Screen-readable feedback, independent from inscription rules and stamina.
 @onready var message: Label = $Message
 @onready var ring: Control = $Ring
 @onready var icon: Control = $Ring

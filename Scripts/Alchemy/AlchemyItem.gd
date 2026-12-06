@@ -1,7 +1,7 @@
 @tool
 class_name AlchemyItem
 extends Interactable
-const Transformation = preload("res://Scripts/Alchemy/TransformationRules.gd")
+const Inscription = preload("res://Scripts/Alchemy/InscriptionRules.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 ## Authored and dynamic world objects share the same interaction and sprite scenes.
 @export var source_id := ""
@@ -16,7 +16,7 @@ const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 			_update_visuals()
 var item_id := "rock"
 var instance_id := ""
-var converting := false
+var inscribing := false
 var visual: Sprite2D
 var display_height := 0.0
 var resting_position := Vector2.ZERO
@@ -59,8 +59,8 @@ func size_in_grid_cells() -> Vector2i:
 func is_interactable() -> bool:
 	return (
 		super.is_interactable()
-		and not converting
-		and not AlchemyManager.world_objects.records.get(instance_id, {}).get("studied", false)
+		and not inscribing
+		and not AlchemyManager.world_objects.records.get(instance_id, {}).get("inscribed", false)
 	)
 
 func _calculate_height() -> float:
@@ -72,7 +72,9 @@ func show_action_bubble() -> void:
 	if not is_instance_valid(charge_feedback):
 		_build_prompt()
 
-	charge_feedback.show_feedback(feedback, PlayerManager.player.stamina >= Stamina.TRANSFORM_COST)
+	charge_feedback.show_feedback(
+		feedback, PlayerManager.player.stamina >= Stamina.INSCRIPTION_COST
+	)
 
 func _build_prompt() -> void:
 	charge_feedback = load("res://Scenes/Interactions/InteractionCharge.tscn").instantiate()
@@ -92,11 +94,11 @@ func get_interaction_score(player_position: Vector2, player_direction: Vector2) 
 func set_charge(progress: float, elapsed: float) -> void:
 	feedback = ""
 	show_action_bubble()
-	var tired: bool = PlayerManager.player.stamina < Stamina.TRANSFORM_COST
+	var tired: bool = PlayerManager.player.stamina < Stamina.INSCRIPTION_COST
 
 	progress_ring.set_progress(progress, tired)
 
-	if elapsed > Transformation.TAP_SECONDS:
+	if elapsed > Inscription.TAP_SECONDS:
 		visual.position = resting_position + Vector2(sin(elapsed * 65) * 2, 0)
 		visual.rotation = sin(elapsed * 58) * 0.04
 
@@ -104,39 +106,39 @@ func cancel_charge() -> void:
 	if is_instance_valid(progress_ring):
 		progress_ring.set_progress(0, false)
 
-	if not converting and is_instance_valid(visual):
+	if not inscribing and is_instance_valid(visual):
 		visual.position = resting_position
 		visual.rotation = resting_rotation
 
 func _on_interact() -> void:
-	transform_card()
+	inscribe_card()
 
-func transform_card() -> void:
+func inscribe_card() -> void:
 	if not is_interactable():
 		return
 
 	cancel_charge()
-	var result: Dictionary = AlchemyManager.transform(instance_id, item_id)
+	var result: Dictionary = AlchemyManager.inscribe(instance_id, item_id)
 
 	if not result.ok:
 		feedback = result.message
 		var player = PlayerManager.get_player_node()
 
-		if is_instance_valid(player) and PlayerManager.player.stamina < Stamina.TRANSFORM_COST:
+		if is_instance_valid(player) and PlayerManager.player.stamina < Stamina.INSCRIPTION_COST:
 			player.get_node("Animation").play_action("tired", 1.2)
 
 		return
 
-	converting = true
+	inscribing = true
 	hide_action_bubble()
 	var tween := create_tween()
 
 	tween.tween_property(visual, "modulate", Color(1.6, 1.6, 1.6, 1), 0.15)
 	tween.tween_property(visual, "modulate", Color.WHITE, 0.2)
-	tween.finished.connect(_finish_transform)
+	tween.finished.connect(_finish_inscription)
 
-func _finish_transform() -> void:
-	converting = false
+func _finish_inscription() -> void:
+	inscribing = false
 	cancel_charge()
 
 func _update_visuals() -> void:

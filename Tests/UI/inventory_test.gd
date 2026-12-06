@@ -19,11 +19,15 @@ func pause() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://card-storage.json"
 	check(AlchemyManager.load_collection({}, false), "Start with current card-only schema")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	check(AlchemyManager.quantity("IT-010") == 6, "Starting seeds are six cards")
 	check(
 		not AlchemyManager.save_collection().progress.has("seeds"), "No separate seed stock exists"
 	)
-	check(AlchemyManager.transform("storage/rock", "rock").ok, "World object becomes one card")
+	check(
+		AlchemyManager.inscribe("storage/rock", "rock").ok,
+		"Inscription grants one copy of the object card"
+	)
 	var resource := CardResource.new()
 
 	resource.name = "A reward with an independent display name"

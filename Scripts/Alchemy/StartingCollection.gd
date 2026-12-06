@@ -12,6 +12,8 @@ static func snapshot(max_stamina: int, card_for_item: Callable) -> Dictionary:
 		"progress": {"day": 1, "serial": 0, "stamina": max_stamina, "food_restored": 0},
 		"sprite_spawn_history": {"rolls": {}},
 		"collection": {},
+		"blank_cards": {},
+		"inscribed_item_types": {},
 		"consumed": {},
 		"discoveries": {},
 		"seen_items": {},

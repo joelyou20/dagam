@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="QuestResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
+[ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="objective"]
+[ext_resource type="Script" path="res://Scripts/Quests/DistinctInscriptionsObjective.gd" id="distinct"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="reward"]
+[ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestRewardBlankCards.gd" id="blanks"]
+[ext_resource type="Resource" path="res://Resources/BlankCards/basic.tres" id="basic"]
+
+[sub_resource type="Resource" id="FirstBlanks"]
+script = ExtResource("blanks")
+card = ExtResource("basic")
+amount = 5
+
+[sub_resource type="Resource" id="ThreeTypes"]
+script = ExtResource("distinct")
+id = "three_inscriptions"
+description = "Inscribe three different kinds of items"
+required_types = 3
+
+[resource]
+script = ExtResource("quest")
+id = "FIRST_INSCRIPTIONS"
+title = "First Inscriptions"
+description = "The Mayor gave you Blank Cards to practise Inscription along Forest Path."
+objectives = Array[ExtResource("objective")]([SubResource("ThreeTypes")])
+acceptance_rewards = Array[ExtResource("reward")]([SubResource("FirstBlanks")])

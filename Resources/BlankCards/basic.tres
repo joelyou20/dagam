@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="BlankCardResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Cards/BlankCardResource.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Items/blank-card.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "basic"
+display_name = "Blank Cards"
+sprite = ExtResource("2")

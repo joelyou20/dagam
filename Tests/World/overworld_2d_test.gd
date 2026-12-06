@@ -21,6 +21,7 @@ func frames() -> void:
 func run() -> void:
 	AlchemyManager.save_path = "user://overworld-2d.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh 2D collection initializes")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -59,7 +60,7 @@ func run() -> void:
 	var stamina: int = PlayerManager.player.stamina
 
 	check(
-		AlchemyManager.transform(rock.instance_id, "rock").ok,
+		AlchemyManager.inscribe(rock.instance_id, "rock").ok,
 		"Studying a scene object grants its card"
 	)
 	check(AlchemyManager.quantity("IT-001") == initial + 1, "Study grants exactly one card")
@@ -69,7 +70,7 @@ func run() -> void:
 	)
 	check(PlayerManager.player.stamina == stamina - 10, "Study spends stamina")
 	check(
-		not AlchemyManager.transform(rock.instance_id, "rock").ok,
+		not AlchemyManager.inscribe(rock.instance_id, "rock").ok,
 		"Studying a source twice is rejected"
 	)
 	var saved: Dictionary = GameStateManager.snapshot()

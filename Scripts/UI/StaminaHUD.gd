@@ -17,11 +17,11 @@ func refresh() -> void:
 		return
 
 	tooltip_text = (
-		"Stamina %d / %d\nTransformation: %d\nFood recovery today: %d / %d"
+		"Stamina %d / %d\nInscription: %d\nFood recovery today: %d / %d"
 		% [
 			state.stamina,
 			state.max_stamina,
-			Stamina.TRANSFORM_COST,
+			Stamina.INSCRIPTION_COST,
 			state.food_restored,
 			state.food_daily_cap
 		]

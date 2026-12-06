@@ -3,6 +3,7 @@ extends "res://Tests/World/CardWorldFixture.gd"
 func run() -> void:
 	AlchemyManager.save_path = "user://world-activities.json"
 	check(AlchemyManager.load_collection({}, false), "Fresh card collection loads")
+	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	world = load("res://Scenes/Root.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
@@ -53,7 +54,7 @@ func run() -> void:
 	)
 
 	check(
-		AlchemyManager.transform(plate.id, plate.item).ok,
+		AlchemyManager.inscribe(plate.id, plate.item).ok,
 		"Pressure plate can still become its own card"
 	)
 	check(
@@ -61,7 +62,7 @@ func run() -> void:
 		"Studying the pressure plate keeps the puzzle active"
 	)
 	plate = AlchemyManager.world_objects.records[plate.id]
-	check(plate.state == "physical" and plate.studied, "Plate stays physical after study")
+	check(plate.state == "physical" and plate.inscribed, "Plate stays physical after study")
 	var weight: Dictionary = {}
 
 	for object in AlchemyManager.world_objects.records.values():
@@ -69,7 +70,7 @@ func run() -> void:
 			weight = object
 			break
 
-	check(AlchemyManager.transform(weight.id, "rock").ok, "Study the placed weight")
+	check(AlchemyManager.inscribe(weight.id, "rock").ok, "Study the placed weight")
 	check(weight.state == "physical", "Studying keeps the weight on the plate")
 	check(FlagManager.is_flag_set("garden_gate_open"), "The weight still presses the plate")
 	check(AlchemyManager.quantity("IT-017") == 1, "Studying grants an independent plate card")

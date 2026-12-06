@@ -1,6 +1,6 @@
 class_name PlayerStamina
 extends RefCounted
-const TRANSFORM_COST := 10
+const INSCRIPTION_COST := 10
 var state: PlayerResource
 
 func _init(data: PlayerResource) -> void:
@@ -34,11 +34,11 @@ func eat(card: CardResource, consume_card: Callable) -> Dictionary:
 func failure(message: String) -> Dictionary:
 	return {"ok": false, "message": message}
 
-func spend_transform() -> bool:
-	if state.stamina < TRANSFORM_COST:
+func spend_inscription() -> bool:
+	if state.stamina < INSCRIPTION_COST:
 		return false
 
-	state.stamina -= TRANSFORM_COST
+	state.stamina -= INSCRIPTION_COST
 
 	return true
 

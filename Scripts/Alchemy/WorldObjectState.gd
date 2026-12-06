@@ -25,27 +25,27 @@ func register_source(
 	records[id].position = [point.x, point.y]
 	records[id].size_in_cells = [size_in_cells.x, size_in_cells.y]
 
-func study_error(id: String, object_key: String) -> String:
+func inscription_error(id: String, object_key: String) -> String:
 	var record: Dictionary = records.get(id, {})
 
 	if record.is_empty():
 		return ""
 
-	if record.state != "physical" or record.get("studied", false):
-		return "That object has already been studied or is unavailable."
+	if record.state != "physical" or record.get("inscribed", false):
+		return "That object has already been inscribed or is unavailable."
 
 	return "" if record.item == object_key else "The object's type has changed."
 
-func mark_studied(id: String, object_key: String) -> void:
+func mark_inscribed(id: String, object_key: String) -> void:
 	var record: Dictionary = records.get(
 		id,
 		{"id": id, "item": object_key, "state": "physical", "card": "", "position": [], "scene": ""}
 	)
 
-	record.studied = true
+	record.inscribed = true
 	records[id] = record
 
-func place_object(record: Dictionary, point: Vector2, scene: String) -> void:
+func evoke_object(record: Dictionary, point: Vector2, scene: String) -> void:
 	record.state = "physical"
 	record.position = [point.x, point.y]
 	record.scene = scene
@@ -117,7 +117,7 @@ static func _valid_metadata(object: Dictionary) -> bool:
 	var day = object.get("generation_day", 0)
 
 	return (
-		["studied", "placed", "spawned_sprite"].all(
+		["inscribed", "studied", "placed", "spawned_sprite"].all(
 			func(key): return object.get(key, false) is bool
 		)
 		and (day is int or day is float)

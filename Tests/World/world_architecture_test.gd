@@ -73,8 +73,8 @@ func _check_history() -> void:
 	var objects := {
 		"old": {"state": "spent", "generation_day": 1},
 		"owned": {"state": "card", "generation_day": 1},
-		"studied": {"state": "spent", "generation_day": 1, "studied": true},
-		"permanent-study": {"state": "physical", "generation_day": 0, "studied": true},
+		"inscribed": {"state": "spent", "generation_day": 1, "inscribed": true},
+		"permanent-study": {"state": "physical", "generation_day": 0, "inscribed": true},
 		"placed": {"state": "spent", "generation_day": 1, "placed": true},
 		"permanent": {"state": "spent"}
 	}

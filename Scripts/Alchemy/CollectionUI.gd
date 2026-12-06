@@ -12,6 +12,7 @@ var navigation: HBoxContainer
 var previous_button: Button
 var next_button: Button
 var page_label: Label
+var blank_card_labels: Dictionary[String, Label] = {}
 var root: Control
 var panel: PanelContainer
 var grid: GridContainer
@@ -49,6 +50,20 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 21)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
+
+	for blank in BlankCardInventory.types():
+		var sprite := TextureRect.new()
+		var count := Label.new()
+
+		sprite.texture = blank.sprite
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		header.add_child(sprite)
+		count.add_theme_color_override("font_color", Color("4a3526"))
+		header.add_child(count)
+		blank_card_labels[blank.id] = count
+
 	var close := Button.new()
 
 	Appearance.button(close)
@@ -122,6 +137,11 @@ func _queue_refresh() -> void:
 
 func refresh() -> void:
 	pending = false
+
+	for blank in BlankCardInventory.types():
+		var count := AlchemyManager.blank_cards.quantity(blank)
+
+		blank_card_labels[blank.id].text = "%s: %d" % [blank.display_name, count]
 
 	for child in grid.get_children():
 		grid.remove_child(child)

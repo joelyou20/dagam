@@ -17,10 +17,27 @@ func accept_quest_id(id: String) -> void:
 	if quest == null or active_quests.has(quest.id) or completed_quests.has(quest.id):
 		return
 
+	if quest.acceptance_rewards.is_empty():
+		_accept(quest)
+	else:
+		var result := AlchemyManager.apply_and_save(_accept.bind(quest), false)
+
+		if not result.ok:
+			return
+
+	validate_active_quest_requirements()
+
+func _accept(quest: QuestResource) -> Dictionary:
+	var reward := _grant_rewards(quest.acceptance_rewards)
+
+	if not reward.ok:
+		return reward
+
 	active_quests[quest.id] = quest
 	progress.set_state(quest.id, QuestResource.QuestState.ACTIVE)
 	_sync_views()
-	validate_active_quest_requirements()
+
+	return {"ok": true}
 
 func complete_quest(quest_id: String) -> bool:
 	if _completing or not active_quests.has(quest_id) or completed_quests.has(quest_id):
@@ -29,9 +46,6 @@ func complete_quest(quest_id: String) -> bool:
 	var quest: QuestResource = active_quests[quest_id]
 
 	if not _objectives_met(quest):
-		return false
-
-	if not quest.rewards.all(func(reward): return reward != null and reward.valid_reward()):
 		return false
 
 	_completing = true
@@ -50,11 +64,10 @@ func _complete(quest: QuestResource) -> Dictionary:
 		if not AlchemyManager.spend_cards(quest.turn_in_card.id, quest.turn_in_amount):
 			return {"ok": false, "message": "You do not have enough cards to turn in."}
 
-	for reward in quest.rewards:
-		var result: Dictionary = grant_reward_during_change(reward)
+	var reward := _grant_rewards(quest.rewards)
 
-		if not result.ok:
-			return result
+	if not reward.ok:
+		return reward
 
 	progress.set_state(quest.id, QuestResource.QuestState.COMPLETED)
 	completed_quests.append(quest.id)
@@ -189,4 +202,20 @@ func _sync_views() -> void:
 ## The caller owns the save boundary for this reward and its completion state.
 
 func grant_reward_during_change(reward: QuestReward) -> Dictionary:
-	return reward.grant(AlchemyManager.grant_cards_for_object, PlayerManager.add_xp)
+	return reward.grant(
+		AlchemyManager.grant_cards_for_object,
+		PlayerManager.add_xp,
+		AlchemyManager.blank_cards.grant
+	)
+
+func _grant_rewards(rewards: Array[QuestReward]) -> Dictionary:
+	for reward in rewards:
+		if reward == null or not reward.valid_reward():
+			return {"ok": false, "message": "Invalid quest reward."}
+
+		var result := grant_reward_during_change(reward)
+
+		if not result.ok:
+			return result
+
+	return {"ok": true}

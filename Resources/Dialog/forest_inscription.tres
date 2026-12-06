@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/mayor_portraits.tres" id="portraits"]
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/StartQuestDialogAction.gd" id="start_quest"]
+
+[sub_resource type="Resource" id="FirstInscriptions"]
+script = ExtResource("start_quest")
+quest_id = "FIRST_INSCRIPTIONS"
+
+[sub_resource type="Resource" id="Lesson"]
+script = ExtResource("entry")
+id = "lesson"
+text = Array[String](["Before we go any farther, let me show you what a Collector does. Inscription copies an item onto a Blank Card and leaves the original where it is.", "Here are five Blank Cards. Face something along the path and hold Interact to inscribe it. Try three different kinds of items."])
+actions = Array[ExtResource("action")]([SubResource("FirstInscriptions")])
+line_expressions = Array[StringName]([&"thinking", &"default"])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "forest_inscription"
+npc_name = "Mayor"
+entries = Array[ExtResource("entry")]([SubResource("Lesson")])
+portraits = ExtResource("portraits")

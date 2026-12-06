@@ -1,5 +1,6 @@
 extends "res://Tests/World/CardWorldFixture.gd"
 const AREA_ROOT := "res://Scenes/Environments/"
+const LESSON_QUEST := "FIRST_INSCRIPTIONS"
 const AREAS := ["FerryDock", "ForestPath", "HomeExterior", "PlayerHome", "HomeBasement"]
 const RETURN_MARKERS := {
 	"FerryDock": ["PlayerSpawn", "FromForest"],
@@ -158,6 +159,14 @@ func _check_mayor_escort() -> void:
 	)
 	check(not mayor.is_interactable(), "The Mayor does not interrupt the walk with his greeting")
 	var initial := mayor.global_position
+	var state_before := AlchemyManager.collection_snapshot()
+	var refused := AlchemyManager.inscribe("dock/no-blank", "rock")
+
+	check(not refused.ok and "Blank Card" in refused.message, "Inscription requires a blank card")
+	check(
+		AlchemyManager.collection_snapshot() == state_before,
+		"Missing a blank leaves the source, stamina and collection unchanged"
+	)
 
 	SceneManager.position_player(initial + Vector2(0, 96))
 	await pause(.5)
@@ -181,6 +190,10 @@ func _check_mayor_escort() -> void:
 			escort.global_position.distance_to(player.global_position) <= 64.0,
 			"The Mayor enters near the player"
 		)
+
+		if route[0] == "ForestPath":
+			await _check_inscription_lesson()
+
 		var entered_at := escort.global_position
 
 		SceneManager.position_player(player.global_position + Vector2(64, 0))
@@ -204,6 +217,61 @@ func _check_mayor_escort() -> void:
 		await SceneManager.load_scene(AREA_ROOT + "FerryDock.tscn", false, false),
 		"The dock remains accessible after the escort"
 	)
+
+func _check_inscription_lesson() -> void:
+	await pause()
+	check(
+		DialogManager.current_dialogue_id() == "forest_inscription",
+		"Entering Forest Path starts the Mayor's lesson"
+	)
+	var blanks := BlankCardInventory.basic()
+
+	check(AlchemyManager.blank_cards.quantity(blanks) == 0, "The gift waits for the dialogue")
+
+	for press in range(4):
+		_press_dialog_advance()
+
+	check(AlchemyManager.blank_cards.quantity(blanks) == 5, "The Mayor gives five Blank Cards")
+	check(QuestManager.active_quests.has(LESSON_QUEST), "The lesson adds a journal quest")
+	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
+	var collection = MenuManager.menu_ui.content_uis.Collection
+
+	check(collection.blank_card_labels[blanks.id].text.ends_with("5"), "Collection shows the gift")
+	MenuManager.hide_menu(true)
+	var sources: Dictionary = {}
+
+	for actor in SceneManager.current_scene.get_node("Objects").get_children():
+		if actor is AlchemyItem:
+			if not sources.has(actor.item_id):
+				sources[actor.item_id] = []
+
+			sources[actor.item_id].append(actor)
+
+	var rocks: Array = sources["rock"]
+
+	check(AlchemyManager.inscribe(rocks[0].instance_id, "rock").ok, "Inscribe a forest rock")
+	check(not AlchemyManager.inscribe(rocks[0].instance_id, "rock").ok, "Reject the same source")
+	check(
+		AlchemyManager.blank_cards.quantity(blanks) == 4, "A rejected inscription spends no blank"
+	)
+	check(AlchemyManager.inscribe(rocks[1].instance_id, "rock").ok, "Inscribe a second forest rock")
+	check(AlchemyManager.inscribed_item_types.size() == 1, "Two rocks count as one kind")
+
+	for item_id in ["flower", "birch"]:
+		var source: AlchemyItem = sources[item_id][0]
+
+		check(AlchemyManager.inscribe(source.instance_id, item_id).ok, "Inscribe forest " + item_id)
+		check(source.visible, "Inscription leaves the forest source in place")
+
+	check(
+		LESSON_QUEST in QuestManager.completed_quests, "Three different kinds complete the lesson"
+	)
+	check(AlchemyManager.blank_cards.quantity(blanks) == 1, "Four inscriptions spend four blanks")
+	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
+	check(
+		collection.blank_card_labels[blanks.id].text.ends_with("1"), "Collection shows spent blanks"
+	)
+	MenuManager.hide_menu(true)
 
 func _check_escort_turn(mayor: FollowerController) -> void:
 	var corner: Vector2 = player.global_position
@@ -512,6 +580,7 @@ func _check_travel() -> void:
 			"Route crosses " + connection[0] + ":" + connection[1]
 		)
 		await pause(.08)
+		check(not DialogManager.is_showing_dialog(), "The finished lesson does not reopen")
 		check(
 			(
 				player.global_position
@@ -540,7 +609,7 @@ func _check_inscription_and_rest() -> void:
 	var stamina: int = PlayerManager.player.stamina
 
 	check(
-		AlchemyManager.transform(source.instance_id, source.item_id).ok,
+		AlchemyManager.inscribe(source.instance_id, source.item_id).ok,
 		"Ferry Dock subject can be inscribed"
 	)
 	check(
@@ -576,6 +645,7 @@ func _check_save_return() -> void:
 		"Ferry Dock location and collection save"
 	)
 	var original := player.global_position
+	var previous := AlchemyManager.collection_snapshot()
 
 	player.global_position += Vector2(32, 0)
 	FlagManager.set_flag("cottage/cellar-key", false)
@@ -585,3 +655,11 @@ func _check_save_return() -> void:
 	)
 	check(player.global_position == original, "Save restores the cottage return position")
 	check(FlagManager.is_flag_set("cottage/cellar-key"), "Save restores the discovered cellar key")
+	check(LESSON_QUEST in QuestManager.completed_quests, "Save restores lesson completion")
+	check(
+		(
+			AlchemyManager.blank_cards.snapshot() == previous.blank_cards
+			and AlchemyManager.inscribed_item_types == previous.inscribed_item_types
+		),
+		"Save restores blank cards and distinct inscription history"
+	)

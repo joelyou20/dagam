@@ -6,7 +6,7 @@ var animation: Tween
 
 func _ready() -> void:
 	layer = 20
-	AlchemyManager.transformed.connect(reveal)
+	AlchemyManager.inscribed.connect(reveal)
 
 func reveal(card: Dictionary, item: Dictionary) -> void:
 	if animation != null and animation.is_running():
@@ -26,7 +26,7 @@ func reveal(card: Dictionary, item: Dictionary) -> void:
 	add_child(content)
 	var title := Label.new()
 
-	title.text = item.name + " → Card"
+	title.text = "Inscribed " + item.name
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_constant_override("outline_size", 5)
 	title.add_theme_color_override("font_outline_color", Color("14251f"))

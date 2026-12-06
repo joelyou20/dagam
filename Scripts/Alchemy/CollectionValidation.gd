@@ -41,6 +41,8 @@ func valid(data: Dictionary) -> bool:
 	return (
 		_valid_counts(data)
 		and _valid_seen(data.get("seen_items", {}))
+		and _valid_seen(data.get("inscribed_item_types", {}))
+		and BlankCardInventory.valid_snapshot(data.get("blank_cards", {}))
 		and _valid_sprite_spawn_history(data.sprite_spawn_history)
 		and _valid_discoveries(data)
 		and deck.valid_library(data.get("decks"), func(id): return cards.has(id))
