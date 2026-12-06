@@ -43,7 +43,7 @@ func _ready() -> void:
 
 	load_collection({}, false)
 
-	if FileAccess.file_exists(save_path):
+	if GameStateManager.uses_legacy_collection_save() and FileAccess.file_exists(save_path):
 		var saved = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 
 		if saved is Dictionary:
@@ -297,6 +297,9 @@ func restore_snapshot(data: Dictionary, notify := false) -> bool:
 	return true
 
 func _persist() -> bool:
+	if not GameStateManager.uses_legacy_collection_save():
+		return true
+
 	return SaveFile.write_text(save_path, JSON.stringify(save_collection()))
 
 func sprite(item_id: String) -> AtlasTexture:

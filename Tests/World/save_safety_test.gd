@@ -135,8 +135,82 @@ func run() -> void:
 		"Old actor updates cannot alter the newly restored snapshot"
 	)
 	check(GameStateManager.snapshot() == snapshot, "The entire snapshot round-trips coherently")
+	await _check_save_slots(snapshot)
 	MenuManager.hide_menu(true)
 	world.queue_free()
 	await pause()
 	print("Full-save safety checks passed: ", checks)
 	get_tree().quit()
+
+func _check_save_slots(snapshot: Dictionary) -> void:
+	var legacy_path := "user://savegame.dat"
+	var second_path := "user://save-slot-2.dat"
+
+	check(SaveFile.write(legacy_path, snapshot), "Write an existing single-file save")
+	var legacy_bytes := FileAccess.get_file_as_bytes(legacy_path)
+	var partial_bytes := FileAccess.get_file_as_bytes(AlchemyManager.save_path)
+
+	check(GameStateManager.slot_details(1).readable, "Slot 1 shows the old full save")
+	check(not GameStateManager.slot_details(2).occupied, "Unused slots appear empty")
+	check(not GameStateManager.save_game_to_slot(0), "Slot zero cannot be saved")
+	check(not await GameStateManager.load_game_from_slot(4), "Out-of-range slots cannot load")
+
+	PlayerManager.player.experience = 3
+	FlagManager.set_flag("save-slot-test")
+	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
+	var settings = MenuManager.menu_ui.content_uis.Options
+
+	check(settings.content.get_node("Slot2/Load").disabled, "An empty slot cannot be loaded")
+	settings.content.get_node("Slot2/Save").pressed.emit()
+	check(not settings.content.get_node("Slot2/Load").disabled, "A newly saved slot can be loaded")
+	check(
+		GameStateManager.slot_details(2).day == PlayerManager.player.day,
+		"Slot displays its saved day"
+	)
+	var saved := GameStateManager.snapshot()
+	var second_bytes := FileAccess.get_file_as_bytes(second_path)
+
+	PlayerManager.player.experience = 7
+	settings.content.get_node("Slot2/Save").pressed.emit()
+	check(settings._overwrite_dialog.visible, "Saving over an occupied slot asks for confirmation")
+	check(
+		FileAccess.get_file_as_bytes(second_path) == second_bytes,
+		"Opening the overwrite prompt does not change the save"
+	)
+	settings._overwrite_dialog.hide()
+	check(PlayerManager.rest().ok, "Progress can change after saving a numbered slot")
+	check(
+		FileAccess.get_file_as_bytes(AlchemyManager.save_path) == partial_bytes,
+		"Numbered slot sessions leave the old partial autosave alone"
+	)
+	check(
+		FileAccess.get_file_as_bytes(second_path) == second_bytes,
+		"Play after saving leaves the checkpoint intact"
+	)
+
+	check(await GameStateManager.load_game_from_slot(1), "Slot 1 loads the old full save")
+	check(GameStateManager.snapshot() == snapshot, "The old save restores independently of Slot 2")
+	MenuManager.set_menu(true, MenuTabs.Tab.OPTIONS)
+	settings.content.get_node("Slot2/Load").pressed.emit()
+	await settings.ui_closed
+	await pause()
+	check(GameStateManager.snapshot() == saved, "Slot 2 restores the entire game snapshot")
+	check(GameStateManager.save_game_to_slot(1), "Saving in Slot 1 creates a numbered checkpoint")
+	check(
+		FileAccess.get_file_as_bytes(legacy_path) == legacy_bytes,
+		"Numbered saves preserve the original single-file save"
+	)
+	check(
+		FileAccess.get_file_as_bytes(second_path) == second_bytes,
+		"Saving to Slot 1 leaves Slot 2 unchanged"
+	)
+	check(await GameStateManager.load_game_from_slot(1), "The numbered Slot 1 takes precedence")
+	check(GameStateManager.snapshot() == saved, "Slot 1 restores the newly saved checkpoint")
+
+	check(SaveFile.write("user://save-slot-3.dat", {}), "Write a malformed slot")
+	check(
+		not GameStateManager.slot_details(3).readable and GameStateManager.slot_details(3).occupied,
+		"Invalid saves are visibly distinct from empty slots"
+	)
+	check(not await GameStateManager.load_game_from_slot(3), "A broken slot is rejected")
+	check(GameStateManager.snapshot() == saved, "A failed slot load keeps the previous session")

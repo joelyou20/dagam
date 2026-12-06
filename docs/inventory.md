@@ -13,8 +13,18 @@ no-ops. Farming and arbitrary placement are retired.
 
 Studying a world source grants its corresponding card and leaves the physical
 source in place. Each source grants once; stamina and food limits remain separate
-player systems. Save/load and reward failure roll back through the Alchemy
-transaction owner. There is no second inventory or shop collection to synchronize.
+player systems. Failed rewards roll back through the Alchemy transaction owner.
+
+## Save slots
+
+Open **Settings → Save Slots** to save or load one of three checkpoints. Each
+occupied slot shows its saved day and location. Saving over an occupied slot
+requires confirmation. Save again to keep progress made after the checkpoint.
+
+The old full save is available in Slot 1 until you write a new checkpoint there.
+Once a numbered checkpoint exists, launching the game starts a fresh playthrough.
+Use **Load** to resume a saved one. The old collection autosave stays separate
+from the numbered checkpoints.
 
 Current checks are `Tests/UI/CollectionGrid.tscn`, `MenuSystems.tscn` and
 `Inventory.tscn` (the card-only storage/quick-slot regression), plus

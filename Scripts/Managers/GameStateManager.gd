@@ -1,8 +1,84 @@
 extends Node
 const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
 const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
+const SLOT_COUNT := 3
+const LEGACY_SAVE_PATH := "user://savegame.dat"
 var last_error := ""
 var _loading := false
+var _using_legacy_collection := true
+
+func _ready() -> void:
+	for slot in range(1, SLOT_COUNT + 1):
+		if FileAccess.file_exists(_slot_path(slot)):
+			_using_legacy_collection = false
+
+			return
+
+func uses_legacy_collection_save() -> bool:
+	# The old partial autosave has no slot identity and cannot resume a full session.
+	return _using_legacy_collection and not _loading
+
+func _slot_path(slot: int) -> String:
+	return "user://save-slot-%d.dat" % slot
+
+func _slot_load_path(slot: int) -> String:
+	var path := _slot_path(slot)
+
+	if slot == 1 and not FileAccess.file_exists(path) and FileAccess.file_exists(LEGACY_SAVE_PATH):
+		return LEGACY_SAVE_PATH
+
+	return path
+
+func slot_details(slot: int) -> Dictionary:
+	if slot < 1 or slot > SLOT_COUNT:
+		return {}
+
+	var path := _slot_load_path(slot)
+
+	if not FileAccess.file_exists(path):
+		return {"occupied": false}
+
+	var candidate := SaveFile.read(path)
+	var data: Dictionary = candidate.get("data", {})
+	var alchemy: Variant = data.get("alchemy")
+	var progress: Variant = alchemy.get("progress") if alchemy is Dictionary else null
+	var day: Variant = progress.get("day") if progress is Dictionary else null
+
+	if not Validator.valid_destination(data) or not Validator.integer(day) or day < 1:
+		return {"occupied": true, "readable": false}
+
+	return {
+		"occupied": true,
+		"readable": true,
+		"day": int(day),
+		"location": data.player_scene.get_file().get_basename().capitalize(),
+	}
+
+func save_game_to_slot(slot: int) -> bool:
+	if slot < 1 or slot > SLOT_COUNT:
+		last_error = "Invalid save slot."
+
+		return false
+
+	var saved := save_game_to_file(_slot_path(slot))
+
+	if saved:
+		_using_legacy_collection = false
+
+	return saved
+
+func load_game_from_slot(slot: int) -> bool:
+	if slot < 1 or slot > SLOT_COUNT:
+		last_error = "Invalid save slot."
+
+		return false
+
+	var loaded := await load_game_from_file(_slot_load_path(slot))
+
+	if loaded:
+		_using_legacy_collection = false
+
+	return loaded
 
 func snapshot() -> Dictionary:
 	var player_node = PlayerManager.get_player_node()
@@ -28,10 +104,17 @@ func snapshot() -> Dictionary:
 
 	return data
 
-func save_game_to_file(path: String = "user://savegame.dat") -> bool:
+func save_game_to_file(path: String) -> bool:
+	if _loading:
+		last_error = "Wait for the saved game to finish loading before saving."
+
+		return false
+
 	var data := snapshot()
 
 	if data.is_empty() or not Validator.validate(data, validation_context()):
+		last_error = "The current game could not be saved."
+
 		return false
 
 	var success := SaveFile.write(path, data)
@@ -39,10 +122,14 @@ func save_game_to_file(path: String = "user://savegame.dat") -> bool:
 	if success:
 		print("Game saved to " + path)
 
+	last_error = "" if success else "Unable to write this save."
+
 	return success
 
-func load_game_from_file(path: String = "user://savegame.dat") -> bool:
+func load_game_from_file(path: String) -> bool:
 	if _loading:
+		last_error = "A game is already loading."
+
 		return false
 
 	var candidate := SaveFile.read(path)
@@ -110,9 +197,11 @@ func load_game_from_file(path: String = "user://savegame.dat") -> bool:
 	if is_instance_valid(SceneManager.fade_layer):
 		SceneManager.fade_layer.instant_fade_in()
 
+	var success := _finish_load(match_loaded, path)
+
 	_loading = false
 
-	return _finish_load(match_loaded, path)
+	return success
 
 func _recover_previous_game(previous: Dictionary) -> bool:
 	if previous.is_empty():

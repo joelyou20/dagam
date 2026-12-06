@@ -38,7 +38,7 @@ recorded card outcomes, AI queries, seeded matches and rendered interactions.
 
 See [effect and trigger authoring](card-effects.md), [content authoring](content-authoring.md)
 and [editing zones](world/editing-zones.md). Native standalone match-save APIs
-remain for independent session tooling/tests; the game's pause saves the full game.
+remain for independent session tooling and tests. Numbered saves use the full-game snapshot.
 
 World sprite configuration and reusable movement policies are described in
 [world sprite authoring](world-sprites.md). `ConversationStation` and its content switch are
