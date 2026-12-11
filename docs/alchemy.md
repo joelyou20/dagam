@@ -8,13 +8,13 @@ Collection, Quests, and Settings share one fixed responsive frame. The former in
 
 The deck controls create, rename, delete and select named decks. Click collection sprites to add copies and deck sprites to remove them. Decks use 20 cards and a two-copy limit. Starter copies remain available for test deck building; incomplete selections are filled from the shared starter definition.
 
-Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a collection sprite or press Q to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again to stow it. Escape stows it and opens Settings during exploration.
+Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a Collection sprite to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again to stow it. Escape stows it and opens Settings during exploration.
 
 Selecting, holding, walking with and stowing cards never changes ownership. The character displays the selected card's physical sprite. There is no intermediate conversion, bag transfer, placement overlay or movement lock. Quick-slot bindings persist with the card collection; an exhausted stack stays bound and becomes usable again when another copy is obtained.
 
 ## Contextual world use
 
-Press Interact while facing the appropriate grid cell:
+Press E while facing the appropriate grid cell:
 
 - Mattock remains a battle Gear card; it has no farming action.
 - Seed cards retain their battle effects; they have no planting action.
@@ -24,7 +24,7 @@ Press Interact while facing the appropriate grid cell:
 
 Cards without a matching action do nothing in the world. Unsupported terrain, blocked cells and unsuccessful actions never spend cards. Actions use the character's facing direction, not the mouse position, and open no prompts or action-selection menus.
 
-Hold Interact on a world object to inscribe it. Successful Inscription spends one Blank Card and 10 stamina and creates an independent card copy. The source stays in the world with its sprite, collision and puzzle role intact. Each source can be inscribed once. Inscription state and blank counts persist across scene changes and saves. Evocation spends an owned card copy to manifest its item through a supported card action. Short taps and rejected inscriptions spend no blanks or stamina. Sleep restores stamina and the daily food allowance.
+Face a world object and hold Q to inscribe it. Successful Inscription spends one Blank Card and 10 stamina and creates an independent card copy. The source stays in the world with its sprite, collision and puzzle role intact. Each source can be inscribed once. Inscription state and blank counts persist across scene changes and saves. Evocation spends an owned card copy to manifest its item through a supported card action. Short taps and rejected inscriptions spend no blanks or stamina. Sleep restores stamina and the daily food allowance.
 
 The Collection header shows your Blank Cards. The Mayor’s Forest Path lesson supplies five and starts First Inscriptions. The journal counts three distinct item types, so two separate rocks spend two blanks but count as one kind. The grant occurs once per playthrough.
 

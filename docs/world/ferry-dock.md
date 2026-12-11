@@ -21,8 +21,7 @@ saved scenes. Trees have narrow trunk collision instead of blocking their canopy
 
 The cottage note hints at a key beneath the garden hedge. Inspect the key to keep
 it; its flag unlocks the cellar. This is optional: the normal bed rest interaction
-works before entering the cellar. Facing the bed and right-clicking opens the
-existing sleep dialogue. Inscription uses the existing hold action and grants a
+works before entering the cellar. Face the bed and press E to open the sleep dialogue. Hold Q to inscribe a source and receive a
 card without removing its source.
 
 ## Design reference and scope

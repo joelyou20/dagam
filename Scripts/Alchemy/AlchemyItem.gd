@@ -59,6 +59,9 @@ func size_in_grid_cells() -> Vector2i:
 	return card_resource.size_in_cells if card_resource != null else Vector2i.ONE
 
 func is_interactable() -> bool:
+	return super.is_interactable() if item_id == "bed" else can_inscribe()
+
+func can_inscribe() -> bool:
 	return (
 		super.is_interactable()
 		and not inscribing
@@ -116,7 +119,7 @@ func _on_interact() -> void:
 	inscribe_card()
 
 func inscribe_card() -> void:
-	if not is_interactable():
+	if not can_inscribe():
 		return
 
 	cancel_charge()

@@ -58,6 +58,10 @@ func _ready() -> void:
 	tooltip_text = (
 		(AlchemyManager.items[item_id].name + " · Add to deck") if encountered or unlocked else ""
 	)
+
+	if quantity > 0:
+		tooltip_text += " · Drag to hotbar"
+
 	mouse_entered.connect(func(): inspected.emit(item_id))
 	focus_entered.connect(func(): inspected.emit(item_id))
 	pressed.connect(func(): inspected.emit(item_id))

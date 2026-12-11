@@ -154,16 +154,16 @@ func check_world() -> void:
 	check(player.interaction.current_target == item, "Facing rock selects it before holding")
 	var before := total()
 
-	Input.action_press("Interact")
+	Input.action_press("Inscribe")
 	await (
 		get_tree()
 		. create_timer(load("res://Scripts/Alchemy/InscriptionRules.gd").HOLD_SECONDS + 0.15)
 		. timeout
 	)
-	Input.action_release("Interact")
+	Input.action_release("Inscribe")
 	await get_tree().create_timer(0.5).timeout
 	check(not AlchemyManager.consumed.has(item_id), "Studying does not consume the source")
-	check(total() == before + 1, "World interaction awards exactly one card")
+	check(total() == before + 1, "World inscription awards exactly one card")
 	check(is_instance_valid(item), "Studied sprite stays in the world")
 	check(not item.is_interactable(), "Studied object cannot grant another card")
 	check(
