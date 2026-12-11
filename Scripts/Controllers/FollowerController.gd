@@ -76,6 +76,7 @@ func _physics_process(delta: float) -> void:
 
 		if global_position.distance_to(player_point) > GridMath.CELL_SIZE * 4:
 			_join_player(player_point, player.movement.facing_direction)
+			reset_physics_interpolation()
 
 	_record_player_position(player_point, delta)
 

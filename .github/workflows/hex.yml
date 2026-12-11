@@ -134,6 +134,8 @@ jobs:
         run: python tools/ci/run_godot.py --log /tmp/overworld-2d.log -- res://Tests/World/Overworld2D.tscn
       - name: Ferry Dock areas, physical routes and cottage cellar
         run: python tools/ci/run_godot.py --log /tmp/ferry-dock.log -- res://Tests/World/FerryDock.tscn
+      - name: Verify Forest Path camera cadence above the physics tick rate
+        run: python tools/ci/run_godot.py -- --fixed-fps 120 --script res://Tests/World/camera_cadence_test.gd
       - name: Accepted terrain image slicing
         run: python tools/ci/check_generated.py terrain
       - name: Accepted terrain tiles and connection metadata
