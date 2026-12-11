@@ -37,6 +37,11 @@ func run() -> void:
 
 	point = ZoneGrid.position_of(plate.position) + Vector2(16, 16)
 	await aim(point)
+	Input.action_press("Inscribe")
+	await pause(.06)
+	Input.action_release("Inscribe")
+	await pause(.1)
+	check(not FlagManager.is_flag_set("garden_gate_open"), "Q does not evoke the selected Rock")
 	await press_interact()
 	check(
 		AlchemyManager.quantity("IT-001") == 1,

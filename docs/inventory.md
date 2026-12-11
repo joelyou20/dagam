@@ -6,7 +6,9 @@ Settings. Common sheet widgets, hotbar and stamina HUD live under `Scripts/UI`.
 The scene owns the fixed sheet layout.
 
 Collection shows discovered objects and owned cards, supports paged browsing and
-named decks, and previews the card on hover. Quick slots reference owned card IDs;
+named decks, and previews the card on hover. **Owned only** hides cards with zero copies.
+Drag an owned card to a quick slot, select that slot, and press **E** to use the card
+where its world action applies. Quick slots reference owned card IDs;
 selecting or stowing a held card does not change ownership. A contextual world use
 spends a card only when it leaves the player's possession. Unsupported uses are
 no-ops. Farming and arbitrary placement are retired.

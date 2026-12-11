@@ -40,9 +40,9 @@ func _process(_delta: float) -> void:
 	var collection := collection_ui()
 
 	visible = (
-		is_instance_valid(get_tree().root.get_node_or_null("World/Player"))
+		is_instance_valid(PlayerManager.get_player_node())
 		and not HexManager.is_battle_open()
-		and (not UIManager.has_open_ui() or (collection != null and collection.visible))
+		and (not UIManager.has_open_ui() or UIManager.top() == collection)
 	)
 
 func refresh() -> void:
@@ -87,7 +87,9 @@ func accepts(data: Variant) -> bool:
 	var collection := collection_ui()
 
 	return (
-		collection != null
+		visible
+		and collection != null
+		and UIManager.top() == collection
 		and collection.visible
 		and data is Dictionary
 		and data.get("collection") == collection.get_instance_id()

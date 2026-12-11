@@ -1,6 +1,7 @@
 extends Node
 const Inscription = preload("res://Scripts/Alchemy/InscriptionRules.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
+const INSCRIBE_INPUT := &"Inscribe"
 @export var interact_input := "Interact"
 @export var interact_cooldown := 1.0
 
@@ -8,15 +9,18 @@ var nearby_targets: Array = []
 var current_target: Interactable = null
 var last_input_vector: Vector2 = Vector2.DOWN
 var can_interact := true
-var held_target: Interactable
+var held_target: AlchemyItem
 var held_seconds := 0.0
 var held_done := false
-var held_action := "Interact"
 
 @onready var player = get_parent()
 
 func check_input() -> void:
-	if is_instance_valid(held_target):
+	var interact := (
+		Input.is_action_just_pressed(interact_input) or Input.is_action_just_pressed("ui_accept")
+	)
+
+	if is_instance_valid(held_target) and not interact:
 		_update_hold()
 
 		return
@@ -28,49 +32,60 @@ func check_input() -> void:
 	):
 		return
 
-	if Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed(interact_input):
-		if HotbarUI.use_facing(player):
-			return
+	if interact:
+		cancel_hold()
+		_interact_with_world()
+	elif Input.is_action_just_pressed(INSCRIBE_INPUT):
+		held_target = _best_target(_can_inscribe) as AlchemyItem
 
-		if not is_instance_valid(current_target):
-			return
-
-		if current_target.has_method("set_charge"):
-			held_target = current_target
+		if held_target != null:
 			held_seconds = 0.0
 			held_done = false
-			held_action = (
-				interact_input if Input.is_action_just_pressed(interact_input) else "ui_accept"
-			)
 			held_target.set_charge(0, 0)
 
-			return
+func _interact_with_world() -> void:
+	if HotbarUI.use_facing(player):
+		return
 
-		can_interact = false
+	var target := _best_target(_can_interact_with)
 
-		if (
-			current_target is NPC
-			or current_target is Shopkeeper
-			or current_target.get("conversation") == "rival"
-		):
+	if target == null:
+		return
+
+	can_interact = false
+
+	if _is_bed(target):
+		_show_rest_prompt()
+	else:
+		if target is NPC or target is Shopkeeper or target.get("conversation") == "rival":
 			player.get_node("Animation").play_action("wave", 0.65)
 
-		current_target.interact()
-		await _wait_for_unblocked()
-		await get_tree().create_timer(interact_cooldown).timeout
-		can_interact = true
+		target.interact()
+
+	await _wait_for_unblocked()
+	await get_tree().create_timer(interact_cooldown).timeout
+	can_interact = true
+
+func _can_inscribe(target: Interactable) -> bool:
+	return target is AlchemyItem and target.can_inscribe()
+
+func _can_interact_with(target: Interactable) -> bool:
+	return not target is AlchemyItem or _is_bed(target)
+
+func _is_bed(target: Interactable) -> bool:
+	return target is AlchemyItem and target.item_id == "bed"
 
 func _update_hold() -> void:
 	if (
 		InteractionHandler.is_blocked()
-		or current_target != held_target
-		or not held_target.is_interactable()
+		or not held_target.can_inscribe()
+		or _best_target(_can_inscribe) != held_target
 	):
 		cancel_hold()
 
 		return
 
-	if not Input.is_action_pressed(held_action):
+	if not Input.is_action_pressed(INSCRIBE_INPUT):
 		cancel_hold()
 
 		return
@@ -150,6 +165,19 @@ func _process(_delta):
 	_update_best_target()
 
 func _update_best_target():
+	var best_target: Interactable = (
+		held_target if is_instance_valid(held_target) else _best_target()
+	)
+
+	if is_instance_valid(current_target) and current_target != best_target:
+		current_target.hide_action_bubble()
+
+	current_target = best_target
+
+	if is_instance_valid(current_target):
+		current_target.show_action_bubble()
+
+func _best_target(eligible: Callable = Callable()) -> Interactable:
 	var best_score := -INF
 	var best_target: Interactable = null
 
@@ -162,7 +190,7 @@ func _update_best_target():
 			nearby_targets.remove_at(i)
 			continue
 
-		if not t.is_interactable():
+		if not t.is_interactable() or (eligible.is_valid() and not eligible.call(t)):
 			continue
 
 		var s = t.get_interaction_score(player.global_position, last_input_vector)
@@ -171,13 +199,7 @@ func _update_best_target():
 			best_score = s
 			best_target = t
 
-	if is_instance_valid(current_target) and current_target != best_target:
-		current_target.hide_action_bubble()
-
-	current_target = best_target
-
-	if is_instance_valid(current_target):
-		current_target.show_action_bubble()
+	return best_target
 
 func _unhandled_input(event: InputEvent) -> void:
 	if (
@@ -185,8 +207,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		and event.pressed
 		and event.button_index == MOUSE_BUTTON_RIGHT
 		and not InteractionHandler.is_blocked()
-		and current_target is AlchemyItem
-		and current_target.item_id == "bed"
+		and _is_bed(current_target)
 	):
 		cancel_hold()
 		_show_rest_prompt()

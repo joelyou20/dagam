@@ -54,16 +54,23 @@ func check_gestures() -> void:
 	interaction.last_input_vector = Vector2.UP
 	await pause(0.3)
 	check(interaction.current_target == item, "World item is selected for interaction")
+	var inscribe_key := InputEventKey.new()
+	var interact_key := InputEventKey.new()
+
+	inscribe_key.physical_keycode = KEY_Q
+	interact_key.physical_keycode = KEY_E
+	check(InputMap.event_is_action(inscribe_key, "Inscribe"), "Q is mapped to Inscription")
+	check(InputMap.event_is_action(interact_key, "Interact"), "E is mapped to Interact")
 	Input.action_press("Interact")
-	await pause(0.07)
+	await pause(1.0)
 	Input.action_release("Interact")
 	await pause(0.2)
 	check(
 		AlchemyManager.world_objects.records[id].state == "physical",
-		"Tap cannot create a physical inventory item"
+		"Holding Interact leaves the source physical"
 	)
-	check(AlchemyManager.quantity("IT-001") == 0, "Pickup does not roll a card")
-	check(PlayerManager.player.stamina == 100, "Pickup is free")
+	check(AlchemyManager.quantity("IT-001") == 0, "Holding Interact does not inscribe an object")
+	check(PlayerManager.player.stamina == 100, "Interacting with a source spends no stamina")
 	# Reload the initial world to exercise the same source with a hold.
 	check(AlchemyManager.load_collection({}, false), "Reset gesture fixture")
 	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
@@ -72,20 +79,20 @@ func check_gestures() -> void:
 	item = items.filter(func(node): return node.instance_id == id)[0]
 	var original: Vector2 = item.global_position
 
-	Input.action_press("Interact")
+	Input.action_press("Inscribe")
 	await pause(0.42)
 	check(item.progress_ring.progress > 0.3, "Hold advances circular progress")
 	check(item.global_position == original, "Shake does not move world-grid anchor")
 	check(item.visual.position != item.resting_position, "Holding shakes the visible item")
 	await capture("stamina-charge")
-	Input.action_release("Interact")
+	Input.action_release("Inscribe")
 	await pause(0.15)
 	check(item.visual.position == item.resting_position, "Interrupted hold resets shake")
 	check(AlchemyManager.quantity("IT-001") == 0, "Interrupted hold does not grant a card")
 	check(PlayerManager.player.stamina == 100, "Interrupted hold is free")
-	Input.action_press("Interact")
+	Input.action_press("Inscribe")
 	await pause(1.0)
-	Input.action_release("Interact")
+	Input.action_release("Inscribe")
 	await pause(0.45)
 	check(
 		AlchemyManager.world_objects.records[id].state == "physical",
@@ -124,9 +131,9 @@ func check_food_and_saves() -> void:
 	player.global_position = source.global_position + Vector2(0, 32)
 	player.get_node("Interact").last_input_vector = Vector2.UP
 	await pause(0.25)
-	Input.action_press("Interact")
+	Input.action_press("Inscribe")
 	await pause(0.4)
-	Input.action_release("Interact")
+	Input.action_release("Inscribe")
 	await pause(0.1)
 	check(
 		player.get_node("Sprite").animation.begins_with("tired_"),

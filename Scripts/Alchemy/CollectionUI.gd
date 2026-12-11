@@ -12,6 +12,8 @@ var navigation: HBoxContainer
 var previous_button: Button
 var next_button: Button
 var page_label: Label
+var owned_filter: CheckButton
+var empty_label: Label
 var blank_card_labels: Dictionary[String, Label] = {}
 var root: Control
 var panel: PanelContainer
@@ -74,6 +76,10 @@ func _ready() -> void:
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	layout.add_child(scroll)
+	empty_label = Label.new()
+	empty_label.text = "You don’t own any cards yet."
+	empty_label.add_theme_color_override("font_color", Color("4a3526"))
+	layout.add_child(empty_label)
 	grid = GridContainer.new()
 	grid.add_theme_constant_override("h_separation", 5)
 	grid.add_theme_constant_override("v_separation", 5)
@@ -95,6 +101,13 @@ func _ready() -> void:
 	next_button.text = "›"
 	next_button.pressed.connect(func(): change_page(1))
 	pages.add_child(next_button)
+	owned_filter = CheckButton.new()
+	owned_filter.text = "Owned only"
+	owned_filter.add_theme_color_override("font_color", Color("4a3526"))
+	owned_filter.add_theme_color_override("font_hover_color", Color("4a3526"))
+	owned_filter.add_theme_color_override("font_pressed_color", Color("4a3526"))
+	owned_filter.toggled.connect(_change_filter)
+	pages.add_child(owned_filter)
 	deck_builder = load("res://Scripts/Alchemy/CollectionDeckUI.gd").new()
 	layout.add_child(deck_builder)
 	deck_builder.inspected.connect(inspect_card)
@@ -149,6 +162,14 @@ func refresh() -> void:
 
 	var ids := AlchemyManager.items.keys()
 
+	if owned_filter.button_pressed:
+		ids = ids.filter(
+			func(item_id): return AlchemyManager.quantity(AlchemyManager.items[item_id].card_id) > 0
+		)
+
+	scroll.visible = not ids.is_empty()
+	empty_label.visible = ids.is_empty()
+
 	page_count = maxi(1, ceili(float(ids.size()) / page_size))
 	page = clampi(page, 0, page_count - 1)
 	page_label.text = "%d / %d" % [page + 1, page_count]
@@ -200,6 +221,13 @@ func _resize() -> void:
 
 	navigation.position_above(panel)
 
+func _change_filter(_owned_only: bool) -> void:
+	page = 0
+	hovered_item = ""
+	preview.hide()
+	refresh()
+	scroll.scroll_vertical = 0
+
 func change_page(delta: int) -> void:
 	page = clampi(page + delta, 0, page_count - 1)
 	hovered_item = ""
@@ -230,17 +258,6 @@ func equip_item(item_id: String) -> void:
 		return
 
 	HotbarUI.equip_card(card.id)
-
-func _unhandled_input(event: InputEvent) -> void:
-	if (
-		visible
-		and event is InputEventKey
-		and event.pressed
-		and not event.echo
-		and (event.physical_keycode == KEY_Q or event.keycode == KEY_Q)
-	):
-		equip_item(hovered_item)
-		get_viewport().set_input_as_handled()
 
 func _outside_input(event: InputEvent) -> void:
 	if (
