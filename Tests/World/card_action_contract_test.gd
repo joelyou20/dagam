@@ -39,7 +39,9 @@ func run() -> void:
 	var action := actions.resolve(context)
 
 	check(action is PlateWeightCardAction, "A pressure plate resolves from explicit target data")
-	check(action.execute(context).ok, "The action works without an Alchemy manager or player node")
+	check(
+		action.execute(context).ok, "The action works without an Inscription manager or player node"
+	)
 	context.point = Vector2(48, 16)
 	check(actions.resolve(context) == action, "The second cell of the plate accepts a Rock")
 	context.point = Vector2(80, 16)

@@ -71,16 +71,16 @@ These are exact combinatorial probabilities, not estimates from the match sample
 Run from the repository root with Node 22+ and Python 3.12+:
 
 ```sh
-node tools/hex/analysis/simulate_flow.cjs current 32 25 all
-node tools/hex/analysis/simulate_flow.cjs cheaper_planes12 32 25 all
+node tools/battle/analysis/simulate_flow.cjs current 32 25 all
+node tools/battle/analysis/simulate_flow.cjs cheaper_planes12 32 25 all
 ```
 
 For each pilot variant listed in the script, use `16 25` and omit `all`. The eight-archetype baseline is also an exact subset of the wider baseline. Then run:
 
 ```sh
-node tools/hex/analysis/audit_curves.cjs
-python tools/hex/analysis/summarize_flow.py
-python tools/hex/analysis/write_flow_report.py
+node tools/battle/analysis/audit_curves.cjs
+python tools/battle/analysis/summarize_flow.py
+python tools/battle/analysis/write_flow_report.py
 ```
 
 Raw logs are preserved as compressed JSON; the summarizer also accepts uncompressed regenerated logs. `--archive` compresses them after validating duplicate outcomes and errors. The optional report flag `--plot` uses Matplotlib 3.10.8 to regenerate comparison.png and comparison.svg.

@@ -4,21 +4,21 @@ signal changed
 var shop_ui: UIBase
 
 func card_data(id: String) -> Dictionary:
-	return AlchemyManager.cards.get(id, {}).duplicate(true)
+	return CardManager.cards.get(id, {}).duplicate(true)
 
 func quantity(id: String) -> int:
-	return AlchemyManager.quantity(id)
+	return CardManager.quantity(id)
 
 func valid_print(id: String) -> bool:
-	return AlchemyManager.cards.has(id)
+	return CardManager.cards.has(id)
 
 func buy_single(id: String) -> Dictionary:
-	var card: CardResource = AlchemyManager.catalog.card_resource(id)
+	var card: CardResource = CardManager.catalog.card_resource(id)
 
-	if card == null or HexManager.is_battle_open():
+	if card == null or BattleSessionManager.is_battle_open():
 		return {"ok": false, "message": "This card is unavailable."}
 
-	var ok: bool = AlchemyManager.grant_resource(card)
+	var ok: bool = CardManager.grant_resource(card)
 
 	if ok:
 		changed.emit()
@@ -26,13 +26,13 @@ func buy_single(id: String) -> Dictionary:
 	return {"ok": ok}
 
 func return_card(id: String) -> Dictionary:
-	return AlchemyManager.apply_and_save(func(): return {"ok": AlchemyManager.spend_cards(id)})
+	return CardManager.apply_and_save(func(): return {"ok": CardManager.spend_cards(id)})
 
 func is_open() -> bool:
 	return is_instance_valid(shop_ui) and shop_ui.visible
 
 func open_shop() -> bool:
-	if HexManager.is_battle_open() or UIManager.has_open_ui():
+	if BattleSessionManager.is_battle_open() or UIManager.has_open_ui():
 		return false
 
 	if not is_instance_valid(shop_ui):

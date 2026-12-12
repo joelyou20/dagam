@@ -6,7 +6,7 @@ var _available := true
 func _ready() -> void:
 	body_entered.connect(_entered)
 	BattleManager.battle_ended.connect(_finished)
-	AlchemyManager.state_restored.connect(_refresh)
+	CardManager.state_restored.connect(_refresh)
 	_refresh()
 
 func _refresh() -> void:

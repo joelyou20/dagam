@@ -24,7 +24,7 @@ class CardOpacityTests(unittest.TestCase):
 
     def test_all_exported_cards_have_opaque_interiors(self):
         root = Path(__file__).resolve().parents[2]
-        cards = list((root / "Assets/Hex/cards").glob("*.hextex"))
+        cards = list((root / "Assets/Battle/cards").glob("*.cardtex"))
         self.assertGreater(len(cards), 300)
         for path in cards:
             with self.subTest(card=path.stem), Image.open(path) as source:

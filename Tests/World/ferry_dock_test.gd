@@ -13,11 +13,9 @@ const RETURN_MARKERS := {
 var _visited := {}
 
 func run() -> void:
-	AlchemyManager.save_path = "user://ferry_dock-collection.json"
-	check(
-		AlchemyManager.load_collection({}, false), "Ferry Dock test starts with a fresh collection"
-	)
-	AlchemyManager.random.seed = 19
+	CardManager.save_path = "user://ferry_dock-collection.json"
+	check(CardManager.load_collection({}, false), "Ferry Dock test starts with a fresh collection")
+	CardManager.random.seed = 19
 
 	for area in AREAS:
 		_check_authored_scene(area)
@@ -47,6 +45,7 @@ func run() -> void:
 		await _check_live_area(area)
 
 	await _check_cellar_key()
+	await _check_mythicat_release()
 	await _check_axe_shortcut()
 	await _check_travel()
 	await _check_inscription_and_rest()
@@ -184,12 +183,12 @@ func _check_mayor_escort() -> void:
 		"The forest lesson can start from the escort flag alone"
 	)
 	var initial := mayor.global_position
-	var state_before := AlchemyManager.collection_snapshot()
-	var refused := AlchemyManager.inscribe("dock/no-blank", "rock")
+	var state_before := CardManager.collection_snapshot()
+	var refused := CardManager.inscribe("dock/no-blank", "rock")
 
 	check(not refused.ok and "Blank Card" in refused.message, "Inscription requires a blank card")
 	check(
-		AlchemyManager.collection_snapshot() == state_before,
+		CardManager.collection_snapshot() == state_before,
 		"Missing a blank leaves the source, stamina and collection unchanged"
 	)
 
@@ -270,13 +269,18 @@ func _check_inscription_lesson() -> void:
 		DialogManager.current_dialogue_id() == "forest_inscription",
 		"Loading a save before acceptance offers the lesson again"
 	)
-	check(AlchemyManager.blank_cards.quantity(blanks) == 0, "The gift waits for the dialogue")
+	check(CardManager.blank_cards.quantity(blanks) == 0, "The gift waits for the dialogue")
 
 	for press in range(4):
 		_press_dialog_advance()
 
-	check(AlchemyManager.blank_cards.quantity(blanks) == 5, "The Mayor gives five Blank Cards")
+	check(CardManager.blank_cards.quantity(blanks) == 5, "The Mayor gives five Blank Cards")
 	check(QuestManager.active_quests.has(LESSON_QUEST), "The lesson adds a journal quest")
+	var quest_hud := UIManager.get_node("QuestHUD") as CanvasLayer
+
+	await pause()
+	check(quest_hud.visible, "The tracked lesson appears in the overworld HUD")
+	check(quest_hud.get_node("QuestText/Title").text == "First Inscriptions", "HUD names the quest")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	var collection = MenuManager.menu_ui.content_uis.Collection
 
@@ -285,7 +289,7 @@ func _check_inscription_lesson() -> void:
 	var sources: Dictionary = {}
 
 	for actor in SceneManager.current_scene.get_node("Objects").get_children():
-		if actor is AlchemyItem:
+		if actor is InscribableItem:
 			if not sources.has(actor.item_id):
 				sources[actor.item_id] = []
 
@@ -293,24 +297,27 @@ func _check_inscription_lesson() -> void:
 
 	var rocks: Array = sources["rock"]
 
-	check(AlchemyManager.inscribe(rocks[0].instance_id, "rock").ok, "Inscribe a forest rock")
-	check(not AlchemyManager.inscribe(rocks[0].instance_id, "rock").ok, "Reject the same source")
+	check(CardManager.inscribe(rocks[0].instance_id, "rock").ok, "Inscribe a forest rock")
+	check(not CardManager.inscribe(rocks[0].instance_id, "rock").ok, "Reject the same source")
+	check(CardManager.blank_cards.quantity(blanks) == 4, "A rejected inscription spends no blank")
+	check(CardManager.inscribe(rocks[1].instance_id, "rock").ok, "Inscribe a second forest rock")
+	check(CardManager.inscribed_item_types.size() == 1, "Two rocks count as one kind")
 	check(
-		AlchemyManager.blank_cards.quantity(blanks) == 4, "A rejected inscription spends no blank"
+		quest_hud.get_node("QuestText/Objectives").text.ends_with("(1/3)"), "HUD updates progress"
 	)
-	check(AlchemyManager.inscribe(rocks[1].instance_id, "rock").ok, "Inscribe a second forest rock")
-	check(AlchemyManager.inscribed_item_types.size() == 1, "Two rocks count as one kind")
 
 	for item_id in ["flower", "birch"]:
-		var source: AlchemyItem = sources[item_id][0]
+		var source: InscribableItem = sources[item_id][0]
 
-		check(AlchemyManager.inscribe(source.instance_id, item_id).ok, "Inscribe forest " + item_id)
+		check(CardManager.inscribe(source.instance_id, item_id).ok, "Inscribe forest " + item_id)
 		check(source.visible, "Inscription leaves the forest source in place")
 
 	check(
 		LESSON_QUEST in QuestManager.completed_quests, "Three different kinds complete the lesson"
 	)
-	check(AlchemyManager.blank_cards.quantity(blanks) == 1, "Four inscriptions spend four blanks")
+	check(CardManager.blank_cards.quantity(blanks) == 1, "Four inscriptions spend four blanks")
+	await pause()
+	check(not quest_hud.visible, "Completed quest is removed from the HUD")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	check(
 		collection.blank_card_labels[blanks.id].text.ends_with("1"), "Collection shows spent blanks"
@@ -320,11 +327,11 @@ func _check_inscription_lesson() -> void:
 func _check_escort_turn(mayor: FollowerController) -> void:
 	var corner: Vector2 = player.global_position
 	var horizontal := Vector2.RIGHT
-	var target := corner + horizontal * GridMath.CELL_SIZE
+	var target := corner + horizontal * GridUtil.CELL_SIZE
 
 	if not world.can_enter(target) or not _clear_at(target):
 		horizontal = Vector2.LEFT
-		target = corner + horizontal * GridMath.CELL_SIZE
+		target = corner + horizontal * GridUtil.CELL_SIZE
 
 	check(world.can_enter(target) and _clear_at(target), "The dock provides a clear escort turn")
 	var action := "move_right" if horizontal.x > 0.0 else "move_left"
@@ -370,7 +377,7 @@ func _check_authored_scene(area: String) -> void:
 	var ids := {}
 
 	for actor in zone.get_node("Objects").find_children("*", "Node2D", true, false):
-		if not actor is AlchemyItem:
+		if not actor is InscribableItem:
 			continue
 
 		check(actor.card_resource != null, area + " sources use reusable card Resources")
@@ -598,6 +605,27 @@ func _check_cellar_key() -> void:
 		"The unlocked cellar transition uses its saved stair landing"
 	)
 
+func _check_mythicat_release() -> void:
+	var crystal := SceneManager.current_scene.get_node("Objects/CompanionCrystal") as Interactable
+	var companion := crystal.get_node("Companion") as AnimatedSprite2D
+
+	check(crystal.is_interactable() and not companion.visible, "The crystal contains the Mythicat")
+	crystal.interact()
+	await pause(.6)
+	check(companion.visible and companion.is_playing(), "The Mythicat emerges and hovers")
+	check(not crystal.is_interactable(), "The crystal reveal is one-time")
+	check(DialogManager.current_dialogue_id() == "mythicat_released", "The reveal opens portraits")
+	check(DialogManager.dialog_ui.portrait.texture != null, "The Mythicat has an in-game portrait")
+	DialogManager.dialog_ui.hide_ui()
+	check(GameStateManager.save_game_to_file("user://mythicat-release.dat"), "Save the reveal")
+	check(
+		await GameStateManager.load_game_from_file("user://mythicat-release.dat"),
+		"Load the released Mythicat"
+	)
+	crystal = SceneManager.current_scene.get_node("Objects/CompanionCrystal")
+	check(crystal.get_node("Companion").visible, "The released companion stays visible after load")
+	check(not DialogManager.is_showing_dialog(), "Loading does not replay the reveal")
+
 func _check_axe_shortcut() -> void:
 	var pickup := SceneManager.current_scene.get_node("Objects/AxeCard") as CardPickup
 	var card_id := pickup.card_resource.id
@@ -606,17 +634,17 @@ func _check_axe_shortcut() -> void:
 	await aim(pickup.global_position)
 	check(player.get_node("Interact").current_target == pickup, "The Axe card can be targeted")
 	pickup.interact()
-	check(AlchemyManager.quantity(card_id) == 1, "The actual pickup grants one Axe card")
+	check(CardManager.quantity(card_id) == 1, "The actual pickup grants one Axe card")
 	check(not pickup.visible, "The claimed Axe pickup disappears")
 	pickup.interact()
-	check(AlchemyManager.quantity(card_id) == 1, "The Axe pickup cannot be repeated")
+	check(CardManager.quantity(card_id) == 1, "The Axe pickup cannot be repeated")
 	DialogManager.dialog_ui.hide_ui()
 	check(
 		await SceneManager.load_scene(AREA_ROOT + "ForestPath.tscn", false, false, "FromHome"),
 		"Return to the Forest Path with the Axe card"
 	)
 	var forest: ZoneController = SceneManager.current_scene
-	var log_actor := forest.get_node("Objects/LandscapeSource162") as AlchemyItem
+	var log_actor := forest.get_node("Objects/LandscapeSource162") as InscribableItem
 	var glade: Marker2D = forest.get_node("GladeDiscovery")
 	var glade_cell := forest.terrain.local_to_map(forest.terrain.to_local(glade.global_position))
 	var log_cell := log_actor.global_position - Vector2(16, 0)
@@ -628,11 +656,11 @@ func _check_axe_shortcut() -> void:
 	await aim(log_cell, Vector2.DOWN)
 	player.get_node("Movement").facing_direction = Vector2.UP
 	check(not HotbarUI.use_facing(player), "Axe refuses empty ground")
-	check(AlchemyManager.quantity(card_id) == 1, "An invalid use keeps the Axe card")
+	check(CardManager.quantity(card_id) == 1, "An invalid use keeps the Axe card")
 	await aim(log_cell)
 	check(HotbarUI.use_facing(player), "The equipped Axe can cut the facing log")
 	await pause()
-	check(AlchemyManager.quantity(card_id) == 0, "Chopping spends exactly one Axe card")
+	check(CardManager.quantity(card_id) == 0, "Chopping spends exactly one Axe card")
 	check(not log_actor.visible and _clear_at(log_cell), "Chopping opens the shortcut")
 	check(
 		not player.test_move(Transform2D(0, log_cell + Vector2(0, 32)), Vector2(0, -64)),
@@ -645,7 +673,7 @@ func _check_axe_shortcut() -> void:
 	)
 	log_actor = SceneManager.current_scene.get_node("Objects/LandscapeSource162")
 	check(not log_actor.visible and _clear_at(log_cell), "The cleared path persists after reload")
-	check(AlchemyManager.quantity(card_id) == 0, "The spent card stays spent after reload")
+	check(CardManager.quantity(card_id) == 0, "The spent card stays spent after reload")
 	check(FlagManager.is_flag_set("cottage/cellar-axe"), "The pickup stays claimed after reload")
 	HotbarUI.stow()
 
@@ -691,24 +719,24 @@ func _check_inscription_and_rest() -> void:
 		"Dock reloads for inscription"
 	)
 	await pause()
-	var source: AlchemyItem
+	var source: InscribableItem
 
 	for actor in SceneManager.current_scene.get_node("Objects").get_children():
-		if actor is AlchemyItem and actor.item_id == "rock":
+		if actor is InscribableItem and actor.item_id == "rock":
 			source = actor
 			break
 
 	check(source != null, "Ferry Dock beach provides a familiar inscribable rock")
-	var quantity: int = AlchemyManager.quantity(source.card_resource.id)
+	var quantity: int = CardManager.quantity(source.card_resource.id)
 	var identity := source.get_instance_id()
 	var stamina: int = PlayerManager.player.stamina
 
 	check(
-		AlchemyManager.inscribe(source.instance_id, source.item_id).ok,
+		CardManager.inscribe(source.instance_id, source.item_id).ok,
 		"Ferry Dock subject can be inscribed"
 	)
 	check(
-		AlchemyManager.quantity(source.card_resource.id) == quantity + 1,
+		CardManager.quantity(source.card_resource.id) == quantity + 1,
 		"Inscription grants its exact card"
 	)
 	check(
@@ -720,10 +748,10 @@ func _check_inscription_and_rest() -> void:
 		await SceneManager.load_scene(AREA_ROOT + "PlayerHome.tscn", false, false, "FromGarden"),
 		"Cottage can be reached before resting"
 	)
-	var bed: AlchemyItem
+	var bed: InscribableItem
 
 	for actor in SceneManager.current_scene.get_node("Objects").get_children():
-		if actor is AlchemyItem and actor.item_id == "bed":
+		if actor is InscribableItem and actor.item_id == "bed":
 			bed = actor
 			break
 
@@ -740,7 +768,7 @@ func _check_save_return() -> void:
 		"Ferry Dock location and collection save"
 	)
 	var original := player.global_position
-	var previous := AlchemyManager.collection_snapshot()
+	var previous := CardManager.collection_snapshot()
 
 	player.global_position += Vector2(32, 0)
 	FlagManager.set_flag("cottage/cellar-key", false)
@@ -753,8 +781,8 @@ func _check_save_return() -> void:
 	check(LESSON_QUEST in QuestManager.completed_quests, "Save restores lesson completion")
 	check(
 		(
-			AlchemyManager.blank_cards.snapshot() == previous.blank_cards
-			and AlchemyManager.inscribed_item_types == previous.inscribed_item_types
+			CardManager.blank_cards.snapshot() == previous.blank_cards
+			and CardManager.inscribed_item_types == previous.inscribed_item_types
 		),
 		"Save restores blank cards and distinct inscription history"
 	)

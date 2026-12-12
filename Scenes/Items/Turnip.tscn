@@ -1,5 +1,5 @@
 [gd_scene load_steps=3 format=3]
-[ext_resource type="PackedScene" path="res://Scenes/Items/AlchemyItem.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/InscribableItem.tscn" id="1"]
 [ext_resource type="Resource" path="res://Resources/Cards/turnip.tres" id="2"]
 [node name="Turnip" instance=ExtResource("1")]
 card_resource = ExtResource("2")

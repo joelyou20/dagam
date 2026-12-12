@@ -15,8 +15,8 @@ func _ready() -> void:
 func run() -> void:
 	PlayerManager.player.experience = 0
 	PlayerManager.player.xp_to_next_level = 100
-	AlchemyManager.save_path = "user://reward-transactions.json"
-	AlchemyManager.load_collection({}, false)
+	CardManager.save_path = "user://reward-transactions.json"
+	CardManager.load_collection({}, false)
 	QuestManager.load_quests({})
 	var definition := load("res://Resources/Quests/meadow_encore.tres") as QuestResource
 	var quest := QuestManager.get_quest_by_id("MEADOW_ENCORE")
@@ -36,27 +36,25 @@ func run() -> void:
 	cards.card = load("res://Resources/Cards/rock.tres")
 	cards.amount = 2
 	quest.rewards.append(cards)
-	var before := AlchemyManager.save_collection()
-	var path: String = AlchemyManager.save_path
+	var before := CardManager.save_collection()
+	var path: String = CardManager.save_path
 
-	AlchemyManager.save_path = "user://missing-directory/rewards.json"
+	CardManager.save_path = "user://missing-directory/rewards.json"
 	check(not QuestManager.complete_quest(quest.id), "Failed persistence rejects completion")
-	check(AlchemyManager.save_collection() == before, "XP, cards and completion roll back together")
+	check(CardManager.save_collection() == before, "XP, cards and completion roll back together")
 	check(not QuestManager.completed_quests.has(quest.id), "Unpaid completion remains retryable")
-	AlchemyManager.save_path = path
+	CardManager.save_path = path
 	check(
 		QuestManager.complete_quest(quest.id), "The same quest can complete after storage recovers"
 	)
-	check(
-		AlchemyManager.quantity("IT-001") == 2, "Successful completion grants the intended copies"
-	)
+	check(CardManager.quantity("IT-001") == 2, "Successful completion grants the intended copies")
 	check(PlayerManager.player.experience == 25, "Successful completion grants XP once")
 	check(not QuestManager.complete_quest(quest.id), "Completion cannot pay twice")
-	var saved := AlchemyManager.save_collection()
+	var saved := CardManager.save_collection()
 
 	QuestManager.load_quests({})
 	PlayerManager.player.experience = 0
-	check(AlchemyManager.restore_snapshot(saved), "Committed story and collection restore together")
+	check(CardManager.restore_snapshot(saved), "Committed story and collection restore together")
 	check(
 		QuestManager.completed_quests.has(quest.id),
 		"Completion is part of the durable reward snapshot"
@@ -69,14 +67,13 @@ func run() -> void:
 	)
 	var restored := {"count": 0}
 
-	AlchemyManager.state_restored.connect(func(): restored.count += 1)
-	before = AlchemyManager.save_collection()
-	var rejected: Dictionary = AlchemyManager.apply_and_save(func(): return {"ok": false})
+	CardManager.state_restored.connect(func(): restored.count += 1)
+	before = CardManager.save_collection()
+	var rejected: Dictionary = CardManager.apply_and_save(func(): return {"ok": false})
 
 	check(not rejected.ok and restored.count == 0, "Rejected commands do not rebuild the world")
 	check(
-		AlchemyManager.save_collection() == before,
-		"Rejected command leaves the complete state intact"
+		CardManager.save_collection() == before, "Rejected command leaves the complete state intact"
 	)
 	print("Reward transaction and definition isolation checks passed: ", checks)
 	get_tree().quit()

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/World/CompanionCrystal.gd" id="script"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Items/companion-crystal.png" id="crystal"]
+[ext_resource type="SpriteFrames" path="res://Resources/Characters/mythicat_frames.tres" id="frames"]
+[ext_resource type="PackedScene" path="res://Scenes/Interactions/InteractionSensor.tscn" id="sensor"]
+
+[node name="CompanionCrystal" type="Node2D"]
+script = ExtResource("script")
+interaction_priority = 5
+texture_filter = 1
+
+[node name="Crystal" type="Sprite2D" parent="."]
+position = Vector2(0, -13)
+texture = ExtResource("crystal")
+hframes = 2
+
+[node name="Companion" type="AnimatedSprite2D" parent="."]
+visible = false
+position = Vector2(42, -26)
+sprite_frames = ExtResource("frames")
+animation = &"hover"
+
+[node name="Area2D" parent="." instance=ExtResource("sensor")]

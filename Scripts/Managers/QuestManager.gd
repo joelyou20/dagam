@@ -1,4 +1,5 @@
 extends Node
+signal tracking_changed
 const Progress = preload("res://Scripts/Progression/QuestProgress.gd")
 var active_quests: Dictionary = {}
 var completed_quests: Array[String] = []
@@ -6,6 +7,7 @@ var progress := Progress.new()
 var _quest_resources: Dictionary = {}
 var _instances: Dictionary = {}
 var _completing := false
+var _tracked_quest_id := ""
 
 func accept_quest(quest_name: QuestData.QuestName) -> void:
 	if quest_name > QuestData.QuestName.UNSET and quest_name < QuestData.QuestName.size():
@@ -20,12 +22,13 @@ func accept_quest_id(id: String) -> void:
 	if quest.acceptance_rewards.is_empty():
 		_accept(quest)
 	else:
-		var result := AlchemyManager.apply_and_save(_accept.bind(quest), false)
+		var result := CardManager.apply_and_save(_accept.bind(quest), false)
 
 		if not result.ok:
 			return
 
 	validate_active_quest_requirements()
+	tracking_changed.emit()
 
 func _accept(quest: QuestResource) -> Dictionary:
 	var reward := _grant_rewards(quest.acceptance_rewards)
@@ -34,6 +37,10 @@ func _accept(quest: QuestResource) -> Dictionary:
 		return reward
 
 	active_quests[quest.id] = quest
+
+	if tracked_quest() == quest:
+		_tracked_quest_id = quest.id
+
 	progress.set_state(quest.id, QuestResource.QuestState.ACTIVE)
 	_sync_views()
 
@@ -49,10 +56,11 @@ func complete_quest(quest_id: String) -> bool:
 		return false
 
 	_completing = true
-	var result: Dictionary = AlchemyManager.apply_and_save(_complete.bind(quest), false)
+	var result: Dictionary = CardManager.apply_and_save(_complete.bind(quest), false)
 
 	_completing = false
 	_sync_views()
+	tracking_changed.emit()
 
 	return result.ok
 
@@ -61,7 +69,7 @@ func _complete(quest: QuestResource) -> Dictionary:
 		if quest.turn_in_amount <= 0:
 			return {"ok": false, "message": "Invalid quest card requirement."}
 
-		if not AlchemyManager.spend_cards(quest.turn_in_card.id, quest.turn_in_amount):
+		if not CardManager.spend_cards(quest.turn_in_card.id, quest.turn_in_amount):
 			return {"ok": false, "message": "You do not have enough cards to turn in."}
 
 	var reward := _grant_rewards(quest.rewards)
@@ -151,8 +159,35 @@ func _objectives_met(quest: QuestResource) -> bool:
 		and quest.objectives.all(func(objective): return objective.is_complete())
 	)
 
+func tracked_quest() -> QuestResource:
+	if active_quests.has(_tracked_quest_id) and _tracked_quest_id not in completed_quests:
+		return active_quests[_tracked_quest_id]
+
+	var ids := active_quests.keys()
+
+	ids.reverse()
+
+	for id in ids:
+		if id not in completed_quests:
+			return active_quests[id]
+
+	return null
+
+func track_quest(id: String) -> void:
+	if id == _tracked_quest_id or not active_quests.has(id) or id in completed_quests:
+		return
+
+	_tracked_quest_id = id
+	tracking_changed.emit()
+
 func save_quests() -> Dictionary:
-	return {"active": active_quests.keys(), "completed": completed_quests.duplicate()}
+	var tracked := tracked_quest()
+
+	return {
+		"active": active_quests.keys(),
+		"completed": completed_quests.duplicate(),
+		"tracked": tracked.id if tracked != null else ""
+	}
 
 func valid_quests(data: Variant) -> bool:
 	_register_quest_resources()
@@ -174,13 +209,22 @@ func valid_quests(data: Variant) -> bool:
 
 			seen[id] = true
 
-	return true
+	var tracked = data.get("tracked", "")
+
+	return (
+		tracked is String
+		and (
+			tracked.is_empty()
+			or (tracked in data.get("active", []) and tracked not in data.get("completed", []))
+		)
+	)
 
 func load_quests(data: Dictionary) -> bool:
 	if not valid_quests(data):
 		return false
 
 	active_quests.clear()
+	_tracked_quest_id = data.get("tracked", "")
 	completed_quests.assign(data.get("completed", []))
 	progress.restore(data.get("active", []), completed_quests)
 
@@ -191,6 +235,7 @@ func load_quests(data: Dictionary) -> bool:
 			active_quests[id] = quest
 
 	_sync_views()
+	tracking_changed.emit()
 
 	return true
 
@@ -203,9 +248,7 @@ func _sync_views() -> void:
 
 func grant_reward_during_change(reward: QuestReward) -> Dictionary:
 	return reward.grant(
-		AlchemyManager.grant_cards_for_object,
-		PlayerManager.add_xp,
-		AlchemyManager.blank_cards.grant
+		CardManager.grant_cards_for_object, PlayerManager.add_xp, CardManager.blank_cards.grant
 	)
 
 func _grant_rewards(rewards: Array[QuestReward]) -> Dictionary:

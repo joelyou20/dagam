@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
-ERROR = re.compile(r"SCRIPT ERROR|ERROR:|Hex runtime:")
+ERROR = re.compile(r"SCRIPT ERROR|ERROR:|Battle runtime:")
 
 
 def run_checked(command, timeout, log, environment=None):

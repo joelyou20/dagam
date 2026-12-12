@@ -1,6 +1,6 @@
 > Historical audit snapshot. Several named files below have since been deleted.
 > The current cleanup and boundaries are documented in [card-effects.md](card-effects.md)
-> and [hex-maintenance.md](hex-maintenance.md). Do not restore retired systems from this report.
+> and [battle-maintenance.md](battle-maintenance.md). Do not restore retired systems from this report.
 
 # Code and architecture audit
 
@@ -9,7 +9,7 @@
 
 Reviewed 2 December 2026. Final baseline: `40223c2320e8f5b9e0be06a839b6db5d301ea530`
 (`develop`, including PR44). Initial parallel inspection used `954adac`; the
-non-destructive Alchemy changes were then incorporated and affected references
+non-destructive Inscription changes were then incorporated and affected references
 rechecked. This is a source audit with two focused reproductions, not an exhaustive
 playtest, performance benchmark, native-code security review or a claim that every
 listed risk currently causes visible failure.
@@ -34,7 +34,7 @@ failure paths and future scaling risks are identified separately.
 with `WRITE`, truncating the prior save before the replacement is known to succeed.
 Its load method closes the current battle/shop/menu before checking file existence,
 then assumes both `FileAccess.open()` and decoded data are usable. Subsystem load
-results are ignored, so a rejected Alchemy or Hex load can leave other systems
+results are ignored, so a rejected Inscription or Battle load can leave other systems
 restored from a different snapshot.
 
 Use a validated candidate snapshot and an atomic temp-write/replace. Validate all
@@ -63,9 +63,9 @@ reward. Test an invalid reward resource and a persistence failure after payment.
 ### A03 — A malformed battle load can replace the working session
 
 **High; reproduced with the source JS engine in Node.**
-[bridge.js validation](../Resources/Hex/Engine/bridge.js#L235) checks saved cards for
+[bridge.js validation](../Resources/Battle/Engine/bridge.js#L235) checks saved cards for
 a known definition ID and nonempty UID, but not owner, slot or UID uniqueness.
-[Load](../Resources/Hex/Engine/bridge.js#L294) commits the candidate before its view
+[Load](../Resources/Battle/Engine/bridge.js#L294) commits the candidate before its view
 is produced. A known creature moved from deck to board with `owner: 99` passes
 validation; load throws while calculating stats, and a subsequent `view` throws too.
 Duplicate card UIDs are also accepted. This is a local state-corruption robustness
@@ -101,10 +101,10 @@ recovery against the destination scene and reset cached safe positions on transi
 
 ## Class isolation, SOLID and reusable content
 
-### A06 — AlchemyManager is a service locator and multi-domain owner
+### A06 — CardManager is a service locator and multi-domain owner
 
 **Medium; confirmed design debt.**
-[AlchemyManager](../Scripts/Managers/AlchemyManager.gd#L14) owns catalog dictionaries,
+[CardManager](../Scripts/Managers/CardManager.gd#L14) owns catalog dictionaries,
 ledger, decks, farming, progress, random rolls, persistence, sprite construction,
 story dispatch and quest reconciliation. A new town currently requires changes to
 shared [WorldProgress](../Scripts/World/WorldProgress.gd#L5) flags and concrete
@@ -119,7 +119,7 @@ another large class would not fix the responsibility problem.
 ### A07 — Cards and items have no typed, protected definition boundary
 
 **Medium; confirmed authoring and encapsulation debt.**
-[Catalog loading](../Scripts/Managers/AlchemyManager.gd#L35) inserts JSON dictionaries
+[Catalog loading](../Scripts/Managers/CardManager.gd#L35) inserts JSON dictionaries
 into public mutable maps without validating the catalog schema. `card_for_item()`
 returns the same dictionary, so consumers can change a shared definition. Reusable
 world/card metadata has no Godot-inspectable `CardDefinition`/`WorldItemDefinition`
@@ -134,7 +134,7 @@ Validate IDs, required references, defaults and supported effects at that bounda
 ### A08 — Sprite construction is duplicated and sits on a hot update path
 
 **Medium; confirmed repeated work, unbenchmarked performance impact.**
-[AlchemyManager.sprite](../Scripts/Managers/AlchemyManager.gd#L199) creates a new
+[CardManager.sprite](../Scripts/Managers/CardManager.gd#L199) creates a new
 `AtlasTexture` with a hardcoded four-column layout.
 [MeadowSprite](../Scripts/World/MeadowSprite.gd#L8) repeats layout/trim/scale policy.
 [PlayerAnimation](../Scripts/Player/PlayerAnimation.gd#L68) calls `sprite()` and reads
@@ -150,7 +150,7 @@ Do not naively cache one mutable `AtlasTexture` for every actor.
 ### A09 — Reusable world actors are assembled by one oversized component
 
 **Medium; confirmed responsibility and scene-reuse debt.**
-[AlchemyItem._ready](../Scripts/Alchemy/AlchemyItem.gd#L19) constructs its interaction
+[InscribableItem._ready](../Scripts/World/InscribableItem.gd#L19) constructs its interaction
 area, graphics and collider geometry. The same class lazily creates its prompt
 viewport and handles charge feedback, stamina response, crop routing and
 transformation animation. Reusing or
@@ -190,11 +190,11 @@ and rewards. Test two independent runtime progress stores referencing one defini
 ### A12 — Battle helpers are separated physically, not isolated logically
 
 **Medium; confirmed dependency/design debt.**
-[HexBattleController](../Scripts/Hex/HexBattleController.gd) is 1,194 lines.
-[HexBattleTargeting](../Scripts/Hex/HexBattleTargeting.gd#L7) and
-[HexBattleEffects](../Scripts/Hex/HexBattleEffects.gd#L50) take a generic host and read
+[BattleController](../Scripts/Battle/BattleController.gd) is 1,194 lines.
+[BattleTargeting](../Scripts/Battle/BattleTargeting.gd#L7) and
+[BattleEffects](../Scripts/Battle/BattleEffects.gd#L50) take a generic host and read
 or mutate its fields and private methods. A renderer's asset API also lives on
-[HexCardUI](../Scripts/Hex/HexCardUI.gd#L13), a Button class with a static cache.
+[BattleCardUI](../Scripts/Battle/BattleCardUI.gd#L13), a Button class with a static cache.
 These modules cannot be used or tested independently through narrow contracts.
 
 Extract cohesive targeting/effects/presentation collaborators with explicit inputs,
@@ -205,11 +205,11 @@ JS-rule/Godot-presentation boundary.
 ### A13 — Card effects extend global functions through ordered monkey-patches
 
 **Medium; confirmed open/closed and dependency debt.**
-[alchemy-training.js](../Resources/Hex/Engine/alchemy-training.js#L8),
-[item-expansion.js](../Resources/Hex/Engine/item-expansion.js#L59) and
-[shore-expansion.js](../Resources/Hex/Engine/shore-expansion.js#L69) capture and replace
+[collection-training.js](../Resources/Battle/Engine/collection-training.js#L8),
+[item-expansion.js](../Resources/Battle/Engine/item-expansion.js#L59) and
+[shore-expansion.js](../Resources/Battle/Engine/shore-expansion.js#L69) capture and replace
 shared rule functions. Their behavior depends on module installation order in
-[HexSession](../Scripts/Hex/HexSession.gd#L29).
+[BattleSession](../Scripts/Battle/BattleSession.gd#L29).
 
 Introduce explicit effect-handler registration and ordered rule hooks. Shared
 resolution/state-transition code should not be rewrapped by each new content batch.
@@ -218,7 +218,7 @@ Migrate effect families incrementally while keeping existing battle regressions.
 ### A14 — Catalog entries alone do not make a card playable
 
 **Medium; confirmed extensibility defect.**
-[alchemy-training.js](../Resources/Hex/Engine/alchemy-training.js#L5) hardcodes the
+[collection-training.js](../Resources/Battle/Engine/collection-training.js#L5) hardcodes the
 79 supported item IDs; later filters/deck checks use that list. Expansions dispatch
 on numeric IDs. A valid new catalog entry can be silently excluded from battles
 until additional code is changed.
@@ -231,7 +231,7 @@ should fail authoring validation rather than silently disappear.
 ### A15 — Engine initialization ignores module evaluation failures
 
 **Medium; confirmed unchecked failure path.**
-[HexSession.initialize](../Scripts/Hex/HexSession.gd#L30) checks the base bundle and
+[BattleSession.initialize](../Scripts/Battle/BattleSession.gd#L30) checks the base bundle and
 final install result but ignores expansion evaluation results and dereferences the
 parsed catalog without a schema check. A broken expansion can leave partial global
 registrations and produce a secondary error later.
@@ -244,10 +244,10 @@ Test malformed/missing module and catalog inputs at the adapter boundary.
 ### A16 — Rejected commands can recreate all world actors
 
 **Medium; confirmed lifecycle hazard and scaling risk.**
-[AlchemyManager.transact](../Scripts/Managers/AlchemyManager.gd#L290) copies the full
+[CardManager.transact](../Scripts/Managers/CardManager.gd#L290) copies the full
 snapshot and calls `load_collection(previous, false)` on rejection. That load emits
 `state_restored`, even for a command that did not change anything.
-[AlchemyMeadow.refresh](../Scripts/Alchemy/AlchemyMeadow.gd#L24) deletes every child,
+The former Meadow scene builder’s refresh method deletes every child,
 reparses placement JSON and respawns actors. Cached node/dictionary references can
 become invalid after an unrelated rejected action. Entire-snapshot writes also grow
 with the save. This pattern has already complicated regression fixtures.
@@ -259,7 +259,7 @@ storage; a database is not required to fix the event/ownership problem.
 ### A17 — Shared world code deletes authored nodes by display-name prefix
 
 **Medium; confirmed reuse defect.**
-[AlchemyMeadow._ready](../Scripts/Alchemy/AlchemyMeadow.gd#L11) deletes siblings named
+The former Meadow scene builder’s ready method deletes siblings named
 `Tree*`, `Rock*` or `SupplyCrate`. Adding it to a hand-built scene can remove unrelated
 scenery. The same component registers global ledger state during view refresh.
 
@@ -285,7 +285,7 @@ history and active placed objects. Add a spatial index only when measurements ju
 ### A19 — CI runs the same expensive validation twice for PR pushes
 
 **Medium; confirmed configuration issue.**
-[Workflow triggers](../.github/workflows/hex.yml#L3) include both all branch pushes
+[Workflow triggers](../.github/workflows/battle.yml#L3) include both all branch pushes
 and pull requests, with no concurrency policy. A PR update runs two complete native
 matrices/test suites. This creates unnecessary macOS demand; it does not prove that
 all GitHub capacity failures are caused by this repository.
@@ -297,7 +297,7 @@ Keep required check names unambiguous.
 
 **Medium; confirmed workflow/authoring mismatch.**
 [build_meadow_scene.py](../tools/terrain/build_meadow_scene.py#L1) describes an editable
-scene, while [CI](../.github/workflows/hex.yml#L79) regenerates MeadowTest and requires
+scene, while [CI](../.github/workflows/battle.yml#L79) regenerates MeadowTest and requires
 it to match exactly. Godot-only edits to that generated scene will fail CI. This does
 not apply to the separate hand-editable `TerrainPainting.tscn` added in PR43.
 
@@ -308,8 +308,8 @@ scenes. Avoid forcing scene designers to reverse-engineer manual edits into Pyth
 
 **Medium; confirmed CI coverage gap.**
 [build_item_cards.py](../tools/cards/build_item_cards.py#L128) writes
-`Resources/Hex/item_keyword_regions.json`; [CI](../.github/workflows/hex.yml#L26)
-checks only generated `IT-*.hextex` art afterward. A stale regions file can be repaired
+`Resources/Battle/item_keyword_regions.json`; [CI](../.github/workflows/battle.yml#L26)
+checks only generated `IT-*.cardtex` art afterward. A stale regions file can be repaired
 inside CI without failing, while the committed metadata remains wrong.
 
 Declare/check every generator output, including sidecars. Test that a deliberately
@@ -318,9 +318,9 @@ stale metadata file makes drift validation fail.
 ### A22 — Lint and platform validation claims exceed actual scope
 
 **Medium/low; verified coverage gaps, not observed platform crashes.**
-[check_code_style.py](../tools/check_code_style.py#L90) discovers `Tests/Hex` for
+[check_code_style.py](../tools/check_code_style.py#L90) discovers `Tests/Battle` for
 spacing but omits it from the linter's `GDSCRIPT` list. Other coverage relies on a
-manual allowlist. [Native CI](../.github/workflows/hex.yml#L46) compiles Windows/macOS
+manual allowlist. [Native CI](../.github/workflows/battle.yml#L46) compiles Windows/macOS
 artifacts, while extension-load/gameplay checks run on Linux only.
 
 Discover maintained roots with explicit exclusions, and test at least extension
@@ -330,11 +330,11 @@ Do not describe compile-only jobs as cross-platform gameplay validation.
 ### A23 — Historical guidance and dead branches obscure current intent
 
 **Low; confirmed maintenance debt.**
-[HexBattleEffects](../Scripts/Hex/HexBattleEffects.gd#L59) skips `destroy`/`return`
+[BattleEffects](../Scripts/Battle/BattleEffects.gd#L59) skips `destroy`/`return`
 events before a later branch handles those same events. That fallback is unreachable;
 the 3D stage has its own path, so this is **not** evidence the current animation is
 missing. README/current guides also retain stale roster/menu descriptions, while
-`docs/hex-maintenance.md` historically mandated legacy preservation.
+`docs/battle-maintenance.md` historically mandated legacy preservation.
 
 Remove unreachable behavior when touching that path, identify a single owner for
 visual effects and retire stale requirements explicitly. The maintenance guide is
@@ -345,7 +345,7 @@ requirement to keep adding compatibility layers.
 
 | Principle | Concrete shortfall | Intended correction |
 | --- | --- | --- |
-| Single responsibility | AlchemyManager and AlchemyItem combine persistence, visuals and domain concerns; battle controller spans many interactions | Cohesive domain services and actor/presentation components |
+| Single responsibility | CardManager and InscribableItem combine persistence, visuals and domain concerns; battle controller spans many interactions | Cohesive domain services and actor/presentation components |
 | Open/closed | Numeric card switches and global wrappers; adding town content edits generic progress | Validated definitions, effect hooks and content resources |
 | Liskov substitution | Several extension points have no explicit result/lifecycle contract; not every risk is a demonstrated subtype violation | Specify base contracts and test interchangeable implementations; do not claim inheritance alone proves substitutability |
 | Interface segregation | Helpers receive a complete generic controller; WorldRegion exposes untyped Resources | Narrow contracts, typed fields and explicit context objects |
@@ -392,7 +392,7 @@ be inspectable and validated without creating duplicate handwritten JS/JSON data
 - Sprite Resources and reusable movement policies instead of a giant switch.
 - Resource-configured world actions and crop definitions.
 - JS battle-rule ownership with a structured Godot adapter.
-- Atomic Alchemy temp-file replacement and rollback intent, while correcting its scope
+- Atomic Inscription temp-file replacement and rollback intent, while correcting its scope
   and event behavior.
 - Fresh save directories, deterministic RNG and meaningful world/UI regressions.
 - The AST-safe formatter with one blank line between functions and readable blocks.

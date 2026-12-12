@@ -2,8 +2,8 @@ extends "res://Tests/World/CardWorldFixture.gd"
 const Output = preload("res://Scripts/Triggers/FlagOutput.gd")
 
 func run() -> void:
-	AlchemyManager.save_path = "user://trigger-flags.json"
-	check(AlchemyManager.load_collection({}, false), "Collection initializes")
+	CardManager.save_path = "user://trigger-flags.json"
+	check(CardManager.load_collection({}, false), "Collection initializes")
 	var empty := TriggerArea.new()
 
 	add_child(empty)
@@ -88,10 +88,10 @@ func run() -> void:
 		not first.active and FlagManager.is_flag_set(output.flag_key),
 		"Latched output persists after body is removed"
 	)
-	var saved := AlchemyManager.save_collection()
+	var saved := CardManager.save_collection()
 
 	FlagManager.set_flag(output.flag_key, false)
-	check(AlchemyManager.restore_snapshot(saved), "Flags restore with collection transactions")
+	check(CardManager.restore_snapshot(saved), "Flags restore with collection transactions")
 	await pause(.25)
 	check(not door.visible and collision.disabled, "Door responds to restored flag state")
 	FlagManager.set_flag(output.flag_key, false)

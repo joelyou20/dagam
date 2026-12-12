@@ -1,0 +1,23 @@
+{
+  "source_cards": 33,
+  "source_rules_and_creature_stats": "matched supplied source-list.txt",
+  "form_printing": "physical_form metadata is not read by either regular or full-art renderer",
+  "power_costs": "none",
+  "opacity_unit_tests": 3,
+  "gameplay_changes": true,
+  "unique_illustrations": 33,
+  "prints": 66,
+  "dimensions": [
+    1024,
+    1536
+  ],
+  "all_output_hashes_verified": true,
+  "all_card_interiors_opaque": true,
+  "regular_crop_revision": "Individual focal positions reviewed; full-art PNGs unchanged",
+  "runtime_textures": 66,
+  "collection_integration_checks": 76,
+  "compatibility_scenes": 7,
+  "archived_card_definitions": 186,
+  "active_forms": 13,
+  "world_objects": 26
+}

@@ -2,7 +2,7 @@
 
 Add a `WorldSpriteResource` to `Resources/WorldSprites/registry.tres`. Give it a
 unique sprite key, an actor scene, grid dimensions, and one or more trigger object
-keys. An inscription card is a separate property for alchemy. The spawner uses
+keys. An inscription card is a separate property for collection. The spawner uses
 the sprite key and dimensions to record the spawn and find space on the grid.
 
 Choose a spawn condition in the Inspector. `OnZoneVisit` supplies the daily
@@ -18,9 +18,9 @@ alert distance, escape speed and an optional vision cone. Butterfly patrols,
 Lily Sprite flees, and Worm stays in place. `WorldSpriteController` owns each
 actor's facing, destination, timers and random state.
 
-`WorldController` opens the configured starting zone when using the world
-wrapper. A direct zone can use `ZoneController` with a placed
-`Scenes/Player.tscn`. The zone supplies its terrain and schedules sprite
-spawns. `PlayerController` owns input, movement, camera setup and positioning
-at spawn markers. `ZoneManager` checks whether a sprite can occupy named
-grid cells in that zone.
+The Meadow test fixture opens its configured starting zone. A playable zone
+uses `ZoneController` with a placed `Scenes/Player.tscn`. The zone supplies its
+terrain and schedules sprite spawns. `PlayerController` coordinates player input
+and movement. `SceneManager` configures camera limits and places the player at
+spawn markers. `ZoneManager` checks whether a sprite can occupy grid cells in
+that zone.

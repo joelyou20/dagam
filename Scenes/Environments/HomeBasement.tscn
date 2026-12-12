@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_b667d"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_3upeb"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Crate.tscn" id="7_qprsu"]
-[ext_resource type="Script" path="res://Scripts/Alchemy/AlchemyItem.gd" id="8_erfm1"]
+[ext_resource type="Script" path="res://Scripts/World/InscribableItem.gd" id="8_erfm1"]
 [ext_resource type="Resource" path="res://Resources/Cards/crate.tres" id="9_c55mr"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Book.tscn" id="10_5w4aq"]
 [ext_resource type="Resource" path="res://Resources/Cards/book.tres" id="11_uk58j"]
@@ -17,13 +17,16 @@
 [ext_resource type="PackedScene" path="res://Scenes/Items/Rock.tscn" id="18_kwbny"]
 [ext_resource type="Resource" path="res://Resources/Cards/brown-mushroom.tres" id="18_lm0wo"]
 [ext_resource type="Resource" path="res://Resources/Cards/rock.tres" id="19_7faer"]
-[ext_resource type="Script" path="res://Scripts/Alchemy/ItemSources.gd" id="20_nliun"]
+[ext_resource type="Script" path="res://Scripts/World/ItemSources.gd" id="20_nliun"]
 [ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="21_hwflw"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Items/CardPickup.tscn" id="card_pickup"]
-[ext_resource type="PackedScene" path="res://Scenes/Items/AlchemyItem.tscn" id="alchemy_item"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/InscribableItem.tscn" id="inscribable_item"]
 [ext_resource type="Resource" path="res://Resources/Cards/axe.tres" id="axe_card"]
 [ext_resource type="Resource" path="res://Resources/Cards/ladder.tres" id="ladder_card"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Items/CompanionCrystal.tscn" id="crystal"]
+[ext_resource type="Resource" path="res://Resources/Dialog/mythicat_released.tres" id="mythicat_dialog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b6sd7"]
 size = Vector2(832, 64)
@@ -93,12 +96,12 @@ position = Vector2(368, 368)
 card_resource = ExtResource("axe_card")
 claim_flag = "cottage/cellar-axe"
 
-[node name="StoredAxe" parent="Objects" instance=ExtResource("alchemy_item")]
+[node name="StoredAxe" parent="Objects" instance=ExtResource("inscribable_item")]
 position = Vector2(464, 368)
 source_id = "stored_axe"
 card_resource = ExtResource("axe_card")
 
-[node name="StoredLadder" parent="Objects" instance=ExtResource("alchemy_item")]
+[node name="StoredLadder" parent="Objects" instance=ExtResource("inscribable_item")]
 position = Vector2(624, 112)
 source_id = "stored_ladder"
 card_resource = ExtResource("ladder_card")
@@ -234,6 +237,11 @@ position = Vector2(208, 432)
 script = ExtResource("8_erfm1")
 source_id = "landscape-13"
 card_resource = ExtResource("9_c55mr")
+
+[node name="CompanionCrystal" parent="Objects" instance=ExtResource("crystal")]
+position = Vector2(560, 272)
+released_flag = "cottage/mythicat-released"
+reveal_dialog = ExtResource("mythicat_dialog")
 
 [node name="ItemSources" type="Node2D" parent="." unique_id=118038269 node_paths=PackedStringArray("authored")]
 script = ExtResource("20_nliun")

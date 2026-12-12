@@ -16,7 +16,7 @@ GROUPS = {
                 "res://tools/content/export_catalog.gd",
             ]
         ],
-        ["Resources/Alchemy/catalog.json"],
+        ["Resources/Cards/Generated/catalog.json"],
     ),
     "world_sprites": (
         [["tools/cards/pack_world_sprites.py"]],
@@ -42,7 +42,10 @@ GROUPS = {
     ),
     "cards": (
         [["tools/cards/build_item_cards.py"]],
-        ["Assets/Hex/cards/IT-*.hextex", "Resources/Hex/item_keyword_regions.json"],
+        [
+            "Assets/Battle/cards/IT-*.cardtex",
+            "Resources/Battle/item_keyword_regions.json",
+        ],
     ),
     "runtime": (
         [

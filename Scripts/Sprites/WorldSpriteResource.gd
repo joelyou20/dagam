@@ -19,7 +19,7 @@ func matches_source(
 	return (
 		spawn_condition != null
 		and source.get("position", []).size() == 2
-		and spawn_condition.matches(event, GridMath.position_of(source.position), observer_position)
+		and spawn_condition.matches(event, GridUtil.position_of(source.position), observer_position)
 		and source.item in trigger_object_keys
 	)
 

@@ -15,7 +15,7 @@ no-ops. Farming and arbitrary placement are retired.
 
 Inscribing a world source consumes a Blank Card, grants the source’s card and
 leaves the physical object in place. The Collection header displays the remaining
-blanks. Stamina and food limits remain separate player systems. Failed rewards roll back through the Alchemy transaction owner.
+blanks. Stamina and food limits remain separate player systems. Failed rewards roll back through the Inscription transaction owner.
 
 ## Save slots
 

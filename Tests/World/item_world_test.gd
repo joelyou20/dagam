@@ -20,20 +20,20 @@ func pause(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 func run() -> void:
-	AlchemyManager.save_path = "user://item-world.json"
-	AlchemyManager.load_collection({}, false)
-	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
-	world = load("res://Scenes/Root.tscn").instantiate()
+	CardManager.save_path = "user://item-world.json"
+	CardManager.load_collection({}, false)
+	check(CardManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
+	world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(0.5)
 	player = PlayerManager.get_player_node()
 	spawner = WorldSpriteSpawner.for_zone(
 		SceneManager.current_scene.scene_file_path,
-		AlchemyManager.world_objects.records,
+		CardManager.world_objects.records,
 		ZoneGrid.zone_manager().can_actor_enter_grid_cells,
-		AlchemyManager.sprite_spawn_history.rolls,
-		AlchemyManager.random,
+		CardManager.sprite_spawn_history.rolls,
+		CardManager.random,
 		PlayerManager.player.day
 	)
 	check(
@@ -54,7 +54,7 @@ func run() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.world_objects.records[source.id] = source
+	CardManager.world_objects.records[source.id] = source
 	check(
 		spawner.try_spawn(source, guaranteed("lily-sprite")) == 1,
 		"Lily source spawns a sprite on supported free terrain"
@@ -64,11 +64,11 @@ func run() -> void:
 		"A source cannot reroll on the same day"
 	)
 	check(spawner.try_spawn(source, guaranteed("butterfly")) == 1, "Flowers support butterflies")
-	AlchemyManager.state_restored.emit()
+	CardManager.state_restored.emit()
 	await pause(0.1)
 	var sprite: Node2D
 
-	for node in get_tree().get_nodes_in_group("alchemy_item"):
+	for node in get_tree().get_nodes_in_group("inscribable_item"):
 		node.show_action_bubble()
 		check(
 			not node.charge_feedback.icon.visible, "Idle interaction has no letter or charge icon"
@@ -100,26 +100,26 @@ func run() -> void:
 
 	await rock_pickup()
 	await seeds()
-	var saved := AlchemyManager.save_collection()
+	var saved := CardManager.save_collection()
 
-	check(AlchemyManager.load_collection(saved, false), "World sprites and item ownership reload")
+	check(CardManager.load_collection(saved, false), "World sprites and item ownership reload")
 	check(
-		AlchemyManager.sprite_spawn_history == saved.sprite_spawn_history,
+		CardManager.sprite_spawn_history == saved.sprite_spawn_history,
 		"Reload preserves successful and failed encounter rolls"
 	)
 	var invalid := saved.duplicate(true)
 
 	invalid.sprite_spawn_history.rolls["bad"] = 2
-	check(not AlchemyManager.load_collection(invalid, false), "Malformed spawn rolls are rejected")
+	check(not CardManager.load_collection(invalid, false), "Malformed spawn rolls are rejected")
 	invalid = saved.duplicate(true)
 	invalid.objects["test/rock"].spawned_sprite = true
 	invalid.objects["test/rock"].anchor = invalid.objects["test/rock"].position.duplicate()
 	check(
-		not AlchemyManager.load_collection(invalid, false),
+		not CardManager.load_collection(invalid, false),
 		"A valid card ID cannot impersonate an unregistered sprite"
 	)
 	check(
-		AlchemyManager.save_collection() == saved,
+		CardManager.save_collection() == saved,
 		"Rejected sprite spawn records preserve the current session"
 	)
 	world.queue_free()
@@ -151,39 +151,36 @@ func rock_pickup() -> void:
 		"scene": SceneManager.current_scene.scene_file_path
 	}
 
-	AlchemyManager.world_objects.records[source.id] = source
+	CardManager.world_objects.records[source.id] = source
 
 	for seed in range(100):
-		AlchemyManager.random.seed = seed
+		CardManager.random.seed = seed
 
-		if AlchemyManager.random.randf() < Factory.sprite_resource("worm").spawn_chance:
-			AlchemyManager.random.seed = seed
+		if CardManager.random.randf() < Factory.sprite_resource("worm").spawn_chance:
+			CardManager.random.seed = seed
 			break
 
-	check(AlchemyManager.inscribe(source.id, "rock").ok, "Rock inscription succeeds")
+	check(CardManager.inscribe(source.id, "rock").ok, "Rock inscription succeeds")
 	var key := spawner.roll_key(source.id, Factory.sprite_resource("worm"))
 
-	check(not AlchemyManager.sprite_spawn_history.rolls.has(key), "Studying is not a rock pickup")
+	check(not CardManager.sprite_spawn_history.rolls.has(key), "Studying is not a rock pickup")
 	check(source.state == "physical", "Studying leaves the rock physical")
 	spawner.on_source_event(source, "pickup")
 	check(
-		AlchemyManager.world_objects.records.has("sprite/" + key),
+		CardManager.world_objects.records.has("sprite/" + key),
 		"A successful rock pickup reveals a Worm"
 	)
-	check(
-		not AlchemyManager.inscribe(source.id, "rock").ok, "Picking the same rock twice is rejected"
-	)
+	check(not CardManager.inscribe(source.id, "rock").ok, "Picking the same rock twice is rejected")
 
 func seeds() -> void:
-	var count: int = AlchemyManager.quantity("IT-010")
+	var count: int = CardManager.quantity("IT-010")
 
-	check(AlchemyManager.inscribe("test/seeds", "carrot-seeds").ok, "Seed pack can be inscribed")
+	check(CardManager.inscribe("test/seeds", "carrot-seeds").ok, "Seed pack can be inscribed")
 	check(
-		AlchemyManager.quantity("IT-010") == count + 1,
-		"All seed ownership is in the card collection"
+		CardManager.quantity("IT-010") == count + 1, "All seed ownership is in the card collection"
 	)
 	check(
-		not AlchemyManager.save_collection().progress.has("seeds"),
+		not CardManager.save_collection().progress.has("seeds"),
 		"There is no separate seed inventory"
 	)
 

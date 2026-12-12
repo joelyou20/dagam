@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/Alchemy/CardPickup.gd" id="pickup"]
+[ext_resource type="Script" path="res://Scripts/World/CardPickup.gd" id="pickup"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/WorldItemVisual.tscn" id="visual"]
 [ext_resource type="PackedScene" path="res://Scenes/Interactions/InteractionSensor.tscn" id="sensor"]
 

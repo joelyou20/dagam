@@ -1,26 +1,26 @@
 extends Node
 ## Starts card encounters and restores exploration; no RPG combat adapters remain.
 signal battle_ended(outcome: String, source: String)
-var hex_encounter_active := false
+var encounter_active := false
 var _encounter: BattleEncounterResource
 var _source := ""
 var _player_state: Dictionary = {}
 
 func start_encounter(encounter: BattleEncounterResource, source := "", seed := 0) -> bool:
-	if hex_encounter_active or encounter == null or InteractionHandler.is_blocked():
+	if encounter_active or encounter == null or InteractionHandler.is_blocked():
 		return false
 
 	if not encounter.repeatable and FlagManager.is_flag_set(encounter.completion_flag):
 		return false
 
-	if not HexManager.start_encounter(encounter, source, seed):
+	if not BattleSessionManager.start_encounter(encounter, source, seed):
 		return false
 
 	_encounter = encounter
 	_source = source
-	hex_encounter_active = true
+	encounter_active = true
 	_freeze_player()
-	HexManager.open_battle()
+	BattleSessionManager.open_battle()
 
 	return true
 
@@ -56,14 +56,14 @@ func _restore_player() -> void:
 	_player_state.clear()
 
 func end_battle() -> void:
-	if not hex_encounter_active or HexManager.session.state.get("winner") == null:
+	if not encounter_active or BattleSessionManager.session.state.get("winner") == null:
 		return
 
-	var winner: int = HexManager.session.state.winner
+	var winner: int = BattleSessionManager.session.state.winner
 	var outcome := "victory" if winner == 0 else "draw" if winner == -1 else "defeat"
 
 	if outcome == "victory":
-		var reward: Dictionary = AlchemyManager.apply_and_save(_reward)
+		var reward: Dictionary = CardManager.apply_and_save(_reward)
 
 		if not reward.ok:
 			return
@@ -83,7 +83,7 @@ func _reward() -> Dictionary:
 	)
 
 func attempt_to_flee() -> void:
-	if hex_encounter_active:
+	if encounter_active:
 		_complete("fled")
 
 func _complete(outcome: String) -> void:
@@ -93,17 +93,17 @@ func _complete(outcome: String) -> void:
 	battle_ended.emit(outcome, source)
 
 func abort_encounter(clear_match := true) -> void:
-	HexManager.close_battle(true)
+	BattleSessionManager.close_battle(true)
 	_restore_player()
-	hex_encounter_active = false
+	encounter_active = false
 	_encounter = null
 	_source = ""
 
 	if clear_match:
-		HexManager.session.clear()
+		BattleSessionManager.session.clear()
 
 func resume_encounter() -> void:
-	var metadata := HexManager.encounter_metadata()
+	var metadata := BattleSessionManager.encounter_metadata()
 
 	if (
 		metadata.is_empty()
@@ -117,6 +117,6 @@ func resume_encounter() -> void:
 		return
 
 	_source = metadata.get("source", "")
-	hex_encounter_active = true
+	encounter_active = true
 	_freeze_player()
-	HexManager.open_battle.call_deferred()
+	BattleSessionManager.open_battle.call_deferred()

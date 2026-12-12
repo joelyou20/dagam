@@ -3,9 +3,9 @@ const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
 const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
 
 func run() -> void:
-	AlchemyManager.save_path = "user://save-safety-cards.json"
-	check(AlchemyManager.load_collection({}, false), "Fresh collection initializes")
-	world = load("res://Scenes/Root.tscn").instantiate()
+	CardManager.save_path = "user://save-safety-cards.json"
+	check(CardManager.load_collection({}, false), "Fresh collection initializes")
+	world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await pause(.4)
@@ -18,15 +18,25 @@ func run() -> void:
 		"The current full snapshot validates"
 	)
 	check(GameStateManager.save_game_to_file(path), "Valid snapshot saves atomically")
-	check(not snapshot.alchemy.has("story"), "Full saves store story domains once")
+	check(not snapshot.collection.has("story"), "Full saves store story domains once")
 	var legacy := snapshot.duplicate(true)
 
-	legacy.alchemy = AlchemyManager.save_collection()
+	legacy.collection = CardManager.save_collection()
+	var renamed_domains := snapshot.duplicate(true)
+
+	renamed_domains[SaveNamingMigration.OLD_COLLECTION] = renamed_domains.collection
+	renamed_domains[SaveNamingMigration.OLD_BATTLE] = renamed_domains.battle
+	renamed_domains.erase("collection")
+	renamed_domains.erase("battle")
+	check(
+		SaveNamingMigration.full_game(renamed_domains) == snapshot,
+		"Earlier save-domain names migrate without losing data"
+	)
 	check(
 		Validator.validate(legacy, GameStateManager.validation_context()),
 		"Legacy saves with matching embedded story still validate"
 	)
-	var records: Dictionary = legacy.alchemy.objects
+	var records: Dictionary = legacy.collection.objects
 	var authored_ids := records.keys().filter(func(id): return records[id].has("size_in_cells"))
 	var authored_id: String = authored_ids[0]
 	var authored_size: Array = records[authored_id].size_in_cells
@@ -34,13 +44,13 @@ func run() -> void:
 	records[authored_id]["footprint"] = authored_size
 	records[authored_id].erase("size_in_cells")
 	check(
-		AlchemyManager.restore_snapshot(legacy.alchemy),
+		CardManager.restore_snapshot(legacy.collection),
 		"Collection restore accepts historical grid dimensions"
 	)
 	check(
 		(
-			AlchemyManager.world_objects.records[authored_id].size_in_cells == authored_size
-			and not AlchemyManager.world_objects.records[authored_id].has("footprint")
+			CardManager.world_objects.records[authored_id].size_in_cells == authored_size
+			and not CardManager.world_objects.records[authored_id].has("footprint")
 		),
 		"Old grid dimensions are converted on load"
 	)
@@ -76,7 +86,7 @@ func run() -> void:
 	)
 	var malformed := snapshot.duplicate(true)
 
-	malformed.alchemy.progress.stamina = -1
+	malformed.collection.progress.stamina = -1
 	check(
 		SaveFile.write("user://invalid-domain.dat", malformed),
 		"Write a complete envelope with invalid domain"
@@ -149,7 +159,7 @@ func _check_save_slots(snapshot: Dictionary) -> void:
 
 	check(SaveFile.write(legacy_path, snapshot), "Write an existing single-file save")
 	var legacy_bytes := FileAccess.get_file_as_bytes(legacy_path)
-	var partial_bytes := FileAccess.get_file_as_bytes(AlchemyManager.save_path)
+	var partial_bytes := FileAccess.get_file_as_bytes(CardManager.save_path)
 
 	check(GameStateManager.slot_details(1).readable, "Slot 1 shows the old full save")
 	check(not GameStateManager.slot_details(2).occupied, "Unused slots appear empty")
@@ -181,7 +191,7 @@ func _check_save_slots(snapshot: Dictionary) -> void:
 	settings._overwrite_dialog.hide()
 	check(PlayerManager.rest().ok, "Progress can change after saving a numbered slot")
 	check(
-		FileAccess.get_file_as_bytes(AlchemyManager.save_path) == partial_bytes,
+		FileAccess.get_file_as_bytes(CardManager.save_path) == partial_bytes,
 		"Numbered slot sessions leave the old partial autosave alone"
 	)
 	check(
@@ -222,12 +232,12 @@ func _check_new_game() -> void:
 	var bytes := FileAccess.get_file_as_bytes(slot_path)
 	var before_reset_scene: Node = SceneManager.current_scene
 
-	check(HexManager.ensure_match(), "There is battle state to reset")
+	check(BattleSessionManager.ensure_match(), "There is battle state to reset")
 	check(PlayerManager.rest().ok, "Advance the day before starting over")
 	var blank := BlankCardInventory.basic()
 
-	check(AlchemyManager.blank_cards.grant(blank, 3), "Stock blanks before starting over")
-	check(AlchemyManager.inscribe("restart/rock", "rock").ok, "Inscribe before starting over")
+	check(CardManager.blank_cards.grant(blank, 3), "Stock blanks before starting over")
+	check(CardManager.inscribe("restart/rock", "rock").ok, "Inscribe before starting over")
 	QuestManager.accept_quest_id("CARROTS_FOR_KITCHEN")
 	FlagManager.set_flag("cottage/cellar-key")
 	HotbarUI.selected = 1
@@ -271,13 +281,13 @@ func _check_new_game() -> void:
 		"New Game resets player progression and stamina"
 	)
 	check(
-		AlchemyManager.quantity("IT-001") == 0 and HotbarUI.selected == -1,
+		CardManager.quantity("IT-001") == 0 and HotbarUI.selected == -1,
 		"New Game resets the collection and the held card"
 	)
 	check(
 		(
-			AlchemyManager.blank_cards.quantity(blank) == 0
-			and AlchemyManager.inscribed_item_types.is_empty()
+			CardManager.blank_cards.quantity(blank) == 0
+			and CardManager.inscribed_item_types.is_empty()
 		),
 		"New Game clears blank cards and inscription history"
 	)
@@ -290,7 +300,7 @@ func _check_new_game() -> void:
 		),
 		"New Game resets quests, flags and dialogue"
 	)
-	check(HexManager.save_hex().is_empty(), "New Game clears the current battle state")
+	check(BattleSessionManager.save_battle().is_empty(), "New Game clears the current battle state")
 	check(not InteractionHandler.is_blocked(), "The player can interact at the dock")
 	check(FileAccess.get_file_as_bytes(slot_path) == bytes, "New Game preserves the saved slot")
 	check(

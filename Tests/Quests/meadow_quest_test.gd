@@ -93,7 +93,7 @@ func _check_dialog_lifecycle() -> void:
 	check(count[0] == 1, "Reopening an active line commits its action exactly once")
 
 func run() -> void:
-	world = load("res://Scenes/Root.tscn").instantiate()
+	world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.3).timeout
@@ -337,7 +337,7 @@ func run() -> void:
 
 	assert(
 		check(
-			not HexManager.is_battle_open() and not InteractionHandler.is_blocked(),
+			not BattleSessionManager.is_battle_open() and not InteractionHandler.is_blocked(),
 			"Quest completion must leave exploration controls available"
 		)
 	)

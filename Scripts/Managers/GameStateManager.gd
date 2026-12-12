@@ -1,6 +1,6 @@
 extends Node
 const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
-const StartingCollection = preload("res://Scripts/Alchemy/StartingCollection.gd")
+const StartingCollection = preload("res://Scripts/Cards/StartingCollection.gd")
 const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
 const SLOT_COUNT := 3
 const LEGACY_SAVE_PATH := "user://savegame.dat"
@@ -41,9 +41,9 @@ func slot_details(slot: int) -> Dictionary:
 		return {"occupied": false}
 
 	var candidate := SaveFile.read(path)
-	var data: Dictionary = candidate.get("data", {})
-	var alchemy: Variant = data.get("alchemy")
-	var progress: Variant = alchemy.get("progress") if alchemy is Dictionary else null
+	var data := SaveNamingMigration.full_game(candidate.get("data", {}))
+	var collection: Variant = data.get("collection")
+	var progress: Variant = collection.get("progress") if collection is Dictionary else null
 	var day: Variant = progress.get("day") if progress is Dictionary else null
 
 	if not Validator.valid_destination(data) or not Validator.integer(day) or day < 1:
@@ -89,8 +89,8 @@ func snapshot() -> Dictionary:
 		return {}
 
 	var data := {
-		"alchemy": AlchemyManager.collection_snapshot(),
-		"hex": HexManager.save_hex(),
+		"collection": CardManager.collection_snapshot(),
+		"battle": BattleSessionManager.save_battle(),
 		"dialogs": DialogManager.save_dialogs(),
 		"flags": FlagManager.save_flags(),
 		"quests": QuestManager.save_quests(),
@@ -136,12 +136,14 @@ func load_game_from_file(path: String) -> bool:
 
 	var candidate := SaveFile.read(path)
 
-	if not candidate.ok or not Validator.validate(candidate.data, validation_context()):
+	var data := SaveNamingMigration.full_game(candidate.get("data", {}))
+
+	if not candidate.ok or not Validator.validate(data, validation_context()):
 		last_error = candidate.get("message", "The saved game or scene is invalid.")
 
 		return false
 
-	var loaded := await _replace_session(candidate.data)
+	var loaded := await _replace_session(data)
 
 	if loaded:
 		print("Game loaded from " + path)
@@ -156,11 +158,11 @@ func start_new_game() -> bool:
 
 	var started := await _replace_session(
 		{
-			"alchemy":
+			"collection":
 			StartingCollection.snapshot(
-				PlayerManager.player.max_stamina, AlchemyManager.card_for_item
+				PlayerManager.player.max_stamina, CardManager.card_for_item
 			),
-			"hex": {},
+			"battle": {},
 			"dialogs": {},
 			"flags": FlagManager.starting_flags(),
 			"quests": {},
@@ -211,7 +213,7 @@ func _replace_session(data: Dictionary) -> bool:
 
 	# Only committed loads dismiss current interaction surfaces.
 
-	var match_loaded: bool = HexManager.load_hex(data.hex, false)
+	var match_loaded: bool = BattleSessionManager.load_battle(data.battle, false)
 
 	if match_loaded:
 		BattleManager.abort_encounter(false)
@@ -246,11 +248,11 @@ func _recover_previous_game(previous: Dictionary) -> bool:
 	var scene_restored := await SceneManager.load_scene(
 		previous.player_scene, false, false, "", 1.0, _restore_domains.bind(previous)
 	)
-	var match_restored := HexManager.load_hex(previous.hex, false)
+	var match_restored := BattleSessionManager.load_battle(previous.battle, false)
 
 	if scene_restored:
 		SceneManager.position_player(previous.player_position)
-		AlchemyManager.state_restored.emit()
+		CardManager.state_restored.emit()
 
 	return scene_restored and match_restored
 
@@ -260,7 +262,7 @@ func _finish_load(match_loaded: bool) -> bool:
 
 		return false
 
-	AlchemyManager.state_restored.emit()
+	CardManager.state_restored.emit()
 	QuestManager.validate_active_quest_objectives()
 	BattleManager.resume_encounter()
 	last_error = ""
@@ -268,7 +270,7 @@ func _finish_load(match_loaded: bool) -> bool:
 	return true
 
 func _restore_domains(data: Dictionary) -> bool:
-	if data.is_empty() or not AlchemyManager.restore_snapshot(data.alchemy, false):
+	if data.is_empty() or not CardManager.restore_snapshot(data.collection, false):
 		return false
 
 	if not QuestManager.load_quests(data.quests):
@@ -282,7 +284,7 @@ func _restore_domains(data: Dictionary) -> bool:
 
 func validation_context() -> Dictionary:
 	return {
-		"collection": AlchemyManager.valid_collection,
+		"collection": CardManager.valid_collection,
 		"quests": QuestManager.valid_quests,
 		"dialog_entries": DialogManager.entries_for_npc,
 		"flags": FlagManager.valid_flags,

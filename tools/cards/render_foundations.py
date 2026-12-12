@@ -12,7 +12,7 @@ from card_opacity import opaque_interior
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "Artwork/Foundations"
 TEMPLATES = ROOT / "Artwork/Templates"
-OUTPUT = ROOT / "Assets/Hex/cards"
+OUTPUT = ROOT / "Assets/Battle/cards"
 FONT_DIR = TEMPLATES / "fonts"
 LAYOUT = {
     "Common": {
@@ -166,7 +166,7 @@ def full_art(card, art, frame):
 
 def build(partial=False):
     cards = json.loads(
-        (ROOT / "Resources/Hex/Data/foundations.json").read_text(encoding="utf-8")
+        (ROOT / "Resources/Battle/Data/foundations.json").read_text(encoding="utf-8")
     )["cards"]
     frames = {}
     records = []
@@ -195,7 +195,7 @@ def build(partial=False):
         ]:
             image, font_size = render()
             assert image.size == (1024, 1536)
-            output = OUTPUT / (card["id"] + suffix + ".hextex")
+            output = OUTPUT / (card["id"] + suffix + ".cardtex")
             image = opaque_interior(image)
             image.save(output, format="WEBP", quality=94, method=4)
             thumb = ImageOps.contain(image, (240, 360))

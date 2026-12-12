@@ -1,4 +1,4 @@
-> Historical resource-system analysis. Current rules use free plays and 20-card decks; see [current rules](../hex-planes.md).
+> Historical resource-system analysis. Current rules use free plays and 20-card decks; see [current rules](../battle-planes.md).
 
 # Applied card repricing
 
@@ -192,13 +192,13 @@ These tests establish actual affordable plays and improved participation, not fi
 
 ## Rebuild
 
-Edit `Resources/Hex/Data/cards.json`, then run:
+Edit `Resources/Battle/Data/cards.json`, then run:
 
 ```sh
 python tools/cards/render_cost_badges.py
-python tools/hex/build_engine.py
+python tools/battle/build_engine.py
 ```
 
 The shared cost overlays apply to regular, full-art and Illustration Rare textures. Card images keep their original artwork and frames. The native rules read the same catalog costs, including when loading existing match saves.
 
-Run `node tools/hex/check_repriced_decks.cjs` to reproduce the themed comparisons. The prior prices come from `repricing.json`, so the check works without a historical Git checkout.
+Run `node tools/battle/check_repriced_decks.cjs` to reproduce the themed comparisons. The prior prices come from `repricing.json`, so the check works without a historical Git checkout.

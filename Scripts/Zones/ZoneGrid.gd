@@ -1,5 +1,5 @@
 class_name ZoneGrid
-extends GridMath
+extends GridUtil
 ## Application queries over the shared grid geometry.
 
 static func is_ground_walkable_at(point: Vector2) -> bool:

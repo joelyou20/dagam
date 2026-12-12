@@ -1,4 +1,4 @@
-"""Export framed PNGs as full-resolution Hex runtime textures."""
+"""Export framed PNGs as full-resolution Battle runtime textures."""
 
 import argparse
 import json
@@ -12,7 +12,7 @@ from card_opacity import opaque_interior
 
 def export(manifest, only=None):
     root = Path(__file__).resolve().parents[2]
-    output = root / "Assets/Hex/cards"
+    output = root / "Assets/Battle/cards"
     output.mkdir(parents=True, exist_ok=True)
     cards = json.loads(manifest.read_text())["cards"]
     if only:
@@ -24,7 +24,7 @@ def export(manifest, only=None):
         with Image.open(source) as image:
             image = opaque_interior(image)
             assert image.size == (1024, 1536), source
-            image.save(output / (card_id + ".hextex"), "WEBP", quality=94, method=4)
+            image.save(output / (card_id + ".cardtex"), "WEBP", quality=94, method=4)
 
     with ThreadPoolExecutor(max_workers=4) as workers:
         list(workers.map(write, ids))

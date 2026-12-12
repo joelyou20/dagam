@@ -1,5 +1,5 @@
 extends UIBase
-const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/PaperMenuStyle.gd")
 const Layout = preload("res://Scripts/Menu/CompactLayout.gd")
 const Navigation = preload("res://Scripts/Menu/CompactNavigation.gd")
 @export var page_kind := "Quests"
@@ -96,6 +96,7 @@ func refresh() -> void:
 		_show_slots()
 	else:
 		var found := false
+		var tracked := QuestManager.tracked_quest()
 
 		for id in QuestManager.active_quests:
 			if id in QuestManager.completed_quests:
@@ -104,6 +105,10 @@ func refresh() -> void:
 			var quest: QuestResource = QuestManager.active_quests[id]
 
 			_text(quest.title, true)
+			var caption := "Tracking" if tracked == quest else "Track"
+			var tracking_button := _settings_button(content, caption, _track_quest.bind(id))
+
+			tracking_button.disabled = tracked == quest
 			_text(quest.description)
 
 			for objective in quest.objectives:
@@ -123,6 +128,10 @@ func refresh() -> void:
 				_text("✓ " + (quest.title if quest != null else str(id).capitalize()))
 
 	_resize()
+
+func _track_quest(id: String) -> void:
+	QuestManager.track_quest(id)
+	refresh()
 
 func _text(value: String, heading := false) -> void:
 	var label := Label.new()

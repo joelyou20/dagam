@@ -29,7 +29,7 @@ python tools/ci/run_godot.py -- --script res://tools/content/export_catalog.gd
 python tools/cards/build_item_cards.py
 ```
 
-`Resources/Alchemy/catalog.json` is generated output. Do not edit it as a second
+`Resources/Cards/Generated/catalog.json` is generated output. Do not edit it as a second
 source of content. CI checks export drift and card image drift independently.
 Do not run the removed JSON-to-Resource importer.
 

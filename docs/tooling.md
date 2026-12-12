@@ -2,7 +2,7 @@
 
 Run `python tools/check_code_style.py` for project GDScript spacing/lint, Python
 formatting and native formatting. `--fix` applies the formatters. GDScript under
-`Scripts`, `Tests` (including Hex), and `tools` is discovered automatically. The
+`Scripts`, `Tests` (including Battle), and `tools` is discovered automatically. The
 frozen `tools/ci/legacy_style_files.txt` lists exact original-RPG files awaiting
 adoption; remove an entry when that file is refactored. New files must not be added
 to this exception list. Vendor code in `addons` is not project-owned GDScript.
@@ -15,7 +15,7 @@ to this exception list. Vendor code in `addons` is not project-owned GDScript.
   `Scenes/Environments/StarterZone.tscn` is a reusable empty zone template.
 - `TerrainPainting.tscn` remains an editable painting example. See the
   [zone editing guide](world/editing-zones.md) for tiles, props and new maps.
-- Hex retains its independent 3D board. Overworld physics and coordinates are 2D.
+- Battle retains its independent 3D board. Overworld physics and coordinates are 2D.
 
 ## Generated content
 
@@ -31,8 +31,8 @@ artwork tooling. Run a Godot editor import first so custom Resource classes are 
 Use the same wrapper as CI rather than relying only on the Godot exit status:
 
 ```sh
-python tools/ci/run_godot.py -- --script res://Tests/Hex/platform_runtime_smoke.gd
-python tools/ci/run_godot.py --render -- res://Tests/Alchemy/Collection.tscn
+python tools/ci/run_godot.py -- --script res://Tests/Battle/platform_runtime_smoke.gd
+python tools/ci/run_godot.py --render -- res://Tests/Inscription/Collection.tscn
 ```
 
 Set `GODOT_BIN` or pass `--engine` when the executable is not named `godot`.

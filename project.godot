@@ -31,10 +31,10 @@ SceneManager="*res://Scripts/Managers/SceneManager.gd"
 BattleManager="*res://Scripts/Managers/BattleManager.gd"
 MenuManager="*res://Scripts/Managers/MenuManager.gd"
 UIManager="*res://Scripts/Managers/UIManager.gd"
-HexManager="*res://Scripts/Managers/HexManager.gd"
+BattleSessionManager="*res://Scripts/Managers/BattleSessionManager.gd"
 ShopManager="*res://Scripts/Managers/ShopManager.gd"
-AlchemyManager="*res://Scripts/Managers/AlchemyManager.gd"
-AlchemyToast="*res://Scripts/Alchemy/AlchemyToast.gd"
+CardManager="*res://Scripts/Managers/CardManager.gd"
+InscriptionToast="*res://Scripts/UI/Collection/InscriptionToast.gd"
 HotbarUI="*res://Scripts/UI/HotbarUI.gd"
 
 [display]
@@ -118,7 +118,7 @@ take_all={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":82,"key_label":0,"unicode":114,"location":0,"echo":false,"script":null)
 ]
 }
-toggle_hex_menu={
+toggle_collection={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":72,"key_label":0,"unicode":104,"location":0,"echo":false,"script":null)
 ]

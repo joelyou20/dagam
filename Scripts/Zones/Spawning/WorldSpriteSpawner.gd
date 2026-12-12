@@ -70,7 +70,7 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 	var point := _spawner.try_find_spawn_cell(
 		key,
 		sprite.spawn_chance,
-		GridMath.position_of(source.position),
+		GridUtil.position_of(source.position),
 		sprite.size_in_cells,
 		sprite.spawn_offsets()
 	)

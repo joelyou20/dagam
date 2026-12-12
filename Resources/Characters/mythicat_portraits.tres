@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DialogPortraits" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Portraits/mythicat.png" id="art"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogPortraits.gd" id="script"]
+
+[sub_resource type="AtlasTexture" id="Frame0"]
+atlas = ExtResource("art")
+region = Rect2(0, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="Frame1"]
+atlas = ExtResource("art")
+region = Rect2(192, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="Frame2"]
+atlas = ExtResource("art")
+region = Rect2(384, 0, 192, 192)
+
+[sub_resource type="AtlasTexture" id="Frame3"]
+atlas = ExtResource("art")
+region = Rect2(576, 0, 192, 192)
+
+[resource]
+script = ExtResource("script")
+default_portrait = SubResource("Frame0")
+expressions = Dictionary[StringName, Texture2D]({&"startled": SubResource("Frame1"), &"joyful": SubResource("Frame2"), &"sheepish": SubResource("Frame3")})

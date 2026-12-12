@@ -23,7 +23,7 @@ func _ready() -> void:
 	row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	panel.add_child(row)
-	AlchemyManager.changed.connect(refresh)
+	CardManager.changed.connect(refresh)
 	get_viewport().size_changed.connect(_resize)
 	stamina_hud = load("res://Scripts/UI/StaminaHUD.gd").new()
 	add_child(stamina_hud)
@@ -41,7 +41,7 @@ func _process(_delta: float) -> void:
 
 	visible = (
 		is_instance_valid(PlayerManager.get_player_node())
-		and not HexManager.is_battle_open()
+		and not BattleSessionManager.is_battle_open()
 		and (not UIManager.has_open_ui() or UIManager.top() == collection)
 	)
 
@@ -60,7 +60,7 @@ func refresh() -> void:
 		var slot := Slot.new()
 
 		slot.index = index
-		slot.entry = resolve(AlchemyManager.quick_slots[index])
+		slot.entry = resolve(CardManager.quick_slots[index])
 		slot.chosen.connect(select)
 		slot.pinned.connect(pin)
 		slot.cleared.connect(func(i): pin(i, ""))
@@ -94,14 +94,14 @@ func accepts(data: Variant) -> bool:
 		and data is Dictionary
 		and data.get("collection") == collection.get_instance_id()
 		and data.get("card") is String
-		and AlchemyManager.quantity(data.card) > 0
+		and CardManager.quantity(data.card) > 0
 	)
 
 func pin(index: int, card_id: String) -> void:
-	AlchemyManager.pin_quick_slot(index, card_id)
+	CardManager.pin_quick_slot(index, card_id)
 
 func resolve(card_id: String) -> Dictionary:
-	var card: Dictionary = AlchemyManager.cards.get(card_id, {})
+	var card: Dictionary = CardManager.cards.get(card_id, {})
 
 	if card.is_empty():
 		return {}
@@ -109,8 +109,8 @@ func resolve(card_id: String) -> Dictionary:
 	return {
 		"card": card_id,
 		"name": card.name,
-		"quantity": AlchemyManager.quantity(card_id),
-		"texture": AlchemyManager.sprite(card.item_id)
+		"quantity": CardManager.quantity(card_id),
+		"texture": CardManager.sprite(card.item_id)
 	}
 
 func select(index: int) -> void:
@@ -121,12 +121,12 @@ func select(index: int) -> void:
 	refresh()
 
 func held_card() -> Dictionary:
-	if selected < 0 or HexManager.is_battle_open() or UIManager.has_open_ui():
+	if selected < 0 or BattleSessionManager.is_battle_open() or UIManager.has_open_ui():
 		return {}
 
-	var id: String = AlchemyManager.quick_slots[selected]
+	var id: String = CardManager.quick_slots[selected]
 
-	return AlchemyManager.cards.get(id, {}) if AlchemyManager.quantity(id) > 0 else {}
+	return CardManager.cards.get(id, {}) if CardManager.quantity(id) > 0 else {}
 
 func use_facing(player: CharacterBody2D) -> bool:
 	var card := held_card()
@@ -134,15 +134,15 @@ func use_facing(player: CharacterBody2D) -> bool:
 	return not card.is_empty() and actions.use_card(card.id, player)
 
 func equip_card(card_id: String) -> void:
-	var index := AlchemyManager.quick_slots.find(card_id)
+	var index := CardManager.quick_slots.find(card_id)
 
 	if index < 0:
-		index = AlchemyManager.quick_slots.find("")
+		index = CardManager.quick_slots.find("")
 
 	if index < 0:
 		index = maxi(0, selected)
 
-	if AlchemyManager.pin_quick_slot(index, card_id):
+	if CardManager.pin_quick_slot(index, card_id):
 		MenuManager.hide_menu(true)
 		selected = index
 		refresh()
@@ -171,9 +171,9 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if collection != null and collection.visible:
-		var card: Dictionary = AlchemyManager.card_for_item(collection.hovered_item)
+		var card: Dictionary = CardManager.card_for_item(collection.hovered_item)
 
-		if not card.is_empty() and AlchemyManager.quantity(card.id) > 0:
+		if not card.is_empty() and CardManager.quantity(card.id) > 0:
 			pin(index, card.id)
 	else:
 		select(index)

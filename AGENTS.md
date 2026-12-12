@@ -49,7 +49,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   movement policies. Do not create a class/interface per data value merely to claim SOLID.
 - Keep world object records separate from owned card copies. `WorldObjectState`
   tracks placement and study. `CardCollectionState` tracks copies and counts.
-  Actions that affect both go through an `AlchemyManager` transaction.
+  Actions that affect both go through an `CardManager` transaction.
 - Keep mutation behind the owning system's command methods. UI and render helpers
   read snapshots/view models and emit intent; they do not edit the card collection, battle
   state, another controller's selection state or cached Resources directly.
@@ -138,7 +138,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 ## World and scene boundaries
 
 - The overworld is native 2D. Author zones in saved scenes with `TileMapLayer`,
-  `Marker2D`, reusable prop/NPC scenes and editable collision shapes. Keep the Hex
+  `Marker2D`, reusable prop/NPC scenes and editable collision shapes. Keep the Battle
   board's 3D rendering isolated from overworld physics and coordinates.
 - Scene files own terrain cells, object transforms, walls, water boundaries and
   spawn points. Never recreate authored zone layouts in `_ready`, a map-specific
@@ -154,7 +154,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   called by editor previews must support `@tool`; verify opening the actual zone
   in the editor, not only running the game.
 
-- Zone scenes supply terrain bounds, spawn markers and placements. Shared movement, alchemy and puzzle code must not contain
+- Zone scenes supply terrain bounds, spawn markers and placements. Shared movement, collection and puzzle code must not contain
   Meadow coordinates, concrete NPC names, test-scene paths or content-specific flags.
 - Include scene/region identity in persistent object IDs and spatial queries.
   Coordinates alone are not a global identity. Never satisfy a puzzle or occupancy
@@ -163,7 +163,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   `is_ground_walkable_at` checks terrain and `has_placement_obstacle_in_cells`
   checks whether something blocks placement. Use `size_in_cells` for grid
   dimensions and `world_position` for global pixel coordinates.
-- Controllers coordinate the nodes and lifecycle they own. `WorldController`
+- Controllers coordinate the nodes and lifecycle they own. `MeadowTestWorld`
   opens the starting zone, `ZoneController` owns terrain and refreshes
   scene spawns, and `PlayerController` coordinates input and movement.
   `SceneManager` owns player placement and configures movement and camera bounds
@@ -173,7 +173,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
   sprite resources. `CardActionManager` selects and runs the actions assigned
   to the active card. Reusable action assets live in `Resources/CardActions`.
 - A `WorldSpriteResource` supplies its own key and grid dimensions for spawning.
-  Assign any card association separately for alchemy. Spawn code uses the sprite
+  Assign any card association separately for collection. Spawn code uses the sprite
   key, trigger, grid dimensions and actor scene.
 - Keep input and movement on the reusable Player scene. A zone supplies its
   walkable terrain through an explicit binding. Verify a Player placed directly
@@ -186,9 +186,9 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Presentation scenes do not silently register or migrate gameplay state in `_ready`.
   Make that ownership explicit in a world/session service.
 
-## Hex engine and UI
+## Battle engine and UI
 
-- Native GDScript domain services in `Scripts/Hex/Rules` own battle rules;
+- Native GDScript domain services in `Scripts/Battle/Rules` own battle rules;
   Godot UI owns rendering and input presentation. Send structured
   commands and render structured results/events. Do not duplicate legality in UI as
   a second authority or infer game outcomes from animation completion.
@@ -264,7 +264,7 @@ Existing code is evidence of current behavior, not permission to repeat its flaw
 - Godot can report script errors while the process exits successfully. Check both
   process status and runtime error output. Give every standalone test a timeout and
   clean up actors/resources on success and failure.
-- Run affected checks from `.github/workflows/hex.yml`; report what actually ran and
+- Run affected checks from `.github/workflows/battle.yml`; report what actually ran and
   remaining gaps. Compilation is not proof an extension loads on another OS. A
   queued runner is not a failed game test; inspect the specific job/annotation.
 - Keep documentation, authored Resources, generated presentations and behavior in

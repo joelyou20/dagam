@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/mythicat_portraits.tres" id="portraits"]
+
+[sub_resource type="Resource" id="Emerges"]
+script = ExtResource("entry")
+id = "emerges"
+text = Array[String](["A tiny squeak!", "It catches itself in midair and trills."])
+line_expressions = Array[StringName]([&"startled", &"joyful"])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "mythicat_released"
+npc_name = "Mythicat"
+entries = Array[ExtResource("entry")]([SubResource("Emerges")])
+portraits = ExtResource("portraits")

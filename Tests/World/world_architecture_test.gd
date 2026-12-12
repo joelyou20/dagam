@@ -1,5 +1,5 @@
 extends Node
-const ObjectState = preload("res://Scripts/Alchemy/WorldObjectState.gd")
+const ObjectState = preload("res://Scripts/World/WorldObjectState.gd")
 var checks := 0
 
 func _ready() -> void:
@@ -13,15 +13,15 @@ func check(value: bool, message: String) -> void:
 		get_tree().quit(1)
 
 func run() -> void:
-	var manager = get_tree().root.get_node("AlchemyManager")
+	var manager = get_tree().root.get_node("CardManager")
 
 	manager.save_path = "user://world-architecture.json"
 	manager.load_collection({}, false)
 	var first = load("res://Tests/World/Fixtures/AuthoredLowlands.tscn").instantiate()
 	var second = load("res://Tests/World/Fixtures/AuthoredHighlands.tscn").instantiate()
 
-	var a: AlchemyItem = first.get_node("Objects").get_child(0)
-	var b: AlchemyItem = second.get_node("Objects").get_child(0)
+	var a: InscribableItem = first.get_node("Objects").get_child(0)
+	var b: InscribableItem = second.get_node("Objects").get_child(0)
 	var player_data := PlayerManager.player
 
 	PlayerManager.player = null

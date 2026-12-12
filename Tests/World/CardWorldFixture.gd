@@ -18,9 +18,9 @@ func pause(seconds := 0.12) -> void:
 	await get_tree().create_timer(seconds).timeout
 
 func grant(item: String, count := 1) -> void:
-	AlchemyManager.apply_and_save(
+	CardManager.apply_and_save(
 		func():
-			AlchemyManager.grant_cards_for_object(item, count)
+			CardManager.grant_cards_for_object(item, count)
 
 			return {"ok": true}
 	)
@@ -55,7 +55,7 @@ func free_point() -> Vector2:
 	return Vector2.INF
 
 func physical(item_id: String) -> Dictionary:
-	for object in AlchemyManager.world_objects.records.values():
+	for object in CardManager.world_objects.records.values():
 		if object.item == item_id and object.state == "physical":
 			return object
 

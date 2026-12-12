@@ -1,6 +1,6 @@
 # Native battle migration
 
-`Scripts/Hex/HexSession.gd` now uses GDScript services in `Scripts/Hex/Rules`.
+`Scripts/Battle/BattleSession.gd` now uses GDScript services in `Scripts/Battle/Rules`.
 The JavaScript rules, QuickJS extension, compiled binaries and Node build/lint
 pipeline have been removed. There is one Godot project and one rules authority.
 No JavaScript interpreter or compatibility evaluator is involved.
@@ -21,9 +21,9 @@ limits and pending interactions are validated before a candidate becomes live.
 
 ## Preserved reference evidence
 
-The JSON fixtures in `Tests/Hex/Native/fixtures` were recorded from the original
+The JSON fixtures in `Tests/Battle/Native/fixtures` were recorded from the original
 engine at develop commit `ff86dd8` using the temporary migration generator preserved
-in commit `410c17a` (`tools/hex/native_reference.cjs`). They are frozen behavioral
+in commit `410c17a` (`tools/battle/native_reference.cjs`). They are frozen behavioral
 baselines, not a second content-authoring source. To investigate an intentional
 change, inspect those commits rather than restoring a JavaScript runtime dependency.
 Do not regenerate expected results from the new implementation merely to pass a test.
@@ -40,10 +40,10 @@ After importing the project, run the standalone native tests through the error-a
 runner, for example:
 
 ```sh
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/card_traces_test.gd
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/session_test.gd
-python tools/ci/run_godot.py -- --script res://Tests/Hex/Native/view_test.gd
-python tools/ci/run_godot.py --timeout 300 -- --script res://Tests/Hex/Native/self_play_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Battle/Native/card_traces_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Battle/Native/session_test.gd
+python tools/ci/run_godot.py -- --script res://Tests/Battle/Native/view_test.gd
+python tools/ci/run_godot.py --timeout 300 -- --script res://Tests/Battle/Native/self_play_test.gd
 ```
 
 `self_play_test.gd` partitions the complete current roster across four seeded mirror

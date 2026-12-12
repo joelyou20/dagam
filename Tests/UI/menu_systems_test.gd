@@ -17,16 +17,16 @@ func frames() -> void:
 	await get_tree().process_frame
 
 func run() -> void:
-	AlchemyManager.save_path = "user://menu-systems.json"
-	AlchemyManager.load_collection({}, false)
-	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
-	var world = load("res://Scenes/Root.tscn").instantiate()
+	CardManager.save_path = "user://menu-systems.json"
+	CardManager.load_collection({}, false)
+	check(CardManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
+	var world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(0.4).timeout
 	await _check_escape()
-	check(AlchemyManager.inscribe("menu/rock", "rock").ok, "Discover a card for preview")
+	check(CardManager.inscribe("menu/rock", "rock").ok, "Discover a card for preview")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await frames()
 	var menu = MenuManager.menu_ui
@@ -85,78 +85,74 @@ func run() -> void:
 		preview.explanation.visible and "Loss" in preview.explanation.text,
 		"Keyword hover explains the rule"
 	)
-	check(AlchemyManager.deck.cards.size() == 20, "Collection starts with a complete training deck")
+	check(CardManager.deck.cards.size() == 20, "Collection starts with a complete training deck")
 	collection.deck_builder.remove_card("IT-001")
-	check(AlchemyManager.deck.cards.size() == 19, "Click deck sprite to remove one copy")
+	check(CardManager.deck.cards.size() == 19, "Click deck sprite to remove one copy")
 	collection.deck_builder.add_card("IT-001")
-	check(AlchemyManager.deck.cards.size() == 20, "Click collection sprite to add a copy")
+	check(CardManager.deck.cards.size() == 20, "Click collection sprite to add a copy")
 	collection.deck_builder.add_card("IT-001")
-	check(AlchemyManager.deck.cards.size() == 20, "Deck cannot exceed twenty")
+	check(CardManager.deck.cards.size() == 20, "Deck cannot exceed twenty")
 	var builder = collection.deck_builder
 
 	builder.selection.get_child(0).mouse_entered.emit()
 	check(collection.preview.visible, "Hovering the selected deck displays its card preview")
 	check(
-		collection.preview.card_id == AlchemyManager.deck.cards[0],
-		"Deck hover previews its own card"
+		collection.preview.card_id == CardManager.deck.cards[0], "Deck hover previews its own card"
 	)
 	builder.deck_action(0)
 	await frames()
 	check(
-		AlchemyManager.deck.entries.size() == 2 and AlchemyManager.deck.cards.is_empty(),
+		CardManager.deck.entries.size() == 2 and CardManager.deck.cards.is_empty(),
 		"New deck starts empty and selected"
 	)
-	var second: String = AlchemyManager.deck.active
+	var second: String = CardManager.deck.active
 
 	builder.name_input.text = "River tricks"
 	builder.rename_deck()
-	check(AlchemyManager.deck.current().name == "River tricks", "Deck can be named")
+	check(CardManager.deck.current().name == "River tricks", "Deck can be named")
 	builder.add_card("IT-001")
-	check(AlchemyManager.deck.cards == ["IT-001"], "The new deck edits independently")
+	check(CardManager.deck.cards == ["IT-001"], "The new deck edits independently")
 	builder.select_deck(0)
-	check(AlchemyManager.deck.cards.size() == 20, "Selecting another deck loads its saved cards")
+	check(CardManager.deck.cards.size() == 20, "Selecting another deck loads its saved cards")
 	builder.select_deck(1)
 	check(
-		AlchemyManager.deck.active == second and AlchemyManager.deck.cards == ["IT-001"],
+		CardManager.deck.active == second and CardManager.deck.cards == ["IT-001"],
 		"Dropdown restores the chosen deck"
 	)
-	var library := AlchemyManager.save_collection()
+	var library := CardManager.save_collection()
 
 	check(
-		AlchemyManager.load_collection(JSON.parse_string(JSON.stringify(library)), false),
+		CardManager.load_collection(JSON.parse_string(JSON.stringify(library)), false),
 		"Multiple named decks survive JSON persistence"
 	)
 	builder.delete_dialog.confirmed.emit()
 	await frames()
 	check(
-		AlchemyManager.deck.entries.size() == 1 and AlchemyManager.deck.cards.size() == 20,
+		CardManager.deck.entries.size() == 1 and CardManager.deck.cards.size() == 20,
 		"Deleting a deck selects the remaining deck"
 	)
-	check(not AlchemyManager.deck.delete(), "The last deck cannot be deleted")
+	check(not CardManager.deck.delete(), "The last deck cannot be deleted")
 
-	var saved := AlchemyManager.save_collection()
+	var saved := CardManager.save_collection()
 
-	check(AlchemyManager.load_collection(saved, false), "Deck round trips through existing save")
+	check(CardManager.load_collection(saved, false), "Deck round trips through existing save")
 	check(
-		AlchemyManager.deck.cards == saved.decks.entries[0].cards,
-		"Saved deck selection survives load"
+		CardManager.deck.cards == saved.decks.entries[0].cards, "Saved deck selection survives load"
 	)
 	var bad: Dictionary = saved.duplicate(true)
 
 	bad.decks.entries[0].cards = ["not-a-card"]
-	check(not AlchemyManager.load_collection(bad, false), "Malformed deck is rejected")
+	check(not CardManager.load_collection(bad, false), "Malformed deck is rejected")
 	check(
-		AlchemyManager.deck.cards == saved.decks.entries[0].cards,
-		"Rejected save preserves prior deck"
+		CardManager.deck.cards == saved.decks.entries[0].cards, "Rejected save preserves prior deck"
 	)
 	bad = saved.duplicate(true)
 	bad.decks.entries[0].cards = 7
 	check(
-		not AlchemyManager.load_collection(bad, false),
-		"Invalid deck value types cannot mutate a save"
+		not CardManager.load_collection(bad, false), "Invalid deck value types cannot mutate a save"
 	)
 	bad.decks.entries[0].cards = ["IT-001", "IT-001", "IT-001"]
-	check(not AlchemyManager.load_collection(bad, false), "Three copies are rejected on load")
+	check(not CardManager.load_collection(bad, false), "Three copies are rejected on load")
 
 	var window := get_window()
 	var original := window.size

@@ -13,8 +13,8 @@ puzzle, Captain Rowan/Liora quest and shopkeeper. Farmer and the original dialog
 characters remain available. The house is another saved 2D zone reached through
 the home door. Player movement and item occupied_cell_sizes share a 32-pixel grid.
 
-Touching the rival starts a standard Hex encounter through the existing battle and
-return flow. Hex retains its 3D board. Defeat or flee restores exploration; victory
+Touching the rival starts a standard Battle encounter through the existing battle and
+return flow. Battle retains its 3D board. Defeat or flee restores exploration; victory
 uses the configured encounter reward. The shop keeps its free testing stock.
 
 `Tests/World/EditorAuthoring.tscn` checks that terrain, collision and placements exist

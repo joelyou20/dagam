@@ -139,7 +139,7 @@ func _check_spawning() -> void:
 		func(point, _ignore, size):
 			occupied_cell_sizes.append(size)
 
-			return GridMath.aligned(point, size)
+			return GridUtil.aligned(point, size)
 	)
 
 	check(
