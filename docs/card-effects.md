@@ -53,7 +53,7 @@ the check also works when resuming a battle.
 
 ## Trigger an independent output
 
-Instance `Scenes/Interactions/TriggerArea.tscn` and edit its shape, required group and
+Instance `Scenes/Interactions/AreaTrigger.tscn` and edit its shape, required group and
 minimum count. It emits `condition_changed(bool)` for qualifying bodies or areas.
 It does not know about doors, rewards or quests.
 
@@ -65,7 +65,7 @@ the configured visibility. Several outputs or doors
 can connect to the same condition without changing the sensor. Use distinct flag
 keys for independent scene instances.
 
-`TriggerWeight.tscn` supplies a monitorable prop area separately from movement
+`WeightTrigger.tscn` supplies a monitorable prop area separately from movement
 collision. This also supports placed objects appearing after entering a zone.
 The Meadow pressure plate wires these reusable pieces in its saved scene. No puzzle
 reward class or map-specific puzzle manager remains.
@@ -78,7 +78,7 @@ test-only adapters translate retired command names and old slot annotations. The
 presentation wording is not an engine contract. The Crate view baseline now includes
 its configured Expendable status, previously omitted by identity-based presentation.
 
-`TriggerArea.tscn` tests occupancy counts, independent areas, latching, flag
+`AreaTrigger.tscn` tests occupancy counts, independent areas, latching, flag
 restoration and a door consuming the flag. Encounter tests cover defeat, fleeing,
 reward rollback, save/resume and one-shot completion. Full-save tests reject malformed
 loads before replacing the current session.

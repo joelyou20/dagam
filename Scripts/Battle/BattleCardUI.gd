@@ -2,7 +2,7 @@ extends Button
 signal inspect(card: Dictionary)
 signal picked(card: Dictionary)
 signal dropped(data: Dictionary, destination: Dictionary)
-const CardAssets = preload("res://Scripts/Content/CardAssets.gd")
+const CardAssets = preload("res://Scripts/Cards/CardAssets.gd")
 var card: Dictionary = {}
 var destination: Dictionary = {}
 var draggable := false

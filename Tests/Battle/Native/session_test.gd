@@ -11,7 +11,20 @@ func _run() -> void:
 
 	_check(session.initialize(), "Native session initializes")
 	_check(session.catalog.cards.size() == 81, "Current catalog has 81 cards")
-	_check(not session.request({"op": "new", "seed": 42}).is_empty(), "Native match starts")
+	_check(
+		not (
+			session
+			. request(
+				{
+					"op": "new",
+					"seed": 42,
+					"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+				}
+			)
+			. is_empty()
+		),
+		"Native match starts"
+	)
 
 	var before: Dictionary = session.request({"op": "save"}).game
 	var openings: Array = JSON.parse_string(

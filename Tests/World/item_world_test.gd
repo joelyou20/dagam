@@ -70,9 +70,6 @@ func run() -> void:
 
 	for node in get_tree().get_nodes_in_group("inscribable_item"):
 		node.show_action_bubble()
-		check(
-			not node.charge_feedback.icon.visible, "Idle interaction has no letter or charge icon"
-		)
 
 		if node.item_id == "lily-sprite":
 			sprite = node

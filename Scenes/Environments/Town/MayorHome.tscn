@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Environments/Town/TownInterior.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Book.tscn" id="Book"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WoodenStool.tscn" id="WoodenStool"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="mayor"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogueInteraction.gd" id="dialogue"]
+[ext_resource type="Resource" path="res://Resources/Dialog/mayor_town.tres" id="words"]
+
+[node name="MayorHome" instance=ExtResource("base")]
+
+[node name="ToTown" parent="." index="3"]
+spawn_point_name = "FromMayorHome"
+
+[node name="Book" parent="Objects" instance=ExtResource("Book")]
+position = Vector2(80, 80)
+source_id = "book"
+
+[node name="WoodenStool" parent="Objects" instance=ExtResource("WoodenStool")]
+position = Vector2(240, 112)
+source_id = "woodenstool"
+
+[node name="Crate" parent="Objects" instance=ExtResource("Crate")]
+position = Vector2(80, 144)
+source_id = "crate"
+
+[node name="Mayor" parent="." instance=ExtResource("mayor")]
+position = Vector2(176, 80)
+script = ExtResource("dialogue")
+dialog = ExtResource("words")

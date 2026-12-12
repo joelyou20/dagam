@@ -85,13 +85,25 @@ func run() -> void:
 		preview.explanation.visible and "Loss" in preview.explanation.text,
 		"Keyword hover explains the rule"
 	)
-	check(CardManager.deck.cards.size() == 20, "Collection starts with a complete training deck")
+	check(CardManager.deck.cards.is_empty(), "Collection starts without a training deck")
+	collection.deck_builder.add_card("IT-004")
+	check(CardManager.deck.cards.is_empty(), "Unowned cards cannot be added")
+	var deck_ids: Array = preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+
+	for id in deck_ids:
+		var item: String = CardManager.cards[id].item_id
+
+		check(CardManager.grant_cards_for_object(item, 1), "A deck card is owned")
+		collection.deck_builder.add_card(id)
+
+	check(CardManager.deck.cards.size() == 20, "A complete owned deck can be built")
 	collection.deck_builder.remove_card("IT-001")
 	check(CardManager.deck.cards.size() == 19, "Click deck sprite to remove one copy")
 	collection.deck_builder.add_card("IT-001")
 	check(CardManager.deck.cards.size() == 20, "Click collection sprite to add a copy")
 	collection.deck_builder.add_card("IT-001")
 	check(CardManager.deck.cards.size() == 20, "Deck cannot exceed twenty")
+
 	var builder = collection.deck_builder
 
 	builder.selection.get_child(0).mouse_entered.emit()
@@ -196,6 +208,7 @@ func run() -> void:
 	get_tree().quit(1 if failures else 0)
 
 func _check_escape() -> void:
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
 	HotbarUI.select(1)
 	check(HotbarUI.selected == 1, "A card is selected before opening Settings")
 	_press_escape()

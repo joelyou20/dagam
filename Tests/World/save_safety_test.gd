@@ -1,6 +1,6 @@
 extends "res://Tests/World/CardWorldFixture.gd"
-const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
-const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
+const SaveFile = preload("res://Scripts/Utils/AtomicSaveFile.gd")
+const Validator = preload("res://Scripts/Managers/GameSnapshotValidator.gd")
 
 func run() -> void:
 	CardManager.save_path = "user://save-safety-cards.json"
@@ -232,7 +232,12 @@ func _check_new_game() -> void:
 	var bytes := FileAccess.get_file_as_bytes(slot_path)
 	var before_reset_scene: Node = SceneManager.current_scene
 
-	check(BattleSessionManager.ensure_match(), "There is battle state to reset")
+	var deck := load("res://Resources/Battle/Rules/meadow_loan.tres") as BattleDeckResource
+
+	check(
+		BattleSessionManager.request({"op": "new", "deck": deck.cards, "seed": 37}).ok,
+		"There is battle state to reset"
+	)
 	check(PlayerManager.rest().ok, "Advance the day before starting over")
 	var blank := BlankCardInventory.basic()
 
@@ -300,6 +305,11 @@ func _check_new_game() -> void:
 		),
 		"New Game resets quests, flags and dialogue"
 	)
+	check(
+		CardManager.deck.cards.is_empty() and CardManager.quantity("IT-010") == 0,
+		"New Game grants no deck or seeds"
+	)
+	check(not HotbarUI.panel.visible, "New Game hides the hotbar")
 	check(BattleSessionManager.save_battle().is_empty(), "New Game clears the current battle state")
 	check(not InteractionHandler.is_blocked(), "The player can interact at the dock")
 	check(FileAccess.get_file_as_bytes(slot_path) == bytes, "New Game preserves the saved slot")

@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://Resources/Cards/butterfly.tres" id="card"]
 [ext_resource type="Resource" path="res://Resources/WorldSprites/Movement/butterfly-patrol.tres" id="movement"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/MeadowPixel/items.png" id="atlas"]
-[ext_resource type="Script" path="res://Scripts/Zones/Spawning/OnZoneVisit.gd" id="spawn_condition"]
+[ext_resource type="Script" path="res://Scripts/Zones/Spawning/OnZoneEnterTrigger.gd" id="spawn_condition"]
 
 [sub_resource type="Resource" id="SpawnCondition"]
 script = ExtResource("spawn_condition")
@@ -24,6 +24,7 @@ inscription_card = ExtResource("card")
 actor_scene = ExtResource("scene")
 trigger_object_keys = PackedStringArray("flower", "lily")
 spawn_condition = SubResource("SpawnCondition")
+frequency = 1
 spawn_chance = 0.35
 allow_source_cell = false
 movement = ExtResource("movement")

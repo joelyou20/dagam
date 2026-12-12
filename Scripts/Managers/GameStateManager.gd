@@ -1,7 +1,6 @@
 extends Node
-const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
-const StartingCollection = preload("res://Scripts/Cards/StartingCollection.gd")
-const Validator = preload("res://Scripts/Persistence/GameSnapshotValidator.gd")
+const SaveFile = preload("res://Scripts/Utils/AtomicSaveFile.gd")
+const Validator = preload("res://Scripts/Managers/GameSnapshotValidator.gd")
 const SLOT_COUNT := 3
 const LEGACY_SAVE_PATH := "user://savegame.dat"
 const STARTING_ZONE := "res://Scenes/Environments/FerryDock.tscn"
@@ -158,10 +157,7 @@ func start_new_game() -> bool:
 
 	var started := await _replace_session(
 		{
-			"collection":
-			StartingCollection.snapshot(
-				PlayerManager.player.max_stamina, CardManager.card_for_item
-			),
+			"collection": CardManager.collection_snapshot(true),
 			"battle": {},
 			"dialogs": {},
 			"flags": FlagManager.starting_flags(),

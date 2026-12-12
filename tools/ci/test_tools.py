@@ -102,7 +102,7 @@ class StyleDiscoveryTests(unittest.TestCase):
             legacy.parent.mkdir(parents=True)
             legacy.write_text("Scripts/Old.gd\n")
             for name in [
-                "Scripts/Content/New.gd",
+                "Scripts/Cards/New.gd",
                 "Tests/Battle/New.gd",
                 "Scripts/Old.gd",
             ]:
@@ -112,7 +112,7 @@ class StyleDiscoveryTests(unittest.TestCase):
             paths = [
                 path.relative_to(root).as_posix() for path in maintained_gdscript(root)
             ]
-            self.assertEqual(paths, ["Scripts/Content/New.gd", "Tests/Battle/New.gd"])
+            self.assertEqual(paths, ["Scripts/Cards/New.gd", "Tests/Battle/New.gd"])
 
 
 if __name__ == "__main__":

@@ -27,7 +27,13 @@ func frames():
 
 func start(seed: int):
 	game.paused = false
-	game._command({"op": "new", "seed": seed})
+	game._command(
+		{
+			"op": "new",
+			"seed": seed,
+			"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+		}
+	)
 	await frames()
 
 func run() -> void:
@@ -45,8 +51,8 @@ func open_coin_prompt() -> bool:
 	game = load("res://Scenes/Battle/Battle.tscn").instantiate()
 	add_child(game)
 	await frames()
-	game.set_battle_active(true)
 	await start(42)
+	game.set_battle_active(true)
 	ui = game.opening
 
 	if not check(

@@ -1,5 +1,6 @@
 extends CanvasLayer
 const Slot = preload("res://Scripts/UI/HotbarSlot.gd")
+const UNLOCK_FLAG := "cards/hotbar-unlocked"
 var actions = preload("res://Scripts/Managers/CardActionManager.gd").new()
 var row: HBoxContainer
 var panel: PanelContainer
@@ -19,6 +20,7 @@ func _ready() -> void:
 	paper.shadow_color = Color(0, 0, 0, 0.3)
 	paper.shadow_size = 6
 	panel.add_theme_stylebox_override("panel", paper)
+	panel.hide()
 	add_child(panel)
 	row = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
@@ -39,6 +41,7 @@ func collection_ui() -> Node:
 func _process(_delta: float) -> void:
 	var collection := collection_ui()
 
+	panel.visible = is_unlocked()
 	visible = (
 		is_instance_valid(PlayerManager.get_player_node())
 		and not BattleSessionManager.is_battle_open()
@@ -83,11 +86,15 @@ func _resize() -> void:
 	panel.reset_size()
 	panel.position = Vector2((screen.x - panel.size.x) * 0.5, screen.y - panel.size.y - 10)
 
+static func is_unlocked() -> bool:
+	return FlagManager.is_flag_set(UNLOCK_FLAG)
+
 func accepts(data: Variant) -> bool:
 	var collection := collection_ui()
 
 	return (
 		visible
+		and is_unlocked()
 		and collection != null
 		and UIManager.top() == collection
 		and collection.visible
@@ -114,14 +121,19 @@ func resolve(card_id: String) -> Dictionary:
 	}
 
 func select(index: int) -> void:
-	if index < 0 or index >= 10 or UIManager.has_open_ui():
+	if not is_unlocked() or index < 0 or index >= 10 or UIManager.has_open_ui():
 		return
 
 	selected = -1 if selected == index else index
 	refresh()
 
 func held_card() -> Dictionary:
-	if selected < 0 or BattleSessionManager.is_battle_open() or UIManager.has_open_ui():
+	if (
+		not is_unlocked()
+		or selected < 0
+		or BattleSessionManager.is_battle_open()
+		or UIManager.has_open_ui()
+	):
 		return {}
 
 	var id: String = CardManager.quick_slots[selected]
@@ -134,6 +146,9 @@ func use_facing(player: CharacterBody2D) -> bool:
 	return not card.is_empty() and actions.use_card(card.id, player)
 
 func equip_card(card_id: String) -> void:
+	if not is_unlocked():
+		return
+
 	var index := CardManager.quick_slots.find(card_id)
 
 	if index < 0:
@@ -153,7 +168,13 @@ func stow() -> void:
 		refresh()
 
 func _input(event: InputEvent) -> void:
-	if not visible or not event is InputEventKey or not event.pressed or event.echo:
+	if (
+		not visible
+		or not is_unlocked()
+		or not event is InputEventKey
+		or not event.pressed
+		or event.echo
+	):
 		return
 
 	if (

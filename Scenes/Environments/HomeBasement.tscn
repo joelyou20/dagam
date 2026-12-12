@@ -19,6 +19,8 @@
 [ext_resource type="Resource" path="res://Resources/Cards/rock.tres" id="19_7faer"]
 [ext_resource type="Script" path="res://Scripts/World/ItemSources.gd" id="20_nliun"]
 [ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="21_hwflw"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WorldItemVisual.tscn" id="ladder_visual"]
+[ext_resource type="Resource" path="res://Resources/Cards/ladder.tres" id="ladder"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Items/CardPickup.tscn" id="card_pickup"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/InscribableItem.tscn" id="inscribable_item"]
@@ -26,7 +28,6 @@
 [ext_resource type="Resource" path="res://Resources/Cards/ladder.tres" id="ladder_card"]
 
 [ext_resource type="PackedScene" path="res://Scenes/Items/CompanionCrystal.tscn" id="crystal"]
-[ext_resource type="Resource" path="res://Resources/Dialog/mythicat_released.tres" id="mythicat_dialog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_b6sd7"]
 size = Vector2(832, 64)
@@ -240,8 +241,6 @@ card_resource = ExtResource("9_c55mr")
 
 [node name="CompanionCrystal" parent="Objects" instance=ExtResource("crystal")]
 position = Vector2(560, 272)
-released_flag = "cottage/mythicat-released"
-reveal_dialog = ExtResource("mythicat_dialog")
 
 [node name="ItemSources" type="Node2D" parent="." unique_id=118038269 node_paths=PackedStringArray("authored")]
 script = ExtResource("20_nliun")
@@ -290,6 +289,9 @@ script = ExtResource("21_hwflw")
 target_scene = "res://Scenes/Environments/PlayerHome.tscn"
 spawn_point_name = "FromBasement"
 interaction_priority = 5
+
+[node name="Ladder" parent="ToHome" instance=ExtResource("ladder_visual")]
+card_resource = ExtResource("ladder")
 
 [node name="Area2D" type="Area2D" parent="ToHome" unique_id=485964649]
 collision_layer = 0

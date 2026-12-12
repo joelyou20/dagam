@@ -1,4 +1,4 @@
-class_name OnPlayerApproach
+class_name OnPlayerApproachTrigger
 extends SpawnCondition
 
 @export_range(1.0, 512.0) var radius_pixels := 96.0

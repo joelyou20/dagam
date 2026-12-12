@@ -1,12 +1,26 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scripts/World/CompanionCrystal.gd" id="script"]
+[ext_resource type="Script" path="res://Scripts/Triggers/TriggerInteract.gd" id="trigger"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Items/companion-crystal.png" id="crystal"]
-[ext_resource type="SpriteFrames" path="res://Resources/Characters/mythicat_frames.tres" id="frames"]
 [ext_resource type="PackedScene" path="res://Scenes/Interactions/InteractionSensor.tscn" id="sensor"]
+[ext_resource type="Script" path="res://Scripts/Zones/Spawning/SpawnOutput.gd" id="output"]
+[ext_resource type="Script" path="res://Scripts/Zones/Spawning/SpawnReveal.gd" id="reveal"]
+[ext_resource type="Script" path="res://Scripts/Zones/Spawning/SpawnRule.gd" id="rule"]
+[ext_resource type="Script" path="res://Scripts/Zones/Spawning/OnInteractTrigger.gd" id="condition"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Mythicat.tscn" id="companion"]
+[ext_resource type="Resource" path="res://Resources/Dialog/mythicat_released.tres" id="dialog"]
+
+[sub_resource type="Resource" id="Interact"]
+script = ExtResource("condition")
+
+[sub_resource type="Resource" id="Release"]
+script = ExtResource("rule")
+actor_scene = ExtResource("companion")
+spawn_condition = SubResource("Interact")
+frequency = 2
 
 [node name="CompanionCrystal" type="Node2D"]
-script = ExtResource("script")
+script = ExtResource("trigger")
 interaction_priority = 5
 texture_filter = 1
 
@@ -15,10 +29,20 @@ position = Vector2(0, -13)
 texture = ExtResource("crystal")
 hframes = 2
 
-[node name="Companion" type="AnimatedSprite2D" parent="."]
-visible = false
-position = Vector2(42, -26)
-sprite_frames = ExtResource("frames")
-animation = &"hover"
-
 [node name="Area2D" parent="." instance=ExtResource("sensor")]
+
+[node name="Spawn" type="Node" parent="." node_paths=PackedStringArray("trigger", "parent_for_actor")]
+script = ExtResource("output")
+trigger = NodePath("..")
+parent_for_actor = NodePath("..")
+rule = SubResource("Release")
+spawn_id = "mythicat-crystal"
+released_flag = "cottage/mythicat-released"
+disable_trigger_after_attempt = true
+
+[node name="Reveal" type="Node" parent="." node_paths=PackedStringArray("output", "shell")]
+script = ExtResource("reveal")
+output = NodePath("../Spawn")
+shell = NodePath("../Crystal")
+reveal_dialog = ExtResource("dialog")
+emergence_offset = Vector2(-42, 14)

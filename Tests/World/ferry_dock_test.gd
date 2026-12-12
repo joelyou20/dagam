@@ -5,7 +5,7 @@ const LESSON_QUEST := "FIRST_INSCRIPTIONS"
 const AREAS := ["FerryDock", "ForestPath", "HomeExterior", "PlayerHome", "HomeBasement"]
 const RETURN_MARKERS := {
 	"FerryDock": ["PlayerSpawn", "FromForest"],
-	"ForestPath": ["PlayerSpawn", "FromDock", "FromHome"],
+	"ForestPath": ["PlayerSpawn", "FromDock", "FromHome", "FromTown"],
 	"HomeExterior": ["PlayerSpawn", "FromForest", "FromHome"],
 	"PlayerHome": ["PlayerSpawn", "FromGarden", "FromBasement"],
 	"HomeBasement": ["PlayerSpawn", "FromHome"]
@@ -47,6 +47,7 @@ func run() -> void:
 	await _check_cellar_key()
 	await _check_mythicat_release()
 	await _check_axe_shortcut()
+	await _check_town()
 	await _check_travel()
 	await _check_inscription_and_rest()
 	await _check_save_return()
@@ -186,7 +187,10 @@ func _check_mayor_escort() -> void:
 	var state_before := CardManager.collection_snapshot()
 	var refused := CardManager.inscribe("dock/no-blank", "rock")
 
-	check(not refused.ok and "Blank Card" in refused.message, "Inscription requires a blank card")
+	check(
+		not refused.ok and refused.reason == "missing_blank" and not refused.has("message"),
+		"Inscription requires a blank card"
+	)
 	check(
 		CardManager.collection_snapshot() == state_before,
 		"Missing a blank leaves the source, stamina and collection unchanged"
@@ -229,10 +233,20 @@ func _check_mayor_escort() -> void:
 		await SceneManager.load_scene(AREA_ROOT + "PlayerHome.tscn", false, false, "FromGarden"),
 		"The player reaches the cottage with the Mayor"
 	)
-	check(FlagManager.is_flag_set("mayor/escort-finished"), "Entering the cottage ends the escort")
+	await pause()
+	check(DialogManager.current_dialogue_id() == "cottage_arrival", "The Mayor welcomes you home")
+
+	while DialogManager.is_showing_dialog():
+		_press_dialog_advance()
+
+	check(FlagManager.is_flag_set("mayor/escort-finished"), "The farewell ends the escort")
 	check(
 		await SceneManager.load_scene(AREA_ROOT + "HomeExterior.tscn", false, false, "FromHome"),
 		"The player can leave the cottage again"
+	)
+	check(
+		player.global_position == GridUtil.snap(player.global_position, Vector2i.ONE),
+		"The cottage exit starts on a grid cell"
 	)
 	check(
 		not SceneManager.current_scene.get_node("Characters/Mayor").visible,
@@ -317,7 +331,15 @@ func _check_inscription_lesson() -> void:
 	)
 	check(CardManager.blank_cards.quantity(blanks) == 1, "Four inscriptions spend four blanks")
 	await pause()
-	check(not quest_hud.visible, "Completed quest is removed from the HUD")
+	check(quest_hud.visible, "Completed quest remains tracked")
+	var title: Label = quest_hud.get_node("QuestText/Title")
+
+	check(title.text == "✓ First Inscriptions", "Completed quest shows a check mark")
+	check(
+		title.get_theme_color("font_color").g > title.get_theme_color("font_color").r,
+		"Completed quest is green"
+	)
+	check(QuestManager.valid_quests(QuestManager.save_quests()), "Completed tracking can be saved")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	check(
 		collection.blank_card_labels[blanks.id].text.ends_with("1"), "Collection shows spent blanks"
@@ -389,7 +411,7 @@ func _check_authored_scene(area: String) -> void:
 
 	check(ids.size() >= 2, area + " has inscribable subjects")
 
-	for marker_name in RETURN_MARKERS[area]:
+	for marker_name in RETURN_MARKERS.get(area, ["PlayerSpawn", "FromTown"]):
 		var marker := zone.get_node_or_null(marker_name) as Marker2D
 
 		check(marker != null, area + " saves return marker " + marker_name)
@@ -424,7 +446,7 @@ func _check_live_area(area: String) -> void:
 	check(not reachable.is_empty(), area + " player spawn has physical clearance")
 	_visited[area] = reachable.size()
 
-	for marker_name in RETURN_MARKERS[area]:
+	for marker_name in RETURN_MARKERS.get(area, ["PlayerSpawn", "FromTown"]):
 		var marker: Marker2D = zone.get_node(marker_name)
 		var cell := zone.terrain.local_to_map(zone.terrain.to_local(marker.global_position))
 
@@ -587,7 +609,7 @@ func _check_cellar_key() -> void:
 		"Investigating the garden key latches its persistent flag"
 	)
 	check(not key.visible, "The claimed key no longer remains as an interactable pickup")
-	DialogManager.dialog_ui.hide_ui()
+	check(not DialogManager.is_showing_dialog(), "Key pickup is silent")
 	check(
 		await SceneManager.load_scene(AREA_ROOT + "PlayerHome.tscn", false, false, "FromGarden"),
 		"The key does not depend on the garden scene staying loaded"
@@ -605,14 +627,100 @@ func _check_cellar_key() -> void:
 		"The unlocked cellar transition uses its saved stair landing"
 	)
 
+func _check_town() -> void:
+	var forest_path := AREA_ROOT + "ForestPath.tscn"
+	var town_path := AREA_ROOT + "Town.tscn"
+
+	check(await SceneManager.load_scene(forest_path, false, false), "Load the forest trail")
+	var forest_exit: Interactable = SceneManager.current_scene.get_node("ToTown")
+
+	SceneManager.position_player(forest_exit.global_position)
+	await pause(.9)
+	check(SceneManager.current_scene.scene_file_path == town_path, "The north trail enters town")
+	var houses := [
+		"MayorHome",
+		"MagicCatHome",
+		"NaturalistHome",
+		"FamilyHome",
+		"FishermanHome",
+		"Workshop",
+		"GuestHouse"
+	]
+
+	for house in houses:
+		var town := SceneManager.current_scene as ZoneController
+		var door: Interactable = town.get_node("To" + house)
+
+		if house == houses[0]:
+			var reachable := _reachable_cells(town)
+
+			for name in houses:
+				check(
+					_can_reach_exit(town, reachable, town.get_node("To" + name)),
+					"The town path reaches " + name
+				)
+
+		await aim(door.global_position)
+		check(player.get_node("Interact").current_target == door, "E can target " + house)
+		check(player.get_node("Interact").can_interact, "The player can interact at " + house)
+		check(not InteractionHandler.is_blocked(), "Town exploration input is active")
+		player.get_node("Interact")._interact_with_world()
+		check(SceneManager.is_loading, "Interaction begins the transition into " + house)
+
+		while SceneManager.is_loading:
+			await SceneManager.transition_finished
+
+		var interior := SceneManager.current_scene as ZoneController
+
+		check(
+			interior.scene_file_path == AREA_ROOT + "Town/" + house + ".tscn",
+			"The door opens " + house
+		)
+		check(interior.get_node("Objects").get_child_count() >= 3, house + " is furnished")
+
+		if house == "MayorHome":
+			var mayor := interior.get_node("Mayor") as DialogueInteraction
+
+			check(mayor.visible, "The Mayor has returned to his own house")
+			mayor.interact()
+			check(DialogManager.current_dialogue_id() == "mayor_town", "The Mayor talks in town")
+			DialogManager.dialog_ui.hide_ui()
+
+		var to_town: Interactable = interior.get_node("ToTown")
+
+		SceneManager.position_player(to_town.global_position)
+		await pause(.9)
+		check(SceneManager.current_scene.scene_file_path == town_path, house + " exits to town")
+		check(
+			(
+				player.global_position
+				== SceneManager.current_scene.get_node("From" + house).global_position
+			),
+			"Leaving " + house + " returns to its own entrance"
+		)
+
+	var to_forest: Interactable = SceneManager.current_scene.get_node("ToForest")
+
+	SceneManager.position_player(to_forest.global_position)
+	await pause(.9)
+	check(SceneManager.current_scene.scene_file_path == forest_path, "Town returns to the forest")
+	check(
+		player.global_position == SceneManager.current_scene.get_node("FromTown").global_position,
+		"Town returns to the north trail's grid landing"
+	)
+
 func _check_mythicat_release() -> void:
 	var crystal := SceneManager.current_scene.get_node("Objects/CompanionCrystal") as Interactable
-	var companion := crystal.get_node("Companion") as AnimatedSprite2D
+	var companion := crystal.get_node_or_null("Companion") as AnimatedSprite2D
 
-	check(crystal.is_interactable() and not companion.visible, "The crystal contains the Mythicat")
+	check(crystal.is_interactable() and companion == null, "The crystal contains the Mythicat")
 	crystal.interact()
 	await pause(.6)
-	check(companion.visible and companion.is_playing(), "The Mythicat emerges and hovers")
+	companion = crystal.get_node_or_null("Companion") as AnimatedSprite2D
+	check(
+		companion != null and companion.visible and companion.is_playing(),
+		"The Mythicat emerges and hovers"
+	)
 	check(not crystal.is_interactable(), "The crystal reveal is one-time")
 	check(DialogManager.current_dialogue_id() == "mythicat_released", "The reveal opens portraits")
 	check(DialogManager.dialog_ui.portrait.texture != null, "The Mythicat has an in-game portrait")
@@ -652,6 +760,7 @@ func _check_axe_shortcut() -> void:
 	await pause()
 	check(_reachable_cells(forest).has(glade_cell), "The hidden trail still leads to the flower")
 	check(not _clear_at(log_cell), "The shortcut is physically blocked by the log")
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
 	HotbarUI.equip_card(card_id)
 	await aim(log_cell, Vector2.DOWN)
 	player.get_node("Movement").facing_direction = Vector2.UP

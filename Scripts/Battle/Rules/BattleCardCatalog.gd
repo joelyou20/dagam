@@ -1,7 +1,7 @@
 class_name BattleCardCatalog
 extends RefCounted
 ## Read-only rules identity, adapted once from the authoritative authored Resources.
-const CardCatalog = preload("res://Scripts/Content/CardCatalog.gd")
+const CardCatalog = preload("res://Scripts/Cards/CardCatalog.gd")
 var errors: Array[String] = []
 var _cards_by_id: Dictionary = {}
 var _effects: Dictionary = {}

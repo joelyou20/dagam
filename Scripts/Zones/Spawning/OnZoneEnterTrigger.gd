@@ -1,4 +1,4 @@
-class_name OnZoneVisit
+class_name OnZoneEnterTrigger
 extends SpawnCondition
 ## The spawner remembers the result for each source for the current day.
 

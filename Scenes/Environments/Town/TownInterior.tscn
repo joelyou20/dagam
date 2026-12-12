@@ -1,0 +1,62 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="zone"]
+[ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="tiles"]
+[ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="door"]
+
+[ext_resource type="Script" path="res://Scripts/World/ItemSources.gd" id="sources"]
+
+[sub_resource type="CircleShape2D" id="ExitArea"]
+radius = 18.0
+
+[node name="TownInterior" type="Node2D" node_paths=PackedStringArray("terrain", "spawn")]
+y_sort_enabled = true
+texture_filter = 1
+script = ExtResource("zone")
+terrain = NodePath("Ground")
+spawn = NodePath("PlayerSpawn")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
+tile_map_data = PackedByteArray("AAAAAAAAAwAPAAIABAAAAAEAAgAAAAAAAAAAAAIAAgAAAAAAAAAAAAMAAgAAAAAAAAAAAAQAAgAAAAAAAAAAAAUAAgAAAAAAAAAAAAYAAgAAAAAAAAAAAAcAAgAAAAAAAAABAAAAAwAPAAIABAABAAEAAgAAAAAAAAABAAIAAgAAAAAAAAABAAMAAgAAAAAAAAABAAQAAgAAAAAAAAABAAUAAgAAAAAAAAABAAYAAgAAAAAAAAABAAcAAgAAAAAAAAACAAAAAwAPAAIABAACAAEAAgAAAAAAAAACAAIAAgAAAAAAAAACAAMAAgAAAAAAAAACAAQAAgAAAAAAAAACAAUAAgAAAAAAAAACAAYAAgAAAAAAAAACAAcAAgAAAAAAAAADAAAAAwAPAAIABAADAAEAAgAAAAAAAAADAAIAAgAAAAAAAAADAAMAAgAAAAAAAAADAAQAAgAAAAAAAAADAAUAAgAAAAAAAAADAAYAAgAAAAAAAAADAAcAAgAAAAAAAAAEAAAAAwAPAAIABAAEAAEAAgAAAAAAAAAEAAIAAgAAAAAAAAAEAAMAAgAAAAAAAAAEAAQAAgAAAAAAAAAEAAUAAgAAAAAAAAAEAAYAAgAAAAAAAAAEAAcAAgAAAAAAAAAFAAAAAwAPAAIABAAFAAEAAgAAAAAAAAAFAAIAAgAAAAAAAAAFAAMAAgAAAAAAAAAFAAQAAgAAAAAAAAAFAAUAAgAAAAAAAAAFAAYAAgAAAAAAAAAFAAcAAgAAAAAAAAAGAAAAAwAPAAIABAAGAAEAAgAAAAAAAAAGAAIAAgAAAAAAAAAGAAMAAgAAAAAAAAAGAAQAAgAAAAAAAAAGAAUAAgAAAAAAAAAGAAYAAgAAAAAAAAAGAAcAAgAAAAAAAAAHAAAAAwAPAAIABAAHAAEAAgAAAAAAAAAHAAIAAgAAAAAAAAAHAAMAAgAAAAAAAAAHAAQAAgAAAAAAAAAHAAUAAgAAAAAAAAAHAAYAAgAAAAAAAAAHAAcAAgAAAAAAAAAIAAAAAwAPAAIABAAIAAEAAgAAAAAAAAAIAAIAAgAAAAAAAAAIAAMAAgAAAAAAAAAIAAQAAgAAAAAAAAAIAAUAAgAAAAAAAAAIAAYAAgAAAAAAAAAIAAcAAgAAAAAAAAAJAAAAAwAPAAIABAAJAAEAAgAAAAAAAAAJAAIAAgAAAAAAAAAJAAMAAgAAAAAAAAAJAAQAAgAAAAAAAAAJAAUAAgAAAAAAAAAJAAYAAgAAAAAAAAAJAAcAAgAAAAAAAAA=")
+tile_set = ExtResource("tiles")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(176, 176)
+
+[node name="FromTown" type="Marker2D" parent="."]
+position = Vector2(176, 176)
+
+[node name="ToTown" type="Node2D" parent="."]
+position = Vector2(176, 240)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town.tscn"
+spawn_point_name = "PlayerSpawn"
+interaction_priority = 4
+auto_transition = true
+
+[node name="Area2D" type="Area2D" parent="ToTown"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ToTown/Area2D"]
+shape = SubResource("ExitArea")
+
+[node name="ExitSign" type="Label" parent="ToTown"]
+offset_left = -48.0
+offset_right = 48.0
+offset_top = -8.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Town"
+horizontal_alignment = 1
+
+[node name="Objects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ItemSources" type="Node2D" parent="." node_paths=PackedStringArray("authored")]
+script = ExtResource("sources")
+authored = NodePath("../Objects")

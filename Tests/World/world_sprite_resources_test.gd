@@ -10,6 +10,7 @@ func _ready() -> void:
 func run() -> void:
 	_check_sprite_resources()
 	_check_spawning()
+	_check_frequency()
 	_check_movement()
 	_check_record_queries()
 
@@ -47,6 +48,32 @@ func _check_sprite_resources() -> void:
 	)
 	first.free()
 	second.free()
+
+func _check_frequency() -> void:
+	var rule := SpawnRule.new()
+	var rolls := {}
+	var spawner := Spawner.new(rolls, RandomNumberGenerator.new())
+
+	check(
+		spawner.attempt(rule, "repeat") and spawner.attempt(rule, "repeat"),
+		"An always rule repeats without recording attempts"
+	)
+	check(rolls.is_empty(), "Always rules do not add to save history")
+	rule.frequency = SpawnRule.TriggerFrequency.DAILY
+	rule.spawn_chance = 0.0
+	var day_one := Spawner.attempt_key(rule, "daily", 1)
+
+	check(not spawner.attempt(rule, day_one), "Zero probability does not spawn")
+	check(spawner.has_attempted(rule, day_one), "A daily miss still uses the day's attempt")
+	rule.spawn_chance = 1.0
+	check(not spawner.attempt(rule, day_one), "A daily rule does not reroll a miss")
+	check(spawner.attempt(rule, Spawner.attempt_key(rule, "daily", 2)), "A new day can roll")
+	rule.frequency = SpawnRule.TriggerFrequency.ONCE
+	var first := Spawner.attempt_key(rule, "release", 1)
+	var later := Spawner.attempt_key(rule, "release", 3)
+
+	check(first == later and spawner.attempt(rule, first), "A once rule uses a permanent key")
+	check(not spawner.attempt(rule, later), "A once rule cannot spawn again on a later day")
 
 func _check_spawning() -> void:
 	var sprite: WorldSpriteResource = Factory.sprite_resource("butterfly").duplicate()
@@ -113,7 +140,7 @@ func _check_spawning() -> void:
 		),
 		"A blocked placement still records the day's attempt"
 	)
-	var approach := OnPlayerApproach.new()
+	var approach := OnPlayerApproachTrigger.new()
 
 	approach.radius_pixels = 32.0
 	check(

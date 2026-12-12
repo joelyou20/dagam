@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ZoneFlag" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Flags/ZoneFlag.gd" id="flag"]
+[ext_resource type="Resource" path="res://Resources/Dialog/cottage_arrival.tres" id="dialog"]
+
+[resource]
+script = ExtResource("flag")
+key = "mayor-arrival"
+zone_scene = "res://Scenes/Environments/PlayerHome.tscn"
+prerequisite_flag = "mayor/escort-started"
+completion_flag = "mayor/escort-finished"
+dialogue = ExtResource("dialog")

@@ -4,6 +4,7 @@ extends Resource
 @export var key := ""
 @export_file("*.tscn") var zone_scene := ""
 @export var prerequisite_flag := ""
+@export var completion_flag := ""
 @export var dialogue: DialogResource
 @export var starts_quest_id := ""
 

@@ -219,7 +219,7 @@ func run() -> void:
 
 	assert(
 		check(
-			quest.objectives[0].is_complete() and not quest.objectives[1].is_complete(),
+			quest.objectives[0].validate_task() and not quest.objectives[1].validate_task(),
 			"Liora's invitation must advance only the first objective"
 		)
 	)
@@ -267,7 +267,7 @@ func run() -> void:
 	assert(
 		check(
 			(
-				quest.objectives[1].is_complete()
+				quest.objectives[1].validate_task()
 				and not "MEADOW_ENCORE" in QuestManager.completed_quests
 			),
 			"Delivering the invitation must not finish the whole quest"

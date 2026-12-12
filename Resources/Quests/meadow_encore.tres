@@ -1,26 +1,44 @@
-[gd_resource type="Resource" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="QuestResource" format=3]
 
 [ext_resource type="Script" path="res://Scripts/Quests/QuestResource.gd" id="quest"]
-[ext_resource type="Script" path="res://Scripts/Quests/QuestObjective.gd" id="objective"]
+[ext_resource type="Script" path="res://Scripts/Quests/Tasks/Task.gd" id="objective"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestReward.gd" id="reward"]
 [ext_resource type="Script" path="res://Scripts/Quests/Rewards/QuestRewardXP.gd" id="xp"]
 
+[ext_resource type="Script" path="res://Scripts/Quests/Tasks/FlagTask.gd" id="flag_task"]
+[ext_resource type="Script" path="res://Scripts/Flags/FlagData.gd" id="flag_data"]
+
+[sub_resource type="Resource" id="Flag0"]
+script = ExtResource("flag_data")
+key = 4
+value = true
+
+[sub_resource type="Resource" id="Flag1"]
+script = ExtResource("flag_data")
+key = 5
+value = true
+
+[sub_resource type="Resource" id="Flag2"]
+script = ExtResource("flag_data")
+key = 6
+value = true
+
 [sub_resource type="Resource" id="Objective0"]
-script = ExtResource("objective")
+script = ExtResource("flag_task")
 id = "meadow_met_liora"
-flag = "MEADOW_MET_LIORA"
+flag = SubResource("Flag0")
 description = "Speak to Liora beside the flowers in the eastern meadow."
 
 [sub_resource type="Resource" id="Objective1"]
-script = ExtResource("objective")
+script = ExtResource("flag_task")
 id = "meadow_invited_rowan"
-flag = "MEADOW_INVITED_ROWAN"
+flag = SubResource("Flag1")
 description = "Deliver Liora's invitation to Captain Rowan by the steps."
 
 [sub_resource type="Resource" id="Objective2"]
-script = ExtResource("objective")
+script = ExtResource("flag_task")
 id = "meadow_encore_finished"
-flag = "MEADOW_ENCORE_FINISHED"
+flag = SubResource("Flag2")
 description = "Return to Liora and ask to see her encore."
 
 [sub_resource type="Resource" id="RewardXP"]

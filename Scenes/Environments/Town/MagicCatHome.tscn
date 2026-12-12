@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Environments/Town/TownInterior.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/CatTree.tscn" id="CatTree"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Book.tscn" id="Book"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Catnip.tscn" id="Catnip"]
+
+[node name="MagicCatHome" instance=ExtResource("base")]
+
+[node name="ToTown" parent="." index="3"]
+spawn_point_name = "FromMagicCatHome"
+
+[node name="CatTree" parent="Objects" instance=ExtResource("CatTree")]
+position = Vector2(80, 80)
+source_id = "cattree"
+
+[node name="Book" parent="Objects" instance=ExtResource("Book")]
+position = Vector2(240, 112)
+source_id = "book"
+
+[node name="Catnip" parent="Objects" instance=ExtResource("Catnip")]
+position = Vector2(80, 144)
+source_id = "catnip"

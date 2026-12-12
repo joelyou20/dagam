@@ -1,5 +1,5 @@
 extends SceneTree
-const Loader = preload("res://Scripts/Content/GameThemeLoader.gd")
+const Loader = preload("res://Scripts/UI/GameThemeLoader.gd")
 
 func _initialize() -> void:
 	call_deferred("run")

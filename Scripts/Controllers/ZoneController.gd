@@ -51,17 +51,25 @@ func _activate_entry_flags() -> void:
 		return
 
 	for flag in entry_flags:
-		if flag == null or flag.zone_scene != scene_file_path or flag.starts_quest_id.is_empty():
+		if flag == null or flag.zone_scene != scene_file_path:
 			continue
 
-		var quest := QuestManager.get_quest_by_id(flag.starts_quest_id)
+		var quest := (
+			QuestManager.get_quest_by_id(flag.starts_quest_id)
+			if not flag.starts_quest_id.is_empty()
+			else null
+		)
+		var completed := (
+			not flag.completion_flag.is_empty() and FlagManager.is_flag_set(flag.completion_flag)
+		)
+		var quest_unavailable := (
+			not flag.starts_quest_id.is_empty()
+			and (quest == null or quest.state != QuestResource.QuestState.OPEN)
+		)
 
-		if quest == null or quest.state != QuestResource.QuestState.OPEN:
+		if completed or quest_unavailable:
 			FlagManager.clear_zone_flag(flag)
-		elif (
-			not flag.prerequisite_flag.is_empty()
-			and FlagManager.is_flag_set(flag.prerequisite_flag)
-		):
+		elif flag.prerequisite_flag.is_empty() or FlagManager.is_flag_set(flag.prerequisite_flag):
 			FlagManager.arm_zone_flag(flag)
 
 	FlagManager.activate_zone_flags(scene_file_path)

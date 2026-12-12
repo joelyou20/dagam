@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Environments/Town/TownInterior.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/FishingPole.tscn" id="FishingPole"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Crate.tscn" id="Crate"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WoodenStool.tscn" id="WoodenStool"]
+
+[node name="FishermanHome" instance=ExtResource("base")]
+
+[node name="ToTown" parent="." index="3"]
+spawn_point_name = "FromFishermanHome"
+
+[node name="FishingPole" parent="Objects" instance=ExtResource("FishingPole")]
+position = Vector2(80, 80)
+source_id = "fishingpole"
+
+[node name="Crate" parent="Objects" instance=ExtResource("Crate")]
+position = Vector2(240, 112)
+source_id = "crate"
+
+[node name="WoodenStool" parent="Objects" instance=ExtResource("WoodenStool")]
+position = Vector2(80, 144)
+source_id = "woodenstool"

@@ -4,7 +4,7 @@ const Output = preload("res://Scripts/Triggers/FlagOutput.gd")
 func run() -> void:
 	CardManager.save_path = "user://trigger-flags.json"
 	check(CardManager.load_collection({}, false), "Collection initializes")
-	var empty := TriggerArea.new()
+	var empty := AreaTrigger.new()
 
 	add_child(empty)
 	FlagManager.set_flag("test/stale")
@@ -20,8 +20,8 @@ func run() -> void:
 	)
 	empty_output.queue_free()
 	empty.queue_free()
-	var first := TriggerArea.new()
-	var second := TriggerArea.new()
+	var first := AreaTrigger.new()
+	var second := AreaTrigger.new()
 	var first_shape := CollisionShape2D.new()
 
 	first_shape.shape = RectangleShape2D.new()

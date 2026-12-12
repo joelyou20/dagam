@@ -20,7 +20,9 @@ func run() -> void:
 	CardManager.save_path = "user://card-storage.json"
 	check(CardManager.load_collection({}, false), "Start with current card-only schema")
 	check(CardManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
-	check(CardManager.quantity("IT-010") == 6, "Starting seeds are six cards")
+	check(CardManager.quantity("IT-010") == 0, "New games grant no seeds")
+	check(CardManager.deck.cards.is_empty(), "New games have no cards in the selected deck")
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
 	check(not CardManager.save_collection().progress.has("seeds"), "No separate seed stock exists")
 	check(
 		CardManager.inscribe("storage/rock", "rock").ok,

@@ -1,9 +1,9 @@
-class_name DistinctInscriptionsObjective
-extends QuestObjective
+class_name DistinctInscriptionsTask
+extends Task
 
 @export_range(1, 100, 1, "or_greater") var required_types := 3
 
-func is_complete() -> bool:
+func validate_task() -> bool:
 	return CardManager.inscribed_item_types.size() >= required_types
 
 func display_description() -> String:

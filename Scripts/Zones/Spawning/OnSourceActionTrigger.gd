@@ -1,4 +1,4 @@
-class_name OnSourceAction
+class_name OnSourceActionTrigger
 extends SpawnCondition
 
 @export var action: StringName = &"pickup"

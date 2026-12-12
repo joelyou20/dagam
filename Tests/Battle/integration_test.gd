@@ -13,6 +13,16 @@ func run() -> void:
 	await pause()
 	check(MenuManager.menu_ui.content_uis.Collection.visible, "Collection opens without battle")
 	MenuManager.hide_menu(true)
+	check(not BattleSessionManager.ensure_match(), "No practice deck is available at game start")
+	var ids: Array = preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+
+	for id in ids:
+		grant(CardManager.cards[id].item_id)
+		check(
+			CardManager.deck.add(id, CardManager.has_card, CardManager.quantity),
+			"Add an owned card"
+		)
+
 	BattleSessionManager.open_battle()
 	await pause()
 	var ui := BattleSessionManager.battle_ui

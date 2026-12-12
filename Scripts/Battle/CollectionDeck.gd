@@ -1,10 +1,7 @@
 extends RefCounted
-## One twenty-card deck. Starter copies remain available as training loans.
+## Saved deck library and collection-based card limits.
 const SIZE := 20
 const COPY_LIMIT := 2
-var starter: Array = JSON.parse_string(
-	FileAccess.get_file_as_string("res://Resources/Battle/item_starter_deck.json")
-)
 var entries: Array = []
 var active := "deck-1"
 var next_id := 2
@@ -15,7 +12,7 @@ var cards: Array:
 		current().cards = value
 
 func _init() -> void:
-	entries = [{"id": active, "name": "Starter", "cards": starter.duplicate()}]
+	entries = [{"id": active, "name": "Deck 1", "cards": []}]
 
 func current() -> Dictionary:
 	for entry in entries:
@@ -105,7 +102,7 @@ func valid_library(data: Variant, has_card: Callable) -> bool:
 	return used.has(data.active)
 
 func available(id: String, owned_quantity: Callable) -> int:
-	return maxi(int(owned_quantity.call(id)), COPY_LIMIT if id in starter else 0)
+	return int(owned_quantity.call(id))
 
 func add(id: String, has_card: Callable, owned_quantity: Callable) -> bool:
 	if (
@@ -134,10 +131,6 @@ func playable(has_card: Callable, owned_quantity: Callable) -> Array:
 
 	for id in cards:
 		if has_card.call(id) and result.count(id) < mini(COPY_LIMIT, available(id, owned_quantity)):
-			result.append(id)
-
-	for id in starter:
-		while result.size() < SIZE and result.count(id) < COPY_LIMIT:
 			result.append(id)
 
 	return result

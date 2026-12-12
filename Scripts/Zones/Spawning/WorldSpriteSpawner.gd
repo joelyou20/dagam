@@ -6,6 +6,7 @@ const SpriteFactory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 var _sprites: Array[WorldSpriteResource]
 var _objects: Dictionary
 var _spawner: Spawner
+var _can_spawn: Callable
 var _day: int
 var _scene: String
 
@@ -20,12 +21,13 @@ func _init(
 ) -> void:
 	_sprites = sprite
 	_objects = objects
-	_spawner = Spawner.new(rolls, random, can_spawn)
+	_spawner = Spawner.new(rolls, random)
+	_can_spawn = can_spawn
 	_day = day
 	_scene = scene
 
 func roll_key(source_id: String, sprite: WorldSpriteResource) -> String:
-	return "%s/%s/day-%d" % [sprite.sprite_key, source_id, _day]
+	return Spawner.attempt_key(sprite, "%s/%s" % [sprite.sprite_key, source_id], _day)
 
 func needs_spawns() -> bool:
 	for source in _objects.values():
@@ -35,7 +37,7 @@ func needs_spawns() -> bool:
 		for sprite in _sprites:
 			if (
 				sprite.matches_source(source, "zone_visit")
-				and not _spawner.has_attempted(roll_key(source.id, sprite))
+				and not _spawner.has_attempted(sprite, roll_key(source.id, sprite))
 			):
 				return true
 
@@ -67,18 +69,22 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 
 	var key := roll_key(source.id, sprite)
 
-	var point := _spawner.try_find_spawn_cell(
-		key,
-		sprite.spawn_chance,
-		GridUtil.position_of(source.position),
-		sprite.size_in_cells,
-		sprite.spawn_offsets()
-	)
+	if not _spawner.attempt(sprite, key):
+		return 0
+
+	var point := _find_spawn_cell(source, sprite)
 
 	if not point.is_finite():
 		return 0
 
 	var id := "sprite/" + key
+
+	if sprite.frequency == SpawnRule.TriggerFrequency.ALWAYS:
+		var serial := 1
+
+		while _objects.has(id):
+			id = "sprite/%s/%d" % [key, serial]
+			serial += 1
 
 	_objects[id] = {
 		"id": id,
@@ -94,6 +100,19 @@ func try_spawn(source: Dictionary, sprite: WorldSpriteResource) -> int:
 	}
 
 	return 1
+
+func _find_spawn_cell(source: Dictionary, sprite: WorldSpriteResource) -> Vector2:
+	var anchor := GridUtil.position_of(source.position)
+
+	for offset in sprite.spawn_offsets():
+		var point := GridUtil.snap(
+			anchor + Vector2(offset) * GridUtil.CELL_SIZE, sprite.size_in_cells
+		)
+
+		if _can_spawn.call(point, "", sprite.size_in_cells):
+			return point
+
+	return Vector2.INF
 
 static func for_zone(
 	scene_path: String,

@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="BattleDeckResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Battle/Rules/BattleDeckResource.gd" id="deck"]
+
+[resource]
+script = ExtResource("deck")
+id = "meadow-loan"
+display_name = "Meadow practice deck"
+cards = Array[String](["IT-004", "IT-004", "IT-005", "IT-005", "IT-006", "IT-006", "IT-007", "IT-007", "IT-008", "IT-008", "IT-009", "IT-009", "IT-013", "IT-013", "IT-019", "IT-019", "IT-001", "IT-001", "IT-002", "IT-002"])

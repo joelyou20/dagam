@@ -5,15 +5,14 @@ signal world_changed
 signal state_restored
 signal inscribed(card: Dictionary, source_metadata: Dictionary)
 
-const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
-const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
+const SaveFile = preload("res://Scripts/Utils/AtomicSaveFile.gd")
+const Catalog = preload("res://Scripts/Cards/CardCatalog.gd")
 const Validation = preload("res://Scripts/Cards/CollectionValidation.gd")
-const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
+const Story = preload("res://Scripts/Managers/StorySnapshot.gd")
 const SpriteFactory = preload("res://Scripts/Sprites/WorldSpriteFactory.gd")
 const ObjectState = preload("res://Scripts/World/WorldObjectState.gd")
 const CollectionState = preload("res://Scripts/Cards/CardCollectionState.gd")
 const Decks = preload("res://Scripts/Battle/CollectionDeck.gd")
-const StartingCollection = preload("res://Scripts/Cards/StartingCollection.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 var catalog = Catalog.new()
 var world_objects := ObjectState.new()
@@ -82,7 +81,7 @@ func _inscribe_source(instance_id: String, item_id: String) -> Dictionary:
 		return {"ok": false, "message": "Not enough stamina to inscribe. Sleep or eat to recover."}
 
 	if blank_cards.quantity(BlankCardInventory.basic()) == 0:
-		return {"ok": false, "message": "You need a Blank Card to inscribe this."}
+		return {"ok": false, "reason": "missing_blank"}
 
 	var card := card_for_item(item_id)
 
@@ -177,7 +176,27 @@ func card_known(card_id: String) -> bool:
 func save_collection() -> Dictionary:
 	return collection_snapshot().merged({"story": Story.capture()})
 
-func collection_snapshot() -> Dictionary:
+func _starting_collection_snapshot() -> Dictionary:
+	return {
+		"version": 8,
+		"decks": Decks.new().save(),
+		"quick_slots": ["", "", "", "", "", "", "", "", "", ""],
+		"progress":
+		{"day": 1, "serial": 0, "stamina": PlayerManager.player.max_stamina, "food_restored": 0},
+		"sprite_spawn_history": {"rolls": {}},
+		"collection": {},
+		"blank_cards": {},
+		"inscribed_item_types": {},
+		"consumed": {},
+		"discoveries": {},
+		"seen_items": {},
+		"objects": {}
+	}
+
+func collection_snapshot(fresh := false) -> Dictionary:
+	if fresh:
+		return _starting_collection_snapshot()
+
 	return {
 		"version": 8,
 		"decks": deck.save(),
@@ -234,7 +253,7 @@ func _restore_object_records(saved_records: Dictionary) -> void:
 
 func load_collection(data: Dictionary, persist := true) -> bool:
 	if data.is_empty():
-		data = StartingCollection.snapshot(PlayerManager.player.max_stamina, card_for_item)
+		data = _starting_collection_snapshot()
 
 	if not _valid_data(data):
 		return false

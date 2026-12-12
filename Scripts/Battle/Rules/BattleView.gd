@@ -3,17 +3,15 @@ extends RefCounted
 ## The only battle representation exposed to UI: every returned value is detached.
 var _table: BattleTable
 var _statuses: BattleCardStatuses
-var _starter: Array
 
-func _init(table: BattleTable, keywords: Dictionary, starter: Array) -> void:
-	_starter = starter.duplicate()
+func _init(table: BattleTable, keywords: Dictionary) -> void:
 	_table = table
 	_statuses = BattleCardStatuses.new(table.match_state, table.catalog, table.queries, keywords)
 
 func snapshot() -> Dictionary:
 	var game := _table.match_state.data
 	var result := {
-		"playerDeck": game.context.get("playerDeck", _starter),
+		"playerDeck": game.context.get("playerDeck", []),
 		"encounter": game.context.get("encounter"),
 		"turn": ceili(float(game.turn) / 2.0),
 		"tick": game.turn,

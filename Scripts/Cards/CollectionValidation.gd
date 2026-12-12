@@ -1,6 +1,6 @@
 extends RefCounted
 const ObjectState = preload("res://Scripts/World/WorldObjectState.gd")
-const Story = preload("res://Scripts/Progression/StorySnapshot.gd")
+const Story = preload("res://Scripts/Managers/StorySnapshot.gd")
 var cards: Dictionary
 var items: Dictionary
 var deck: RefCounted

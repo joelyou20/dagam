@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/mayor_portraits.tres" id="portraits"]
+
+[sub_resource type="Resource" id="Greeting"]
+script = ExtResource("entry")
+id = "greeting"
+text = Array[String](["Welcome to town. I hope you’re settling into the cottage."])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "mayor_town"
+npc_name = "Mayor"
+entries = Array[ExtResource("entry")]([SubResource("Greeting")])
+portraits = ExtResource("portraits")

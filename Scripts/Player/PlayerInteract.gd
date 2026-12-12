@@ -41,7 +41,6 @@ func check_input() -> void:
 		if held_target != null:
 			held_seconds = 0.0
 			held_done = false
-			held_target.set_charge(0, 0)
 
 func _interact_with_world() -> void:
 	if HotbarUI.use_facing(player):
@@ -94,7 +93,7 @@ func _update_hold() -> void:
 		return
 
 	held_seconds += get_physics_process_delta_time()
-	held_target.set_charge(held_seconds / Inscription.HOLD_SECONDS, held_seconds)
+	held_target.show_inscription_windup(held_seconds)
 
 	var cannot_inscribe := (
 		PlayerManager.player.stamina < Stamina.INSCRIPTION_COST

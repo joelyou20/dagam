@@ -24,7 +24,10 @@ func run() -> void:
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
-	check(HotbarUI.visible, "Hotbar displays in the directly loaded Ferry Dock")
+	check(not HotbarUI.panel.visible, "Hotbar starts hidden")
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
+	await pause()
+	check(HotbarUI.panel.visible, "An unlock flag reveals the hotbar")
 	CardManager.mark_seen("rock")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await pause()

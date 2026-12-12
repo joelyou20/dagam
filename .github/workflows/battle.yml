@@ -97,7 +97,7 @@ jobs:
       - name: Import project
         run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
       - name: Reusable trigger and flag output
-        run: python tools/ci/run_godot.py -- res://Tests/World/TriggerArea.tscn
+        run: python tools/ci/run_godot.py -- res://Tests/World/AreaTrigger.tscn
       - name: Native GDScript migration parity
         run: |
           for test in effect_composition seed_parity read_rules opening_flow damage_lifecycle card_traces ai_queries ai_policy session view; do

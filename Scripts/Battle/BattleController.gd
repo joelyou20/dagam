@@ -809,11 +809,11 @@ func _pile(side: int, zone: String) -> void:
 	else:
 		_gallery(("Your " if side == 0 else "Enemy ") + zone, engine.state.players[side][zone])
 
-func _starter() -> void:
+func _show_match_deck() -> void:
 	if not engine.catalog.is_empty():
 		_gallery(
 			"Your battle deck · 20 cards",
-			engine.state.get("playerDeck", engine.catalog.starter).map(
+			engine.state.get("playerDeck", []).map(
 				func(id): return {"id": id, "owner": 0, "uid": id}
 			)
 		)
@@ -832,6 +832,13 @@ func _new_game() -> void:
 		return
 
 	var box := _window("New Standard battle", Vector2i(640, 380))
+	var deck := BattleSessionManager.selected_deck()
+
+	if deck.size() < CardManager.deck.SIZE:
+		_text(box, "Build a 20-card deck in your Collection to start a new battle.")
+		_button(box, "Close", _close)
+
+		return
 
 	_text(
 		box,
@@ -852,7 +859,12 @@ func _new_game() -> void:
 			_close()
 			paused = false
 			_command(
-				{"op": "new", "seed": int(Time.get_unix_time_from_system()), "enemy": enemy_id}
+				{
+					"op": "new",
+					"seed": int(Time.get_unix_time_from_system()),
+					"enemy": enemy_id,
+					"deck": deck
+				}
 			)
 	)
 	_button(box, "Cancel", _close)
@@ -1053,7 +1065,7 @@ func _pile_control(side: int, zone: String, player: Dictionary):
 func _utility_action(id: int):
 	match id:
 		0:
-			_starter()
+			_show_match_deck()
 		1:
 			_log()
 		2:

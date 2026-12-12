@@ -38,11 +38,14 @@ func _refresh() -> void:
 	var quest := QuestManager.tracked_quest()
 	var lines: PackedStringArray = []
 
-	if quest != null:
+	var complete := quest != null and quest.id in QuestManager.completed_quests
+
+	if quest != null and not complete:
 		for objective in quest.objectives:
 			lines.append(objective.display_description())
 
-	_title.text = quest.title if quest != null else ""
+	_title.text = (("✓ " if complete else "") + quest.title) if quest != null else ""
+	_title.add_theme_color_override("font_color", Color("a5e395") if complete else Color("ffe4a9"))
 	_objectives.text = "\n".join(lines)
 	_objectives.visible = not lines.is_empty()
 
