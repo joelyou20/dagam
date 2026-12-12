@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Environments/Town/TownInterior.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Bed.tscn" id="Bed"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WoodenStool.tscn" id="WoodenStool"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Crate.tscn" id="Crate"]
+
+[node name="FamilyHome" instance=ExtResource("base")]
+
+[node name="ToTown" parent="." index="3"]
+spawn_point_name = "FromFamilyHome"
+
+[node name="Bed" parent="Objects" instance=ExtResource("Bed")]
+position = Vector2(80, 80)
+source_id = "bed"
+
+[node name="WoodenStool" parent="Objects" instance=ExtResource("WoodenStool")]
+position = Vector2(240, 112)
+source_id = "woodenstool"
+
+[node name="Crate" parent="Objects" instance=ExtResource("Crate")]
+position = Vector2(80, 144)
+source_id = "crate"

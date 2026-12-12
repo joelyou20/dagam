@@ -13,7 +13,7 @@ card impressions. The older audit is a historical report; `AGENTS.md` governs ch
 - `Scripts/Battle/Effects` contains mechanic handlers with narrow dependencies.
   The former content-batch modules, including `TownTriggers`, are removed. Stack
   mutation emits events; configured observers react. AI uses effect capabilities.
-- `TriggerArea` emits an occupancy condition. `FlagOutput` writes a flag, and
+- `AreaTrigger` emits an occupancy condition. `FlagOutput` writes a flag, and
   `FlagVisibility` independently reads it. There is no Puzzles subsystem or special
   pressure-plate reward class. A door's safety area prevents closing through a
   player; it cannot unlock an already closed door.

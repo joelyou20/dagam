@@ -28,7 +28,7 @@ func _run() -> void:
 
 		_check(table.initialize(fixture.game, cards_by_id), fixture.label + " composes")
 
-		var view := View.new(table, keywords.by_id(), decks.starter())
+		var view := View.new(table, keywords.by_id())
 		var actual = JSON.parse_string(JSON.stringify(_normalize(view.snapshot())))
 		var expected = JSON.parse_string(JSON.stringify(_normalize(fixture.state)))
 

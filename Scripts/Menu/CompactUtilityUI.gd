@@ -112,7 +112,9 @@ func refresh() -> void:
 			_text(quest.description)
 
 			for objective in quest.objectives:
-				_text(("✓ " if objective.is_complete() else "○ ") + objective.display_description())
+				_text(
+					("✓ " if objective.validate_task() else "○ ") + objective.display_description()
+				)
 
 			found = true
 

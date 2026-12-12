@@ -1,0 +1,356 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="zone"]
+[ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="tiles"]
+[ext_resource type="Script" path="res://Scripts/Utils/Door.gd" id="door"]
+[ext_resource type="PackedScene" path="res://Scenes/Interactions/InteractionSensor.tscn" id="sensor"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WorldItemVisual.tscn" id="visual"]
+[ext_resource type="Resource" path="res://Resources/Cards/simple-house.tres" id="house"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Well.tscn" id="Well"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Flower.tscn" id="Flower"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/Birch.tscn" id="Birch"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WoodenFence.tscn" id="WoodenFence"]
+
+[ext_resource type="Script" path="res://Scripts/World/ItemSources.gd" id="sources"]
+
+[sub_resource type="RectangleShape2D" id="HouseWall"]
+size = Vector2(80, 58)
+
+[node name="Town" type="Node2D" node_paths=PackedStringArray("terrain", "spawn")]
+y_sort_enabled = true
+texture_filter = 1
+script = ExtResource("zone")
+terrain = NodePath("Ground")
+spawn = NodePath("PlayerSpawn")
+
+[node name="Ground" type="TileMapLayer" parent="."]
+z_index = -10
+tile_map_data = PackedByteArray("AAAAAAAAAwAAAAAABAABAAAAAwAAAAAABAACAAAAAwAAAAAABAADAAAAAwAAAAAABAAEAAAAAwAAAAAABAAFAAAAAwAAAAAABAAGAAAAAwAAAAAABAAHAAAAAwAAAAAABAAIAAAAAwAAAAAABAAJAAAAAwAAAAAABAAKAAAAAwAAAAAABAALAAAAAwAAAAAABAAMAAAAAwAAAAAABAANAAAAAwAAAAAABAAOAAAAAwAAAAAABAAPAAAAAwAAAAAABAAQAAAAAwAAAAAABAARAAAAAwAAAAAABAASAAAAAwAAAAAABAATAAAAAwAAAAAABAAUAAAAAwAAAAAABAAVAAAAAwAAAAAABAAWAAAAAwAAAAAABAAXAAAAAwAAAAAABAAYAAAAAwAAAAAABAAZAAAAAwAAAAAABAAaAAAAAwAAAAAABAAAAAEAAwAAAAAABAABAAEAAwAAAAAABAACAAEAAwAAAAAABAADAAEAAwAAAAAABAAEAAEAAwAAAAAABAAFAAEAAwAAAAAABAAGAAEAAwAAAAAABAAHAAEAAwAAAAAABAAIAAEAAwAAAAAABAAJAAEAAwAAAAAABAAKAAEAAwAAAAAABAALAAEAAwAAAAAABAAMAAEAAwAAAAAABAANAAEAAwAAAAAABAAOAAEAAwAAAAAABAAPAAEAAwAAAAAABAAQAAEAAwAAAAAABAARAAEAAwAAAAAABAASAAEAAwAAAAAABAATAAEAAwAAAAAABAAUAAEAAwAAAAAABAAVAAEAAwAAAAAABAAWAAEAAwAAAAAABAAXAAEAAwAAAAAABAAYAAEAAwAAAAAABAAZAAEAAwAAAAAABAAaAAEAAwAAAAAABAAAAAIAAwAAAAAABAABAAIAAwAAAAAABAACAAIAAwAAAAAABAADAAIAAwAAAAAABAAEAAIAAwAAAAAABAAFAAIAAwAAAAAABAAGAAIAAwAAAAAABAAHAAIAAwAAAAAABAAIAAIAAwAAAAAABAAJAAIAAwAAAAAABAAKAAIAAwAAAAAABAALAAIAAwAAAAAABAAMAAIAAwAAAAAABAANAAIAAwAAAAAABAAOAAIAAwAAAAAABAAPAAIAAwAAAAAABAAQAAIAAwAAAAAABAARAAIAAwAAAAAABAASAAIAAwAAAAAABAATAAIAAwAAAAAABAAUAAIAAwAAAAAABAAVAAIAAwAAAAAABAAWAAIAAwAAAAAABAAXAAIAAwAAAAAABAAYAAIAAwAAAAAABAAZAAIAAwAAAAAABAAaAAIAAwAAAAAABAAAAAMAAwAAAAAABAABAAMAAwAAAAAABAACAAMAAwAAAAAABAADAAMAAwAAAAAABAAEAAMAAwAAAAAABAAFAAMAAwAAAAAABAAGAAMAAwAAAAAABAAHAAMAAwAAAAAABAAIAAMAAwAAAAAABAAJAAMAAwAAAAAABAAKAAMAAwAAAAAABAALAAMAAwAAAAAABAAMAAMAAwAAAAAABAANAAMAAwAAAAAABAAOAAMAAwAAAAAABAAPAAMAAwAAAAAABAAQAAMAAwAAAAAABAARAAMAAwAAAAAABAASAAMAAwAAAAAABAATAAMAAwAAAAAABAAUAAMAAwAAAAAABAAVAAMAAwAAAAAABAAWAAMAAwAAAAAABAAXAAMAAwAAAAAABAAYAAMAAwAAAAAABAAZAAMAAwAAAAAABAAaAAMAAwAAAAAABAAAAAQAAwAAAAAABAABAAQAAwAAAAAABAACAAQAAwAAAAAABAADAAQAAwAAAAAABAAEAAQAAwAAAAAABAAFAAQAAwAAAAAABAAGAAQAAwAAAAAABAAHAAQAAwAAAAAABAAIAAQAAwAAAAAABAAJAAQAAwAAAAAABAAKAAQAAwAAAAAABAALAAQAAwAAAAAABAAMAAQAAwAAAAAABAANAAQAAwAAAAAABAAOAAQAAwAAAAAABAAPAAQAAwAAAAAABAAQAAQAAwAAAAAABAARAAQAAwAAAAAABAASAAQAAwAAAAAABAATAAQAAwAAAAAABAAUAAQAAwAAAAAABAAVAAQAAwAAAAAABAAWAAQAAwAAAAAABAAXAAQAAwAAAAAABAAYAAQAAwAAAAAABAAZAAQAAwAAAAAABAAaAAQAAwAAAAAABAAAAAUAAwAAAAAABAABAAUAAwAAAAAABAACAAUAAwAAAAAABAADAAUAAwAAAAAABAAEAAUAAwAAAAAABAAFAAUAAwAAAAAABAAGAAUAAwAAAAAABAAHAAUAAwAAAAAABAAIAAUAAwAAAAAABAAJAAUAAwAAAAAABAAKAAUAAwAAAAAABAALAAUAAwAAAAAABAAMAAUAAwAAAAAABAANAAUAAwAAAAAABAAOAAUAAwAAAAAABAAPAAUAAwAAAAAABAAQAAUAAwAAAAAABAARAAUAAwAAAAAABAASAAUAAwAAAAAABAATAAUAAwAAAAAABAAUAAUAAwAAAAAABAAVAAUAAwAAAAAABAAWAAUAAwAAAAAABAAXAAUAAwAAAAAABAAYAAUAAwAAAAAABAAZAAUAAwAAAAAABAAaAAUAAwAAAAAABAAAAAYAAwAPAAAABAABAAYAAwAPAAAABAACAAYAAwAPAAAABAADAAYAAwAPAAAABAAEAAYAAwAPAAAABAAFAAYAAwAPAAAABAAGAAYAAwAPAAAABAAHAAYAAwAPAAAABAAIAAYAAwAPAAAABAAJAAYAAwAPAAAABAAKAAYAAwAPAAAABAALAAYAAwAPAAAABAAMAAYAAwAPAAAABAANAAYAAwAPAAAABAAOAAYAAwAPAAAABAAPAAYAAwAPAAAABAAQAAYAAwAPAAAABAARAAYAAwAPAAAABAASAAYAAwAPAAAABAATAAYAAwAPAAAABAAUAAYAAwAPAAAABAAVAAYAAwAPAAAABAAWAAYAAwAPAAAABAAXAAYAAwAPAAAABAAYAAYAAwAPAAAABAAZAAYAAwAPAAAABAAaAAYAAwAPAAAABAAAAAcAAwAPAAAABAABAAcAAwAPAAAABAACAAcAAwAPAAAABAADAAcAAwAPAAAABAAEAAcAAwAPAAAABAAFAAcAAwAPAAAABAAGAAcAAwAPAAAABAAHAAcAAwAPAAAABAAIAAcAAwAPAAAABAAJAAcAAwAPAAAABAAKAAcAAwAPAAAABAALAAcAAwAPAAAABAAMAAcAAwAPAAAABAANAAcAAwAPAAAABAAOAAcAAwAPAAAABAAPAAcAAwAPAAAABAAQAAcAAwAPAAAABAARAAcAAwAPAAAABAASAAcAAwAPAAAABAATAAcAAwAPAAAABAAUAAcAAwAPAAAABAAVAAcAAwAPAAAABAAWAAcAAwAPAAAABAAXAAcAAwAPAAAABAAYAAcAAwAPAAAABAAZAAcAAwAPAAAABAAaAAcAAwAPAAAABAAAAAgAAwAAAAAABAABAAgAAwAAAAAABAACAAgAAwAAAAAABAADAAgAAwAAAAAABAAEAAgAAwAAAAAABAAFAAgAAwAAAAAABAAGAAgAAwAAAAAABAAHAAgAAwAAAAAABAAIAAgAAwAAAAAABAAJAAgAAwAAAAAABAAKAAgAAwAAAAAABAALAAgAAwAAAAAABAAMAAgAAwAPAAAABAANAAgAAwAPAAAABAAOAAgAAwAAAAAABAAPAAgAAwAAAAAABAAQAAgAAwAAAAAABAARAAgAAwAAAAAABAASAAgAAwAAAAAABAATAAgAAwAAAAAABAAUAAgAAwAAAAAABAAVAAgAAwAAAAAABAAWAAgAAwAAAAAABAAXAAgAAwAAAAAABAAYAAgAAwAAAAAABAAZAAgAAwAAAAAABAAaAAgAAwAAAAAABAAAAAkAAwAAAAAABAABAAkAAwAAAAAABAACAAkAAwAAAAAABAADAAkAAwAAAAAABAAEAAkAAwAAAAAABAAFAAkAAwAAAAAABAAGAAkAAwAAAAAABAAHAAkAAwAAAAAABAAIAAkAAwAAAAAABAAJAAkAAwAAAAAABAAKAAkAAwAAAAAABAALAAkAAwAAAAAABAAMAAkAAwAPAAAABAANAAkAAwAPAAAABAAOAAkAAwAAAAAABAAPAAkAAwAAAAAABAAQAAkAAwAAAAAABAARAAkAAwAAAAAABAASAAkAAwAAAAAABAATAAkAAwAAAAAABAAUAAkAAwAAAAAABAAVAAkAAwAAAAAABAAWAAkAAwAAAAAABAAXAAkAAwAAAAAABAAYAAkAAwAAAAAABAAZAAkAAwAAAAAABAAaAAkAAwAAAAAABAAAAAoAAwAAAAAABAABAAoAAwAAAAAABAACAAoAAwAAAAAABAADAAoAAwAAAAAABAAEAAoAAwAAAAAABAAFAAoAAwAAAAAABAAGAAoAAwAAAAAABAAHAAoAAwAAAAAABAAIAAoAAwAAAAAABAAJAAoAAwAAAAAABAAKAAoAAwAAAAAABAALAAoAAwAAAAAABAAMAAoAAwAPAAAABAANAAoAAwAPAAAABAAOAAoAAwAAAAAABAAPAAoAAwAAAAAABAAQAAoAAwAAAAAABAARAAoAAwAAAAAABAASAAoAAwAAAAAABAATAAoAAwAAAAAABAAUAAoAAwAAAAAABAAVAAoAAwAAAAAABAAWAAoAAwAAAAAABAAXAAoAAwAAAAAABAAYAAoAAwAAAAAABAAZAAoAAwAAAAAABAAaAAoAAwAAAAAABAAAAAsAAwAAAAAABAABAAsAAwAAAAAABAACAAsAAwAAAAAABAADAAsAAwAAAAAABAAEAAsAAwAAAAAABAAFAAsAAwAAAAAABAAGAAsAAwAAAAAABAAHAAsAAwAAAAAABAAIAAsAAwAAAAAABAAJAAsAAwAAAAAABAAKAAsAAwAAAAAABAALAAsAAwAAAAAABAAMAAsAAwAPAAAABAANAAsAAwAPAAAABAAOAAsAAwAAAAAABAAPAAsAAwAAAAAABAAQAAsAAwAAAAAABAARAAsAAwAAAAAABAASAAsAAwAAAAAABAATAAsAAwAAAAAABAAUAAsAAwAAAAAABAAVAAsAAwAAAAAABAAWAAsAAwAAAAAABAAXAAsAAwAAAAAABAAYAAsAAwAAAAAABAAZAAsAAwAAAAAABAAaAAsAAwAAAAAABAAAAAwAAwAAAAAABAABAAwAAwAAAAAABAACAAwAAwAAAAAABAADAAwAAwAAAAAABAAEAAwAAwAAAAAABAAFAAwAAwAAAAAABAAGAAwAAwAAAAAABAAHAAwAAwAAAAAABAAIAAwAAwAAAAAABAAJAAwAAwAAAAAABAAKAAwAAwAAAAAABAALAAwAAwAAAAAABAAMAAwAAwAPAAAABAANAAwAAwAPAAAABAAOAAwAAwAAAAAABAAPAAwAAwAAAAAABAAQAAwAAwAAAAAABAARAAwAAwAAAAAABAASAAwAAwAAAAAABAATAAwAAwAAAAAABAAUAAwAAwAAAAAABAAVAAwAAwAAAAAABAAWAAwAAwAAAAAABAAXAAwAAwAAAAAABAAYAAwAAwAAAAAABAAZAAwAAwAAAAAABAAaAAwAAwAAAAAABAAAAA0AAwAPAAAABAABAA0AAwAPAAAABAACAA0AAwAPAAAABAADAA0AAwAPAAAABAAEAA0AAwAPAAAABAAFAA0AAwAPAAAABAAGAA0AAwAPAAAABAAHAA0AAwAPAAAABAAIAA0AAwAPAAAABAAJAA0AAwAPAAAABAAKAA0AAwAPAAAABAALAA0AAwAPAAAABAAMAA0AAwAPAAAABAANAA0AAwAPAAAABAAOAA0AAwAPAAAABAAPAA0AAwAPAAAABAAQAA0AAwAPAAAABAARAA0AAwAPAAAABAASAA0AAwAPAAAABAATAA0AAwAPAAAABAAUAA0AAwAPAAAABAAVAA0AAwAPAAAABAAWAA0AAwAPAAAABAAXAA0AAwAPAAAABAAYAA0AAwAPAAAABAAZAA0AAwAPAAAABAAaAA0AAwAPAAAABAAAAA4AAwAPAAAABAABAA4AAwAPAAAABAACAA4AAwAPAAAABAADAA4AAwAPAAAABAAEAA4AAwAPAAAABAAFAA4AAwAPAAAABAAGAA4AAwAPAAAABAAHAA4AAwAPAAAABAAIAA4AAwAPAAAABAAJAA4AAwAPAAAABAAKAA4AAwAPAAAABAALAA4AAwAPAAAABAAMAA4AAwAPAAAABAANAA4AAwAPAAAABAAOAA4AAwAPAAAABAAPAA4AAwAPAAAABAAQAA4AAwAPAAAABAARAA4AAwAPAAAABAASAA4AAwAPAAAABAATAA4AAwAPAAAABAAUAA4AAwAPAAAABAAVAA4AAwAPAAAABAAWAA4AAwAPAAAABAAXAA4AAwAPAAAABAAYAA4AAwAPAAAABAAZAA4AAwAPAAAABAAaAA4AAwAPAAAABAAAAA8AAwAAAAAABAABAA8AAwAAAAAABAACAA8AAwAAAAAABAADAA8AAwAAAAAABAAEAA8AAwAAAAAABAAFAA8AAwAAAAAABAAGAA8AAwAAAAAABAAHAA8AAwAAAAAABAAIAA8AAwAAAAAABAAJAA8AAwAAAAAABAAKAA8AAwAAAAAABAALAA8AAwAAAAAABAAMAA8AAwAPAAAABAANAA8AAwAPAAAABAAOAA8AAwAAAAAABAAPAA8AAwAAAAAABAAQAA8AAwAAAAAABAARAA8AAwAAAAAABAASAA8AAwAAAAAABAATAA8AAwAAAAAABAAUAA8AAwAAAAAABAAVAA8AAwAAAAAABAAWAA8AAwAAAAAABAAXAA8AAwAAAAAABAAYAA8AAwAAAAAABAAZAA8AAwAAAAAABAAaAA8AAwAAAAAABAAAABAAAwAAAAAABAABABAAAwAAAAAABAACABAAAwAAAAAABAADABAAAwAAAAAABAAEABAAAwAAAAAABAAFABAAAwAAAAAABAAGABAAAwAAAAAABAAHABAAAwAAAAAABAAIABAAAwAAAAAABAAJABAAAwAAAAAABAAKABAAAwAAAAAABAALABAAAwAAAAAABAAMABAAAwAPAAAABAANABAAAwAPAAAABAAOABAAAwAAAAAABAAPABAAAwAAAAAABAAQABAAAwAAAAAABAARABAAAwAAAAAABAASABAAAwAAAAAABAATABAAAwAAAAAABAAUABAAAwAAAAAABAAVABAAAwAAAAAABAAWABAAAwAAAAAABAAXABAAAwAAAAAABAAYABAAAwAAAAAABAAZABAAAwAAAAAABAAaABAAAwAAAAAABAAAABEAAwAAAAAABAABABEAAwAAAAAABAACABEAAwAAAAAABAADABEAAwAAAAAABAAEABEAAwAAAAAABAAFABEAAwAAAAAABAAGABEAAwAAAAAABAAHABEAAwAAAAAABAAIABEAAwAAAAAABAAJABEAAwAAAAAABAAKABEAAwAAAAAABAALABEAAwAAAAAABAAMABEAAwAPAAAABAANABEAAwAPAAAABAAOABEAAwAAAAAABAAPABEAAwAAAAAABAAQABEAAwAAAAAABAARABEAAwAAAAAABAASABEAAwAAAAAABAATABEAAwAAAAAABAAUABEAAwAAAAAABAAVABEAAwAAAAAABAAWABEAAwAAAAAABAAXABEAAwAAAAAABAAYABEAAwAAAAAABAAZABEAAwAAAAAABAAaABEAAwAAAAAABAA=")
+tile_set = ExtResource("tiles")
+
+[node name="PlayerSpawn" type="Marker2D" parent="."]
+position = Vector2(432, 496)
+
+[node name="ToForest" type="Node2D" parent="."]
+position = Vector2(432, 560)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/ForestPath.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+auto_transition = true
+
+[node name="Area2D" parent="ToForest" instance=ExtResource("sensor")]
+
+[node name="FromMayorHome" type="Marker2D" parent="."]
+position = Vector2(144, 240)
+
+[node name="ToMayorHome" type="Node2D" parent="."]
+position = Vector2(144, 176)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/MayorHome.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToMayorHome" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToMayorHome" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.898, 0.753, 0.541, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToMayorHome"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToMayorHome/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToMayorHome"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Mayor’s house"
+horizontal_alignment = 1
+
+[node name="FromMagicCatHome" type="Marker2D" parent="."]
+position = Vector2(336, 240)
+
+[node name="ToMagicCatHome" type="Node2D" parent="."]
+position = Vector2(336, 176)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/MagicCatHome.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToMagicCatHome" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToMagicCatHome" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.792, 0.694, 0.902, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToMagicCatHome"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToMagicCatHome/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToMagicCatHome"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Magic Cat’s house"
+horizontal_alignment = 1
+
+[node name="FromNaturalistHome" type="Marker2D" parent="."]
+position = Vector2(528, 240)
+
+[node name="ToNaturalistHome" type="Node2D" parent="."]
+position = Vector2(528, 176)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/NaturalistHome.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToNaturalistHome" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToNaturalistHome" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.761, 0.831, 0.620, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToNaturalistHome"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToNaturalistHome/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToNaturalistHome"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Naturalist’s house"
+horizontal_alignment = 1
+
+[node name="FromFamilyHome" type="Marker2D" parent="."]
+position = Vector2(720, 240)
+
+[node name="ToFamilyHome" type="Node2D" parent="."]
+position = Vector2(720, 176)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/FamilyHome.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToFamilyHome" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToFamilyHome" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.894, 0.741, 0.706, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToFamilyHome"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToFamilyHome/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToFamilyHome"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Mother and Child’s house"
+horizontal_alignment = 1
+
+[node name="FromFishermanHome" type="Marker2D" parent="."]
+position = Vector2(144, 464)
+
+[node name="ToFishermanHome" type="Node2D" parent="."]
+position = Vector2(144, 400)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/FishermanHome.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToFishermanHome" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToFishermanHome" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.671, 0.804, 0.835, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToFishermanHome"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToFishermanHome/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToFishermanHome"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Fisherman’s house"
+horizontal_alignment = 1
+
+[node name="FromWorkshop" type="Marker2D" parent="."]
+position = Vector2(336, 464)
+
+[node name="ToWorkshop" type="Node2D" parent="."]
+position = Vector2(336, 400)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/Workshop.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToWorkshop" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToWorkshop" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.886, 0.769, 0.620, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToWorkshop"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToWorkshop/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToWorkshop"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Workshop"
+horizontal_alignment = 1
+
+[node name="FromGuestHouse" type="Marker2D" parent="."]
+position = Vector2(528, 464)
+
+[node name="ToGuestHouse" type="Node2D" parent="."]
+position = Vector2(528, 400)
+script = ExtResource("door")
+target_scene = "res://Scenes/Environments/Town/GuestHouse.tscn"
+spawn_point_name = "FromTown"
+interaction_priority = 4
+
+[node name="Area2D" parent="ToGuestHouse" instance=ExtResource("sensor")]
+
+[node name="Building" parent="ToGuestHouse" instance=ExtResource("visual")]
+position = Vector2(0, 0)
+self_modulate = Color(0.820, 0.788, 0.878, 1)
+card_resource = ExtResource("house")
+
+[node name="Wall" type="StaticBody2D" parent="ToGuestHouse"]
+position = Vector2(0, -30)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="ToGuestHouse/Wall"]
+shape = SubResource("HouseWall")
+
+[node name="Name" type="Label" parent="ToGuestHouse"]
+offset_left = -90.0
+offset_right = 90.0
+offset_top = 4.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.86, 1)
+theme_override_colors/font_outline_color = Color(0.18, 0.13, 0.10, 1)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 12
+text = "Guest house"
+horizontal_alignment = 1
+
+[node name="Objects" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="ItemSources" type="Node2D" parent="." node_paths=PackedStringArray("authored")]
+script = ExtResource("sources")
+authored = NodePath("../Objects")
+
+[node name="Well0" parent="Objects" instance=ExtResource("Well")]
+position = Vector2(688, 336)
+source_id = "well0"
+
+[node name="Flower1" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(624, 304)
+source_id = "flower1"
+
+[node name="Flower2" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(752, 336)
+source_id = "flower2"
+
+[node name="Flower3" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(176, 272)
+source_id = "flower3"
+
+[node name="Flower4" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(208, 272)
+source_id = "flower4"
+
+[node name="Flower5" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(528, 304)
+source_id = "flower5"
+
+[node name="Flower6" parent="Objects" instance=ExtResource("Flower")]
+position = Vector2(112, 496)
+source_id = "flower6"
+
+[node name="Birch7" parent="Objects" instance=ExtResource("Birch")]
+position = Vector2(80, 144)
+source_id = "birch7"
+
+[node name="Birch8" parent="Objects" instance=ExtResource("Birch")]
+position = Vector2(816, 112)
+source_id = "birch8"
+
+[node name="Birch9" parent="Objects" instance=ExtResource("Birch")]
+position = Vector2(784, 496)
+source_id = "birch9"
+
+[node name="WoodenFence10" parent="Objects" instance=ExtResource("WoodenFence")]
+position = Vector2(240, 336)
+source_id = "woodenfence10"
+
+[node name="WoodenFence11" parent="Objects" instance=ExtResource("WoodenFence")]
+position = Vector2(272, 336)
+source_id = "woodenfence11"

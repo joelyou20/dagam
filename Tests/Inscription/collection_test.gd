@@ -51,9 +51,9 @@ func run() -> void:
 	check(reachable.size() == 81, "Every active card is obtainable")
 	var first := CardManager.inscribe("unit/rock", "rock")
 
-	check(first.ok and total() == 7, "Inscription must grant exactly one card")
+	check(first.ok and total() == 1, "Inscription must grant exactly one card")
 	check(not CardManager.inscribe("unit/rock", "rock").ok, "Same item cannot grant twice")
-	check(total() == 7 and CardManager.discoveries.has("rock"), "Discover definition once")
+	check(total() == 1 and CardManager.discoveries.has("rock"), "Discover definition once")
 	var saved := CardManager.save_collection()
 
 	check(
@@ -110,7 +110,7 @@ func check_ui() -> void:
 		if slot.text == "?":
 			mysteries += 1
 
-	check(mysteries == 34, "Only the collected Rock and starting seeds are revealed")
+	check(mysteries == 35, "Only the collected Rock is revealed")
 	check(not CardManager.inscribe("unit/modal", "rock").ok, "Modal UI blocks collection")
 	menu.open_root(MenuTabs.Tab.COLLECTION)
 	check(

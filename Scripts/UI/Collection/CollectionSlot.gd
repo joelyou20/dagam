@@ -1,6 +1,7 @@
 extends Button
 signal inspected(item_id: String)
 signal equipped(item_id: String)
+const Hotbar = preload("res://Scripts/UI/HotbarUI.gd")
 var collection_id := 0
 var item_id := ""
 var encountered := false
@@ -59,7 +60,7 @@ func _ready() -> void:
 		(CardManager.items[item_id].name + " · Add to deck") if encountered or unlocked else ""
 	)
 
-	if quantity > 0:
+	if quantity > 0 and Hotbar.is_unlocked():
 		tooltip_text += " · Drag to hotbar"
 
 	mouse_entered.connect(func(): inspected.emit(item_id))
@@ -76,14 +77,31 @@ func _gui_input(event: InputEvent) -> void:
 		equipped.emit(item_id)
 
 func _get_drag_data(_point: Vector2) -> Variant:
-	if quantity <= 0:
+	if quantity <= 0 or not Hotbar.is_unlocked():
 		return null
 
+	var preview := DragPreview.new()
+	var overlay := CanvasLayer.new()
 	var image := TextureRect.new()
 
+	overlay.layer = 5
+	preview.add_child(overlay)
+	overlay.add_child(image)
+	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.texture = CardManager.sprite(item_id)
 	image.custom_minimum_size = Vector2(44, 44)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	set_drag_preview(image)
+	image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	preview.image = image
+	set_drag_preview(preview)
 
 	return {"collection": collection_id, "card": CardManager.card_for_item(item_id).id}
+
+
+class DragPreview:
+	extends Control
+	var image: TextureRect
+
+	func _process(_delta: float) -> void:
+		image.position = get_viewport().get_mouse_position() - Vector2(22, 22)

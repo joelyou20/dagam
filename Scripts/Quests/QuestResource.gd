@@ -8,7 +8,7 @@ enum QuestState { OPEN, ACTIVE, COMPLETED, LOCKED, FAILED }
 @export var description: String
 @export var state: QuestState = QuestState.OPEN
 @export var requirements: Array[QuestRequirement]
-@export var objectives: Array[QuestObjective]
+@export var objectives: Array[Task]
 @export var acceptance_rewards: Array[QuestReward]
 @export var rewards: Array[QuestReward]
 @export var turn_in_card: CardResource

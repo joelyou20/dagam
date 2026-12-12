@@ -1,6 +1,6 @@
 extends Node
 ## Scene adapter: writes a condition into the flag service. Full saves own persistence.
-@export var trigger: TriggerArea
+@export var trigger: AreaTrigger
 @export var flag_key := ""
 @export var required_flag := ""
 @export var latch := false

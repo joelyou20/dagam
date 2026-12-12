@@ -1,6 +1,6 @@
 extends Node
 signal tracking_changed
-const Progress = preload("res://Scripts/Progression/QuestProgress.gd")
+const Progress = preload("res://Scripts/Quests/QuestProgress.gd")
 var active_quests: Dictionary = {}
 var completed_quests: Array[String] = []
 var progress := Progress.new()
@@ -36,9 +36,11 @@ func _accept(quest: QuestResource) -> Dictionary:
 	if not reward.ok:
 		return reward
 
+	var tracked := tracked_quest()
+
 	active_quests[quest.id] = quest
 
-	if tracked_quest() == quest:
+	if tracked == null or tracked.id in completed_quests:
 		_tracked_quest_id = quest.id
 
 	progress.set_state(quest.id, QuestResource.QuestState.ACTIVE)
@@ -156,11 +158,11 @@ func validate_active_quest_requirements() -> void:
 func _objectives_met(quest: QuestResource) -> bool:
 	return (
 		quest.requirements.all(func(requirement): return requirement.validate_requirements())
-		and quest.objectives.all(func(objective): return objective.is_complete())
+		and quest.objectives.all(func(objective): return objective.validate_task())
 	)
 
 func tracked_quest() -> QuestResource:
-	if active_quests.has(_tracked_quest_id) and _tracked_quest_id not in completed_quests:
+	if active_quests.has(_tracked_quest_id):
 		return active_quests[_tracked_quest_id]
 
 	var ids := active_quests.keys()
@@ -211,13 +213,7 @@ func valid_quests(data: Variant) -> bool:
 
 	var tracked = data.get("tracked", "")
 
-	return (
-		tracked is String
-		and (
-			tracked.is_empty()
-			or (tracked in data.get("active", []) and tracked not in data.get("completed", []))
-		)
-	)
+	return tracked is String and (tracked.is_empty() or tracked in data.get("active", []))
 
 func load_quests(data: Dictionary) -> bool:
 	if not valid_quests(data):

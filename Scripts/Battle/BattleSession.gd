@@ -8,7 +8,7 @@ const View = preload("res://Scripts/Battle/Rules/BattleView.gd")
 const Validator = preload("res://Scripts/Battle/Rules/BattleStateValidator.gd")
 const Schema = preload("res://Scripts/Battle/Rules/BattleValueSchema.gd")
 const Policy = preload("res://Scripts/Battle/Rules/BattleAI.gd")
-const SaveFile = preload("res://Scripts/Persistence/AtomicSaveFile.gd")
+const SaveFile = preload("res://Scripts/Utils/AtomicSaveFile.gd")
 const SAVE := "user://dagam-card-match-v2.dat"
 const LEGACY_SAVE := "user://dagam-hex-match-v2.dat"
 var state: Dictionary = {}
@@ -50,7 +50,6 @@ func initialize() -> bool:
 		"cards": card_catalog.cards(),
 		"keywords": keywords.entries(),
 		"archetypes": [],
-		"starter": decks.starter(),
 		"enemies": decks.opponents()
 	}
 
@@ -152,7 +151,7 @@ func _new_match(command: Dictionary) -> Dictionary:
 	):
 		return _fail("Unknown opponent deck.")
 
-	var deck = command.get("deck", _decks.starter())
+	var deck = command.get("deck", [])
 	var checked := _card_catalog.check_deck(deck)
 
 	if not checked.valid:
@@ -242,7 +241,7 @@ func _load_match(data: Variant) -> Dictionary:
 			return _fail("Unable to settle the opening hand.")
 
 	_table = candidate
-	_view = View.new(candidate, _keywords.by_id(), _decks.starter())
+	_view = View.new(candidate, _keywords.by_id())
 	state = _view.snapshot()
 
 	return {"ok": true, "state": state.duplicate(true)}

@@ -1,6 +1,5 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://Scripts/Triggers/FlagOutput.gd" id="finish_escort"]
 [ext_resource type="Script" path="res://Scripts/Controllers/ZoneController.gd" id="1_hsg6m"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_kxi2d"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Bed.tscn" id="6_jxk4k"]
@@ -18,6 +17,11 @@
 [ext_resource type="Resource" path="res://Resources/Dialog/portrait.tres" id="dock_portrait"]
 [ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="cellar_visibility"]
 [ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="dock_readable"]
+[ext_resource type="PackedScene" path="res://Scenes/Items/WorldItemVisual.tscn" id="ladder_visual"]
+[ext_resource type="Resource" path="res://Resources/Cards/ladder.tres" id="ladder"]
+[ext_resource type="Script" path="res://Scripts/Flags/ZoneFlag.gd" id="entry_flag"]
+[ext_resource type="Resource" path="res://Resources/Flags/cottage_arrival.tres" id="arrival"]
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Mayor.tscn" id="mayor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hdb2b"]
 size = Vector2(768, 96)
@@ -65,6 +69,7 @@ texture_filter = 1
 script = ExtResource("1_hsg6m")
 terrain = NodePath("Ground")
 spawn = NodePath("PlayerSpawn")
+entry_flags = Array[ExtResource("entry_flag")]([ExtResource("arrival")])
 
 [node name="Ground" type="TileMapLayer" parent="." unique_id=606152905]
 z_index = -10
@@ -223,6 +228,9 @@ target_scene = "res://Scenes/Environments/HomeBasement.tscn"
 spawn_point_name = "FromHome"
 interaction_priority = 5
 
+[node name="Ladder" parent="ToBasement" instance=ExtResource("ladder_visual")]
+card_resource = ExtResource("ladder")
+
 [node name="Area2D" type="Area2D" parent="ToBasement" unique_id=1942195763]
 collision_layer = 0
 collision_mask = 2
@@ -306,9 +314,6 @@ polygon = PackedVector2Array(736, 96, 744, 96, 744, 544, 736, 544)
 [node name="SouthSkirting" type="Polygon2D" parent="WallFraming" unique_id=1186364297]
 color = Color(0.38431373, 0.29411766, 0.21568628, 1)
 polygon = PackedVector2Array(24, 544, 744, 544, 744, 552, 24, 552)
-[node name="FinishMayorEscort" type="Node" parent="."]
-script = ExtResource("finish_escort")
-flag_key = "mayor/escort-finished"
-required_flag = "mayor/escort-started"
 
-[connection signal="ready" from="." to="FinishMayorEscort" method="activate"]
+[node name="Mayor" parent="." instance=ExtResource("mayor")]
+position = Vector2(336, 464)

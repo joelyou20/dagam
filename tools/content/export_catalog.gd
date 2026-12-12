@@ -1,5 +1,5 @@
 extends SceneTree
-const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
+const Catalog = preload("res://Scripts/Cards/CardCatalog.gd")
 
 func _initialize() -> void:
 	var catalog := Catalog.new()

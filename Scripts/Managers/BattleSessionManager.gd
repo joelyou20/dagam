@@ -17,18 +17,20 @@ func initialize() -> bool:
 
 	return initialized
 
+func selected_deck() -> Array:
+	return CardManager.deck.playable(CardManager.has_card, CardManager.quantity)
+
 func ensure_match() -> bool:
 	if not initialize():
 		return false
 
 	if session.state.is_empty():
-		session.request(
-			{
-				"op": "new",
-				"deck": CardManager.deck.playable(CardManager.has_card, CardManager.quantity),
-				"seed": int(Time.get_unix_time_from_system())
-			}
-		)
+		var deck := selected_deck()
+
+		if deck.size() < CardManager.deck.SIZE:
+			return false
+
+		session.request({"op": "new", "deck": deck, "seed": int(Time.get_unix_time_from_system())})
 
 	return not session.state.is_empty()
 
@@ -43,10 +45,18 @@ func start_encounter(encounter: BattleEncounterResource, source := "", seed := 0
 		"scene_path": SceneManager.current_scene.scene_file_path,
 		"resource_path": encounter.resource_path
 	}
+	var deck := selected_deck()
+
+	if deck.size() < CardManager.deck.SIZE:
+		if encounter.loan_deck == null:
+			return false
+
+		deck = encounter.loan_deck.cards.duplicate()
+
 	var result: Dictionary = session.request(
 		{
 			"op": "new",
-			"deck": CardManager.deck.playable(CardManager.has_card, CardManager.quantity),
+			"deck": deck,
 			"enemy": encounter.deck_id,
 			"encounter": metadata,
 			"seed": seed if seed else int(Time.get_unix_time_from_system())

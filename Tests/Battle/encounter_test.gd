@@ -13,6 +13,17 @@ func run() -> void:
 	var before := CardManager.save_collection()
 
 	check(BattleManager.start_encounter(encounter, source, 42), "Authored encounter starts")
+	check(
+		BattleSessionManager.session.state.playerDeck == encounter.loan_deck.cards,
+		"The rival supplies its loan deck for the battle"
+	)
+	check(
+		(
+			CardManager.deck.cards.is_empty()
+			and CardManager.card_collection.counts_snapshot().is_empty()
+		),
+		"The loan does not add cards or a deck to the player's collection"
+	)
 	await pause()
 	check(not player.visible and InteractionHandler.is_blocked(), "Encounter freezes exploration")
 	check(not BattleManager.start_encounter(encounter, source, 42), "Duplicate start is rejected")

@@ -1,5 +1,5 @@
 [gd_scene load_steps=3 format=3]
-[ext_resource type="Script" path="res://Scripts/Content/WorldItemCollision.gd" id="1"]
+[ext_resource type="Script" path="res://Scripts/World/WorldItemCollision.gd" id="1"]
 [sub_resource type="RectangleShape2D" id="Shape"]
 size = Vector2(24, 24)
 [node name="Body" type="StaticBody2D"]

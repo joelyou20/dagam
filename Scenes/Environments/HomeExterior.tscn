@@ -31,10 +31,10 @@
 [ext_resource type="Resource" path="res://Resources/Cards/crate.tres" id="27_24gre"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/WoodenStool.tscn" id="28_nyfjs"]
 [ext_resource type="Resource" path="res://Resources/Cards/wooden-stool.tres" id="29_kw4fx"]
-[ext_resource type="Resource" path="res://Resources/Dialog/garden_key.tres" id="dock_key_text"]
 [ext_resource type="Script" path="res://Scripts/Triggers/FlagOutput.gd" id="dock_output"]
-[ext_resource type="PackedScene" path="res://Scenes/Dialog/DialogueInteraction.tscn" id="dock_readable"]
 [ext_resource type="Script" path="res://Scripts/Flags/FlagVisibility.gd" id="dock_visibility"]
+[ext_resource type="Script" path="res://Scripts/Triggers/TriggerInteract.gd" id="key_trigger"]
+[ext_resource type="PackedScene" path="res://Scenes/Interactions/InteractionSensor.tscn" id="sensor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_qus2e"]
 size = Vector2(32, 96)
@@ -544,7 +544,7 @@ position = Vector2(400, 624)
 position = Vector2(176, 688)
 
 [node name="FromHome" type="Marker2D" parent="." unique_id=2024345980]
-position = Vector2(640, 448)
+position = Vector2(656, 464)
 
 [node name="GardenKeyPosition" type="Marker2D" parent="." unique_id=11012493]
 position = Vector2(976, 336)
@@ -576,10 +576,12 @@ collision_mask = 2
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ToInterior/Area2D" unique_id=111909206]
 shape = SubResource("RectangleShape2D_kogvw")
 
-[node name="GardenKey" type="Node2D" parent="." unique_id=1519459507 instance=ExtResource("dock_readable")]
+[node name="GardenKey" type="Node2D" parent="." unique_id=1519459507]
 position = Vector2(976, 336)
-dialog = ExtResource("dock_key_text")
+script = ExtResource("key_trigger")
 interaction_priority = 4
+
+[node name="Area2D" parent="GardenKey" instance=ExtResource("sensor")]
 
 [node name="Bow" type="Line2D" parent="GardenKey" unique_id=402852897]
 points = PackedVector2Array(-3, -5, -3, -8, 0, -10, 3, -8, 3, -5, 0, -3, -3, -5)
@@ -602,4 +604,4 @@ target = NodePath("..")
 flag_key = "cottage/cellar-key"
 visible_when_set = false
 
-[connection signal="inspected" from="GardenKey" to="GardenKey/FlagOutput" method="activate"]
+[connection signal="activated" from="GardenKey" to="GardenKey/FlagOutput" method="activate"]

@@ -1,6 +1,6 @@
 extends SceneTree
-const Catalog = preload("res://Scripts/Content/CardCatalog.gd")
-const Assets = preload("res://Scripts/Content/CardAssets.gd")
+const Catalog = preload("res://Scripts/Cards/CardCatalog.gd")
+const Assets = preload("res://Scripts/Cards/CardAssets.gd")
 var checks := 0
 
 func _initialize() -> void:
@@ -96,8 +96,8 @@ func run() -> void:
 	)
 	actor.show_action_bubble()
 	check(
-		actor.charge_feedback.icon != null and actor.progress_ring != null,
-		"Charge feedback remains reusable"
+		root.get_node("CardManager").item_seen("rock"),
+		"Targeting a world actor registers its discovery"
 	)
 	actor.queue_free()
 	await process_frame

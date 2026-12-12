@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DialogResource" format=3]
+
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogResource.gd" id="dialog"]
+[ext_resource type="Script" path="res://Scripts/Dialog/DialogEntry.gd" id="entry"]
+[ext_resource type="Resource" path="res://Resources/Characters/mayor_portraits.tres" id="portraits"]
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/DialogAction.gd" id="action"]
+[ext_resource type="Script" path="res://Scripts/Dialog/Actions/SetFlagDialogAction.gd" id="set_flag"]
+
+[sub_resource type="Resource" id="FinishEscort"]
+script = ExtResource("set_flag")
+flag_key = "mayor/escort-finished"
+
+[sub_resource type="Resource" id="Greeting"]
+script = ExtResource("entry")
+id = "greeting"
+text = Array[String](["Here we are. Take tonight to get settled. I’ll leave you to it.", "Come see me in town tomorrow. Follow the north trail from the forest crossroads."])
+actions = Array[ExtResource("action")]([SubResource("FinishEscort")])
+
+[resource]
+script = ExtResource("dialog")
+npc_id = "cottage_arrival"
+npc_name = "Mayor"
+entries = Array[ExtResource("entry")]([SubResource("Greeting")])
+portraits = ExtResource("portraits")

@@ -27,9 +27,15 @@ func run():
 	game = load("res://Scenes/Battle/Battle.tscn").instantiate()
 	root.add_child(game)
 	await frames()
-	game.set_battle_active(true)
 	game.paused = false
-	game._command({"op": "new", "seed": 42})
+	game._command(
+		{
+			"op": "new",
+			"seed": 42,
+			"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+		}
+	)
+	game.set_battle_active(true)
 	game._command({"op": "coin", "call": "heads"})
 	game._command({"op": "first", "side": 0 if game.engine.state.coin.winner == 0 else 1})
 	await frames()

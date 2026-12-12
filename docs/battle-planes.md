@@ -5,7 +5,7 @@
 
 Standard decks contain exactly 20 cards, with at most two copies of each card across cosmetic variants. All cards are free to play. There is no Power pool, Power phase, casting cost, or terrain compatibility restriction. Opening hands and subsequent draws remain random. Creature tribes and ability tags remain in place.
 
-The six basic Planes and fifteen basic dual Planes have no effects and are retired from deck building. Historical IDs and illustrations remain readable for existing collections. Saved decks drop these cards; oversized decks are trimmed to 20 while retaining legal active cards. Complete legacy decks that become too short are filled from the starter deck within the two-copy limit. Incomplete drafts remain drafts.
+The six basic Planes and fifteen basic dual Planes have no effects and are retired from deck building. Historical IDs and illustrations remain readable for existing collections. Saved decks drop these cards; oversized decks are trimmed to 20 while retaining legal active cards. Legacy decks that become too short can be completed with owned copies. The Meadow Rival has an encounter-specific loan deck.
 
 Effect Planes remain: Sacred Spring heals its occupant at its controller's pre-combat phase; Wall of Light shields the friendly creature behind it at the opponent's combat phase; Door to Ashgar summons a Goblin Punk with Sprint and Doomed on an empty battle. Erupt creates Volcanic Vent, which damages its occupant at pre-combat. Vent is generated only and cannot be placed in a deck.
 

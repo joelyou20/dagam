@@ -19,7 +19,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _ready() -> void:
-	var theme: Theme = preload("res://Scripts/Content/GameThemeLoader.gd").load_theme()
+	var theme: Theme = preload("res://Scripts/UI/GameThemeLoader.gd").load_theme()
 
 	ThemeDB.get_default_theme().default_font = theme.default_font
 	ThemeDB.get_default_theme().default_font_size = theme.default_font_size

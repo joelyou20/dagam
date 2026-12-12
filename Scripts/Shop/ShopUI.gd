@@ -1,6 +1,6 @@
 extends UIBase
 const Style = preload("res://Scripts/UI/PaperMenuStyle.gd")
-const Art = preload("res://Scripts/Content/CardAssets.gd")
+const Art = preload("res://Scripts/Cards/CardAssets.gd")
 var grid: GridContainer
 var page := 0
 var count: Label

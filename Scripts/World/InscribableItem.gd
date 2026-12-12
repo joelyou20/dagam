@@ -20,12 +20,8 @@ var item_id := "rock"
 var instance_id := ""
 var inscribing := false
 var visual: Sprite2D
-var display_height := 0.0
 var resting_position := Vector2.ZERO
 var resting_rotation := 0.0
-var progress_ring: Control
-var feedback := ""
-var charge_feedback: Node2D
 var card: CardResource
 
 func _ready() -> void:
@@ -46,7 +42,7 @@ func _ready() -> void:
 	visual = $Visual
 	var body := $Body
 
-	display_height = visual.configure(card, ZoneGrid.CELL_SIZE)
+	visual.configure(card, ZoneGrid.CELL_SIZE)
 	body.configure(card, ZoneGrid.CELL_SIZE, solid_override)
 	$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
 	resting_position = visual.position
@@ -68,49 +64,18 @@ func can_inscribe() -> bool:
 		and not CardManager.world_objects.records.get(instance_id, {}).get("inscribed", false)
 	)
 
-func _calculate_height() -> float:
-	return display_height
-
 func show_action_bubble() -> void:
 	CardManager.mark_seen(item_id)
-
-	if not is_instance_valid(charge_feedback):
-		_build_prompt()
-
-	charge_feedback.show_feedback(
-		feedback, PlayerManager.player.stamina >= Stamina.INSCRIPTION_COST
-	)
-
-func _build_prompt() -> void:
-	charge_feedback = load("res://Scenes/Interactions/InteractionCharge.tscn").instantiate()
-	add_child(charge_feedback)
-	charge_feedback.configure(display_height)
-	progress_ring = charge_feedback.ring
-
-func hide_action_bubble() -> void:
-	super.hide_action_bubble()
-
-	if is_instance_valid(charge_feedback):
-		charge_feedback.hide_feedback()
 
 func get_interaction_score(player_position: Vector2, player_direction: Vector2) -> float:
 	return super.get_interaction_score(player_position, player_direction) + card.interaction_bias
 
-func set_charge(progress: float, elapsed: float) -> void:
-	feedback = ""
-	show_action_bubble()
-	var tired: bool = PlayerManager.player.stamina < Stamina.INSCRIPTION_COST
-
-	progress_ring.set_progress(progress, tired)
-
+func show_inscription_windup(elapsed: float) -> void:
 	if elapsed > Inscription.TAP_SECONDS:
 		visual.position = resting_position + Vector2(sin(elapsed * 65) * 2, 0)
 		visual.rotation = sin(elapsed * 58) * 0.04
 
 func cancel_charge() -> void:
-	if is_instance_valid(progress_ring):
-		progress_ring.set_progress(0, false)
-
 	if not inscribing and is_instance_valid(visual):
 		visual.position = resting_position
 		visual.rotation = resting_rotation
@@ -126,7 +91,6 @@ func inscribe_card() -> void:
 	var result: Dictionary = CardManager.inscribe(instance_id, item_id)
 
 	if not result.ok:
-		feedback = result.message
 		var player = PlayerManager.get_player_node()
 
 		if is_instance_valid(player) and PlayerManager.player.stamina < Stamina.INSCRIPTION_COST:
@@ -158,7 +122,7 @@ func refresh_presentation() -> void:
 	card = (card_resource if card_resource != null else CardManager.catalog.source_card(item_id))
 
 	if card != null:
-		display_height = $Visual.configure(card, ZoneGrid.CELL_SIZE)
+		$Visual.configure(card, ZoneGrid.CELL_SIZE)
 		$Body.configure(card, ZoneGrid.CELL_SIZE, solid_override)
 		$Weight.configure(card.collision_dimensions(ZoneGrid.CELL_SIZE), card.solid)
 

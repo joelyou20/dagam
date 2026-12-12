@@ -23,13 +23,20 @@ func prepare_battle() -> bool:
 	game = load("res://Scenes/Battle/Battle.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
-	game.set_battle_active(true)
+
+	game.paused = false
+	game._command(
+		{
+			"op": "new",
+			"seed": 42,
+			"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+		}
+	)
 
 	if not _check(not game.engine.catalog.is_empty(), "Engine unavailable"):
 		return false
 
-	game.paused = false
-	game._command({"op": "new", "seed": 42})
+	game.set_battle_active(true)
 	game._command({"op": "coin", "call": "heads"})
 	var first: int = 0 if game.engine.state.coin.winner == 0 else 1
 
@@ -38,10 +45,10 @@ func prepare_battle() -> bool:
 	if not _check(game.hand.get_child_count() == 5, "Opening hand must show five cards"):
 		return false
 
-	game._starter()
+	game._show_match_deck()
 	await process_frame
 
-	if not _check(is_instance_valid(game.card_picker), "Starter viewer missing"):
+	if not _check(is_instance_valid(game.card_picker), "Match deck viewer missing"):
 		return false
 
 	game._close()
@@ -154,7 +161,7 @@ func verify_match_save() -> bool:
 
 		screenshot.save_png("/tmp/battle-godot-screen.png")
 
-	print("Godot battle scene, hand, starter viewer, deck viewer and match save passed")
+	print("Godot battle scene, hand, match deck viewer, deck viewer and match save passed")
 	game.queue_free()
 	await create_timer(0.4).timeout
 	quit()

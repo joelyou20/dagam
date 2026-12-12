@@ -90,9 +90,7 @@ func _check_catalog_isolation(catalog: BattleCardCatalog) -> void:
 	_check(catalog.card_data("IT-004").name == "Lily", "Rejected catalog preserves current data")
 
 func _check_decks(catalog: BattleCardCatalog) -> void:
-	var starter: Array = JSON.parse_string(
-		FileAccess.get_file_as_string("res://Resources/Battle/item_starter_deck.json")
-	)
+	var starter: Array = preload("res://Resources/Battle/Rules/meadow_loan.tres").cards.duplicate()
 
 	_check(catalog.check_deck(starter).valid, "Starter is valid")
 	_check(catalog.check_deck([], true).valid, "Empty draft is valid")

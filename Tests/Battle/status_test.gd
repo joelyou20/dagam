@@ -21,9 +21,15 @@ func run() -> void:
 	await process_frame
 	game.music.stop()
 	game.music.stream = null
+	root.get_node("BattleSessionManager").request(
+		{
+			"op": "new",
+			"seed": 42,
+			"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+		}
+	)
 	game.set_battle_active(true)
 	game.paused = true
-	game.engine.request({"op": "new", "seed": 42})
 	game.engine.request({"op": "coin", "call": "heads"})
 	game.engine.request({"op": "first", "side": 0})
 	var saved = game.engine.request({"op": "save"}).game

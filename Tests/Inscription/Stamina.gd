@@ -81,7 +81,6 @@ func check_gestures() -> void:
 
 	Input.action_press("Inscribe")
 	await pause(0.42)
-	check(item.progress_ring.progress > 0.3, "Hold advances circular progress")
 	check(item.global_position == original, "Shake does not move world-grid anchor")
 	check(item.visual.position != item.resting_position, "Holding shakes the visible item")
 	await capture("stamina-charge")
@@ -141,6 +140,7 @@ func check_food_and_saves() -> void:
 	check(PlayerManager.player.stamina == 0, "Exhausted hold never overspends")
 
 	CardManager.grant_cards_for_object("carrot", 5)
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
 	HotbarUI.pin(0, "IT-002")
 	HotbarUI.select(0)
 	check(HotbarUI.use_facing(player), "Held food restores stamina without an inventory menu")

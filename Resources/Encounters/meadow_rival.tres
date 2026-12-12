@@ -1,8 +1,11 @@
 [gd_resource type="Resource" format=3]
 [ext_resource type="Script" path="res://Scripts/Encounters/BattleEncounterResource.gd" id="1"]
+[ext_resource type="Resource" path="res://Resources/Battle/Rules/meadow_loan.tres" id="loan"]
+
 [resource]
 script = ExtResource("1")
 title = "Meadow Rival"
 deck_id = "meadow-rival"
+loan_deck = ExtResource("loan")
 xp_reward = 20
 completion_flag = "rival_won"

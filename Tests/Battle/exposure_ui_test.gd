@@ -28,9 +28,15 @@ func prepare_warning() -> bool:
 	game = load("res://Scenes/Battle/Battle.tscn").instantiate()
 	root.add_child(game)
 	await process_frame
+	root.get_node("BattleSessionManager").request(
+		{
+			"op": "new",
+			"seed": 42,
+			"deck": preload("res://Resources/Battle/Rules/meadow_loan.tres").cards
+		}
+	)
 	game.set_battle_active(true)
 	game.ai_timer.stop()
-	game.engine.request({"op": "new", "seed": 42})
 	var table := Fixture.empty("post")
 
 	Fixture.unit(table, "squirrel", 1)

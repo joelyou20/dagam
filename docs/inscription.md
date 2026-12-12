@@ -6,9 +6,9 @@ The active roster uses `CardResource` assets under `Resources/Cards` (see [card 
 
 Collection, Quests, and Settings share one fixed responsive frame. The former inventory shortcut opens Collection. Unknown objects show `?`; encountering an object shows its half-opacity sprite; collecting its card permanently unlocks its solid sprite. Counts are the owned card copies. Hover collection or deck sprites to preview the card, including interactive keyword explanations.
 
-The deck controls create, rename, delete and select named decks. Click collection sprites to add copies and deck sprites to remove them. Decks use 20 cards and a two-copy limit. Starter copies remain available for test deck building; incomplete selections are filled from the shared starter definition.
+The deck controls create, rename, delete and select named decks. Click collection sprites to add copies and deck sprites to remove them. Decks use 20 cards and a two-copy limit. Build decks from owned copies. In the Meadow test, the Rival lends a deck for that encounter if your selected deck cannot field 20 owned cards.
 
-Drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a Collection sprite to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again to stow it. Escape stows it and opens Settings during exploration.
+Once the hotbar is unlocked, drag an owned Collection card to one of ten quick slots, or hover it and press 1–9/0. Right-click a Collection sprite to equip it and return to the world. Select a quick slot by its number or by clicking it. Select it again to stow it. Escape stows it and opens Settings during exploration.
 
 Selecting, holding, walking with and stowing cards never changes ownership. The character displays the selected card's physical sprite. There is no intermediate conversion, bag transfer, placement overlay or movement lock. Quick-slot bindings persist with the card collection; an exhausted stack stays bound and becomes usable again when another copy is obtained.
 
@@ -32,7 +32,7 @@ Farming is removed. Mara accepts collected carrot cards and rewards cards. Encou
 rival rewards. Sleep advances the day and resets stamina. Existing
 NPC conversations use the shared dialogue interface.
 
-The pressure plate retains its two-by-two grid size. A Rock placed on it supplies the existing pressure signal. Inscribing either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic TriggerArea and FlagOutput control the flag-driven door; the old chest reward system is removed.
+The pressure plate retains its two-by-two grid size. A Rock placed on it supplies the existing pressure signal. Inscribing either the weight or the plate grants a card without removing it or interrupting the pressure signal. A generic AreaTrigger and FlagOutput control the flag-driven door; the old chest reward system is removed.
 
 ## Runtime structure
 

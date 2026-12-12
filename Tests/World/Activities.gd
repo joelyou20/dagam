@@ -42,6 +42,7 @@ func run() -> void:
 	check(CardManager.quantity("IT-010") == seeds_before + 3, "Delivery rewards seed cards")
 	check(not QuestManager.complete_quest(quest_id), "Delivery cannot pay twice")
 	grant("rock")
+	FlagManager.set_flag(HotbarUI.UNLOCK_FLAG)
 	HotbarUI.pin(2, "IT-001")
 	HotbarUI.select(2)
 	var plate: Dictionary = physical("pressure-plate")
@@ -86,10 +87,7 @@ func run() -> void:
 		CardManager.save_collection() == saved,
 		"Cards, spent objects and quick slots round trip together"
 	)
-	check(
-		CardManager.deck.playable(CardManager.has_card, CardManager.quantity).size() == 20,
-		"The selected collection deck remains playable"
-	)
+	check(CardManager.deck.cards.is_empty(), "Reload preserves the empty deck")
 
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

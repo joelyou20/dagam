@@ -1,6 +1,6 @@
 extends SceneTree
 const Fixture = preload("res://Tests/Battle/Native/support/BattleFixture.gd")
-const SourceCatalog = preload("res://Scripts/Content/CardCatalog.gd")
+const SourceCatalog = preload("res://Scripts/Cards/CardCatalog.gd")
 var checks := 0
 var failures: Array[String] = []
 

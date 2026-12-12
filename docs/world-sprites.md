@@ -5,10 +5,10 @@ unique sprite key, an actor scene, grid dimensions, and one or more trigger obje
 keys. An inscription card is a separate property for collection. The spawner uses
 the sprite key and dimensions to record the spawn and find space on the grid.
 
-Choose a spawn condition in the Inspector. `OnZoneVisit` supplies the daily
-rolls for Butterfly and Lily Sprite. `OnSourceAction` matches an explicit action
+Choose a spawn condition in the Inspector. `OnZoneEnterTrigger` supplies the daily
+rolls for Butterfly and Lily Sprite. `OnSourceActionTrigger` matches an explicit action
 such as pickup. Studying an object leaves it in the world and does not emit
-pickup. `OnPlayerApproach` matches proximity events supplied with an observer
+pickup. `OnPlayerApproachTrigger` matches proximity events supplied with an observer
 position. A failed roll or blocked placement still uses the attempt for that
 source and day.
 

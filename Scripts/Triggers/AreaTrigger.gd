@@ -1,4 +1,4 @@
-class_name TriggerArea
+class_name AreaTrigger
 extends Area2D
 ## Detects a configurable occupancy condition; outputs are connected through signals.
 signal condition_changed(active: bool)

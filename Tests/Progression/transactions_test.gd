@@ -29,7 +29,9 @@ func run() -> void:
 	var rewards := quest.rewards.duplicate()
 
 	for objective in quest.objectives:
-		FlagManager.set_flag(FlagData.FlagName[objective.flag])
+		var task := objective as FlagTask
+
+		FlagManager.set_flag(task.flag.key, task.flag.value)
 
 	var cards = load("res://Scripts/Quests/Rewards/QuestRewardCards.gd").new()
 
