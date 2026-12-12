@@ -1,5 +1,5 @@
 extends HBoxContainer
-const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/PaperMenuStyle.gd")
 var buttons: Dictionary = {}
 var selected := "Collection"
 

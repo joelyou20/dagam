@@ -1,5 +1,5 @@
 extends UIBase
-const Style = preload("res://Scripts/UI/CompactStyle.gd")
+const Style = preload("res://Scripts/UI/PaperMenuStyle.gd")
 const Art = preload("res://Scripts/Content/CardAssets.gd")
 var grid: GridContainer
 var page := 0
@@ -37,7 +37,7 @@ func _ready() -> void:
 		header,
 		"›",
 		func():
-			page = mini((AlchemyManager.cards.size() - 1) / 12, page + 1)
+			page = mini((CardManager.cards.size() - 1) / 12, page + 1)
 			_refresh()
 	)
 	_button(header, "×", hide_ui)
@@ -70,8 +70,8 @@ func _refresh() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 
-	count.text = "%d / %d" % [page + 1, ceili(AlchemyManager.cards.size() / 12.0)]
-	var cards: Array = AlchemyManager.cards.values().slice(page * 12, page * 12 + 12)
+	count.text = "%d / %d" % [page + 1, ceili(CardManager.cards.size() / 12.0)]
+	var cards: Array = CardManager.cards.values().slice(page * 12, page * 12 + 12)
 
 	for card in cards:
 		var cell := VBoxContainer.new()

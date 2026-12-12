@@ -1,4 +1,4 @@
-> Historical resource-system analysis. Current rules use free plays and 20-card decks; see [current rules](../hex-planes.md).
+> Historical resource-system analysis. Current rules use free plays and 20-card decks; see [current rules](../battle-planes.md).
 
 # Archetype identities and flexible costs
 
@@ -24,7 +24,7 @@ Cerulean Sprite stays 1 Water. Powerful specialised cards can retain two matchin
 
 ## Practical build-around combinations
 
-Choose an archetype in the Hex deck builder and click **Start from template**. This starts a new draft; Save or Use for battles uses the existing save flow. It never overwrites another saved deck or changes the current battle deck automatically. All templates contain 30 cards and ten Planes.
+Choose an archetype in the Battle deck builder and click **Start from template**. This starts a new draft; Save or Use for battles uses the existing save flow. It never overwrites another saved deck or changes the current battle deck automatically. All templates contain 30 cards and ten Planes.
 
 | Archetype | Core colours | Plan |
 |---|---|---|
@@ -57,7 +57,7 @@ These cover all fifteen two-colour combinations plus mono-Water Mages. They are 
 
 A two-colour Mage deck can include Professor, Recluse, Seer, Orator, Sprite, Delve, Countermagic, Duplicate, Mirror Plate and Arcane Amplifier without separate Light/Dark/Fire Power. Its total card costs remain unchanged; matching pips are reduced rather than the cards becoming free.
 
-Terrain compatibility is still separate. A Water-cost Mage may favour Earth/Dark terrain. Preserve suitable natural hexes or choose compatible Planes when placing creatures. Off-colour Power can now pay the generic portion of a cost, making those terrain choices less wasteful. The templates are tested in the neutral arena, not every RPG biome.
+Terrain compatibility is still separate. A Water-cost Mage may favour Earth/Dark terrain. Preserve suitable natural hexagons or choose compatible Planes when placing creatures. Off-colour Power can now pay the generic portion of a cost, making those terrain choices less wasteful. The templates are tested in the neutral arena, not every RPG biome.
 
 ## Existing and enemy decks
 
@@ -148,12 +148,12 @@ These checks establish playable costs and coherent requirements. They do not est
 
 ```sh
 python tools/cards/render_cost_badges.py
-python tools/hex/build_engine.py
-node tools/hex/validate_archetypes.cjs
-godot --headless --path . --script res://Tests/Hex/archetype_test.gd
-godot --headless --path . res://Tests/Hex/Archetypes.tscn
+python tools/battle/build_engine.py
+node tools/battle/validate_archetypes.cjs
+godot --headless --path . --script res://Tests/Battle/archetype_test.gd
+godot --headless --path . res://Tests/Battle/Archetypes.tscn
 ```
 
-The cost overlays are shared across regular, full-art and Illustration Rare versions. Source archetypes are in `Resources/Hex/Data/archetypes.json`.
+The cost overlays are shared across regular, full-art and Illustration Rare versions. Source archetypes are in `Resources/Battle/Data/archetypes.json`.
 
 ![Archetype templates and grey mixed costs](deck-builder.png)

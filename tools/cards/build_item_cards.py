@@ -13,10 +13,10 @@ BOLD = ROOT / "Assets/Fonts/DejaVuSans-Bold.ttf"
 
 
 def build():
-    data = json.loads((ROOT / "Resources/Alchemy/catalog.json").read_text())
+    data = json.loads((ROOT / "Resources/Cards/Generated/catalog.json").read_text())
     items = {item["id"]: item for item in data["items"]}
     atlas = Image.open(ROOT / "Assets/Sprites/MeadowPixel/items.png").convert("RGBA")
-    keywords = json.loads((ROOT / "Resources/Hex/item_keywords.json").read_text())
+    keywords = json.loads((ROOT / "Resources/Battle/item_keywords.json").read_text())
     hit_regions = {}
     for index, card in enumerate(data["cards"]):
         image = Image.new("RGB", (1024, 1536), "#20352c")
@@ -123,9 +123,9 @@ def build():
             anchor="mm",
             fill="#d7c6a3",
         )
-        path = ROOT / "Assets/Hex/cards" / (card["id"] + ".hextex")
+        path = ROOT / "Assets/Battle/cards" / (card["id"] + ".cardtex")
         image.save(path, format="WEBP", lossless=True, method=6)
-    (ROOT / "Resources/Hex/item_keyword_regions.json").write_text(
+    (ROOT / "Resources/Battle/item_keyword_regions.json").write_text(
         json.dumps(hit_regions, indent=2) + "\n"
     )
     print("Built", len(data["cards"]), "item cards")

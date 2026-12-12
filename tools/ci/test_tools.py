@@ -49,7 +49,7 @@ class GodotRunnerTests(unittest.TestCase):
 
 class GenerationTests(unittest.TestCase):
     def test_card_manifest_includes_tooltip_sidecar(self):
-        self.assertIn("Resources/Hex/item_keyword_regions.json", GROUPS["cards"][1])
+        self.assertIn("Resources/Battle/item_keyword_regions.json", GROUPS["cards"][1])
 
     def test_stale_and_missing_sidecars_fail_drift_check(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -95,7 +95,7 @@ class GenerationTests(unittest.TestCase):
 
 
 class StyleDiscoveryTests(unittest.TestCase):
-    def test_new_domains_and_hex_tests_are_checked_without_allowlist_edits(self):
+    def test_new_domains_and_battle_tests_are_checked_without_allowlist_edits(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             legacy = root / "tools/ci/legacy_style_files.txt"
@@ -103,7 +103,7 @@ class StyleDiscoveryTests(unittest.TestCase):
             legacy.write_text("Scripts/Old.gd\n")
             for name in [
                 "Scripts/Content/New.gd",
-                "Tests/Hex/New.gd",
+                "Tests/Battle/New.gd",
                 "Scripts/Old.gd",
             ]:
                 path = root / name
@@ -112,7 +112,7 @@ class StyleDiscoveryTests(unittest.TestCase):
             paths = [
                 path.relative_to(root).as_posix() for path in maintained_gdscript(root)
             ]
-            self.assertEqual(paths, ["Scripts/Content/New.gd", "Tests/Hex/New.gd"])
+            self.assertEqual(paths, ["Scripts/Content/New.gd", "Tests/Battle/New.gd"])
 
 
 if __name__ == "__main__":

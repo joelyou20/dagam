@@ -1,7 +1,7 @@
 # Editing the 2D overworld
 
 Open the root `project.godot`. The playable overworld uses native Godot 2D nodes;
-Hex battles keep their separate 3D board.
+Battle battles keep their separate 3D board.
 
 ## Edit the meadow
 

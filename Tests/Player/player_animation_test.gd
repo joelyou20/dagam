@@ -15,7 +15,7 @@ func check(value: bool, message: String) -> void:
 		assert(value, message)
 
 func run() -> void:
-	world = load("res://Scenes/Root.tscn").instantiate()
+	world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	await create_timer(1.2).timeout

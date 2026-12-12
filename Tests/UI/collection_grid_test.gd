@@ -17,15 +17,15 @@ func pause() -> void:
 	await get_tree().create_timer(.12).timeout
 
 func run() -> void:
-	AlchemyManager.save_path = "user://card-grid.json"
-	AlchemyManager.load_collection({}, false)
-	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
+	CardManager.save_path = "user://card-grid.json"
+	CardManager.load_collection({}, false)
+	check(CardManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
 	world = load("res://Scenes/Environments/FerryDock.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
 	check(HotbarUI.visible, "Hotbar displays in the directly loaded Ferry Dock")
-	AlchemyManager.mark_seen("rock")
+	CardManager.mark_seen("rock")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await pause()
 	var ui = MenuManager.menu_ui.content_uis.Collection
@@ -46,7 +46,7 @@ func run() -> void:
 	)
 	ui.owned_filter.button_pressed = false
 	MenuManager.hide_menu(true)
-	check(AlchemyManager.inscribe("collection/rock", "rock").ok, "Capture the encountered object")
+	check(CardManager.inscribe("collection/rock", "rock").ok, "Capture the encountered object")
 	MenuManager.set_menu(true, MenuTabs.Tab.COLLECTION)
 	await pause()
 	rock = ui.grid.get_children().filter(func(slot): return slot.item_id == "rock")[0]
@@ -79,10 +79,9 @@ func run() -> void:
 	mouse_button(end, false)
 	await pause()
 
-	check(AlchemyManager.quick_slots[0] == "IT-001", "A drop binds the chosen card")
+	check(CardManager.quick_slots[0] == "IT-001", "A drop binds the chosen card")
 	check(
-		AlchemyManager.quantity("IT-001") == 1,
-		"Dragging a binding is not a transfer or consumption"
+		CardManager.quantity("IT-001") == 1, "Dragging a binding is not a transfer or consumption"
 	)
 	var spoofed: Dictionary = drag.duplicate()
 
@@ -94,7 +93,7 @@ func run() -> void:
 	key.pressed = true
 	HotbarUI._input(key)
 	check(
-		AlchemyManager.quick_slots[9] == "IT-001",
+		CardManager.quick_slots[9] == "IT-001",
 		"Number zero assigns the hovered card to the tenth slot"
 	)
 	ui.owned_filter.button_pressed = false
@@ -108,17 +107,17 @@ func run() -> void:
 			ui.change_page(1)
 			await pause()
 
-	check(all_items.size() == AlchemyManager.items.size(), "Pagination covers every catalog item")
+	check(all_items.size() == CardManager.items.size(), "Pagination covers every catalog item")
 	check(ui.next_button.disabled, "The final page cannot advance past the catalog")
 	ui.change_page(-ui.page_count)
 	await pause()
 	ui.inspect("rock")
-	var quantity := AlchemyManager.quantity("IT-001")
+	var quantity := CardManager.quantity("IT-001")
 
 	ui.equip_item("rock")
 	await pause()
 	check(
-		HotbarUI.held_card().id == "IT-001" and AlchemyManager.quantity("IT-001") == quantity,
+		HotbarUI.held_card().id == "IT-001" and CardManager.quantity("IT-001") == quantity,
 		"Equipping from Collection keeps the card owned"
 	)
 	check(not UIManager.has_open_ui(), "Equipping returns directly to world control")
@@ -148,11 +147,7 @@ func run() -> void:
 
 	ui.owned_filter.button_pressed = true
 	check(
-		(
-			AlchemyManager
-			. apply_and_save(func(): return {"ok": AlchemyManager.spend_cards("IT-001")})
-			. ok
-		),
+		CardManager.apply_and_save(func(): return {"ok": CardManager.spend_cards("IT-001")}).ok,
 		"Spend the last owned copy"
 	)
 	await pause()

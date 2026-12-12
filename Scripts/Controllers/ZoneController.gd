@@ -13,8 +13,8 @@ func zone_manager() -> ZoneManager:
 	if _zone_manager == null:
 		_zone_manager = ZoneManager.new(
 			scene_file_path,
-			func(): return AlchemyManager.world_objects.records,
-			AlchemyManager.items,
+			func(): return CardManager.world_objects.records,
+			CardManager.items,
 			contains_point,
 			can_enter,
 			_has_authored_obstacle
@@ -26,7 +26,7 @@ func _has_authored_obstacle(point: Vector2, size: Vector2i) -> bool:
 	for node in find_children("*", "Node2D", true, false):
 		if (
 			node.is_in_group("grid_obstacle")
-			and GridMath.overlap(
+			and GridUtil.overlap(
 				point, size, node.global_position, node.get_meta("size_in_cells", Vector2i.ONE)
 			)
 		):
@@ -104,22 +104,22 @@ func terrain_world_bounds() -> Rect2:
 func refresh_sprite_spawns() -> void:
 	var spawner := WorldSpriteSpawner.for_zone(
 		scene_file_path,
-		AlchemyManager.world_objects.records,
+		CardManager.world_objects.records,
 		zone_manager().can_actor_enter_grid_cells,
-		AlchemyManager.sprite_spawn_history.rolls,
-		AlchemyManager.random,
+		CardManager.sprite_spawn_history.rolls,
+		CardManager.random,
 		PlayerManager.player.day
 	)
 
 	if not spawner.needs_spawns():
 		return
 
-	var result := AlchemyManager.apply_and_save(
+	var result := CardManager.apply_and_save(
 		func(): return {"ok": true, "spawned": spawner.spawn_for_zone_visit()}, false
 	)
 
 	if result.ok and result.spawned > 0:
-		AlchemyManager.state_restored.emit()
+		CardManager.state_restored.emit()
 
 func contains_point(point: Vector2) -> bool:
 	return ZoneManager.layer_has_tile_at(point, terrain)

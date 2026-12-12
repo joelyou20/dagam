@@ -1,4 +1,4 @@
-"""Check or format the maintained Hex/RPG-TCG code without rewriting legacy assets."""
+"""Check or format the maintained Battle/RPG-TCG code without rewriting legacy assets."""
 
 import argparse
 import re

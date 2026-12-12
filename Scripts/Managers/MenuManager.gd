@@ -6,14 +6,14 @@ var menu_ui: CompactMenuUI = null
 var current_tab: MenuTabs.Tab = MenuTabs.Tab.UNSET
 
 func hide_menu(force: bool = false):
-	if HexManager.is_encounter() and not force:
+	if BattleSessionManager.is_encounter() and not force:
 		return
 
 	if menu_ui != null:
 		menu_ui.close_menu()
 
 func set_menu(state: bool, tab: MenuTabs.Tab = MenuTabs.Tab.UNSET):
-	if HexManager.is_battle_open() or ShopManager.is_open():
+	if BattleSessionManager.is_battle_open() or ShopManager.is_open():
 		return
 
 	if tab == MenuTabs.Tab.UNSET:

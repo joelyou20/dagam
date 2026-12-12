@@ -1,5 +1,5 @@
 extends Node
-const Inscription = preload("res://Scripts/Alchemy/InscriptionRules.gd")
+const Inscription = preload("res://Scripts/Cards/InscriptionRules.gd")
 const Stamina = preload("res://Scripts/Player/PlayerStamina.gd")
 const INSCRIBE_INPUT := &"Inscribe"
 @export var interact_input := "Interact"
@@ -9,7 +9,7 @@ var nearby_targets: Array = []
 var current_target: Interactable = null
 var last_input_vector: Vector2 = Vector2.DOWN
 var can_interact := true
-var held_target: AlchemyItem
+var held_target: InscribableItem
 var held_seconds := 0.0
 var held_done := false
 
@@ -36,7 +36,7 @@ func check_input() -> void:
 		cancel_hold()
 		_interact_with_world()
 	elif Input.is_action_just_pressed(INSCRIBE_INPUT):
-		held_target = _best_target(_can_inscribe) as AlchemyItem
+		held_target = _best_target(_can_inscribe) as InscribableItem
 
 		if held_target != null:
 			held_seconds = 0.0
@@ -67,13 +67,13 @@ func _interact_with_world() -> void:
 	can_interact = true
 
 func _can_inscribe(target: Interactable) -> bool:
-	return target is AlchemyItem and target.can_inscribe()
+	return target is InscribableItem and target.can_inscribe()
 
 func _can_interact_with(target: Interactable) -> bool:
-	return not target is AlchemyItem or _is_bed(target)
+	return not target is InscribableItem or _is_bed(target)
 
 func _is_bed(target: Interactable) -> bool:
-	return target is AlchemyItem and target.item_id == "bed"
+	return target is InscribableItem and target.item_id == "bed"
 
 func _update_hold() -> void:
 	if (
@@ -98,7 +98,7 @@ func _update_hold() -> void:
 
 	var cannot_inscribe := (
 		PlayerManager.player.stamina < Stamina.INSCRIPTION_COST
-		or AlchemyManager.blank_cards.quantity(BlankCardInventory.basic()) == 0
+		or CardManager.blank_cards.quantity(BlankCardInventory.basic()) == 0
 	)
 
 	if (

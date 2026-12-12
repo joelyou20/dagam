@@ -6,12 +6,12 @@ func candidates(context: SpriteMovementContext, leave_home := false) -> Array[Ve
 	var result: Array[Vector2] = []
 
 	for direction in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
-		var point := GridMath.snap(
-			context.position + direction * GridMath.CELL_SIZE, context.size_in_cells
+		var point := GridUtil.snap(
+			context.position + direction * GridUtil.CELL_SIZE, context.size_in_cells
 		)
 
 		if (
-			(leave_home or point.distance_to(context.anchor) <= GridMath.CELL_SIZE * roam_radius)
+			(leave_home or point.distance_to(context.anchor) <= GridUtil.CELL_SIZE * roam_radius)
 			and context.can_enter.call(point)
 		):
 			result.append(point)

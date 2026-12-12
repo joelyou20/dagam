@@ -1,4 +1,4 @@
-"""Reusable masked-frame composition from the existing Hex authoring pipeline."""
+"""Reusable masked-frame composition from the existing Battle authoring pipeline."""
 
 from PIL import Image, ImageDraw, ImageOps
 

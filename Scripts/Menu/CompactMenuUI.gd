@@ -20,7 +20,7 @@ func _ready() -> void:
 		content_uis[key].ui_closed.connect(_sheet_closed.bind(key))
 
 func open_root(tab: MenuTabs.Tab) -> void:
-	if HexManager.is_battle_open() or ShopManager.is_open():
+	if BattleSessionManager.is_battle_open() or ShopManager.is_open():
 		return
 
 	var canonical := tab

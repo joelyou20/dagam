@@ -1,6 +1,6 @@
 @tool
 class_name WorldSpriteController
-extends AlchemyItem
+extends InscribableItem
 ## Actor presentation/timing; movement decisions and animation are authored Resources.
 @export var sprite_resource: WorldSpriteResource:
 	set(value):
@@ -63,7 +63,7 @@ func _process(delta: float) -> void:
 			global_position = destination
 			destination = Vector2.INF
 
-			if not AlchemyManager.world_objects.move_spawned_sprite(
+			if not CardManager.world_objects.move_spawned_sprite(
 				instance_id, global_position, zone_manager.scene_path, context.size_in_cells
 			):
 				pause_time = sprite_resource.movement.pause_seconds
@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 
 func _movement_context(threat: Vector2) -> SpriteMovementContext:
 	var context := SpriteMovementContext.new()
-	var record: Dictionary = AlchemyManager.world_objects.records.get(instance_id, {})
+	var record: Dictionary = CardManager.world_objects.records.get(instance_id, {})
 
 	if record.is_empty() or record.state != "physical":
 		return null

@@ -23,6 +23,10 @@ func _ready() -> void:
 
 	ThemeDB.get_default_theme().default_font = theme.default_font
 	ThemeDB.get_default_theme().default_font_size = theme.default_font_size
+	var quest_hud: CanvasLayer = load("res://Scripts/UI/QuestHUD.gd").new()
+
+	quest_hud.name = "QuestHUD"
+	add_child(quest_hud)
 
 func push(ui: UIBase) -> void:
 	if _stack.has(ui):

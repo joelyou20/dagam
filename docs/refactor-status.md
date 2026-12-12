@@ -1,6 +1,6 @@
 # Current architecture boundaries
 
-The project uses native 2D overworld scenes and a separate 3D Hex board. The active
+The project uses native 2D overworld scenes and a separate 3D Battle board. The active
 rules remain 20-card, resource-free Standard battles with non-destructive world
 card impressions. The older audit is a historical report; `AGENTS.md` governs changes.
 
@@ -10,7 +10,7 @@ card impressions. The older audit is a historical report; `AGENTS.md` governs ch
 - `CardCatalog` validates shared content, `CardData` converts boundary snapshots,
   and `CardAssets` caches artwork. Visual, collision, interaction and trigger-weight
   components compose physical source scenes. Maps own their saved geometry.
-- `Scripts/Hex/Effects` contains mechanic handlers with narrow dependencies.
+- `Scripts/Battle/Effects` contains mechanic handlers with narrow dependencies.
   The former content-batch modules, including `TownTriggers`, are removed. Stack
   mutation emits events; configured observers react. AI uses effect capabilities.
 - `TriggerArea` emits an occupancy condition. `FlagOutput` writes a flag, and

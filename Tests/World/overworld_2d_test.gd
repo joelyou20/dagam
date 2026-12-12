@@ -19,10 +19,10 @@ func frames() -> void:
 	await get_tree().physics_frame
 
 func run() -> void:
-	AlchemyManager.save_path = "user://overworld-2d.json"
-	check(AlchemyManager.load_collection({}, false), "Fresh 2D collection initializes")
-	check(AlchemyManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
-	world = load("res://Scenes/Root.tscn").instantiate()
+	CardManager.save_path = "user://overworld-2d.json"
+	check(CardManager.load_collection({}, false), "Fresh 2D collection initializes")
+	check(CardManager.blank_cards.grant(BlankCardInventory.basic(), 20), "Stock fixture blanks")
+	world = load("res://Tests/World/Fixtures/MeadowTestWorld.tscn").instantiate()
 	get_tree().root.add_child(world)
 	get_tree().current_scene = world
 	await get_tree().create_timer(1.2).timeout
@@ -44,7 +44,7 @@ func run() -> void:
 		map.get_node("GardenPuzzle/Wall_13_10") is StaticBody2D, "Walls are reusable saved scenes"
 	)
 	check(not map.can_enter(Vector2(1056, 560)), "Pond water blocks traversal")
-	var rock: AlchemyItem
+	var rock: InscribableItem
 
 	for child in map.get_node("Objects").get_children():
 		if child.item_id == "rock":
@@ -55,23 +55,21 @@ func run() -> void:
 		rock != null and rock.visual.texture != null,
 		"Authored objects resolve their sprite Resources"
 	)
-	var initial := AlchemyManager.quantity("IT-001")
+	var initial := CardManager.quantity("IT-001")
 	var actor_id := rock.get_instance_id()
 	var stamina: int = PlayerManager.player.stamina
 
 	check(
-		AlchemyManager.inscribe(rock.instance_id, "rock").ok,
-		"Studying a scene object grants its card"
+		CardManager.inscribe(rock.instance_id, "rock").ok, "Studying a scene object grants its card"
 	)
-	check(AlchemyManager.quantity("IT-001") == initial + 1, "Study grants exactly one card")
+	check(CardManager.quantity("IT-001") == initial + 1, "Study grants exactly one card")
 	check(
 		rock.get_instance_id() == actor_id and rock.visible,
 		"Studying preserves the authored source actor"
 	)
 	check(PlayerManager.player.stamina == stamina - 10, "Study spends stamina")
 	check(
-		not AlchemyManager.inscribe(rock.instance_id, "rock").ok,
-		"Studying a source twice is rejected"
+		not CardManager.inscribe(rock.instance_id, "rock").ok, "Studying a source twice is rejected"
 	)
 	var saved: Dictionary = GameStateManager.snapshot()
 
@@ -88,7 +86,7 @@ func run() -> void:
 		"2D world snapshot loads"
 	)
 	check(player.global_position.is_equal_approx(original), "Load restores the player position")
-	check(AlchemyManager.quantity("IT-001") == initial + 1, "Load preserves collection state")
+	check(CardManager.quantity("IT-001") == initial + 1, "Load preserves collection state")
 	check(
 		await SceneManager.load_scene(
 			"res://Scenes/Environments/PlayerHome.tscn", false, false, "PlayerSpawn"
@@ -100,7 +98,7 @@ func run() -> void:
 
 	check(house.can_enter(player.global_position), "House spawn is on walkable painted ground")
 	check(
-		house.get_node("Objects/HomeBed") is AlchemyItem,
+		house.get_node("Objects/HomeBed") is InscribableItem,
 		"The house contains an editable bed instance"
 	)
 	check(
@@ -120,14 +118,14 @@ func run() -> void:
 		BattleManager.start_encounter(
 			load("res://Resources/Encounters/meadow_rival.tres"), "overworld-test", 42
 		),
-		"2D world can enter the existing Hex battle"
+		"2D world can enter the existing Battle battle"
 	)
 	await frames()
 	check(
-		not player.visible and HexManager.battle_ui.battle.stage.viewport != null,
+		not player.visible and BattleSessionManager.battle_ui.battle.stage.viewport != null,
 		"Battle freezes the 2D world and retains the 3D board"
 	)
-	HexManager.session.request({"op": "concede"})
+	BattleSessionManager.session.request({"op": "concede"})
 	BattleManager.end_battle()
 	await frames()
 
@@ -141,8 +139,8 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://overworld-2d.png")
 
-	if is_instance_valid(HexManager.battle_ui):
-		HexManager.battle_ui.queue_free()
+	if is_instance_valid(BattleSessionManager.battle_ui):
+		BattleSessionManager.battle_ui.queue_free()
 
 	world.queue_free()
 	await get_tree().create_timer(0.5).timeout

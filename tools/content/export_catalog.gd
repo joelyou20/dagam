@@ -15,7 +15,7 @@ func _initialize() -> void:
 		"cards": catalog.card_snapshots().values(),
 		"items": catalog.source_snapshots().values()
 	}
-	var file := FileAccess.open("res://Resources/Alchemy/catalog.json", FileAccess.WRITE)
+	var file := FileAccess.open("res://Resources/Cards/Generated/catalog.json", FileAccess.WRITE)
 
 	if file == null:
 		push_error("Cannot write the generated card catalog")

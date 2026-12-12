@@ -1,0 +1,206 @@
+name: Battle project integration
+on:
+  push:
+    branches: [develop, main]
+    paths:
+      - 'Scripts/**'
+      - 'Scenes/**'
+      - 'Resources/**'
+      - 'Assets/Battle/**'
+      - 'Assets/Sprites/**'
+      - 'Artwork/MeadowPixel/**'
+      - 'Assets/Textures/Meadow/**'
+      - 'Assets/Fonts/**'
+      - 'Tests/**'
+      - 'tools/**'
+      - 'requirements-dev.txt'
+      - '.editorconfig'
+      - 'gdlintrc'
+      - 'project.godot'
+      - '.github/workflows/battle.yml'
+  pull_request:
+    paths:
+      - 'Scripts/**'
+      - 'Scenes/**'
+      - 'Resources/**'
+      - 'Assets/Battle/**'
+      - 'Assets/Sprites/**'
+      - 'Artwork/MeadowPixel/**'
+      - 'Assets/Textures/Meadow/**'
+      - 'Assets/Fonts/**'
+      - 'Tests/**'
+      - 'tools/**'
+      - 'requirements-dev.txt'
+      - '.editorconfig'
+      - 'gdlintrc'
+      - 'project.godot'
+      - '.github/workflows/battle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  style:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m unittest discover -s tools/ci -p 'test_*.py'
+      - run: python tools/ci/check_generated.py world_sprites
+      - run: python tools/ci/check_generated.py cards
+      - run: python tools/cards/test_card_opacity.py
+      - run: python tools/check_code_style.py
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Godot
+        run: python tools/ci/install_godot.py
+      - name: Import Godot project
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Load GDScript battle services and validate session commands
+        run: python tools/ci/run_godot.py -- --script res://Tests/Battle/Native/session_test.gd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DaGam-Battle-project-${{ runner.os }}
+          path: |
+            ./
+            !.git/**
+            !.godot/**
+          include-hidden-files: true
+          retention-days: 14
+  test:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Godot
+        run: python tools/ci/install_godot.py
+      - name: Validate generated animation assets
+        run: python tools/ci/check_generated.py runtime
+      - name: Import project
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor --import --quit
+      - name: Reusable trigger and flag output
+        run: python tools/ci/run_godot.py -- res://Tests/World/TriggerArea.tscn
+      - name: Native GDScript migration parity
+        run: |
+          for test in effect_composition seed_parity read_rules opening_flow damage_lifecycle card_traces ai_queries ai_policy session view; do
+            python tools/ci/run_godot.py -- --script "res://Tests/Battle/Native/${test}_test.gd"
+          done
+      - name: Native GDScript self-play across all current cards
+        run: python tools/ci/run_godot.py --timeout 300 -- --script res://Tests/Battle/Native/self_play_test.gd
+      - name: Targeting lifetime and isolation
+        run: python tools/ci/run_godot.py -- --script res://Tests/Battle/targeting_contract_test.gd
+      - name: Save candidate validation and rollback
+        run: python tools/ci/run_godot.py -- res://Tests/World/SaveSafety.tscn
+      - name: Atomic saves and progression transactions
+        run: python tools/ci/run_godot.py -- res://Tests/Progression/Transactions.tscn
+      - name: Validate typed content Resource export
+        run: python tools/ci/check_generated.py content
+      - name: Font startup and missing import-cache recovery
+        run: python tools/ci/run_godot.py -- --script res://Tests/Content/theme_loading_test.gd
+      - name: Validate authored content registry
+        run: python tools/ci/run_godot.py -- --script res://Tests/Content/catalog_test.gd
+      - name: Battle controls, board, targeting, card picker and statuses
+        run: |
+          for test in exposure_ui_test ui_smoke board_3d_test picker_ui_test targeting_ui_test status_test; do
+            python tools/ci/run_godot.py --timeout 90 --log "/tmp/$test.log" -- --script "res://Tests/Battle/$test.gd"
+          done
+      - name: Town card activation, preview and Recycle interactions
+        run: python tools/ci/run_godot.py --render --log /tmp/town-ui.log -- --script res://Tests/Battle/town_ui_test.gd
+      - name: World sprites Resource, spawn and movement contracts
+        run: python tools/ci/run_godot.py -- res://Tests/World/WorldSpriteResources.tscn
+      - name: Item-world interaction and world sprites checks
+        run: python tools/ci/run_godot.py --log /tmp/item-world.log -- res://Tests/World/ItemWorld.tscn
+      - name: Current cards, collection and persistence
+        run: python tools/ci/run_godot.py --log /tmp/collection.log -- res://Tests/Inscription/Collection.tscn
+      - name: Authored 2D world, study, persistence and battle return
+        run: python tools/ci/run_godot.py --log /tmp/overworld-2d.log -- res://Tests/World/Overworld2D.tscn
+      - name: Ferry Dock areas, physical routes and cottage cellar
+        run: python tools/ci/run_godot.py --log /tmp/ferry-dock.log -- res://Tests/World/FerryDock.tscn
+      - name: Verify Forest Path camera cadence above the physics tick rate
+        run: python tools/ci/run_godot.py -- --fixed-fps 120 --script res://Tests/World/camera_cadence_test.gd
+      - name: Accepted terrain image slicing
+        run: python tools/ci/check_generated.py terrain
+      - name: Accepted terrain tiles and connection metadata
+        run: python tools/ci/run_godot.py --log /tmp/pixel-tiles.log -- --script res://Tests/Player/terrain_tiles_test.gd -- --pixel
+      - name: Native scene editing and terrain persistence
+        run: python tools/ci/run_godot.py --log /tmp/editor-authoring.log -- res://Tests/World/EditorAuthoring.tscn
+      - name: Open the authored meadow in the Godot editor
+        run: python tools/ci/run_godot.py --timeout 180 -- --editor res://Scenes/Environments/MeadowTest.tscn --quit-after 5
+      - name: Render the 2D world and carried items
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/Overworld2D.tscn
+      - name: Stamina and hold interaction regression
+        run: python tools/ci/run_godot.py --log /tmp/stamina.log -- res://Tests/Inscription/Stamina.tscn
+      - name: Render stamina interaction
+        run: python tools/ci/run_godot.py --render -- res://Tests/Inscription/Stamina.tscn
+      - name: Card-only activities, days, requests and puzzles
+        run: |
+          python tools/ci/run_godot.py --log /tmp/world-activities.log -- res://Tests/World/Activities.tscn
+      - name: Collection discovery and quick-slot bindings
+        run: python tools/ci/run_godot.py --log /tmp/collection-grid.log -- res://Tests/UI/CollectionGrid.tscn
+      - name: Isolated card Resources and action contracts
+        run: python tools/ci/run_godot.py -- res://Tests/World/CardActions.tscn
+      - name: Test reusable world systems
+        run: python tools/ci/run_godot.py -- res://Tests/World/ReusableSystems.tscn
+      - name: Scene isolation, reconciliation and bounded history
+        run: python tools/ci/run_godot.py -- res://Tests/World/WorldArchitecture.tscn
+      - name: Test shared menu layout and collection deck
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/MenuSystems.tscn
+      - name: Card-only storage, menus and persistence
+        run: python tools/ci/run_godot.py --log /tmp/inventory.log -- res://Tests/UI/Inventory.tscn
+      - name: Card hotbar assignment and facing interactions
+        run: python tools/ci/run_godot.py --log /tmp/hotbar-grid.log -- res://Tests/World/HotbarGrid.tscn
+      - name: Existing world, menu and shared-save integration
+        run: python tools/ci/run_godot.py --log /tmp/integration.log -- res://Tests/Battle/Integration.tscn
+      - name: World encounters and native-resolution rendering
+        run: python tools/ci/run_godot.py --log /tmp/encounter.log -- res://Tests/Battle/Encounter.tscn
+      - name: Animated opening and mulligan flow
+        run: python tools/ci/run_godot.py --log /tmp/opening.log -- res://Tests/Battle/Opening.tscn
+      - name: Player directional animation and movement
+        run: python tools/ci/run_godot.py --log /tmp/player-animation.log -- --script res://Tests/Player/player_animation_test.gd
+      - name: Meadow NPC quest and once-only rewards
+        run: python tools/ci/run_godot.py --log /tmp/meadow-quest.log -- res://Tests/Quests/MeadowQuest.tscn
+      - name: Free shop interaction, stock and collection persistence
+        run: python tools/ci/run_godot.py --log /tmp/shop.log -- res://Tests/Player/Shop.tscn
+      - name: Render the battle UI
+        run: python tools/ci/run_godot.py --render -- res://Tests/Battle/Integration.tscn
+      - name: Render direct targeting and compact card search
+        run: |
+          python tools/ci/run_godot.py --render -- --script res://Tests/Battle/targeting_ui_test.gd
+          python tools/ci/run_godot.py --render -- --script res://Tests/Battle/picker_ui_test.gd
+      - name: Render Exposure markers and warning
+        run: python tools/ci/run_godot.py --render -- --script res://Tests/Battle/exposure_ui_test.gd
+      - name: Render world activities and card use
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/Activities.tscn
+      - name: Render the compact collection and card preview
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/CollectionGrid.tscn
+      - name: Render card storage and small layout
+        run: python tools/ci/run_godot.py --render -- res://Tests/UI/Inventory.tscn
+      - name: Render card hotbar and contextual world use
+        run: python tools/ci/run_godot.py --render -- res://Tests/World/HotbarGrid.tscn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Battle-test-evidence
+          path: |
+            /tmp/dagam-test-*/check.log
+            /tmp/dagam-test-*/godot/app_userdata/DaGam/*.png
+            /tmp/dagam-test-*/godot/app_userdata/DaGam/native-test-results.json
+            /tmp/*.log

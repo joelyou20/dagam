@@ -47,7 +47,7 @@ func _ready() -> void:
 	visual.name = "Visual"
 	piece.add_child(visual)
 	piece.set_meta("zone", "board")
-	var badges = load("res://Scripts/Hex/GearBadges.gd")
+	var badges = load("res://Scripts/Battle/GearBadges.gd")
 
 	badges.update(piece, {"eq": {"id": "IT-015"}, "itemGear": [{"id": "IT-034"}]})
 	check(

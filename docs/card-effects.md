@@ -15,7 +15,7 @@ maintain a second hand-authored effect list in JSON.
 
 ## Implement a mechanic
 
-`Scripts/Hex/Effects/HexCardEffectRegistry.gd` is the battle composition root for
+`Scripts/Battle/Effects/BattleCardEffectRegistry.gd` is the battle composition root for
 handlers. Its fixed registrations select implementations such as
 `AmbushCardEffect`, `HealOnStackCardEffect` and `SplitLaneDamageCardEffect`.
 Handlers declare their narrow constructor dependencies and register ordered event

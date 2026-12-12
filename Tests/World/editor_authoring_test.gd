@@ -31,7 +31,7 @@ func run() -> void:
 		map.get_node("GardenPuzzle/Gate/CollisionShape2D") != null,
 		"Puzzle geometry is editable before play"
 	)
-	var object: AlchemyItem = map.get_node("Objects").get_child(0)
+	var object: InscribableItem = map.get_node("Objects").get_child(0)
 	var path: NodePath = map.get_path_to(object)
 	var position := object.position + Vector2(64, 32)
 

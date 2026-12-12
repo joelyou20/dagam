@@ -1,23 +1,23 @@
 extends RefCounted
-const Session = preload("res://Scripts/Hex/HexSession.gd")
+const Session = preload("res://Scripts/Battle/BattleSession.gd")
 
 static func validate(data: Variant, checks: Dictionary) -> bool:
 	if not data is Dictionary:
 		return false
 
-	for key in ["alchemy", "hex", "dialogs", "flags", "quests", "player"]:
+	for key in ["collection", "battle", "dialogs", "flags", "quests", "player"]:
 		if not data.get(key) is Dictionary:
 			return false
 
 	return (
 		valid_destination(data)
-		and checks.collection.call(data.alchemy)
+		and checks.collection.call(data.collection)
 		and valid_story(data)
 		and checks.quests.call(data.quests)
 		and valid_player(data.player)
 		and valid_dialogs(data.dialogs, checks.dialog_entries)
 		and checks.flags.call(data.flags)
-		and valid_hex(data.hex)
+		and valid_battle(data.battle)
 	)
 
 static func valid_destination(data: Dictionary) -> bool:
@@ -63,14 +63,18 @@ static func valid_dialogs(data: Dictionary, dialog_entries: Callable) -> bool:
 
 	return true
 
-static func valid_hex(data: Dictionary) -> bool:
+static func valid_battle(data: Dictionary) -> bool:
 	if data.is_empty():
 		return true
 
 	if data.get("version") != 1 or not data.get("game") is Dictionary:
 		return false
 
-	var context: Dictionary = data.game.get("context", {})
+	var context: Variant = data.game.get("context")
+
+	if not context is Dictionary:
+		return false
+
 	var encounter = context.get("encounter")
 
 	if encounter != null:
@@ -100,7 +104,7 @@ static func integer(value: Variant, maximum := 2147483647) -> bool:
 	return number(value) and value >= 0 and value <= maximum and value == int(value)
 
 static func valid_story(data: Dictionary) -> bool:
-	var story = data.alchemy.get("story", {})
+	var story = data.collection.get("story", {})
 
 	if story.is_empty():
 		return true

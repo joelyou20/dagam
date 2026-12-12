@@ -51,20 +51,20 @@ func restore_stamina(data: Dictionary) -> void:
 	player.food_restored = int(data.food_restored)
 
 func rest() -> Dictionary:
-	return AlchemyManager.apply_and_save(_advance_day)
+	return CardManager.apply_and_save(_advance_day)
 
 func _advance_day() -> Dictionary:
 	player.day += 1
-	AlchemyManager.expire_zone_sources(player.day)
+	CardManager.expire_zone_sources(player.day)
 	PlayerStamina.new(player).reset_day()
 
 	return {"ok": true}
 
 func consume_food(card: CardResource) -> Dictionary:
-	return AlchemyManager.apply_and_save(consume_food_during_card_action.bind(card))
+	return CardManager.apply_and_save(consume_food_during_card_action.bind(card))
 
 
 ## The card action owns the save so food and its consumed card commit together.
 
 func consume_food_during_card_action(card: CardResource) -> Dictionary:
-	return PlayerStamina.new(player).eat(card, func(): return AlchemyManager.spend_cards(card.id))
+	return PlayerStamina.new(player).eat(card, func(): return CardManager.spend_cards(card.id))

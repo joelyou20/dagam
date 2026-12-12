@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def repair(check=False):
     changed = []
-    for path in sorted((ROOT / "Assets/Hex/cards").glob("*.hextex")):
+    for path in sorted((ROOT / "Assets/Battle/cards").glob("*.cardtex")):
         with Image.open(path) as source:
             source = source.convert("RGBA")
         fixed = opaque_interior(source)
@@ -25,12 +25,14 @@ def repair(check=False):
     if check and changed:
         raise SystemExit("Transparent card interiors: " + ", ".join(changed))
     if not check:
-        manifest = ROOT / "Resources/Hex/Data/hd-art-manifest.json"
+        manifest = ROOT / "Resources/Battle/Data/hd-art-manifest.json"
         data = json.loads(manifest.read_text())
         for row in data["cards"]:
             if row["id"] in changed:
                 row["sha256"] = hashlib.sha256(
-                    (ROOT / "Assets/Hex/cards" / (row["id"] + ".hextex")).read_bytes()
+                    (
+                        ROOT / "Assets/Battle/cards" / (row["id"] + ".cardtex")
+                    ).read_bytes()
                 ).hexdigest()
         manifest.write_text(json.dumps(data, indent=2) + "\n")
     print(

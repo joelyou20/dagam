@@ -355,7 +355,7 @@ def build():
     metadata = json.loads((SOURCE / "sources.json").read_text())
     definitions = {
         c["id"]: c
-        for c in json.loads((ROOT / "Resources/Hex/Data/cards.json").read_text())
+        for c in json.loads((ROOT / "Resources/Battle/Data/cards.json").read_text())
     }
     frames = {}
     for rarity in ["Rare", "Legendary"]:
@@ -379,7 +379,7 @@ def build():
             variants.append(("-IR", illustration(card, Image.open(rare_art), silver)))
         for suffix, (image, proof) in variants:
             assert image.size == (1024, 1536)
-            output = ROOT / "Assets/Hex/cards" / (id + suffix + ".hextex")
+            output = ROOT / "Assets/Battle/cards" / (id + suffix + ".cardtex")
             opaque_interior(image).save(output, format="WEBP", lossless=True, method=4)
             records.append(
                 {
@@ -390,7 +390,7 @@ def build():
                 }
             )
     (SOURCE / "render-report.json").write_text(json.dumps(records, indent=2) + "\n")
-    manifest_path = ROOT / "Resources/Hex/Data/hd-art-manifest.json"
+    manifest_path = ROOT / "Resources/Battle/Data/hd-art-manifest.json"
     manifest = json.loads(manifest_path.read_text())
     hashes = {r["id"]: r["sha256"] for r in records}
     for record in manifest["cards"]:

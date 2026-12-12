@@ -84,7 +84,7 @@ func _update_held_visual(item_id: String) -> void:
 
 		return
 
-	var appearance: CardSpriteResource = AlchemyManager.catalog.sprite_appearance(item_id)
+	var appearance: CardSpriteResource = CardManager.catalog.sprite_appearance(item_id)
 
 	if appearance == null:
 		held_item.texture = null

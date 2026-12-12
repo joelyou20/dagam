@@ -1,4 +1,4 @@
-"""Render an art-only batch using Hex's shared rarity and full-art frames."""
+"""Render an art-only batch using Battle's shared rarity and full-art frames."""
 
 import argparse
 import hashlib

@@ -2,7 +2,7 @@ extends Button
 signal chosen(index: int)
 signal pinned(index: int, card_id: String)
 signal cleared(index: int)
-const Appearance = preload("res://Scripts/UI/CompactStyle.gd")
+const Appearance = preload("res://Scripts/UI/PaperMenuStyle.gd")
 var index := 0
 var entry: Dictionary = {}
 

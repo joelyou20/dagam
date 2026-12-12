@@ -1,6 +1,6 @@
 [gd_scene load_steps=4 format=3]
 [ext_resource type="Script" path="res://Scripts/Menu/CompactMenuUI.gd" id="1"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Menus/CollectionUI.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Collection/CollectionUI.tscn" id="3"]
 [ext_resource type="Script" path="res://Scripts/Menu/CompactUtilityUI.gd" id="4"]
 [node name="MenuUI" type="CanvasLayer"]
 script = ExtResource("1")

@@ -74,7 +74,7 @@ func _physics_process(delta: float) -> void:
 	if _place_near_player and not InteractionHandler.is_blocked():
 		_place_near_player = false
 
-		if global_position.distance_to(player_point) > GridMath.CELL_SIZE * 4:
+		if global_position.distance_to(player_point) > GridUtil.CELL_SIZE * 4:
 			_join_player(player_point, player.movement.facing_direction)
 			reset_physics_interpolation()
 
@@ -112,7 +112,7 @@ func _record_player_position(point: Vector2, delta: float) -> void:
 
 		# A scene spawn or teleport is not a segment the player walked.
 
-		if step_distance > GridMath.CELL_SIZE or _trail_distance > GridMath.CELL_SIZE * 12:
+		if step_distance > GridUtil.CELL_SIZE or _trail_distance > GridUtil.CELL_SIZE * 12:
 			_clear_trail()
 		else:
 			_trail.append(point)
@@ -126,7 +126,7 @@ func _record_player_position(point: Vector2, delta: float) -> void:
 
 	_retry_after = ROUTE_RETRY_DELAY
 
-	if _find_approach(GridMath.cell(point)):
+	if _find_approach(GridUtil.cell(point)):
 		var last := _trail.back() as Vector2 if not _trail.is_empty() else global_position
 
 		_trail.append(point)
@@ -165,7 +165,7 @@ func _face_movement(movement: Vector2) -> void:
 		_facing = "down" if movement.y > 0.0 else "up"
 
 func _find_approach(goal: Vector2i) -> bool:
-	var start := GridMath.cell(global_position)
+	var start := GridUtil.cell(global_position)
 	var previous := {start: start}
 	var frontier: Array[Vector2i] = [start]
 	var index := 0
@@ -202,7 +202,7 @@ func _find_approach(goal: Vector2i) -> bool:
 	return false
 
 func _join_player(point: Vector2, facing: Vector2) -> void:
-	var cell := GridMath.cell(point)
+	var cell := GridUtil.cell(point)
 	var behind := _cell_center(cell - Vector2i(facing))
 
 	if not facing.is_zero_approx() and _can_step_to(behind):
@@ -232,7 +232,7 @@ func _can_step_to(point: Vector2) -> bool:
 	return get_world_2d().direct_space_state.intersect_shape(collision, 1).is_empty()
 
 func _cell_center(cell: Vector2i) -> Vector2:
-	return (Vector2(cell) + Vector2(0.5, 0.5)) * GridMath.CELL_SIZE
+	return (Vector2(cell) + Vector2(0.5, 0.5)) * GridUtil.CELL_SIZE
 
 func _play_animation(action: String) -> void:
 	_visual.play(action + "_" + _facing)

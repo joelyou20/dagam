@@ -23,10 +23,10 @@ func _target_id(context: CardActionContext) -> String:
 			and source.item in target_world_keys
 			and source.state == "physical"
 			and source.position.size() == 2
-			and GridMath.overlap(
+			and GridUtil.overlap(
 				context.point,
 				Vector2i.ONE,
-				GridMath.position_of(source.position),
+				GridUtil.position_of(source.position),
 				source.size_in_cells
 			)
 		):

@@ -2,7 +2,7 @@
 
 These are the original approved illustrations and matching card frames, recovered from the source repository revision recorded in `sources.json`. No new illustrations were generated.
 
-Canonical rules and stats come from `Resources/Hex/Data/cards.json`. Rebuild the four regular/full-art cards and the two existing Illustration Rare variants with:
+Canonical rules and stats come from `Resources/Battle/Data/cards.json`. Rebuild the four regular/full-art cards and the two existing Illustration Rare variants with:
 
     python tools/cards/render_revisions.py
 

@@ -12,7 +12,7 @@ static func texture(id: String) -> Texture2D:
 
 		return cached
 
-	var path: String = "res://Assets/Hex/cards/" + id + ".hextex"
+	var path: String = "res://Assets/Battle/cards/" + id + ".cardtex"
 
 	if not FileAccess.file_exists(path):
 		return null

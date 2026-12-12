@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://os4pmowxjvnx" path="res://Scripts/Controllers/ZoneController.gd" id="1"]
 [ext_resource type="TileSet" path="res://Resources/Terrain/Approved/landscape_connected.tres" id="3_n3rx5"]
-[ext_resource type="Script" uid="uid://cib2plo2fuom1" path="res://Scripts/Alchemy/ItemSources.gd" id="4"]
+[ext_resource type="Script" uid="uid://cib2plo2fuom1" path="res://Scripts/World/ItemSources.gd" id="4"]
 
 [node name="Zone" type="Node2D" unique_id=2007196366 node_paths=PackedStringArray("terrain", "spawn")]
 y_sort_enabled = true

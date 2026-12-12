@@ -34,6 +34,8 @@ decisions: native2D overworld, cards as collectibles, source-preserving Inscript
 32px grid and authored Godot scenes. The accepted painted ground/cliff TileSet supplies the maps.
 
 The cellar contains an Axe card pickup and inscribable Axe and Ladder props.
+Interacting with the violet crystal releases the Mythicat in a one-time encounter.
+The companion remains visible by the crystal on later visits.
 Facing one of the fallen logs by the flower glade with an equipped Axe card lets
 the player clear the direct route. A successful use spends the card and removes
 the log from the saved zone. The concealed trail also reaches the glade. Rest
